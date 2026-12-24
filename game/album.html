@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>직업 수집 앨범 | 행복한 진로 여행</title>
@@ -67,7 +68,7 @@ dialog dt{font-weight:700;margin-top:10px} dialog dd{margin:0}
     d.style.setProperty("--c", t.color);
     d.innerHTML = `<header><h2 id="dlgName">${j.name}</h2><p>${t.name}</p></header><div class="in"><p><b>${j.clues[3]}</b></p><p>${j.clues.slice(0, 3).join(" ")}</p><dl><dt>관련 교과</dt><dd>${j.subject}</dd><dt>꿈 동사</dt><dd>${j.verb}</dd></dl><div class="btns" style="margin-top:20px"><button class="btn main" id="like">${on ? "관심 직업에서 빼기" : "관심 직업으로 담기"}</button><button class="btn" id="shut">닫기</button></div></div>`;
     $("shut").onclick = () => d.close();
-    $("like").onclick = () => { J.save({ likes: on ? likes().filter(i => i !== j.id) : [...likes(), j.id] }); if (!on && likes().length >= 3) J.stamp("album"); d.close(); draw(); };
+    $("like").onclick = () => { J.save({ likes: on ? likes().filter(i => i !== j.id) : [...likes(), j.id] }); if (!on && likes().length >= 3) J.stamp("album", "관심 직업: " + likes().map(i => JOBS[i]?.name).filter(Boolean).join(", ")); d.close(); draw(); };
     d.showModal();
   }
   draw();

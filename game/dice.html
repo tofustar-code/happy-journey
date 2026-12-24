@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>인생 여행 주사위 | 행복한 진로 여행</title>
@@ -102,7 +103,7 @@
     if ($("ok")) $("ok").onclick = () => { if (e.k === "이야기") add([1, 0, 1, 0]); next(); };
   }
   function end() {
-    J.stamp("dice");
+    J.stamp("dice", "모두 함께 꿈의 도시에 도착했어요");
     app.innerHTML = `<div class="band-head"><h1>모두 꿈에 도착했어요!</h1><p>가방에 가장 많이 담긴 것이 이번 여행에서 여러분이 소중히 여긴 것이에요. 실제의 나와도 비슷한가요?</p></div>
       <div class="final">${g.teams.map((t, i) => { const m = t.s.indexOf(Math.max(...t.s)); return `<section class="box"><h2>${t.name}</h2><p><b style="color:${COLORS[i]}">${END[m]}</b></p><div class="stats" style="margin-top:12px">${STATS.map((s, k) => `<span><b>${t.s[k]}</b>${s}</span>`).join("")}</div></section>`; }).join("")}</div><div class="btns"><button class="btn main" id="again">다시 떠나기</button><a class="btn" href="index.html">다른 게임 하기</a></div>`;
     $("again").onclick = home;

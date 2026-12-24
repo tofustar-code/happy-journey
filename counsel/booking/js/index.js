@@ -118,6 +118,7 @@
       booking = { ...slot, name: v.student_name || v.applicant_name, topic: v.topic, status: "requested" };
       $("#receiptBox").replaceChildren(A.receiptNode(booking));
       form.reset(); syncType(); go(4); $("#done").focus();
+      window.Journey?.stamp("booking", "상담을 신청했어요");
     } catch (err) {
       console.error(err);
       $("#sendError").textContent = err.message;

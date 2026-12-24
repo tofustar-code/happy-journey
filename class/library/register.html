@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="../../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f7f9fb">
 <title>작품 등록 | 꿈이야기 여행 도서관</title>
@@ -273,6 +274,7 @@ $("submitForm").onsubmit = async e => {
   try {
     const result = await requestAPI(payload);
     if (!result.ok) throw new Error(result.message || "제출하지 못했습니다.");
+    Journey.stamp("library", `전자책 등록: ${payload.title}`);
     $("submitForm").reset();
     status.textContent = "✓ 제출 완료! 선생님 승인 후 전시관에 공개됩니다.";
   } catch (err) {

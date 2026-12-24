@@ -7,7 +7,7 @@ body.village{
   --navy:#1f2c70; --red:#d4232f; --red-dark:#ad1722; --yellow:#ffd93b;
   --gold:#ffe27a; --gold-soft:#fff7dc; --sky:#a9e0fa; --sky-soft:#e9f7fe; --grass:#8fd3f3;
   --pink:#ffc9d6; --pink-soft:#fff1f4; --mint:#bfe8c6;
-  --class:#1d5fa8; --game:#a34a00; --care:#c21f4e;
+  --act:#23733f; --game:#a34a00; --care:#c21f4e;
   --edge:2.5px solid var(--ink); --lift:0 5px 0 rgba(43,33,48,.16);
   --display:"Jua","NanumSquareRound","Malgun Gothic",sans-serif;
   background:var(--sky-soft);

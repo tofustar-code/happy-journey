@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>진로 활동 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
+</head>
+<body data-zone="act" class="village">
+<main id="main">
+  <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.png" alt=""><div class="wrap">
+    <div class="say"><p class="sign">나와 만나는 여섯 활동</p><h1 class="lettering"><span class="y">진로</span> <span class="r">활동</span></h1><p class="bubble">나를 알아보고, 직업을 만나고, 고등학교를 찾아가요. 카드를 누르면 바로 시작해요.</p></div>
+    <img class="me" src="../assets/img/mega.png" alt="확성기로 활동을 알려 주는 서여진">
+  </div></section>
+  <section class="band"><div class="wrap"><ul class="spots" id="roads"></ul></div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script>
+{
+  const J = Journey;
+  const tags = { compass: "나를 찾기 · 6단계", library: "책 읽기 · 작품 등록", train: "모둠 활동 · 퀴즈 만들기", navi: "학교 찾기 · 4단계", agency: "모둠 활동 · 7단계", vote: "학급 활동 · 선거" };
+  document.getElementById("roads").innerHTML = J.STOPS.filter(s => s.zone === "act").map(s => `<li>${J.spot(s, tags[s.id])}</li>`).join("");
+}</script>
+</body>
+</html>

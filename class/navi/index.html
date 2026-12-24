@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="../../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>고교 길찾기 내비 (2027학년도) | 행복한 진로 여행</title>
 <!-- 학생증 이미지, PDF 및 한글 완벽 지원 QR코드 라이브러리 -->
@@ -1716,6 +1717,7 @@ function showInfo() {
   }
 
   renderFinalSchoolCard(schoolObj);
+  Journey.stamp("navi", `관심 고등학교: ${schoolObj.name} (${schoolObj.type})`);
 }
 
 function renderFinalSchoolCard(schoolObj) {

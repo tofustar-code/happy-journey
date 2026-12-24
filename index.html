@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="서여진과 함께 나를 알아보고 직업과 고등학교를 탐험하는 진로 수업·게임·상담 페이지">
+<meta name="description" content="서여진과 함께 나를 알아보고 직업과 고등학교를 탐험하는 진로 수업·활동·게임·상담 페이지">
 <title>두부쌤과 함께하는 행복한 진로 여행</title>
 <link rel="icon" href="assets/img/face.png">
 <link rel="stylesheet" href="assets/css/journey.css">
@@ -22,7 +23,7 @@
 .hero h1{margin-left:4px;font-size:clamp(2.5rem,8vw,5.4rem)!important}
 .hero{--rise:clamp(46px,7.6vw,108px);--tall:clamp(170px,25vw,360px)}
 .snow{position:absolute;z-index:1;inset:auto 0 -1px;width:100%;height:clamp(90px,13vw,170px)}
-.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,34px);margin-top:clamp(-92px,-7vw,-46px);position:relative;z-index:3}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.6vw,34px);margin-top:clamp(-92px,-7vw,-46px);position:relative;z-index:3}
 .booth .who img{height:clamp(84px,14vw,180px)}
 .ground{background:var(--ground);padding-bottom:clamp(30px,4vw,54px)}
 .today{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;margin-top:clamp(28px,4vw,50px)}
@@ -43,7 +44,8 @@
 .mypass>img{height:clamp(170px,24vw,300px);width:auto;display:block}
 .mypass .btn{margin-top:18px}
 @media(min-width:640px) and (max-width:1439px){.hero .f1{display:none}}
-@media(min-width:640px) and (max-width:959px){.meta{grid-template-columns:auto minmax(0,1fr);padding-bottom:18px}.meta .btn{grid-column:1/-1}} and (min-width:640px){.hero .wrap{padding-top:56px}.hero .me{height:190px}.hero .say{gap:8px}.lettering{font-size:2.3rem!important}}
+@media(min-width:640px) and (max-width:959px){.meta{grid-template-columns:auto minmax(0,1fr);padding-bottom:18px}.meta .btn{grid-column:1/-1}}
+@media(max-height:480px) and (min-width:640px){.hero .wrap{padding-top:56px}.hero .me{height:190px}.hero .say{gap:8px}.lettering{font-size:2.3rem!important}}
 @media(max-width:639px){
   .hero .wrap{grid-template-columns:minmax(0,1fr);justify-items:center;padding-top:62px}
   .hero .say{justify-items:center;text-align:center;padding-bottom:0;gap:8px}
@@ -52,6 +54,8 @@
   .hero .cast{margin:8px 0 52px}
   .hero .me{height:190px}
   .hero .flower.f1{top:150px;left:-30px}.hero .flower.f2{top:150px;right:-24px}
+  .doors{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .booth .who img{height:104px}
   .booth .cap{padding-inline:3px}
   .today{grid-template-columns:minmax(0,1fr)}
   .today>img{display:none}
@@ -78,7 +82,8 @@
 
   <div class="ground"><div class="wrap">
     <nav class="doors" aria-label="부스 고르기">
-      <a class="booth b-blue" href="class/index.html"><span class="awn"></span><span class="who"><img src="assets/img/read.png" alt=""></span><span class="cap"><b>진로 수업</b><small>나와 직업, 학교 찾기</small></span></a>
+      <a class="booth b-blue" href="class/index.html"><span class="awn"></span><span class="who"><img src="assets/img/read.png" alt=""></span><span class="cap"><b>진로 수업</b><small>수업 도구 바로가기</small></span></a>
+      <a class="booth b-green" href="activity/index.html"><span class="awn"></span><span class="who"><img src="assets/img/thumb.png" alt=""></span><span class="cap"><b>진로 활동</b><small>나와 직업, 학교 찾기</small></span></a>
       <a class="booth b-red" href="game/index.html"><span class="awn"></span><span class="who"><img src="assets/img/cheer.png" alt=""></span><span class="cap"><b>진로 게임</b><small>놀면서 나를 알아가기</small></span></a>
       <a class="booth b-pink" href="counsel/index.html"><span class="awn"></span><span class="who"><img src="assets/img/heart.png" alt=""></span><span class="cap"><b>진로 상담</b><small>두부쌤과 이야기하기</small></span></a>
     </nav>
@@ -100,11 +105,7 @@
 
   <section class="band tools"><div class="wrap">
     <div class="band-head"><h2>수업 시간에 쓰는 도구</h2><p>선생님이 말씀하시면 눌러요. 새 창으로 열려요.</p></div>
-    <ul class="links">
-      <li><a href="https://sites.google.com/view/tofu1/%ED%99%88" target="_blank" rel="noopener"><b>띵커벨</b><span>퀴즈 풀고 활동 결과 올리기</span></a></li>
-      <li><a href="https://ctool.co.kr/student/TOFU" target="_blank" rel="noopener"><b>클래스툴</b><span>수업에 실시간으로 참여하기</span></a></li>
-      <li><a href="https://padlet.com/tofustart/dream2026" target="_blank" rel="noopener"><b>꿈 갤러리 워크</b><span>패들렛에서 친구들의 꿈 구경하기</span></a></li>
-    </ul>
+    <ul class="links" id="tools"></ul>
   </div></section>
 
   <section class="band"><div class="wrap">
@@ -121,6 +122,7 @@
   const GOALS = [["all", "전체"], ["me", "나를 알고 싶어"], ["job", "직업"], ["school", "고등학교"], ["with", "친구랑 함께"], ["talk", "고민 상담"]];
   let goal = "all";
   $("metaverse").href = J.LINKS.zep;
+  $("tools").innerHTML = J.TOOLS.map(t => `<li><a href="${t.href}" target="_blank" rel="noopener"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join("");
   const draw = () => {
     $("goals").innerHTML = GOALS.map(([k, t]) => `<button type="button" data-g="${k}" aria-pressed="${k === goal}">${t}</button>`).join("");
     $("spots").innerHTML = J.STOPS.filter(s => goal === "all" || s.goals.includes(goal)).map(s => `<li>${J.spot(s)}</li>`).join("");
@@ -137,7 +139,7 @@
   }
   $("planList").innerHTML = (picked.length ? picked : ["compass", "auction", "prep"].map(J.stop)).map(s => `<li><a href="${s.href}">${s.name}</a></li>`).join("");
 
-  const n = J.STOPS.filter(s => J.stamped(s.id)).length, name = J.load().name;
+  const n = J.STOPS.filter(s => J.stamped(s.id)).length, name = J.me?.name;
   if (name) $("passTitle").textContent = `${name}의 도장판`;
   $("passText").textContent = n ? `${J.STOPS.length}곳 가운데 ${n}곳을 여행했어요.` : "활동을 마치고 도장을 받아 와요!";
   $("stamps").innerHTML = J.STOPS.map((s, i) => `<li><a href="${s.href}" title="${s.name}" aria-label="${s.name}, ${J.stamped(s.id) ? "도장 받음" : "아직"}"${J.stamped(s.id) ? ' class="on">쾅!' : `>${i + 1}`}</a></li>`).join("");

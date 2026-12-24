@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
+<script src="../../assets/js/student.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>우리 모둠 고교 여행사</title>
   <link rel="stylesheet" href="assets/styles.css" />
@@ -1658,6 +1659,7 @@ function parseLeaderStepFromRoom(room) {
           dream_school,
           reflection_text
         });
+        window.Journey?.stamp("agency", `꿈꾸는 고등학교: ${dream_school}`);
         closeDreamSchoolModal();
         showToast("'내가 꿈꾸는 고등학교'에 카드로 자동 등록되었습니다!");
         window.location.href = "pages/dream-schools.html";

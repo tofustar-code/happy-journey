@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<script src="../../assets/js/student.js"></script>
 <meta name="theme-color" content="#fff7fa">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>꿈 동사 나침반 | 행복한 진로 여행</title>
@@ -449,7 +450,7 @@ input[type=text],textarea,select{max-width:100%;min-width:0}
       <img src="../../assets/img/heart.png" alt="서여진 캐릭터">
     </div>
     <div>
-      <span class="tag">진로 수업선 · 꿈 찾기 동사</span>
+      <span class="tag">진로 활동 · 꿈 찾기 동사</span>
       <h1>꿈 동사 나침반</h1>
       <p>가슴 뛰는 동사가 바늘이 되어 나의 적성과 직업을 가리켜 줄 거예요. 서여진과 함께 출발해요!</p>
     </div>
@@ -1387,6 +1388,7 @@ function goStep6() {
     return;
   }
   generateDreamPrompt();
+  Journey.stamp("compass", `핵심 동사: ${selected3.join(", ")} / 고른 직업: ${selectedJob.name}`);
   showStep(6);
 }
 

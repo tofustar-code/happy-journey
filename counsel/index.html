@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script src="../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진로 상담 | 행복한 진로 여행</title>
@@ -40,7 +41,7 @@ legend{font:800 1.1rem var(--display);padding:0;margin-bottom:10px}
   </div></section>
 
   <section class="band care-soft" id="prep"><div class="wrap">
-    <div class="band-head"><h2>상담 짐 꾸리기</h2><p>무슨 말을 해야 할지 막막하다면, 골라서 담기만 하면 돼요. 여기에 적은 내용은 어디에도 전송되지 않아요.</p></div>
+    <div class="band-head"><h2>상담 짐 꾸리기</h2><p>무슨 말을 해야 할지 막막하다면, 골라서 담기만 하면 돼요. 여기에 적은 내용은 저장하거나 보내지 않고, 여권에는 도장만 찍혀요.</p></div>
     <div class="pack">
       <form id="packForm">
         <fieldset><legend>요즘 내 마음 날씨는?</legend><div class="chips" data-name="mood"></div></fieldset>
@@ -99,7 +100,7 @@ legend{font:800 1.1rem var(--display);padding:0;margin-bottom:10px}
   $("copyCase").onclick = async () => {
     const ok = await J.copy(read().map(([k, v]) => `[${k}] ${v}`).join("\n"));
     if (!ok) return J.toast("복사하지 못했어요. 내용을 직접 선택해 주세요.");
-    if (!J.stamp("prep")) J.toast("상담 가방 내용을 복사했어요.");
+    if (!J.stamp("prep", "상담에서 나눌 이야기를 정리했어요")) J.toast("상담 가방 내용을 복사했어요.");
   };
   draw();
 }

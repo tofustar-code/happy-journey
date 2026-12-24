@@ -8,7 +8,7 @@
   --red:#d43a70; --red-dark:#b02757; --pink:#ffd5e2; --pink-soft:#fff0f5;
   --sky:#d3e8ff; --sky-soft:#edf6ff; --gold:#ffe7a0; --gold-soft:#fff8e1;
   --mint:#cdeedd; --lilac:#e4dafb; --lilac-soft:#f5f1fe; --grass:#cdeedd;
-  --class:#336aa8; --game:#8f5c00; --care:#c2386b; --pass:#6d50b0;
+  --act:#23733f; --game:#8f5c00; --care:#c2386b; --pass:#6d50b0;
   --edge:1.5px solid var(--line); --r:22px;
   --lift:0 6px 18px rgba(150,80,130,.11);
   --body:"NanumSquareRound","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -81,7 +81,7 @@ button{cursor:pointer}
 
 /* 활동 카드 : 화면 폭에 따라 한 줄에 1~3장 */
 .spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:clamp(12px,1.8vw,20px);list-style:none;margin:0;padding:0}
-.spot{--c:var(--class);--bg:var(--sky);display:grid;grid-template-columns:104px minmax(0,1fr);height:100%;background:#fff;border:var(--edge);border-radius:var(--r);overflow:hidden;text-decoration:none;box-shadow:var(--lift);transition:transform .15s}
+.spot{--c:var(--act);--bg:#cdeccf;display:grid;grid-template-columns:104px minmax(0,1fr);height:100%;background:#fff;border:var(--edge);border-radius:var(--r);overflow:hidden;text-decoration:none;box-shadow:var(--lift);transition:transform .15s}
 .spot:hover{transform:translateY(-3px)}
 .spot:active{transform:scale(.985)}
 .spot.game{--c:var(--game);--bg:var(--gold)} .spot.care{--c:var(--care);--bg:var(--pink)}
@@ -92,7 +92,6 @@ button{cursor:pointer}
 .spot .txt p{font-size:.92rem;line-height:1.5;color:var(--sub)}
 .spot .tag{font-size:.84rem;font-weight:800;color:var(--c)}
 .spot .tag.done{color:var(--care)}
-.spot .was{font-size:.82rem;color:var(--sub)}
 
 /* 고르기 단추 */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -123,7 +122,7 @@ button{cursor:pointer}
   html{scroll-padding-top:68px}
   .site-top .wrap{min-height:54px}
   .site-top nav{display:none}
-  .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#fff;border-top:var(--edge);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .tabbar{position:fixed;inset:auto 0 0;z-index:30;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#fff;border-top:var(--edge);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .tabbar a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;border-radius:16px;font-size:.8rem;color:var(--sub)}
   .tabbar svg{width:25px;height:25px}
   .tabbar a[aria-current]{color:var(--red-dark);background:var(--pink-soft)}
@@ -131,5 +130,7 @@ button{cursor:pointer}
   body[data-zone] .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
   .btns>.btn{flex:1 1 auto}
 }
+/* 작은 태블릿 : 메뉴 다섯 개가 한 줄에 들어가도록 */
+@media(min-width:640px) and (max-width:859px){.site-top nav{gap:0}.site-top nav a{padding:0 9px;font-size:.95rem}.brand{font-size:.95rem;white-space:nowrap;gap:6px}.brand img{width:36px;height:36px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.site-top,.site-foot,.tabbar,.no-print{display:none!important}body[data-zone]{padding:0}}
