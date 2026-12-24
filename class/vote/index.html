@@ -1158,6 +1158,7 @@
           state = { ...createInitialState(), ...data.payload };
           saveLocalState();
           setDbStatus(true, "연결됨");
+          return true;
         } else {
           setDbStatus(false, "로컬 백업 모드");
         }
@@ -1226,7 +1227,7 @@
       document.getElementById("firstTimePinSetupBox").style.display = "none";
       document.getElementById("normalPinLoginBox").style.display = "block";
       document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminPinGuideText").innerHTML = (pinCfg.initialized || state.adminPinHash)
+      document.getElementById("adminPinGuideText").innerHTML = state.adminPinHash
         ? "등록된 관리자 핀 번호를 입력하세요."
         : "초기 핀 번호 <strong>0000</strong>을 입력하면 새 핀 번호를 설정할 수 있습니다.";
       openModal("adminPinModal");
@@ -1239,13 +1240,14 @@
     }
 
     window.submitAdminPin = async function() {
-      await syncFromSupabase();
+      const synced = await syncFromSupabase();
       pinCfg = loadPinConfig();
       const entered = document.getElementById("adminPinInput").value.trim();
       const enteredHash = await hashPin(entered);
       const sharedHash = state.adminPinHash;
 
-      if (!sharedHash && !pinCfg.initialized && entered === "0000") {
+      // 서버에 정해 둔 핀이 없으면, 이 브라우저에 예전 투표 프로그램의 핀이 남아 있어도 0000으로 새 핀을 정할 수 있음
+      if (!sharedHash && (synced || !pinCfg.initialized) && entered === "0000") {
         document.getElementById("normalPinLoginBox").style.display = "none";
         document.getElementById("firstTimePinSetupBox").style.display = "block";
         document.getElementById("newAdminPinInput").value = "";

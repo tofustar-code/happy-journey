@@ -11,7 +11,7 @@
 <script src="../assets/js/season.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 <style>
-.jump{display:flex;gap:8px;overflow-x:auto;padding-block:14px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;padding-block:14px}
 .jump .btn{flex:none}
 .maker{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
 .maker form{display:grid;gap:20px}
@@ -50,18 +50,29 @@
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .four .mini::after{background-position:10% 100%}
 .now{font-weight:800;margin-bottom:14px}
-#gate{margin-top:16px;max-width:30rem;display:grid;gap:12px}
-#tell{margin-top:14px;font-weight:700}
+#gate{max-width:30rem;margin:auto;display:grid;gap:16px}
+#tell{margin-top:14px;font-weight:700}#gateTell{font-weight:700}#gateTell:empty{display:none}
 @media(max-width:820px){.maker{grid-template-columns:minmax(0,1fr)}.desk li{grid-template-columns:minmax(0,1fr) auto}.desk li span{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
 <body data-zone="admin" class="village">
 <main id="main">
   <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.png" alt=""><div class="wrap">
-    <div class="say"><p class="sign">선생님 공간</p><h1 class="lettering"><span class="y">관리자</span> 페이지</h1><p class="bubble">수업 링크와 계절 디자인을 정하고, 활동 관리 화면으로 가요.</p></div>
+    <div class="say"><p class="sign">선생님 공간</p><h1 class="lettering"><span class="y">관리자</span> 페이지</h1><p class="bubble" id="hello">선생님만 들어올 수 있어요. 비밀번호를 넣어 주세요.</p></div>
     <img class="me" src="../assets/img/calm.png" alt="따뜻한 음료를 든 서여진">
   </div></section>
-  <nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn" href="#link">수업 링크 만들기</a><a class="btn" href="#season">계절 디자인</a><a class="btn" href="#manage">활동별 관리</a><a class="btn" href="#tools">수업 도구</a><a class="btn" href="#safe">안전 점검</a></nav>
+  <section class="band" id="lock"><div class="wrap">
+    <form class="box" id="gate"><h2>선생님 로그인</h2>
+      <label class="field" for="pw">관리자 비밀번호<input id="pw" type="password" autocomplete="current-password" required><small>상담 관리에서 쓰는 비밀번호와 같아요.</small></label>
+      <div class="btns"><button class="btn main" id="enter">들어가기</button><a class="btn" href="../index.html">처음 화면으로</a></div>
+      <p id="gateTell" role="status"></p>
+    </form>
+    <noscript><p>자바스크립트를 켜야 로그인할 수 있어요.</p></noscript>
+  </div></section>
+
+  <!-- 로그인하기 전에는 아래 내용이 화면에 만들어지지 않습니다 -->
+  <template id="desk">
+  <nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn" href="#link">수업 링크 만들기</a><a class="btn" href="#season">계절 디자인</a><a class="btn" href="#manage">활동별 관리</a><a class="btn" href="#tools">수업 도구</a><a class="btn" href="#safe">안전 점검</a><button class="btn" id="leave" type="button">로그아웃</button></nav>
 
   <section class="band" id="link" style="padding-top:28px"><div class="wrap">
     <div class="band-head"><h2>오늘의 수업 링크 만들기</h2><p>활동을 순서대로 고르면 링크와 QR코드가 바로 만들어져요. 학생이 접속하면 메인 화면에 오늘의 일정이 나타나요.</p></div>
@@ -80,14 +91,13 @@
     <div class="band-head"><h2>계절 디자인</h2><p>고른 디자인이 메인, 수업, 게임, 상담, 여권 화면에 함께 반영돼요. 학생 기기는 다음 화면을 열 때 바뀌고, 길어도 10분쯤 걸려요.</p></div>
     <p class="now" id="now">지금 반영된 디자인을 확인하고 있어요.</p>
     <fieldset class="seasons" id="seasons"><legend class="skip">계절 고르기</legend></fieldset>
-    <div class="btns"><button class="btn main" id="applySeason" type="button">이 디자인 반영하기</button><a class="btn" id="seeSeason" target="_blank" rel="noopener">미리 보기</a><button class="btn" id="leave" type="button" hidden>로그아웃</button></div>
-    <form class="box" id="gate" hidden><label class="field" for="pw">상담 관리자 비밀번호<input id="pw" type="password" autocomplete="current-password" required></label><div class="btns"><button class="btn main">로그인하고 반영하기</button></div></form>
+    <div class="btns"><button class="btn main" id="applySeason" type="button">이 디자인 반영하기</button><a class="btn" id="seeSeason" target="_blank" rel="noopener">미리 보기</a></div>
     <p id="tell" role="status"></p>
    </div>
   </div></section>
 
   <section class="band" id="manage"><div class="wrap">
-    <div class="band-head"><h2>활동별 관리</h2><p>상담과 모둠 관리는 비밀번호가 같아요. 한 번 로그인하면 이 창을 닫을 때까지 두 곳이 함께 열려요.</p></div>
+    <div class="band-head"><h2>활동별 관리</h2><p>상담 관리와 모둠 관리는 이 페이지와 비밀번호가 같아요. 지금 로그인한 그대로 바로 열려요.</p></div>
     <ul class="desk">
       <li><b>상담 일정과 기록</b><span>상담 신청 확인, 시간 열기, 상담 기록</span><a class="btn main" href="../counsel/booking/teacher.html">상담 관리</a></li>
       <li><b>담임 선생님 소통</b><span>담임교사용 확인 화면</span><a class="btn" href="../counsel/booking/homeroom.html">담임 화면</a></li>
@@ -113,20 +123,49 @@
   <section class="band" id="safe"><div class="wrap">
     <div class="band-head"><h2>안전 점검</h2></div>
     <ul class="safe">
-      <li>이 페이지에는 학생 정보가 없어서 주소를 아는 사람은 누구나 열 수 있어요. 계절 디자인을 바꿀 때만 상담 관리자 비밀번호를 물어봐요.</li>
+      <li>이 페이지는 비밀번호를 넣어야 열려요. 함께 쓰는 컴퓨터에서는 다 쓴 뒤 위쪽의 ‘로그아웃’을 눌러 주세요.</li>
       <li>투표소는 수업 전에 선생님이 먼저 핀 번호를 정해 주세요. 정하기 전에는 누구나 초기 번호로 들어올 수 있어요.</li>
       <li>학생 여권은 학생의 기기에만 저장돼요. 함께 쓰는 태블릿은 수업 끝에 ‘여권 지우기’를 눌러 주세요.</li>
       <li>비밀번호, 관리자 UID, 상담 자료 파일은 깃허브에 올리지 마세요.</li>
     </ul>
   </div></section>
+  </template>
 </main>
 <script src="../assets/js/journey.js"></script>
 <script src="../counsel/booking/js/config.js"></script>
 <script src="../assets/js/teacher.js"></script>
 <script>
-addEventListener("DOMContentLoaded", () => {
-  const J = Journey, $ = id => document.getElementById(id);
-  // ---------- 수업 링크 ----------
+// ---------- 선생님 확인 : 비밀번호는 구글 서버가 확인하고, 맞을 때만 내용을 화면에 만듭니다 ----------
+addEventListener("DOMContentLoaded", async () => {
+  const $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; };
+  const open = () => {
+    $("lock").remove();
+    $("hello").textContent = "수업 링크와 계절 디자인을 정하고, 활동 관리 화면으로 가요.";
+    $("main").append($("desk").content);
+    startDesk();
+    if (/^#\w+$/.test(location.hash)) document.querySelector(location.hash)?.scrollIntoView();
+  };
+  const busy = on => { $("enter").disabled = $("pw").disabled = on; };
+  $("gate").onsubmit = async e => {
+    e.preventDefault();
+    const pw = $("pw").value;
+    busy(true); say("비밀번호를 확인하고 있어요.");
+    try { await Teacher.login(pw); open(); }
+    catch (x) { busy(false); say(x.message); $("pw").value = ""; $("pw").focus(); }
+  };
+  // 상담 관리 등에서 이미 로그인했다면 비밀번호를 다시 묻지 않음
+  if (Teacher.saved) {
+    busy(true); say("로그인을 확인하고 있어요.");
+    if (await Teacher.check()) return open();
+    busy(false); say(Teacher.saved ? "서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요." : "로그인 시간이 지났어요. 다시 로그인해 주세요.");
+  }
+  $("pw").focus({ preventScroll: true });
+});
+// 다른 화면에서 로그아웃한 뒤 ‘뒤로’ 눌렀을 때 예전 화면이 그대로 보이지 않도록 다시 확인
+addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+function startDesk() {
+  const J = Journey, $ = id => document.getElementById(id);  // ---------- 수업 링크 ----------
   let order = ["compass", "auction"];
   $("pick").insertAdjacentHTML("beforeend", J.STOPS.map(s => `<label for="p_${s.id}"><input type="checkbox" id="p_${s.id}" value="${s.id}"${order.includes(s.id) ? " checked" : ""}>${s.name}<output id="n_${s.id}"></output></label>`).join(""));
   function make() {
@@ -165,21 +204,15 @@ addEventListener("DOMContentLoaded", () => {
     b.disabled = true; tell("반영하고 있어요.");
     try {
       await Teacher.season(v);
-      S.keep(v); showSeason(); $("gate").hidden = true; $("leave").hidden = false;
+      S.keep(v); showSeason(); 
       tell(`${label(v)} 디자인을 반영했어요.`);
     } catch (e) {
-      if (e.code === "AUTH_REQUIRED") { $("gate").hidden = false; tell("비밀번호를 입력하면 바로 반영돼요."); $("pw").focus(); }
+      if (e.code === "AUTH_REQUIRED") location.reload(); // 로그인 시간이 지나면 처음부터 다시 확인
       else tell(e.code === "INVALID_INPUT" ? OLD : e.message);
     } finally { b.disabled = false; }
   }
   $("applySeason").onclick = applySeason;
-  $("gate").onsubmit = async e => {
-    e.preventDefault();
-    const b = e.target.querySelector("button"); b.disabled = true; tell("비밀번호를 확인하고 있어요.");
-    try { await Teacher.login($("pw").value); $("pw").value = ""; await applySeason(); }
-    catch (x) { tell(x.message); } finally { b.disabled = false; }
-  };
-  $("leave").onclick = async () => { $("leave").hidden = true; await Teacher.logout(); tell("로그아웃했어요."); };
+  $("leave").onclick = async () => { $("leave").disabled = true; await Teacher.logout(); location.reload(); };
 
   // ---------- 타이머 ----------
   let base = 300, left = 300, until = 0, tick = 0;
@@ -215,7 +248,7 @@ addEventListener("DOMContentLoaded", () => {
     $("groups").innerHTML = Array.from({ length: k }, (_, i) => `<p><b>${i + 1}모둠</b> ${a.filter((_, x) => x % k === i).sort((x, y) => x - y).join(", ")}</p>`).join("");
   };
   show();
-});
+}
 </script>
 </body>
 </html>

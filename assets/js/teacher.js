@@ -31,6 +31,7 @@
 
   window.Teacher = {
     get on() { return ok; },
+    get saved() { return Boolean(get()); }, // 이 창에 남아 있는 로그인이 있는지 (유효한지는 check로 확인)
     async login(password) { set((await call("admin/login", { password })).admin); ok = true; },
     async logout() { ok = false; try { await call("admin/logout", {}); } catch { /* 화면에서는 나감 */ } set(""); },
     // 계절 디자인 저장 : 로그인한 선생님만 서버에서 허락됨
