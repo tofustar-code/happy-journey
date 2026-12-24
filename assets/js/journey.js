@@ -7,7 +7,8 @@
   const LINKS = {
     tinker: "https://sites.google.com/view/tofu1/%ED%99%88",
     ctool: "https://ctool.co.kr/student/TOFU",
-    padlet: "https://padlet.com/tofustart/dream2026"
+    padlet: "https://padlet.com/tofustart/dream2026",
+    zep: "https://zep.us/play/8LpVMR"
   };
 
   const STOPS = [
@@ -116,7 +117,10 @@
       paint();
       bar.append(b);
     }
-    document.body.prepend(bar);
+    const strip = Object.assign(document.createElement("div"), { className: "school-strip" });
+    strip.setAttribute("aria-hidden", "true");
+    document.body.prepend(bar, strip);
+    if (!window.Season) document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/season.js" }));
   }
 
   const start = () => {

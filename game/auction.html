@@ -7,13 +7,14 @@
 <title>가치 보물 경매장 | 행복한 진로 여행</title>
 <link rel="icon" href="../assets/img/face.png">
 <link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
 <style>
-body{background:var(--gold-soft)}
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .modes .box{display:grid;gap:12px;align-content:start}
 .play{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
 .stage{background:#fff;border:var(--edge);border-radius:var(--r);overflow:hidden}
-.lot{background:var(--pink);padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;position:relative;min-height:220px}
+.lot{background:var(--gold);padding:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;position:relative;min-height:220px}
 .lot b{font:800 clamp(2rem,6vw,3.6rem)/1.1 var(--display);display:block}
 .lot p{font-size:1.15rem}
 .lot img{height:170px;width:auto;margin-bottom:-28px}
@@ -35,7 +36,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
 @media(max-width:820px){.modes,.play{grid-template-columns:minmax(0,1fr)}.lot{padding:20px;min-height:0}.lot img{height:110px;margin-bottom:-20px}}
 </style>
 </head>
-<body data-zone="game">
+<body data-zone="game" class="village play-page" style="--tent:#e02b35">
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js"></script>
 <script src="../assets/js/data.js"></script>
@@ -48,7 +49,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
 
   function home() {
     clearTimeout(timer);
-    app.innerHTML = `<div class="band-head"><h1>가치 보물 경매장</h1><p>여행 경비 ${START}냥으로 내가 일할 때 가장 소중하게 여기는 가치를 낙찰받아요. 모두 살 수는 없으니, 무엇에 돈을 쓸지 먼저 생각해 보세요.</p></div>
+    app.innerHTML = `<div class="band-head"><h1>가치 보물 경매장</h1><p>여행 경비 ${START}냥으로 내가 일할 때 가장 소중하게 여기는 가치를 낙찰받아요. 모두 살 수는 없으니, 무엇에 돈을 쓸지 먼저 생각해 보세요.</p></div><div class="duo" style="justify-content:flex-start;margin-bottom:-3px"><img src="../assets/img/star.png" alt="별을 안은 서여진"></div>
       <div class="modes">
         <section class="box"><h2>혼자 하기</h2><p>다른 여행자 세 명과 겨뤄요. 마지막에 나의 가치 3가지를 골라 여권에 기록해요.</p><div><button class="btn main" id="solo">혼자 시작하기</button></div></section>
         <section class="box"><h2>모둠 대항</h2><p>큰 화면에 띄우고 선생님이 경매사가 되어 진행해요. 손을 들어 가격을 부르면, 낙찰된 모둠과 금액을 입력해요.</p>
@@ -60,8 +61,8 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
 
   // ---------- 혼자 하기 ----------
   function soloStart() {
-    const who = name => ({ name, money: START, won: [], love: shuffle(VALUES).map(v => v.id) });
-    g = { lots: shuffle(VALUES), i: -1, me: { name: "나", money: START, won: [] }, bots: ["바람이", "하늘이", "바다"].map(who) };
+    const who = ([name, color]) => ({ name, color, money: START, won: [], love: shuffle(VALUES).map(v => v.id) });
+    g = { lots: shuffle(VALUES), i: -1, me: { name: "나", me: true, money: START, won: [] }, bots: [["바람이", "#2f7d4f"], ["하늘이", "#2f6fd0"], ["노을이", "#8b3fa0"]].map(who) };
     nextLot();
   }
   const limit = (b, v) => { // 좋아하는 가치일수록 높은 가격까지 부름
@@ -109,7 +110,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
     app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p></div><img src="../assets/img/${g.over ? (g.top === g.me ? "cheer" : "calm") : "mega"}.png" alt=""></div>
       <div class="desk"><div class="price"><strong>${g.price}냥</strong><span>${g.top ? `최고가: ${g.top.name}` : "아직 아무도 부르지 않았어요"}</span></div><p class="log" aria-live="polite">${g.log}</p>
       <div class="btns">${g.over ? `<button class="btn main" id="go">${g.i + 1 < g.lots.length ? "다음 보물 보기" : "경매 결과 보기"}</button>` : [10, 50, 100].map(n => `<button class="btn ${n === 50 ? "gold" : ""}" id="b${n}" ${g.top === g.me || g.price + n > g.me.money ? "disabled" : ""}>+${n}냥</button>`).join("")}</div></div></section>
-      <aside class="box"><h2>여행자 지갑</h2><ul class="rank">${[g.me, ...g.bots].map(p => `<li><div><span>${p.name}</span><span>${p.money}냥</span></div><small>${p.won.map(w => w.name).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;
+      <aside class="box"><h2>여행자 지갑</h2><ul class="rank">${[g.me, ...g.bots].map(p => `<li><div><span><i class="face" aria-hidden="true" style="${p.me ? "background-image:url(../assets/img/face.png)" : `background:${p.color}`}">${p.me ? "" : p.name[0]}</i>${p.name}</span><span>${p.money}냥</span></div><small>${p.won.map(w => w.name).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;
     if (g.over) { $("go").onclick = nextLot; $("go").focus({ preventScroll: true }); } else { [10, 50, 100].forEach(n => { $("b" + n).onclick = () => bid(n); }); if (focus) $(focus)?.focus({ preventScroll: true }); }
   }
   function soloEnd() {

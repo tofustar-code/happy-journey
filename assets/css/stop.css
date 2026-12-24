@@ -1,133 +1,143 @@
 /* 기존 활동 페이지에 새 디자인을 입히는 덧옷 : 각 페이지의 원래 스타일 뒤에 불러옵니다 */
+@import url("https://fonts.googleapis.com/css2?family=Jua&display=swap");
 @import url("https://cdn.jsdelivr.net/gh/innks/NanumSquareRound@master/nanumsquareround.min.css");
 
 body{
-  --j-ink:#40334a; --j-line:1.5px solid #ecdfe8;
+  --j-ink:#2b2130; --j-line:2px solid #2b2130;
   --j-display:"NanumSquareRound","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   font-family:var(--j-display)!important;
   word-break:keep-all;
 }
-body h1,body h2,.card-title,.brand-title,.brand strong,.step-head h2{font-family:var(--j-display)!important;font-weight:800!important;letter-spacing:-.02em!important}
+body h1,body h2,.card-title,.brand-title,.brand strong,.step-head h2{font-family:"Jua",var(--j-display)!important;font-weight:400!important;letter-spacing:0!important}
 body :is(input,select,textarea,button){font-family:var(--j-display)}
 
+/* 계절 학교 풍경 띠 : 메인과 같은 그림(village.css의 계절 색과 짝) */
+[data-season=spring]{--sky1:#7cc8f7;--sky2:#ffe6ef;--scene:url(../img/season/scene-spring.svg)}
+[data-season=summer]{--sky1:#3bb6f3;--sky2:#d3f5fd;--scene:url(../img/season/scene-summer.svg)}
+[data-season=autumn]{--sky1:#6cc0ee;--sky2:#ffefcf;--scene:url(../img/season/scene-autumn.svg)}
+[data-season=winter]{--sky1:#45b9f2;--sky2:#b4e6fb;--scene:url(../img/season/scene-winter.svg)}
+.school-strip{height:clamp(92px,13vw,170px);border-bottom:2px solid #2b2130;background:var(--scene,none) repeat-x 50% 100%/auto 96%,linear-gradient(var(--sky1,#45b9f2),var(--sky2,#b4e6fb))}
+.preview-tag{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2c70;color:#fff;border:2px solid #fff;border-radius:20px;padding:6px 18px;font-weight:800;white-space:nowrap;margin:0}
+
 /* 위쪽 이동 막대 */
-.travel-bar{display:flex;align-items:center;gap:4px 8px;padding:8px max(16px,env(safe-area-inset-right),calc(50% - 560px)) 8px max(16px,env(safe-area-inset-left),calc(50% - 560px));background:#fff;color:#40334a;font:700 16px/1.3 var(--j-display);border-bottom:1.5px solid #ecdfe8}
-.travel-bar a{display:flex;align-items:center;gap:8px;color:#40334a!important;text-decoration:none;min-height:44px;padding:0 8px;border-radius:22px;white-space:nowrap}
+.travel-bar{display:flex;align-items:center;gap:4px 8px;padding:8px max(16px,env(safe-area-inset-right),calc(50% - 560px)) 8px max(16px,env(safe-area-inset-left),calc(50% - 560px));background:#fff;color:#2b2130;font:700 16px/1.3 var(--j-display);border-bottom:2px solid #2b2130}
+.travel-bar a{display:flex;align-items:center;gap:8px;color:#2b2130!important;text-decoration:none;min-height:44px;padding:0 8px;border-radius:22px;white-space:nowrap}
 .travel-bar a:first-child{font-weight:800;padding-left:0}
-.travel-bar a:hover{background:#fff0f5}
-.travel-bar a i{width:9px;height:9px;border:solid #d43a70;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:4px}
+.travel-bar a:hover{background:#fff1f4}
+.travel-bar a i{width:9px;height:9px;border:solid #d4232f;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:4px}
 .travel-bar img{width:38px;height:38px;object-fit:contain}
-.travel-bar button{margin-left:auto;min-height:44px;padding:6px 20px;border:0;border-radius:22px;background:#d43a70;color:#fff;font:800 16px/1.3 var(--j-display);cursor:pointer;white-space:nowrap}
-.travel-bar button:disabled{background:#ffd5e2;color:#8d1f48;opacity:1;cursor:default}
+.travel-bar button{margin-left:auto;min-height:44px;padding:6px 20px;border:0;border-radius:22px;background:#d4232f;color:#fff;font:800 16px/1.3 var(--j-display);cursor:pointer;white-space:nowrap}
+.travel-bar button:disabled{background:#ffe27a;color:#2b2130;opacity:1;cursor:default}
 .travel-bar :focus-visible{outline:3px solid #4a7fe0;outline-offset:2px}
-.journey-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#40334a;color:#fff;padding:13px 22px;border-radius:24px;font:700 16px var(--j-display);opacity:0;pointer-events:none;transition:.25s;z-index:9999;width:max-content;max-width:90vw}
+.journey-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#2b2130;color:#fff;padding:13px 22px;border-radius:24px;font:700 16px var(--j-display);opacity:0;pointer-events:none;transition:.25s;z-index:9999;width:max-content;max-width:90vw}
 .journey-toast.show{opacity:1;transform:translate(-50%,0)}
 /* ---------- 꿈 동사 나침반 ---------- */
-body[data-stop=compass]{--ink:#40334a;--muted:#6b5f75;--rose:#d43a70;--rose-dark:#b02757;--plum:#6d50b0;--line:#ecdfe8;--shadow:none;background:#f3f8ff}
-[data-stop=compass] header{background:#d3e8ff;border:var(--j-line);padding-bottom:0;align-items:flex-end}
+body[data-stop=compass]{--ink:#2b2130;--muted:#5d5263;--rose:#d4232f;--rose-dark:#ad1722;--plum:#1f2c70;--line:#ecdfe8;--shadow:none;background:#e9f7fe}
+[data-stop=compass] header{background:#ffe27a;border:var(--j-line);padding-bottom:0;align-items:flex-end}
 [data-stop=compass] .header-main{align-items:flex-end}
 [data-stop=compass] .header-main>div:last-child{padding-bottom:22px}
 [data-stop=compass] .hall-link-btn{margin-bottom:22px;box-shadow:none;border:var(--j-line)}
 [data-stop=compass] .seoyeo-hero-box{width:150px;height:160px;background:none;border:0;box-shadow:none;border-radius:0;align-items:flex-end;animation:none}
 [data-stop=compass] .seoyeo-hero-box img{width:100%;height:100%;object-position:bottom}
 [data-stop=compass] .panel{border-width:1.5px}
-[data-stop=compass] .step-head{background:#fff0f5}
+[data-stop=compass] .step-head{background:#fff1f4}
 [data-stop=compass] .step-avatar{width:76px;height:76px;border:0;background:none}
 [data-stop=compass] .step-avatar img{width:100%;height:100%}
-[data-stop=compass] .bar{background:#d43a70}
+[data-stop=compass] .bar{background:#d4232f}
 
 /* ---------- 고교 길찾기 내비 ---------- */
-body[data-stop=navi]{--ink:#40334a;--muted:#6b5f75;--pink:#d43a70;--pink-soft:#fff0f5;--lav:#336aa8;--lav-soft:#f3f8ff;--sky:#336aa8;--shadow:none;background:#f3f8ff}
-[data-stop=navi] header{background:#d3e8ff;border:var(--j-line);padding-bottom:0;align-items:flex-end;backdrop-filter:none}
+body[data-stop=navi]{--ink:#2b2130;--muted:#5d5263;--pink:#d4232f;--pink-soft:#fff1f4;--lav:#1f2c70;--lav-soft:#e9f7fe;--sky:#1f2c70;--shadow:none;background:#e9f7fe}
+[data-stop=navi] header{background:#ffe27a;border:var(--j-line);padding-bottom:0;align-items:flex-end;backdrop-filter:none}
 [data-stop=navi] header>div{padding-bottom:22px}
 [data-stop=navi] .dubu-hero-img{width:auto;height:172px;border:0;border-radius:0;box-shadow:none;object-fit:contain;animation:none}
 [data-stop=navi] .dubu-result-img{border:0;box-shadow:none;border-radius:0;object-fit:contain}
-[data-stop=navi] .tag{background:#fff;color:#40334a}
+[data-stop=navi] .tag{background:#fff;color:#2b2130}
 [data-stop=navi] .panel{border:var(--j-line);backdrop-filter:none;background:#fff}
-[data-stop=navi] .step-guide{background:#fff0f5;border:0}
-[data-stop=navi] .bar{background:#336aa8}
+[data-stop=navi] .step-guide{background:#fff1f4;border:0}
+[data-stop=navi] .bar{background:#1f2c70}
 [data-stop=navi] .dubu-sprite{background-color:transparent;background-size:contain;background-position:center;border:0;box-shadow:none;border-radius:0!important}
 [data-stop=navi] .sprite-idea{background-image:url(../img/heart.png)}
 [data-stop=navi] .sprite-think{background-image:url(../img/calm.png)}
 [data-stop=navi] .sprite-star{background-image:url(../img/star.png)}
 
 /* ---------- 우리 모둠 고교 여행사 ---------- */
-body[data-stop=agency],body[data-stop=agency-teacher]{--bg:#f3f8ff;--ink:#40334a;--muted:#6b5f75;--line:#dbe5f1;--surface-soft:#f3f8ff;--primary:#336aa8;--primary-soft:#e4f0ff;--accent:#d43a70;--accent-soft:#fff0f5;--shadow:none;background:#f3f8ff}
+body[data-stop=agency],body[data-stop=agency-teacher]{--bg:#e9f7fe;--ink:#2b2130;--muted:#5d5263;--line:#dbe5f1;--surface-soft:#e9f7fe;--primary:#1f2c70;--primary-soft:#e4f0ff;--accent:#d4232f;--accent-soft:#fff1f4;--shadow:none;background:#e9f7fe}
 :is([data-stop=agency],[data-stop=agency-teacher]) :is(.top-nav,.card){border:var(--j-line)}
-:is([data-stop=agency],[data-stop=agency-teacher]) .top-nav{background:#d3e8ff}
-:is([data-stop=agency],[data-stop=agency-teacher]) .btn-outline{border:1.5px solid #cdb9cb}
-:is([data-stop=agency],[data-stop=agency-teacher]) .step-chip{border:1.5px solid #cdb9cb}
+:is([data-stop=agency],[data-stop=agency-teacher]) .top-nav{background:#ffe27a}
+:is([data-stop=agency],[data-stop=agency-teacher]) .btn-outline{border:1.5px solid #2b2130}
+:is([data-stop=agency],[data-stop=agency-teacher]) .step-chip{border:1.5px solid #2b2130}
 :is([data-stop=agency],[data-stop=agency-teacher]) :is(.dubu-avatar,.dubu-avatar-lg){border:0;border-radius:0;background:none;object-fit:contain}
 [data-stop=agency] .dubu-avatar,[data-stop=agency-teacher] .dubu-avatar{width:68px;height:68px}
 [data-stop=agency] .dubu-avatar-lg{width:150px;height:150px}
-[data-stop=agency] .poster-preview-box{background:#336aa8;border:var(--j-line)}
+[data-stop=agency] .poster-preview-box{background:#1f2c70;border:var(--j-line)}
 
 /* ---------- 2075 미래행 열차 ---------- */
-body[data-stop=train]{--blue:#336aa8;--blue2:#e4f0ff;--pink:#d43a70;--pink2:#fff0f5;--ink:#40334a;--muted:#6b5f75;--yellow:#ffe7a0;--line:#ecdfe8;background:#f3f8ff}
-[data-stop=train] .hero{max-width:none;margin:0;padding:24px max(18px,calc(50% - 482px)) 0;background:#e4dafb;color:#40334a;border-bottom:var(--j-line);align-items:end}
-[data-stop=train] h1{color:#40334a}
-[data-stop=train] h1 em{color:#6d50b0}
-[data-stop=train] .hero-copy p{color:#6b5f75}
+body[data-stop=train]{--blue:#1f2c70;--blue2:#e4f0ff;--pink:#d4232f;--pink2:#fff1f4;--ink:#2b2130;--muted:#5d5263;--yellow:#ffe7a0;--line:#ecdfe8;background:#e9f7fe}
+[data-stop=train] .hero{max-width:none;margin:0;padding:24px max(18px,calc(50% - 482px)) 0;background:#ffe27a;color:#2b2130;border-bottom:var(--j-line);align-items:end}
+[data-stop=train] h1{color:#2b2130}
+[data-stop=train] h1 em{color:#1f2c70}
+[data-stop=train] .hero-copy p{color:#5d5263}
 [data-stop=train] .hero-art{filter:none;height:280px;max-height:none;object-position:bottom;display:block}
-[data-stop=train] h2,[data-stop=train] .pink h2{color:#40334a}
+[data-stop=train] h2,[data-stop=train] .pink h2{color:#2b2130}
 [data-stop=train] .card,[data-stop=train] .card.pink{border:var(--j-line);box-shadow:none}
 [data-stop=train] .num{box-shadow:none;font-family:var(--j-display);font-weight:400}
-[data-stop=train] .progress div{color:#6b5f75}
+[data-stop=train] .progress div{color:#5d5263}
 [data-stop=train] .progress .on{color:#fff;box-shadow:none}
-[data-stop=train] :is(button,.linkbtn):not(.travel-bar *){border:1.5px solid #cdb9cb;border-radius:14px;box-shadow:none}
-[data-stop=train] .character-strip{background:#fff0f5}
+[data-stop=train] :is(button,.linkbtn):not(.travel-bar *){border:1.5px solid #2b2130;border-radius:14px;box-shadow:none}
+[data-stop=train] .character-strip{background:#fff1f4}
 [data-stop=train] .character-strip img{object-position:center}
-[data-stop=train] .character-strip strong{color:#b02757}
+[data-stop=train] .character-strip strong{color:#ad1722}
 [data-stop=train] .note{border-left:0;background:#fff8e1}
 
 /* ---------- 꿈이야기 여행 도서관 ---------- */
-body[data-stop=library]{--bg:#fffcfd;--ink:#40334a;--muted:#6b5f75;--line:#e2dcea;--navy:#26705a;--accent:#d43a70;--highlight:#ffe7a0;--shadow:none}
-[data-stop=library] .hero{background:#cdeedd;border-bottom:var(--j-line);padding-bottom:0;margin-bottom:24px}
+body[data-stop=library]{--bg:#fffcfd;--ink:#2b2130;--muted:#5d5263;--line:#e2dcea;--navy:#1f2c70;--accent:#d4232f;--highlight:#ffe7a0;--shadow:none}
+[data-stop=library] .hero{background:#ffe27a;border-bottom:var(--j-line);padding-bottom:0;margin-bottom:24px}
 [data-stop=library] .hero .wrap>*{padding-bottom:24px}
 [data-stop=library] .hero .wrap>img{padding:0;height:170px;width:auto;display:block}
 [data-stop=library] .hero-row{align-items:flex-end}
-[data-stop=library] :is(.subtitle,.eyebrow,.hero p,.stat-item span){color:#3f5a4f}
-[data-stop=library] .stat-item{border-color:#9fd3bd}
+[data-stop=library] :is(.subtitle,.eyebrow,.hero p,.stat-item span){color:#2b2130}
+[data-stop=library] .stat-item{border-color:#2b2130}
 [data-stop=library] :is(.filter-panel,.card){border:var(--j-line);box-shadow:none}
-[data-stop=library] .brand-mark{background:#d43a70}
+[data-stop=library] .brand-mark{background:#d4232f}
 
 /* ---------- 두근두근 투표소 ---------- */
-body[data-stop=vote]{--bg:#fffcfd;--ink:#40334a;--ink-muted:#6b5f75;--line:#e2dcea;--primary:#6d50b0;--primary-hover:#583e94;--primary-soft:#f0eafd;--accent:#d43a70;--accent-soft:#fff0f5;background:#f8f5ff}
+body[data-stop=vote]{--bg:#fffcfd;--ink:#2b2130;--ink-muted:#5d5263;--line:#e2dcea;--primary:#1f2c70;--primary-hover:#141d52;--primary-soft:#e9f7fe;--accent:#d4232f;--accent-soft:#fff1f4;background:#e9f7fe}
 [data-stop=vote] .card{border:var(--j-line);box-shadow:none}
 [data-stop=vote] .brand-logo{background:none;box-shadow:none;width:56px;height:56px}
 [data-stop=vote] .brand-logo img{width:100%;height:100%;object-fit:contain}
 [data-stop=vote] .topbar{backdrop-filter:none;background:#fff;border-bottom:var(--j-line)}
 
 /* ---------- 두부쌤 상담 정류장 ---------- */
-body[data-stop=booking],body[data-stop=booking-teacher]{--bg:#fff0f5;--ink:#40334a;--sub:#6b5f75;--line:#f2d5e0;--rose:#c2386b;--rose-dark:#a32a57;--rose-soft:#fff0f5}
-:is([data-stop=booking],[data-stop=booking-teacher]) :is(.card,.top){border-color:#ecdfe8;border-width:1.5px}
+body[data-stop=booking],body[data-stop=booking-teacher]{--bg:#e9f7fe;--ink:#2b2130;--sub:#5d5263;--line:#f2d5e0;--rose:#d4232f;--rose-dark:#ad1722;--rose-soft:#fff1f4}
+:is([data-stop=booking],[data-stop=booking-teacher]) :is(.card,.top){border-color:#2b2130;border-width:2px}
 [data-stop=booking] .hero{align-items:flex-end;margin-bottom:0}
 [data-stop=booking] .hero>div{padding-bottom:14px}
 [data-stop=booking] .hero img{mix-blend-mode:normal;width:150px}
 [data-stop=booking] .steps{margin-top:14px}
 
 /* 이전 디자인의 그라데이션을 단색으로 정리 */
-:is([data-stop=compass],[data-stop=navi]) .btn.primary{background:#d43a70;border:1.5px solid #cdb9cb;box-shadow:none}
-[data-stop=compass] .verb-btn.selected{background:#d43a70}
+:is([data-stop=compass],[data-stop=navi]) .btn.primary{background:#d4232f;border:1.5px solid #2b2130;box-shadow:none}
+[data-stop=compass] .verb-btn.selected{background:#d4232f}
 [data-stop=compass] :is(.common-box,.infohead,.advice-box,.prompt-panel,.padlet-submit){background:#fff7fa;border-color:#ecdfe8}
-[data-stop=compass] .j-illust{background:#fff0f5}
-[data-stop=compass] .stat-bar-fill{background:#d43a70}
+[data-stop=compass] .j-illust{background:#fff1f4}
+[data-stop=compass] .stat-bar-fill{background:#d4232f}
 [data-stop=compass] .visual-choice,[data-stop=compass] .visual-choice img{background:#fff}
-[data-stop=compass] .visual-choice.selected{background:#ffd5e2}
-[data-stop=navi] .opt:has(:checked){background:#d3e8ff;border-color:#336aa8;color:#1f4f86}
-[data-stop=navi] .tip{background:#f3f8ff}
+[data-stop=compass] .visual-choice.selected{background:#ffe27a}
+[data-stop=navi] .opt:has(:checked){background:#ffe27a;border-color:#1f2c70;color:#1f2c70}
+[data-stop=navi] .tip{background:#e9f7fe}
 [data-stop=navi] .rec.chosen-rec,[data-stop=navi] .selectschool.selected-card{background:#edf6ff}
-[data-stop=navi] .rank{background:#ffe7a0;color:#40334a}
-[data-stop=navi] .chosen-rec .choose-type,[data-stop=navi] .g-btn.active{background:#336aa8;color:#fff}
+[data-stop=navi] .rank{background:#ffe7a0;color:#2b2130}
+[data-stop=navi] .chosen-rec .choose-type,[data-stop=navi] .g-btn.active{background:#1f2c70;color:#fff}
 @media(max-width:640px){
   [data-stop=compass] .seoyeo-hero-box{width:96px;height:112px}
+  [data-stop=compass] :is(header,.header-main){align-items:center}
   [data-stop=compass] .hall-link-btn{width:100%;justify-content:center}
   [data-stop=navi] .dubu-hero-img{height:120px}
   [data-stop=train] .hero-art{height:170px;width:auto;margin:auto}
   [data-stop=booking] .hero img{width:96px}
   .travel-bar a:first-child span{display:none}
 }
-@media print{.travel-bar{display:none}}
+@media print{.travel-bar,.school-strip,.preview-tag{display:none}}
 
 /* ---------- 모든 기기에서 편하게 ---------- */
 /* 손가락으로 쓰는 기기 : 누르는 곳은 크게, 입력 글자는 16px 이상(아이폰 자동 확대 방지) */

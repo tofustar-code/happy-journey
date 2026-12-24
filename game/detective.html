@@ -7,8 +7,9 @@
 <title>직업 탐정 사무소 | 행복한 진로 여행</title>
 <link rel="icon" href="../assets/img/face.png">
 <link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
 <style>
-body{background:var(--sky-soft)}
 .board{background:#fff;border:var(--edge);border-radius:var(--r);padding:clamp(18px,3vw,30px);display:grid;gap:22px}
 .bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;font-weight:700}
 .clues li.open{font-size:1rem}.case{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:end}
@@ -20,12 +21,13 @@ body{background:var(--sky-soft)}
 .answers .btn{min-height:58px}
 .answers .no{background:#eee8ee;text-decoration:line-through}
 .answers .yes{background:var(--mint);opacity:1}
+@media(max-width:700px){.case.hi{grid-template-columns:minmax(0,1fr)!important}}
 .found{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0;list-style:none;margin:20px 0}
 .found li{background:#fff;border:var(--edge);border-radius:12px;padding:12px;font-weight:700}
 @media(max-width:700px){.answers{grid-template-columns:repeat(2,minmax(0,1fr))}.case{grid-template-columns:auto minmax(0,1fr);gap:12px}.case>img{height:104px!important}.clues li{padding:9px 12px}}
 </style>
 </head>
-<body data-zone="game">
+<body data-zone="game" class="village play-page" style="--tent:#2f6fd0">
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js"></script>
 <script src="../assets/js/data.js"></script>
@@ -37,7 +39,7 @@ body{background:var(--sky-soft)}
   let g;
   function home() {
     const have = (J.load().cards || []).length;
-    app.innerHTML = `<div class="case"><img src="../assets/img/peek.png" alt="벽 뒤에서 살펴보는 서여진" style="height:250px"><div class="band-head" style="margin:0"><h1>직업 탐정 사무소</h1><p>단서는 네 개. 적게 보고 맞힐수록 점수가 높아요. 맞힌 직업은 카드가 되어 직업 수집 앨범에 들어가요.</p><p><b>지금까지 모은 카드 ${have} / ${JOBS.length}장</b></p><div class="btns"><button class="btn main" id="go">사건 맡기</button><a class="btn" href="album.html">앨범 보기</a></div></div></div>`;
+    app.innerHTML = `<div class="case hi"><div class="duo"><img src="../assets/img/peek.png" alt="벽 뒤에서 살펴보는 서여진"></div><div class="band-head" style="margin:0"><h1>직업 탐정 사무소</h1><p>단서는 네 개. 적게 보고 맞힐수록 점수가 높아요. 맞힌 직업은 카드가 되어 직업 수집 앨범에 들어가요.</p><p><b>지금까지 모은 카드 ${have} / ${JOBS.length}장</b></p><div class="btns"><button class="btn main" id="go">사건 맡기</button><a class="btn" href="album.html">앨범 보기</a></div></div></div>`;
     $("go").onclick = () => {
       const got = new Set(J.load().cards || []), s = shuffle(JOBS); // 아직 못 찾은 직업부터 출제
       g = { jobs: shuffle([...s.filter(j => !got.has(j.id)), ...s.filter(j => got.has(j.id))].slice(0, N)), i: 0, score: 0, hit: [] };

@@ -33,6 +33,8 @@
     get on() { return ok; },
     async login(password) { set((await call("admin/login", { password })).admin); ok = true; },
     async logout() { ok = false; try { await call("admin/logout", {}); } catch { /* 화면에서는 나감 */ } set(""); },
+    // 계절 디자인 저장 : 로그인한 선생님만 서버에서 허락됨
+    async season(season) { return (await call("admin/season", { season })).season; },
     // 저장된 로그인이 아직 유효한지 서버에 확인
     async check() {
       if (!get()) return false;

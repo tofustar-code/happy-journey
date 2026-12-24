@@ -7,11 +7,12 @@
 <title>인생 여행 주사위 | 행복한 진로 여행</title>
 <link rel="icon" href="../assets/img/face.png">
 <link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
 <style>
-body{background:#effaf4}
 .play{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
 .map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:var(--grass);border:var(--edge);border-radius:var(--r);padding:16px}
-.cell{aspect-ratio:1;border:1.5px solid #fff;border-radius:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-size:.82rem;font-weight:700;line-height:1.25;position:relative}
+.cell{aspect-ratio:1;border:2px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-size:.82rem;font-weight:700;line-height:1.25;position:relative}
 .cell.choice{background:#fff}.cell.luck{background:var(--gold)}.cell.talk{background:var(--pink)}.cell.end{background:var(--red);color:#fff}.cell.now{outline:4px solid var(--red);outline-offset:1px}
 .pawns{display:flex;flex-wrap:wrap;gap:3px}
 .pawn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--c);color:#fff;font:700 .78rem/20px var(--body);text-align:center;display:inline-block;flex:none}
@@ -32,7 +33,7 @@ body{background:#effaf4}
 @media(max-width:520px){.map{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;gap:6px}.cell{font-size:.74rem;padding:5px;border-radius:10px}.pawn{width:20px;height:20px;line-height:16px}}
 </style>
 </head>
-<body data-zone="game">
+<body data-zone="game" class="village play-page" style="--tent:#2f9a4c">
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js"></script>
 <script>
@@ -68,7 +69,7 @@ body{background:#effaf4}
 
   function home() {
     app.innerHTML = `<div class="play" style="align-items:end"><div><div class="band-head"><h1>인생 여행 주사위</h1><p>스물네 칸을 지나 꿈에 도착하는 여행이에요. 빨리 도착하는 것보다 어떤 선택을 했는지가 더 중요해요. 정답인 선택은 없어요.</p></div>
-      <div class="box"><h2>몇 팀이 떠날까요?</h2><p class="note">한 화면에서 돌아가며 해요.</p><div class="btns" style="margin-top:14px">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? "main" : ""}" data-n="${n}">${n === 1 ? "혼자" : n + "팀"}</button>`).join("")}</div></div></div><img src="../assets/img/guide.png" alt="여행을 안내하는 서여진" style="height:clamp(170px,30vw,380px);width:auto;margin:auto"></div>`;
+      <div class="box"><h2>몇 팀이 떠날까요?</h2><p class="note">한 화면에서 돌아가며 해요.</p><div class="btns" style="margin-top:14px">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? "main" : ""}" data-n="${n}">${n === 1 ? "혼자" : n + "팀"}</button>`).join("")}</div></div></div><div class="duo"><img src="../assets/img/guide.png" alt="여행을 안내하는 서여진"></div></div>`;
     app.querySelectorAll("[data-n]").forEach(b => { b.onclick = () => { g = { t: 0, die: "", deck: {}, teams: Array.from({ length: +b.dataset.n }, (_, i) => ({ name: +b.dataset.n === 1 ? "나" : `${i + 1}팀`, pos: 0, s: [0, 0, 0, 0], done: false })), ev: null }; draw(); }; });
   }
   const gain = a => a.map((n, i) => n ? `${STATS[i]} ${n > 0 ? "+" : ""}${n}` : "").filter(Boolean).join(", ");

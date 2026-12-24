@@ -7,6 +7,8 @@
 <title>진로 상담 | 행복한 진로 여행</title>
 <link rel="icon" href="../assets/img/face.png">
 <link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
 <style>
 .station{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .station img{width:clamp(84px,14vw,130px);mix-blend-mode:multiply}
@@ -24,15 +26,15 @@ legend{font:800 1.1rem var(--display);padding:0;margin-bottom:10px}
 @media(max-width:820px){.station{grid-template-columns:auto minmax(0,1fr);gap:16px}.station .btns{grid-column:1/-1}.pack{grid-template-columns:minmax(0,1fr)}.case{position:static}.station .btns{flex-direction:row}}
 </style>
 </head>
-<body data-zone="care">
+<body data-zone="care" class="village">
 <main id="main">
-  <section class="page-hero check zone-care"><div class="wrap">
-    <div><h1>진로 상담</h1><p>길을 잃은 것 같을 때, 잠깐 내려서 두부쌤과 이야기해요. 아직 꿈이 없어도 괜찮아요.</p></div>
-    <img src="../assets/img/heart.png" alt="하트를 안은 서여진">
+  <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.png" alt=""><div class="wrap">
+    <div class="say"><p class="sign">두부쌤이 기다려요</p><h1 class="lettering"><span class="y">진로</span> <span class="r">상담</span></h1><p class="bubble">길을 잃은 것 같을 때, 두부쌤과 이야기해요. 아직 꿈이 없어도 괜찮아요.</p></div>
+    <img class="me" src="../assets/img/heart.png" alt="하트를 안은 서여진">
   </div></section>
 
   <section class="band"><div class="wrap station">
-    <img src="../counsel/booking/assets/dubu.png" alt="손을 흔드는 두부쌤">
+    <img src="../assets/img/sit.png" alt="턱을 괴고 기다리는 서여진">
     <div><h2>두부쌤 상담 정류장</h2><p>날짜와 시간을 고르고 간단한 정보를 적으면 신청이 끝나요. 보호자와 함께 신청할 수도 있어요.</p></div>
     <div class="btns"><a class="btn main" href="booking/index.html">상담 신청하기</a><a class="btn" href="booking/check.html">내 예약 확인</a></div>
   </div></section>

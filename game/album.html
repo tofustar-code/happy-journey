@@ -7,6 +7,8 @@
 <title>직업 수집 앨범 | 행복한 진로 여행</title>
 <link rel="icon" href="../assets/img/face.png">
 <link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
 <style>
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
 .filters button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -32,7 +34,7 @@ dialog dt{font-weight:700;margin-top:10px} dialog dd{margin:0}
 @media(max-width:520px){.me{grid-template-columns:minmax(0,1fr)}.me img{height:110px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bars div{grid-template-columns:8.6em minmax(0,1fr) 2.6em}}
 </style>
 </head>
-<body data-zone="game">
+<body data-zone="game" class="village play-page" style="--tent:#f5a800">
 <main id="main" class="band"><div class="wrap">
   <div class="band-head"><h1>직업 수집 앨범</h1><p>직업 탐정 사무소에서 맞힌 직업이 여기에 모여요. 카드를 눌러 살펴보고, 마음에 들면 ‘관심 직업’으로 담아 보세요.</p></div>
   <section class="box me" id="me"></section>
@@ -51,7 +53,7 @@ dialog dt{font-weight:700;margin-top:10px} dialog dd{margin:0}
     const got = new Set(J.load().cards || []), fav = likes().map(i => JOBS[i]).filter(Boolean);
     const count = Object.keys(TYPES).map(t => [t, fav.filter(j => j.type === t).length]).sort((a, b) => b[1] - a[1]);
     const max = Math.max(1, count[0][1]), tops = count.filter(c => c[1] === count[0][1]); // 동점이면 함께 보여 줌
-    $("me").innerHTML = `<img src="../assets/img/${fav.length ? "happy" : "sit"}.png" alt=""><div><h2>${fav.length ? tops.length > 2 ? "여러 유형에 골고루 마음이 가요" : `나는 ${tops.map(c => TYPES[c[0]].name).join(", ")}에 마음이 가요` : `${got.size}장 모았어요. 관심 직업을 담아 볼까요?`}</h2><p>${fav.length ? `${tops.length > 2 ? "아직 한쪽으로 기울지 않았어요. 카드를 더 모아 비교해 보세요." : tops.map(c => `${TYPES[c[0]].text} (홀랜드 ${TYPES[c[0]].full})`).join(" ")}` : "관심 직업을 담으면 내가 어떤 유형에 끌리는지 보여 줄게요."}</p>${fav.length ? `<div class="bars">${count.map(([t, n]) => `<div><span>${TYPES[t].name}</span><i style="--c:${TYPES[t].color};width:${n / max * 100}%"></i><span>${n}개</span></div>`).join("")}</div><p class="note" style="margin-top:10px">재미로 보는 결과예요. 정확한 검사는 커리어넷 진로심리검사를 이용해 보세요.</p>` : '<div class="btns" style="margin-top:12px"><a class="btn main" href="detective.html">직업 찾으러 가기</a></div>'}</div>`;
+    $("me").innerHTML = `<div class="duo"><img src="../assets/img/${fav.length ? "happy" : "sit"}.png" alt=""></div><div><h2>${fav.length ? tops.length > 2 ? "여러 유형에 골고루 마음이 가요" : `나는 ${tops.map(c => TYPES[c[0]].name).join(", ")}에 마음이 가요` : `${got.size}장 모았어요. 관심 직업을 담아 볼까요?`}</h2><p>${fav.length ? `${tops.length > 2 ? "아직 한쪽으로 기울지 않았어요. 카드를 더 모아 비교해 보세요." : tops.map(c => `${TYPES[c[0]].text} (홀랜드 ${TYPES[c[0]].full})`).join(" ")}` : "관심 직업을 담으면 내가 어떤 유형에 끌리는지 보여 줄게요."}</p>${fav.length ? `<div class="bars">${count.map(([t, n]) => `<div><span>${TYPES[t].name}</span><i style="--c:${TYPES[t].color};width:${n / max * 100}%"></i><span>${n}개</span></div>`).join("")}</div><p class="note" style="margin-top:10px">재미로 보는 결과예요. 정확한 검사는 커리어넷 진로심리검사를 이용해 보세요.</p>` : '<div class="btns" style="margin-top:12px"><a class="btn main" href="detective.html">직업 찾으러 가기</a></div>'}</div>`;
     $("filters").innerHTML = [["all", "전체"], ["like", "관심 직업"], ...Object.entries(TYPES).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button class="btn" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join("");
     const list = JOBS.filter(j => filter === "all" || (filter === "like" ? likes().includes(j.id) : j.type === filter));
     $("cards").innerHTML = list.map(j => got.has(j.id)

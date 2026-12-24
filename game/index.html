@@ -7,15 +7,48 @@
 <title>진로 게임 | 행복한 진로 여행</title>
 <link rel="icon" href="../assets/img/face.png">
 <link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;align-items:end;padding-top:clamp(68px,7vw,90px)}
+.hero .say{align-self:center;display:grid;gap:12px;padding-bottom:clamp(26px,4vw,60px)}
+.hero .bubble{max-width:21em;text-wrap:balance}
+.hero{--tall:clamp(150px,23vw,330px)}
+.hero .me{display:block;width:auto;height:clamp(200px,30vw,390px);margin-right:clamp(0px,4vw,60px)}
+.hero .flower{right:-10px;top:44px;width:clamp(70px,9vw,120px)}
+.floor{border-top:var(--edge);background:#fff}
+.board{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 20px;margin-bottom:clamp(26px,3.4vw,42px)}
+.board .stamps13{grid-template-columns:repeat(4,46px)}
+.games{list-style:none;margin:0;padding:0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(22px,2.8vw,34px)}
+.games .booth{height:100%}
+.games .who{min-height:clamp(150px,17vw,190px)}
+.games .who img{height:clamp(140px,15vw,180px)}
+.games .tag{display:block;margin-top:8px;font-weight:800;font-size:.92rem;color:var(--game)}
+.games .tag.on{color:var(--red)}
+@media(min-width:640px) and (max-width:1100px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .hero .say{justify-items:center;text-align:center;padding-bottom:12px}.hero .say>*{justify-self:center}
+  .hero .me{height:200px;margin:0}
+  .hero .flower{display:none}
+  .board{grid-template-columns:minmax(0,1fr)}
+  .games .who{min-height:0}
+}
+</style>
 </head>
-<body data-zone="game">
+<body data-zone="game" class="village">
 <main id="main">
-  <section class="page-hero check zone-game"><div class="wrap">
-    <div><h1>진로 게임</h1><p>경매하고, 추리하고, 주사위를 굴리다 보면 어느새 나를 조금 더 알게 돼요.</p></div>
-    <img src="../assets/img/cheer.png" alt="두 팔을 번쩍 든 서여진">
-  </div></section>
-  <section class="band"><div class="wrap"><ul class="spots" id="games"></ul></div></section>
-  <section class="band" style="background:var(--gold-soft)"><div class="wrap">
+  <section class="hero fest">
+    <img class="flower" src="../assets/img/flower-right.png" alt="">
+    <div class="wrap">
+      <div class="say"><p class="sign">서여진과 함께하는</p><h1 class="lettering"><span class="y">진로</span> <span class="r">게임</span><br>한마당</h1><p class="bubble">부스 네 곳을 돌며 도장을 모아요. 놀다 보면 나를 조금 더 알게 돼요.</p></div>
+      <img class="me" src="../assets/img/wink.png" alt="윙크하며 브이를 하는 서여진">
+    </div>
+  </section>
+  <section class="band floor"><div class="wrap">
+    <div class="board"><h2 id="boardTitle"></h2><ul class="stamps13" id="stamps"></ul></div>
+    <ul class="games" id="games"></ul>
+  </div></section>  <section class="band" style="background:var(--gold-soft)"><div class="wrap">
     <div class="band-head"><h2>이웃 여행지</h2><p>다른 선생님들이 만든 진로 활동이에요. 새 창으로 열려요.</p></div>
     <ul class="links">
       <li><a href="https://claude.ai/code/artifact/932d9687-c6bf-405b-90db-8a06bb188be7" target="_blank" rel="noopener"><b>진로 도감</b><span>민정쌤과 함께 직업과 학과 도감 채우기</span></a></li>
@@ -30,7 +63,11 @@
 {
   const J = Journey;
   const tags = { auction: "혼자 또는 모둠 · 15분", detective: "혼자 또는 함께 · 10분", album: "카드 36장 모으기", dice: "1~4팀 · 20분" };
-  document.getElementById("games").innerHTML = J.STOPS.filter(s => s.zone === "game").map(s => `<li>${J.spot(s, tags[s.id])}</li>`).join("");
+  const look = { auction: ["b-red", "star"], detective: ["b-blue", "peek"], album: ["b-yellow", "sit"], dice: ["b-green", "cheer"] };
+  const list = J.STOPS.filter(s => s.zone === "game"), got = list.filter(s => J.stamped(s.id)).length;
+  document.getElementById("boardTitle").textContent = got === list.length ? "도장을 모두 모았어요!" : `게임 도장 ${got} / ${list.length}`;
+  document.getElementById("stamps").innerHTML = list.map((s, i) => `<li><a href="${J.url(s.href)}" aria-label="${s.name}, ${J.stamped(s.id) ? "도장 받음" : "아직"}"${J.stamped(s.id) ? ' class="on">쾅!' : `>${i + 1}`}</a></li>`).join("");
+  document.getElementById("games").innerHTML = list.map(s => { const [c, me] = look[s.id], done = J.stamped(s.id); return `<li><a class="booth ${c}" href="${J.url(s.href)}"><span class="awn"></span><span class="who"><img src="../assets/img/${me}.png" alt=""></span><span class="cap"><b>${s.name}</b><small>${s.desc}</small><span class="tag${done ? " on" : ""}">${done ? "도장 쾅! 또 해도 좋아요" : tags[s.id]}</span></span></a></li>`; }).join("");
 }</script>
 </body>
 </html>
