@@ -1,0 +1,127 @@
+// 행복한 진로 여행 공통 기능 : 여행지 목록, 상단 메뉴, 여권 도장
+// 주소나 이름을 바꿀 때는 아래 LINKS와 STOPS만 고치면 모든 페이지에 반영됩니다.
+(() => {
+  "use strict";
+  const BASE = new URL("../../", document.currentScript.src).href;
+
+  const LINKS = {
+    tinker: "https://sites.google.com/view/tofu1/%ED%99%88",
+    ctool: "https://ctool.co.kr/student/TOFU",
+    padlet: "https://padlet.com/tofustart/dream2026"
+  };
+
+  const STOPS = [
+    { id: "compass", pose: "heart", goals: ["me"], zone: "class", name: "꿈 동사 나침반", was: "꿈 찾기 동사로 나의 적성과 직업 찾기", href: "class/compass/index.html", desc: "가슴 뛰는 동사로 나에게 맞는 직업 찾기" },
+    { id: "library", pose: "read", goals: ["job"], zone: "class", name: "꿈이야기 여행 도서관", was: "나의 꿈이야기 도서관", href: "class/library/index.html", desc: "친구들의 진로 전자책 읽고 내 책 등록하기" },
+    { id: "train", pose: "mega", goals: ["job", "with"], zone: "class", name: "2075 미래행 열차", was: "미래직업 탐험대", href: "class/train/index.html", desc: "미래 유망직업을 찾아 퀴즈로 만들기" },
+    { id: "navi", pose: "guide", goals: ["school"], zone: "class", name: "고교 길찾기 내비", was: "고등학교 탐험대", href: "class/navi/index.html", desc: "나의 관심과 강점에 어울리는 고등학교 찾기" },
+    { id: "agency", pose: "happy", goals: ["school", "with"], zone: "class", name: "우리 모둠 고교 여행사", was: "고등학교 홍보포스터 제작", href: "class/agency/index.html", desc: "모둠이 함께 조사하고 홍보 포스터 만들기" },
+    { id: "vote", pose: "star", goals: ["with"], zone: "class", name: "두근두근 투표소", was: "투표관리 프로그램", href: "class/vote/index.html", desc: "후보 등록부터 연설, 투표, 결과 발표까지" },
+    { id: "auction", pose: "star", goals: ["me", "with"], zone: "game", name: "가치 보물 경매장", href: "game/auction.html", desc: "여행 경비로 나에게 소중한 직업 가치 낙찰받기" },
+    { id: "detective", pose: "peek", goals: ["job"], zone: "game", name: "직업 탐정 사무소", href: "game/detective.html", desc: "단서를 하나씩 열어 어떤 직업인지 추리하기" },
+    { id: "album", pose: "sit", goals: ["job", "me"], zone: "game", name: "직업 수집 앨범", href: "game/album.html", desc: "찾아낸 직업 카드를 모으고 관심 유형 살펴보기" },
+    { id: "dice", pose: "cheer", goals: ["with", "me"], zone: "game", name: "인생 여행 주사위", href: "game/dice.html", desc: "주사위를 굴리며 진로 갈림길에서 선택하기" },
+    { id: "prep", pose: "calm", goals: ["talk"], zone: "care", name: "상담 짐 꾸리기", href: "counsel/index.html#prep", desc: "상담 전에 하고 싶은 이야기를 정리하기" },
+    { id: "booking", pose: "bunny", goals: ["talk"], zone: "care", name: "두부쌤 상담 정류장", was: "진로진학 상담페이지", href: "counsel/booking/index.html", desc: "원하는 날짜와 시간을 골라 상담 신청하기" },
+    { id: "postcard", pose: "power", goals: ["me", "talk"], zone: "care", name: "하루 한 장 진로 엽서", href: "passport/index.html#postcard", desc: "하루에 질문 하나, 30일 동안 나를 알아가기" }
+  ];
+
+  // ---------- 저장 (이 기기의 브라우저에만 저장, 서버로 보내지 않음) ----------
+  const KEY = "happy_journey_v1";
+  let memory = {};
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return memory; } };
+  const save = patch => {
+    const next = { ...load(), ...patch };
+    memory = next;
+    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* 저장이 막힌 기기 */ }
+    return next;
+  };
+  const reset = () => { memory = {}; try { localStorage.removeItem(KEY); } catch { /* 무시 */ } };
+  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"); };
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let timer;
+  function toast(msg) {
+    let el = document.getElementById("journeyToast");
+    if (!el) {
+      el = Object.assign(document.createElement("div"), { id: "journeyToast", className: "toast journey-toast" });
+      el.setAttribute("role", "status");
+      document.body.append(el);
+      void el.offsetWidth;
+    }
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(timer);
+    timer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  const stop = id => STOPS.find(s => s.id === id);
+  const stamped = id => Boolean((load().stamps || {})[id]);
+  function stamp(id) {
+    if (stamped(id) || !stop(id)) return false;
+    save({ stamps: { ...load().stamps, [id]: today() } });
+    toast(`여권에 '${stop(id).name}' 도장을 찍었어요!`);
+    return true;
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {
+      const t = Object.assign(document.createElement("textarea"), { value: text });
+      document.body.append(t); t.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch { /* 무시 */ }
+      t.remove(); return ok;
+    }
+  }
+
+  // 활동 카드 한 장 (tag를 넣으면 카드 위쪽 글자를 바꿈)
+  const ZONE = { class: "진로 수업", game: "진로 게임", care: "진로 상담" };
+  const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic check"><img src="${BASE}assets/img/${s.pose}.png" alt=""></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
+
+  window.Journey = { BASE, LINKS, STOPS, load, save, reset, today, esc, toast, stop, stamp, stamped, spot, copy, url: h => BASE + h };
+
+  // ---------- 화면 틀 ----------
+  const ICON = {
+    home: '<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.500v-6h5v6"/>',
+    class: '<path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/>',
+    game: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/>',
+    care: '<path d="M12 4.500c-5 0-8.500 3-8.500 6.800 0 2.300 1.200 4.200 3.200 5.400L6 20.500l4.300-2.600c.6.1 1.100.1 1.700.1 5 0 8.500-3 8.500-6.700S17 4.500 12 4.500z"/>',
+    pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
+  };
+  function siteFrame(zone) {
+    const menu = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["pass", "나의 여권", "passport/index.html"]];
+    const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
+    const top = document.createElement("header");
+    top.className = "site-top";
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}index.html"><img src="${BASE}assets/img/face.png" alt="">행복한 진로 여행</a><nav aria-label="주요 메뉴">${menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
+    document.body.prepend(top);
+    const foot = document.createElement("footer");
+    foot.className = "site-foot";
+    foot.innerHTML = `<div class="wrap"><img src="${BASE}assets/img/logo.png" alt="천안서여자중학교 로고"><p>두부쌤과 함께하는 행복한 진로 여행<br>여권 기록은 지금 쓰는 기기에만 저장돼요.</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
+    // 휴대폰에서만 보이는 아래쪽 메뉴
+    const tabs = document.createElement("nav");
+    tabs.className = "tabbar";
+    tabs.setAttribute("aria-label", "아래쪽 메뉴");
+    tabs.innerHTML = menu.map(m => link(m, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[m[0]]}</svg>${m[1].split(" ").pop()}`)).join("");
+    document.body.append(foot, tabs);
+  }  // 기존 활동 페이지 위에 붙는 여행 표시줄
+  function travelBar(id) {
+    const s = stop(id), bar = document.createElement("div");
+    bar.className = "travel-bar";
+    const back = s ? { class: ["class/index.html", "진로 수업"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
+    bar.innerHTML = `<a href="${BASE}index.html"><img src="${BASE}assets/img/face.png" alt="처음 화면" width="38" height="38"><span>행복한 진로 여행</span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
+    if (s) {
+      const b = document.createElement("button");
+      b.type = "button";
+      const paint = () => { const d = stamped(id); b.textContent = d ? "도장 받음" : "도장 받기"; b.disabled = d; };
+      b.onclick = () => { stamp(id); paint(); };
+      paint();
+      bar.append(b);
+    }
+    document.body.prepend(bar);
+  }
+
+  const start = () => {
+    const { zone, stop: id } = document.body.dataset;
+    if (id) travelBar(id); else if (zone) siteFrame(zone);
+  };
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+})();

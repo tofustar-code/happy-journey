@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>진로 수업 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+</head>
+<body data-zone="class">
+<main id="main">
+  <section class="page-hero check zone-class"><div class="wrap">
+    <div><h1>진로 수업</h1><p>나를 알아보고, 직업을 만나고, 고등학교를 찾아가는 여섯 가지 활동이에요. 카드를 누르면 바로 시작해요.</p></div>
+    <img src="../assets/img/mega.png" alt="확성기로 여행지를 알려 주는 서여진">
+  </div></section>
+  <section class="band"><div class="wrap"><ul class="spots" id="roads"></ul></div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script>
+{
+  const J = Journey;
+  const tags = { compass: "나를 찾기 · 6단계", library: "책 읽기 · 작품 등록", train: "모둠 활동 · 퀴즈 만들기", navi: "학교 찾기 · 4단계", agency: "모둠 활동 · 7단계", vote: "학급 활동 · 선거" };
+  document.getElementById("roads").innerHTML = J.STOPS.filter(s => s.zone === "class").map(s => `<li>${J.spot(s, tags[s.id], `<span class="was">예전 이름: ${s.was}</span>`)}</li>`).join("");
+}</script>
+</body>
+</html>

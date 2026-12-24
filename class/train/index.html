@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2075 미래행 열차 | 행복한 진로 여행</title>
+<style>
+:root{--blue:#6f8fc9;--blue2:#eaf1ff;--pink:#ef5b91;--pink2:#fff0f6;--ink:#392b35;--muted:#746773;--yellow:#ffcf58;--line:#d8e3fa;--white:#fff}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:linear-gradient(145deg,#f4f7ff 0%,#fff4f8 52%,#fff9e9 100%);line-height:1.65}
+.hero{max-width:1100px;margin:24px auto 0;padding:20px 18px 0;display:grid;grid-template-columns: minmax(0,1.05fr) minmax(250px,.95fr);align-items:center;gap:14px}
+.hero-copy{padding:20px 10px}.eyebrow{display:inline-block;background:#fff;border:2px solid var(--line);color:#5777b4;border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.18;margin:14px 0 10px;letter-spacing:-1.5px;color:#3e3040}h1 em{font-style:normal;color:var(--pink)}.hero-copy p{font-weight:700;color:#655866;font-size:17px;margin:0}
+.hero-art{width:100%;max-height:310px;object-fit:contain;filter:drop-shadow(0 10px 12px #7188bd22)}
+.container{max-width:1000px;margin:0 auto;padding:12px 16px 54px}
+.progress{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 18px}
+.progress div{background:#fff;border:2px solid var(--line);padding:12px;border-radius:16px;text-align:center;font-weight:900;color:#7890bd}
+.progress .on{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 5px 0 #4d6da8}
+.card{background:#fff;border:2px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,30px);margin:16px 0;box-shadow:0 9px 25px #627ca515}
+.card.pink{border-color:#f6c5d8}.heading{display:flex;align-items:center;gap:12px;margin-bottom:7px}.num{width:46px;height:46px;flex:none;border-radius:16px;background:var(--pink);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:1000;box-shadow:0 4px 0 #d9447b}
+h2{margin:0;font-size:clamp(21px,3vw,28px);color:#4a5f91}.pink h2{color:#a33b66}.lead{margin:0 0 18px;color:var(--muted)}
+.character-strip{display:flex;align-items:center;gap:14px;background:#f1f5ff;border-radius:18px;padding:10px 14px;margin:16px 0}
+.character-strip img{width:94px;height:82px;object-fit:contain;object-position:10% 45%}.character-strip strong{color:#526fa8}
+label{display:block;font-weight:900;margin:15px 0 7px}
+input[type=file],textarea,input[type=text]{width:100%;border:1.8px solid #cbd8f1;border-radius:13px;padding:12px;background:#fcfdff;color:var(--ink);font:inherit}
+input[type=file]{padding:10px}textarea{min-height:115px;resize:vertical}
+.small{font-size:13px;color:#766b79}.note{padding:12px 15px;border-radius:13px;background:#fff8df;border-left:5px solid var(--yellow);font-size:14px;margin:14px 0}
+.file-status{font-size:14px;color:#5271a8;font-weight:800;margin:7px 0;min-height:22px}
+.promptbox{background:#f8faff;border:1px dashed #aabce0;border-radius:15px;padding:13px}
+.promptbox textarea{background:white;min-height:150px}
+.btnrow{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+button,.linkbtn{border:0;border-radius:999px;padding:12px 19px;font:inherit;font-size:15px;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+button:hover,.linkbtn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:var(--pink);color:white;box-shadow:0 4px 0 #d9447b}.blue{background:var(--blue);color:white;box-shadow:0 4px 0 #536fa9}.soft{background:#edf2ff;color:#4e679b;border:1px solid #cfdbf5}.finish{background:#fff0c9;color:#72551a;border:1px solid #f0d17c}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.jobselect{width:100%;padding:12px;border:1.8px solid #cbd8f1;border-radius:13px;font:inherit;background:#fff}
+footer{text-align:center;padding:15px;color:#857987;font-size:13px}
+@media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center;padding-top:12px}.hero-copy{padding:8px}.hero-art{max-height:220px;order:-1}.character-strip img{width:74px}.progress{gap:7px}.progress div{font-size:13px;padding:10px 5px}}
+</style>
+<link rel="icon" href="../../assets/img/face.png">
+<link rel="stylesheet" href="../../assets/css/stop.css">
+</head>
+<body data-stop="train">
+<script src="../../assets/js/journey.js"></script>
+<header class="hero">
+ <div class="hero-copy">
+  <span class="eyebrow">진로 수업선 · 미래 직업 탐험</span>
+  <h1><em>2075</em><br>미래행 열차</h1>
+  <p>2075년에 내려 미래 유망직업을 찾고,<br>친구들이 풀 퀴즈를 만들어 돌아와요.</p>
+ </div>
+ <img class="hero-art" src="../../assets/img/guide.png" alt="여행을 안내하는 서여진">
+</header>
+<main class="container">
+ <div class="progress"><div class="on" id="step1">① 활동 1 · 미래 직업 5개 찾기</div><div id="step2">② 활동 2 · 객관식 퀴즈 만들기</div></div>
+
+ <section class="card">
+  <div class="heading"><span class="num">★</span><h2>오늘의 미션</h2></div>
+  <p class="lead">우리 모둠의 발표 자료를 살펴보고, 2075년에 유망할 직업 5개를 찾은 다음 친구들을 위한 퀴즈를 만들어 봅시다.</p>
+  <div class="character-strip"><img src="../../assets/img/thumb.png" alt="서여진"><div><strong>서여진의 응원!</strong><br>차근차근 미션을 완료하면 미래행 열차 여행 성공!</div></div>
+ </section>
+
+ <section class="card pink" id="mission1">
+  <div class="heading"><span class="num">1</span><h2>활동 1 · 2075년 미래 유망직업 찾기</h2></div>
+  <p class="lead">모둠 발표 대본 또는 포스터를 업로드하면, 자료에 맞는 ChatGPT 요청문을 자동으로 만들어 줍니다.</p>
+  <img src="poster.webp" alt="활동 안내 포스터" style="width:100%;height:auto;border-radius:16px;border:1px solid #f2d2df;margin:4px 0 12px">
+  <label for="prompt1">① 자동 작성된 ChatGPT 요청문</label>
+  <div class="promptbox"><textarea id="prompt1" readonly></textarea></div>
+  <div class="btnrow">
+   <button class="primary" id="copy1" type="button">📋 요청문 복사</button>
+   <button class="blue" id="chat1" type="button">↗ ChatGPT로 이동</button>
+  </div>
+  <label for="result1">② ChatGPT 결과 붙여넣기</label>
+  <textarea id="result1" placeholder="ChatGPT가 정리한 미래 유망직업 5개와 선정 이유를 여기에 붙여넣으세요."></textarea>
+  <label for="career1">③ 퀴즈로 만들 직업 선택</label>
+  <input id="career1" type="text" placeholder="예: 우주 농업 전문가">
+  <div class="btnrow"><button class="soft" id="to2" type="button">활동 1 완료 · 활동 2로 이동 →</button></div>
+  <div class="note">활동 1을 마친 뒤 아래 버튼을 눌러 모둠 활동 페이지로 이동하세요.</div>
+  <a class="linkbtn finish" href="https://sites.google.com/view/tofu1/%ED%99%88" target="_blank" rel="noopener">🌟 활동 1 띵커벨 페이지 열기</a>
+ </section>
+
+ <section class="card" id="mission2">
+  <div class="heading"><span class="num">2</span><h2>활동 2 · 미래 유망직업 퀴즈 만들기</h2></div>
+  <p class="lead">활동 1에서 선택한 직업으로 친구들이 풀 수 있는 재미있는 객관식 퀴즈를 만들어 봅시다.</p>
+  <div class="character-strip"><img src="../../assets/img/cheer.png" alt="서여진"><div><strong>서여진의 퀴즈 도전!</strong><br>직업의 특징이 잘 드러나는 문제를 만들어 보세요.</div></div>
+  <label for="career2">① 선택한 미래 유망직업</label>
+  <input id="career2" type="text" placeholder="활동 1에서 선택한 직업이 자동으로 표시됩니다.">
+  <label for="prompt2">② 자동 작성된 ChatGPT 요청문</label>
+  <div class="promptbox"><textarea id="prompt2" readonly></textarea></div>
+  <div class="btnrow">
+   <button class="primary" id="copy2" type="button">📋 요청문 복사</button>
+   <button class="blue" id="chat2" type="button">↗ ChatGPT로 이동</button>
+  </div>
+  <label for="quiz2">③ 완성한 퀴즈 붙여넣기 (선택)</label>
+  <textarea id="quiz2" placeholder="ChatGPT가 만든 객관식 퀴즈를 붙여넣어 보관할 수 있습니다."></textarea>
+  <div class="note">✔ 문제는 객관식으로 구성하고, 각 문항의 정답은 하나만 있도록 확인하세요. 정답과 해설은 문제 뒤에 별도로 정리하면 좋습니다.</div>
+  <a class="linkbtn finish" href="https://sites.google.com/view/tofu3/%ED%99%88" target="_blank" rel="noopener">🏆 활동 2 퀴즈 게시판 열기</a>
+ </section>
+ <footer>2075 미래행 열차 · 호기심을 가지고 미래를 상상해 봐요!</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function promptOne(){
+ el('prompt1').value=`우리 모둠의 발표 대본 또는 포스터를 바탕으로 2075년 미래 유망직업 5개를 선정해 줘.
+
+먼저 내가 이어서 첨부하는 모둠 발표 대본 또는 포스터의 내용을 꼼꼼히 살펴봐 줘.
+
+각 직업을 다음 항목으로 중학생이 이해하기 쉬운 표로 정리해 줘.
+1. 직업명
+2. 하는 일
+3. 활용되는 미래 기술
+4. 2075년에 필요한 이유
+
+자료에 나타난 미래 기술과 생활 모습을 근거로 직업을 선정해 줘. 자료에 없는 사실은 임의로 단정하지 말고, 자료에서 확인한 내용과 이를 바탕으로 한 추론을 구분해 줘.`;
+}
+function promptTwo(){
+ const career=el('career2').value.trim()||'활동 1에서 선정한 미래 유망직업';
+ el('prompt2').value=`다음 미래 유망직업을 주제로 중학생들이 풀 수 있는 재미있는 객관식 퀴즈를 만들어 줘.
+직업명: ${career}
+
+제작 조건
+1. 객관식 문제를 1개 만들어 줘. (문제 질문은 50자 이내로 작성)
+2. 각 문항은 보기 4개(①~④)로 구성하고 정답은 반드시 하나만 있도록 해 줘.
+3. 직업의 하는 일, 필요한 역량, 활용되는 미래 기술, 2075년에 필요한 이유 등 직업의 특징이 잘 드러나게 해 줘.
+4. 중학생이 이해하기 쉬운 표현을 사용하고, 상황을 생각해 보는 문제도 포함해 줘.
+5. 문제 부분에는 정답을 표시하지 말고, 마지막에 정답표와 간단한 해설을 별도로 정리해 줘.
+6. 질문과 선택지는 명확하게 작성하고, 정답이 모호한 문항은 만들지 말아 줘.`;
+}
+function updateAll(){promptOne();promptTwo()}
+function copyPrompt(id){
+ const text=el(id).value;
+ if(!text.trim()){alert('요청문이 비어 있습니다.');return;}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(()=>alert('요청문을 복사했습니다. ChatGPT로 이동해 붙여넣으세요.')).catch(()=>fallbackCopy(id));}
+ else fallbackCopy(id);
+}
+function fallbackCopy(id){el(id).focus();el(id).select();try{document.execCommand('copy');alert('요청문을 복사했습니다. ChatGPT로 이동해 붙여넣으세요.')}catch(e){alert('요청문을 선택했습니다. Ctrl+C로 복사해 주세요.')}}
+function goChat(id){if(!el(id).value.trim()){alert('먼저 요청문을 확인해 주세요.');return;}window.open('https://chatgpt.com/','_blank','noopener');}
+el('career1').addEventListener('input',()=>{el('career2').value=el('career1').value;promptTwo()});
+el('career2').addEventListener('input',promptTwo);
+el('copy1').addEventListener('click',()=>copyPrompt('prompt1'));
+el('copy2').addEventListener('click',()=>copyPrompt('prompt2'));
+el('chat1').addEventListener('click',()=>goChat('prompt1'));
+el('chat2').addEventListener('click',()=>goChat('prompt2'));
+el('to2').addEventListener('click',()=>{
+ const career=el('career1').value.trim();
+ if(!career){alert('활동 1 결과에서 퀴즈로 만들 직업명을 먼저 입력해 주세요.');el('career1').focus();return;}
+ el('career2').value=career;promptTwo();el('step2').classList.add('on');el('step1').classList.remove('on');
+ el('mission2').scrollIntoView({behavior:'smooth',block:'start'});
+});
+updateAll();
+</script>
+</body></html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>진로 상담 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<style>
+.station{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
+.station img{width:clamp(84px,14vw,130px);mix-blend-mode:multiply}
+.station .btns{flex-direction:column}
+.care-soft{background:var(--pink-soft)}
+.pack{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+fieldset{border:0;padding:0;margin:0 0 24px}
+legend{font:800 1.1rem var(--display);padding:0;margin-bottom:10px}
+.case{background:#fff;border:var(--edge);border-radius:var(--r);padding:24px;position:sticky;top:84px}
+.case dl{margin:14px 0 20px}
+.case dt{font-weight:700;margin-top:12px}
+.case dd{margin:2px 0 0;white-space:pre-wrap}
+.help{display:flex;gap:22px;align-items:center;margin-top:36px;background:var(--gold-soft)}
+.help img{width:96px}
+@media(max-width:820px){.station{grid-template-columns:auto minmax(0,1fr);gap:16px}.station .btns{grid-column:1/-1}.pack{grid-template-columns:minmax(0,1fr)}.case{position:static}.station .btns{flex-direction:row}}
+</style>
+</head>
+<body data-zone="care">
+<main id="main">
+  <section class="page-hero check zone-care"><div class="wrap">
+    <div><h1>진로 상담</h1><p>길을 잃은 것 같을 때, 잠깐 내려서 두부쌤과 이야기해요. 아직 꿈이 없어도 괜찮아요.</p></div>
+    <img src="../assets/img/heart.png" alt="하트를 안은 서여진">
+  </div></section>
+
+  <section class="band"><div class="wrap station">
+    <img src="../counsel/booking/assets/dubu.png" alt="손을 흔드는 두부쌤">
+    <div><h2>두부쌤 상담 정류장</h2><p>날짜와 시간을 고르고 간단한 정보를 적으면 신청이 끝나요. 보호자와 함께 신청할 수도 있어요.</p></div>
+    <div class="btns"><a class="btn main" href="booking/index.html">상담 신청하기</a><a class="btn" href="booking/check.html">내 예약 확인</a></div>
+  </div></section>
+
+  <section class="band care-soft" id="prep"><div class="wrap">
+    <div class="band-head"><h2>상담 짐 꾸리기</h2><p>무슨 말을 해야 할지 막막하다면, 골라서 담기만 하면 돼요. 여기에 적은 내용은 어디에도 전송되지 않아요.</p></div>
+    <div class="pack">
+      <form id="packForm">
+        <fieldset><legend>요즘 내 마음 날씨는?</legend><div class="chips" data-name="mood"></div></fieldset>
+        <fieldset><legend>두부쌤과 나누고 싶은 이야기는? (여러 개 가능)</legend><div class="chips" data-name="topic"></div></fieldset>
+        <fieldset><legend>상담이 끝나면 어떻게 되면 좋겠어?</legend><div class="chips" data-name="goal"></div></fieldset>
+        <label class="field" for="more">더 하고 싶은 말<textarea id="more" rows="3" maxlength="300" placeholder="예: 부모님과 생각이 달라서 고민이에요."></textarea></label>
+      </form>
+      <aside class="case" aria-live="polite">
+        <h3>나의 상담 가방</h3>
+        <dl id="caseList"></dl>
+        <div class="btns"><button class="btn gold" id="copyCase" type="button">내용 복사하기</button><a class="btn main" href="booking/index.html">상담 신청하러 가기</a></div>
+        <p class="note" style="margin-top:12px">복사한 내용은 신청서의 ‘상담하고 싶은 내용’에 붙여 넣으면 돼요.</p>
+      </aside>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="band-head"><h2>혼자서도 찾아볼 수 있는 곳</h2></div>
+    <ul class="links">
+      <li><a href="https://www.career.go.kr" target="_blank" rel="noopener"><b>커리어넷</b><span>진로심리검사와 직업·학과 정보</span></a></li>
+      <li><a href="https://www.hischool.go.kr" target="_blank" rel="noopener"><b>고입정보포털</b><span>고등학교 유형과 입학 전형 안내</span></a></li>
+      <li><a href="https://www.schoolinfo.go.kr" target="_blank" rel="noopener"><b>학교알리미</b><span>학교별 교육과정과 공시 정보</span></a></li>
+      <li><a href="https://www.hifive.go.kr" target="_blank" rel="noopener"><b>하이파이브</b><span>특성화고와 마이스터고 정보</span></a></li>
+    </ul>
+    <div class="box help"><img src="../assets/img/bunny.png" alt="토끼 인형을 안은 서여진"><div><h3>마음이 많이 힘들 때는</h3><p>기다리지 말고 청소년상담전화 <a href="tel:1388"><b>1388</b></a>에 전화해요. 하루 24시간 열려 있어요. 가까운 선생님께 바로 말해도 좋아요.</p></div></div>
+  </div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script>
+{
+  const J = Journey, $ = id => document.getElementById(id);
+  const data = {
+    mood: ["맑음, 기대돼요", "구름, 잘 모르겠어요", "안개, 막막해요", "비, 걱정이 많아요", "바람, 자꾸 바뀌어요"],
+    topic: ["내가 좋아하는 것", "내가 잘하는 것", "관심 있는 직업", "고등학교 선택", "성적과 공부 방법", "부모님과의 의견 차이", "꿈이 없는 것", "꿈이 너무 많은 것"],
+    goal: ["내 강점을 알고 싶어요", "고등학교 후보를 정하고 싶어요", "공부 계획을 세우고 싶어요", "그냥 이야기를 들어 주면 좋겠어요"]
+  };
+  const ask = {
+    "내가 좋아하는 것": "제가 좋아하는 것이 진로가 될 수 있을까요?", "내가 잘하는 것": "제 강점을 어떻게 찾을 수 있을까요?",
+    "관심 있는 직업": "이 직업을 준비하려면 지금 무엇을 하면 좋을까요?", "고등학교 선택": "저에게 맞는 고등학교를 어떤 기준으로 고르면 좋을까요?",
+    "성적과 공부 방법": "제 상황에 맞는 공부 방법이 궁금해요.", "부모님과의 의견 차이": "부모님께 제 생각을 어떻게 전하면 좋을까요?",
+    "꿈이 없는 것": "아직 꿈이 없는데 무엇부터 시작하면 좋을까요?", "꿈이 너무 많은 것": "하고 싶은 것이 많은데 어떻게 좁혀 갈까요?"
+  };
+  for (const [name, list] of Object.entries(data)) document.querySelector(`[data-name=${name}]`).innerHTML = list.map((v, i) =>
+    `<label><input type="${name === "topic" ? "checkbox" : "radio"}" name="${name}" id="${name}${i}" value="${v}"><span>${v}</span></label>`).join("");
+  const read = () => {
+    const f = new FormData($("packForm")), topics = f.getAll("topic");
+    return [["마음 날씨", f.get("mood")], ["나누고 싶은 이야기", topics.join(", ")], ["물어볼 질문", topics.map(t => ask[t]).join("\n")], ["바라는 것", f.get("goal")], ["더 하고 싶은 말", $("more").value.trim()]].filter(r => r[1]);
+  };
+  const draw = () => {
+    const rows = read();
+    $("caseList").innerHTML = rows.length ? rows.map(([k, v]) => `<dt>${k}</dt><dd>${J.esc(v)}</dd>`).join("") : "<dd>아직 비어 있어요. 하나씩 골라 담아 보세요.</dd>";
+    $("copyCase").disabled = !rows.length;
+  };
+  $("packForm").addEventListener("input", draw);
+  $("packForm").addEventListener("submit", e => e.preventDefault());
+  $("copyCase").onclick = async () => {
+    const ok = await J.copy(read().map(([k, v]) => `[${k}] ${v}`).join("\n"));
+    if (!ok) return J.toast("복사하지 못했어요. 내용을 직접 선택해 주세요.");
+    if (!J.stamp("prep")) J.toast("상담 가방 내용을 복사했어요.");
+  };
+  draw();
+}
+</script>
+</body>
+</html>

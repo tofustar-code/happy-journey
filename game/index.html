@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>진로 게임 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+</head>
+<body data-zone="game">
+<main id="main">
+  <section class="page-hero check zone-game"><div class="wrap">
+    <div><h1>진로 게임</h1><p>경매하고, 추리하고, 주사위를 굴리다 보면 어느새 나를 조금 더 알게 돼요.</p></div>
+    <img src="../assets/img/cheer.png" alt="두 팔을 번쩍 든 서여진">
+  </div></section>
+  <section class="band"><div class="wrap"><ul class="spots" id="games"></ul></div></section>
+  <section class="band" style="background:var(--gold-soft)"><div class="wrap">
+    <div class="band-head"><h2>이웃 여행지</h2><p>다른 선생님들이 만든 진로 활동이에요. 새 창으로 열려요.</p></div>
+    <ul class="links">
+      <li><a href="https://claude.ai/code/artifact/932d9687-c6bf-405b-90db-8a06bb188be7" target="_blank" rel="noopener"><b>진로 도감</b><span>민정쌤과 함께 직업과 학과 도감 채우기</span></a></li>
+      <li><a href="https://claude.ai/code/artifact/12fb1db3-af1f-4177-af5f-dcedc41062d3" target="_blank" rel="noopener"><b>직업계고 대모험</b><span>민정쌤과 함께 특성화고와 마이스터고 탐험하기</span></a></li>
+      <li><a href="https://ddasik76-cmd.github.io/career-clue-30/" target="_blank" rel="noopener"><b>진로단서 30</b><span>30일 동안 나에 대한 단서 모으기</span></a></li>
+      <li><a href="https://career-auction.web.app/" target="_blank" rel="noopener"><b>직업 가치관 경매</b><span>선생님이 방을 만들고 각자 기기로 참여하는 경매</span></a></li>
+    </ul>
+  </div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script>
+{
+  const J = Journey;
+  const tags = { auction: "혼자 또는 모둠 · 15분", detective: "혼자 또는 함께 · 10분", album: "카드 36장 모으기", dice: "1~4팀 · 20분" };
+  document.getElementById("games").innerHTML = J.STOPS.filter(s => s.zone === "game").map(s => `<li>${J.spot(s, tags[s.id])}</li>`).join("");
+}</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>직업 수집 앨범 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.filters button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.card{border:var(--edge);border-radius:16px;background:#fff;padding:0;overflow:hidden;text-align:left;display:grid;grid-template-rows:74px 1fr;min-height:168px}
+.card i{background:var(--c);color:#fff;font:800 2rem/74px var(--display);padding-left:16px}
+.card span{padding:12px 16px}
+.card b{display:block;font-size:1.08rem;line-height:1.35}
+.card small{color:var(--sub)}
+.card.lock{background:#f7f2f6;border-style:dashed;color:var(--sub)}
+.card.lock i{background:#dccfdb}
+.card.like{background:var(--pink-soft)}
+.me{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center;margin-bottom:32px;background:var(--gold-soft)}
+.me img{height:150px;width:auto}
+.bars{display:grid;gap:7px;margin-top:12px}
+.bars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:.95rem}
+.bars i{display:block;height:16px;border-radius:5px;background:var(--c)}
+dialog{border:var(--edge);border-radius:var(--r);padding:0;width:min(460px,calc(100% - 32px));color:var(--ink)}
+dialog::backdrop{background:#40334a88}
+dialog header{background:var(--c);color:#fff;padding:22px 24px}
+dialog div.in{padding:20px 24px 24px}
+dialog dt{font-weight:700;margin-top:10px} dialog dd{margin:0}
+@media(max-width:520px){.me{grid-template-columns:minmax(0,1fr)}.me img{height:110px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.bars div{grid-template-columns:8.6em minmax(0,1fr) 2.6em}}
+</style>
+</head>
+<body data-zone="game">
+<main id="main" class="band"><div class="wrap">
+  <div class="band-head"><h1>직업 수집 앨범</h1><p>직업 탐정 사무소에서 맞힌 직업이 여기에 모여요. 카드를 눌러 살펴보고, 마음에 들면 ‘관심 직업’으로 담아 보세요.</p></div>
+  <section class="box me" id="me"></section>
+  <div class="filters" id="filters"></div>
+  <div class="cards" id="cards"></div>
+</div></main>
+<dialog id="dlg" aria-labelledby="dlgName"></dialog>
+<script src="../assets/js/journey.js"></script>
+<script src="../assets/js/data.js"></script>
+<script>
+{
+  const J = Journey, { JOBS, TYPES } = JourneyData, $ = id => document.getElementById(id);
+  let filter = "all";
+  const likes = () => J.load().likes || [];
+  function draw() {
+    const got = new Set(J.load().cards || []), fav = likes().map(i => JOBS[i]).filter(Boolean);
+    const count = Object.keys(TYPES).map(t => [t, fav.filter(j => j.type === t).length]).sort((a, b) => b[1] - a[1]);
+    const max = Math.max(1, count[0][1]), tops = count.filter(c => c[1] === count[0][1]); // 동점이면 함께 보여 줌
+    $("me").innerHTML = `<img src="../assets/img/${fav.length ? "happy" : "sit"}.png" alt=""><div><h2>${fav.length ? tops.length > 2 ? "여러 유형에 골고루 마음이 가요" : `나는 ${tops.map(c => TYPES[c[0]].name).join(", ")}에 마음이 가요` : `${got.size}장 모았어요. 관심 직업을 담아 볼까요?`}</h2><p>${fav.length ? `${tops.length > 2 ? "아직 한쪽으로 기울지 않았어요. 카드를 더 모아 비교해 보세요." : tops.map(c => `${TYPES[c[0]].text} (홀랜드 ${TYPES[c[0]].full})`).join(" ")}` : "관심 직업을 담으면 내가 어떤 유형에 끌리는지 보여 줄게요."}</p>${fav.length ? `<div class="bars">${count.map(([t, n]) => `<div><span>${TYPES[t].name}</span><i style="--c:${TYPES[t].color};width:${n / max * 100}%"></i><span>${n}개</span></div>`).join("")}</div><p class="note" style="margin-top:10px">재미로 보는 결과예요. 정확한 검사는 커리어넷 진로심리검사를 이용해 보세요.</p>` : '<div class="btns" style="margin-top:12px"><a class="btn main" href="detective.html">직업 찾으러 가기</a></div>'}</div>`;
+    $("filters").innerHTML = [["all", "전체"], ["like", "관심 직업"], ...Object.entries(TYPES).map(([k, v]) => [k, v.name])].map(([k, n]) => `<button class="btn" data-f="${k}" aria-pressed="${k === filter}">${n}</button>`).join("");
+    const list = JOBS.filter(j => filter === "all" || (filter === "like" ? likes().includes(j.id) : j.type === filter));
+    $("cards").innerHTML = list.map(j => got.has(j.id)
+      ? `<button class="card ${likes().includes(j.id) ? "like" : ""}" style="--c:${TYPES[j.type].color}" data-id="${j.id}"><i aria-hidden="true">${j.name[0]}</i><span><b>${j.name}</b><small>${likes().includes(j.id) ? "관심 직업" : j.verb}</small></span></button>`
+      : `<div class="card lock"><i aria-hidden="true">?</i><span><b>아직 못 찾았어요</b><small>${TYPES[j.type].name}</small></span></div>`).join("") || '<p>아직 담은 카드가 없어요. 모은 카드를 눌러 관심 직업으로 담아 보세요.</p>';
+  }
+  $("filters").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { filter = b.dataset.f; draw(); } };
+  $("cards").onclick = e => { const b = e.target.closest("[data-id]"); if (b) open(JOBS[b.dataset.id]); };
+  function open(j) {
+    const t = TYPES[j.type], on = likes().includes(j.id), d = $("dlg");
+    d.style.setProperty("--c", t.color);
+    d.innerHTML = `<header><h2 id="dlgName">${j.name}</h2><p>${t.name}</p></header><div class="in"><p><b>${j.clues[3]}</b></p><p>${j.clues.slice(0, 3).join(" ")}</p><dl><dt>관련 교과</dt><dd>${j.subject}</dd><dt>꿈 동사</dt><dd>${j.verb}</dd></dl><div class="btns" style="margin-top:20px"><button class="btn main" id="like">${on ? "관심 직업에서 빼기" : "관심 직업으로 담기"}</button><button class="btn" id="shut">닫기</button></div></div>`;
+    $("shut").onclick = () => d.close();
+    $("like").onclick = () => { J.save({ likes: on ? likes().filter(i => i !== j.id) : [...likes(), j.id] }); if (!on && likes().length >= 3) J.stamp("album"); d.close(); draw(); };
+    d.showModal();
+  }
+  draw();
+}
+</script>
+</body>
+</html>

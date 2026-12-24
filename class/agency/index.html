@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 모둠 고교 여행사</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <style>
+    .step-stage { min-height: 340px; }
+    .candidate-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; margin-bottom: 8px;
+    }
+    .candidate-row.tie { border-color: var(--amber); background: var(--amber-soft); }
+    .candidate-row.winner { border: 2px solid var(--primary); background: var(--primary-soft); }
+    .gallery-card {
+      border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fff;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+    }
+    .poster-preview-box {
+      border: 2px solid var(--primary); border-radius: 18px; padding: clamp(14px, 2vw, 22px);
+      background: linear-gradient(155deg, #272238 0%, #3d3178 100%); color: #fff;
+    }
+    .poster-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+    .poster-cell { background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 12px; }
+    .poster-cell small { display: block; font-size: 11px; color: #c7d2fe; font-weight: 700; margin-bottom: 3px; }
+    .bottom-center-bar {
+      display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px;
+    }
+    .bottom-right-teacher {
+      display: flex; justify-content: flex-end; margin-top: 12px;
+    }
+    @media (max-width: 640px) {
+      .poster-grid-2 { grid-template-columns: 1fr; }
+      .bottom-center-bar .btn { flex: 1 1 100%; }
+    }
+  </style>
+<link rel="icon" href="../../assets/img/face.png">
+<link rel="stylesheet" href="../../assets/css/stop.css">
+</head>
+<body data-stop="agency">
+<script src="../../assets/js/journey.js"></script>
+  <div class="container">
+    <!-- 간결한 상단 헤더 -->
+    <header class="top-nav">
+      <div class="brand-group">
+        <img src="../../assets/img/mega.png" alt="서여진" class="dubu-avatar" />
+        <div>
+          <h1 class="brand-title">우리 모둠 고교 여행사</h1>
+          <p class="brand-sub">
+            <span class="status-dot" id="dbDot"></span><span id="dbStatusText">저장 공간에 연결하고 있어요</span>
+          </p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="pages/expo.html" class="btn btn-outline btn-sm">🏛️ 고등학교 탐구관</a>
+        <a href="pages/hot-schools.html" class="btn btn-outline btn-sm">🔥 요즘 뜨는 고등학교</a>
+        <a href="pages/dream-schools.html" class="btn btn-outline btn-sm">💭 내가 꿈꾸는 고등학교</a>
+      </nav>
+    </header>
+
+    <!-- 1~7단계 진행 표시줄 -->
+    <div class="step-bar" id="stepBar"></div>
+
+    <!-- 한 화면에 하나의 활동만 표시되는 무대 -->
+    <main class="card step-stage" id="stepStage"></main>
+
+    <!-- 메인 화면 하단 중앙: 교사 인증 없이도 사용 가능한 QR & 실시간 모둠 현황판 -->
+    <div class="bottom-center-bar">
+      <button type="button" class="btn btn-outline" onclick="openStudentQrModal()">📱 학생 접속용 큐알코드 띄우기</button>
+      <button type="button" class="btn btn-primary" onclick="openLiveBoardModal()">📊 실시간 모둠 현황판 열기</button>
+    </div>
+
+    <!-- 메인 화면 하단 오른쪽: 학생 활동에 방해되지 않도록 배치한 교사 관리 페이지 진입 -->
+    <div class="bottom-right-teacher">
+      <a href="pages/teacher.html" class="btn btn-outline btn-sm">선생님 관리 화면</a>
+    </div>
+  </div>
+
+  <!-- 학생 접속용 큐알코드 모달 -->
+  <div class="modal-bg hidden" id="qrModal" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:440px;text-align:center">
+      <h2 style="margin:0 0 6px;font-size:19px">📱 학생 접속용 큐알코드</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">스마트폰이나 태블릿 카메라로 스캔하면 모둠 활동 페이지로 바로 접속합니다.</p>
+      <div id="qrCanvasBox" style="width:200px;height:200px;margin:0 auto 12px;padding:10px;border:1px solid var(--line);border-radius:16px;background:#fff"></div>
+      <input type="text" id="qrLinkInput" readonly style="text-align:center;font-size:12px;margin-bottom:12px" />
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button type="button" class="btn btn-primary btn-sm" onclick="copyQrUrl()">링크 복사</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('qrModal').classList.add('hidden')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 모둠 현황판(직관적 한 화면 요약 + 피드백) 모달 -->
+  <div class="modal-bg hidden" id="liveBoardModal" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-box" style="max-width:860px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <h2 style="margin:0;font-size:19px">📊 실시간 모둠 현황판</h2>
+          <p style="margin:2px 0 0;font-size:12.5px;color:var(--muted)">반별 1~5모둠 진행 상태와 선정 고등학교, 선생님 피드백을 한눈에 봐요.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="boardClassSelect" style="width:110px;padding:7px 10px" onchange="renderLiveBoard()">
+            <option value="1반">1반</option>
+            <option value="2반">2반</option>
+            <option value="3반">3반</option>
+            <option value="4반">4반</option>
+            <option value="5반">5반</option>
+            <option value="6반">6반</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('liveBoardModal').classList.add('hidden')">닫기 ✕</button>
+        </div>
+      </div>
+      <div id="liveBoardContent"></div>
+    </div>
+  </div>
+
+  <!-- 7단계: 나의 이상형 고등학교 입력 모달 -->
+  <div class="modal-bg hidden" id="dreamSchoolModal" onclick="if(event.target===this) closeDreamSchoolModal()">
+    <div class="modal-box" style="max-width:480px">
+      <h2 style="margin:0 0 6px;font-size:19px">💭 내가 꿈꾸는 고등학교 입력</h2>
+      <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">원하는 고등학교와 이유/소감을 입력하면 '내가 꿈꾸는 고등학교'에 카드로 자동 등록됩니다.</p>
+      <div style="margin-bottom:10px">
+        <label class="lbl" for="modalDreamSchool">원하는 고등학교명</label>
+        <input type="text" id="modalDreamSchool" placeholder="예: OO고등학교" />
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="lbl" for="modalDreamReason">이유 또는 소감</label>
+        <textarea id="modalDreamReason" rows="3" placeholder="이 고등학교를 꿈꾸는 이유나 다짐을 적어 주세요."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeDreamSchoolModal()">취소</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="submitDreamSchoolFromStep7()">카드 자동 등록하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/shared.js"></script>
+  <script>
+    const STEPS_META = [
+      { step: 1, label: "1단계 참여등록" },
+      { step: 2, label: "2단계 희망고교선정" },
+      { step: 3, label: "3단계 탐구보고서" },
+      { step: 4, label: "4단계 고등학교탐구관" },
+      { step: 5, label: "5단계 홍보포스터" },
+      { step: 6, label: "6단계 평가및소감" },
+      { step: 7, label: "7단계 마무리" }
+    ];
+
+    let currentStep = 1;
+    let voteRound = 1;
+    let roomState = null;
+    let roomMembers = [];
+    let roomOpinions = [];
+    let roomVotes = [];
+    let roomNotes = [];
+    let expoReport = null;
+    let expoReportsAll = [];
+    let expoLikesAll = [];
+    let expoCommentsAll = [];
+    let posterState = null;
+    let pollTimer = null;
+
+    function formatNameOnly(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      return s
+        .split(",")
+        .map(part => part.trim().replace(/^\[+|\]+$/g, "").replace(/^\d+\s*번\s*/, "").replace(/^\[+|\]+$/g, "").trim())
+        .filter(Boolean)
+        .join(", ");
+    }
+
+    function renderBlueMemberName(raw) {
+      const cleaned = formatNameOnly(raw);
+      return `<span style="color:#2563eb;font-weight:700">${escapeHtml(cleaned)}</span>`;
+    }
+
+    function getSession() {
+      return getCurrentStudentSession();
+    }
+
+    function ensureRoomKey() {
+      const s = getSession();
+      if (!s || !s.className || !s.groupName) return null;
+      return makeRoomKey(s.className, s.groupName, new Date().getFullYear());
+    }
+
+    async function checkConnection() {
+      const dot = document.getElementById("dbDot");
+      const txt = document.getElementById("dbStatusText");
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(`${sb.url}/rest/v1/group_rooms?select=room_key&limit=1`, {
+          method: "GET",
+          headers: sb.getHeaders(),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (res.ok) {
+          if (dot) dot.classList.remove("warn");
+          if (txt) txt.textContent = "저장 공간에 연결됐어요";
+        } else {
+          if (dot) dot.classList.add("warn");
+          if (txt) txt.textContent = "저장이 잘 안 될 수 있어요. 선생님께 알려 주세요";
+        }
+      } catch (e) {
+        if (dot) dot.classList.add("warn");
+        if (txt) txt.textContent = "인터넷 연결을 확인해 주세요";
+      }
+    }
+
+    function renderStepBar() {
+      const s = getSession();
+      const visited = getVisitedSteps();
+      const bar = document.getElementById("stepBar");
+      bar.innerHTML = STEPS_META.map(m => {
+        const isActive = m.step === currentStep;
+        let done = false;
+        if (m.step === 1 && s && s.studentName) done = true;
+        if (m.step === 2 && roomState && roomState.selected_school_name) done = true;
+        if (m.step === 3 && expoReport) done = true;
+        if (m.step === 4 && (visited.includes(4) || currentStep > 4)) done = true;
+        if (m.step === 5 && (visited.includes(5) || currentStep > 5)) done = true;
+        return `<button type="button" class="step-chip ${isActive ? "active" : ""} ${done ? "done" : ""}" onclick="goStep(${m.step})">${done ? "✓ " : ""}${m.label}</button>`;
+      }).join("");
+    }
+
+    async function goStep(stepNum) {
+      const s = getSession();
+      if (stepNum > currentStep && (currentStep === 4 || currentStep === 5)) {
+        markStepVisited(currentStep);
+      }
+      if (stepNum > 1 && (!s || !s.studentNo || !s.studentName)) {
+        showToast("먼저 1단계에서 학급·모둠·학번·이름을 등록해 주세요.");
+        currentStep = 1;
+      } else {
+        currentStep = stepNum;
+      }
+      if (s) {
+        s.lastStep = currentStep;
+        saveStudentSession(s);
+      }
+      renderStepBar();
+      renderCurrentStep();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      await refreshAllData();
+      renderCurrentStep();
+    }
+
+    async function refreshAllData() {
+      renderStepBar();
+      const rk = ensureRoomKey();
+      try {
+        expoReportsAll = await sb.select("expo_reports", "order=created_at.desc");
+        expoLikesAll = await sb.select("expo_likes");
+        expoCommentsAll = await sb.select("expo_comments", "order=created_at.asc");
+        if (!rk) return;
+        const rooms = await sb.select("group_rooms", `room_key=eq.${encodeURIComponent(rk)}`);
+        roomState = rooms[0] || null;
+        roomMembers = await sb.select("group_members", `room_key=eq.${encodeURIComponent(rk)}&order=student_no.asc`);
+        roomOpinions = await sb.select("group_opinions", `room_key=eq.${encodeURIComponent(rk)}&order=created_at.asc`);
+        roomVotes = await sb.select("group_votes", `room_key=eq.${encodeURIComponent(rk)}&order=created_at.asc`);
+        roomNotes = await sb.select("group_research_notes", `room_key=eq.${encodeURIComponent(rk)}&order=created_at.asc`);
+        const posters = await sb.select("group_posters", `room_key=eq.${encodeURIComponent(rk)}`);
+        posterState = posters[0] || null;
+        expoReport = expoReportsAll.find(r => r.room_key === rk) || null;
+      } catch (e) {
+        // 네트워크 또는 테이블 일시 지연 시에도 화면 출력 유지
+      }
+      renderStepBar();
+    }
+
+    function renderCurrentStep() {
+      const stage = document.getElementById("stepStage");
+      if (!stage) return;
+      if (currentStep === 1) stage.innerHTML = renderStep1();
+      else if (currentStep === 2) stage.innerHTML = renderStep2();
+      else if (currentStep === 3) stage.innerHTML = renderStep3();
+      else if (currentStep === 4) stage.innerHTML = renderStep4();
+      else if (currentStep === 5) stage.innerHTML = renderStep5();
+      else if (currentStep === 6) stage.innerHTML = renderStep6();
+      else if (currentStep === 7) stage.innerHTML = renderStep7();
+      else stage.innerHTML = renderStep1();
+    }
+
+function parseLeaderStepFromRoom(room) {
+      const raw = String(room?.selected_reason || "");
+      const m = raw.match(/\[LEADER_STEP:(\d+)\]/);
+      return m ? Number(m[1]) : 1;
+    }
+
+    function packLeaderStepIntoReason(existingReason, unlockedStep) {
+      const clean = String(existingReason || "").replace(/\s*\[LEADER_STEP:\d+\]\s*/g, "").trim();
+      return clean ? `${clean} [LEADER_STEP:${unlockedStep}]` : `[LEADER_STEP:${unlockedStep}]`;
+    }
+
+    function getLeaderUnlockedStep() {
+      const dbStep = parseLeaderStepFromRoom(roomState);
+      const rk = ensureRoomKey();
+      const localStep = rk ? Number(localStorage.getItem(`dubu_leader_step_${rk}`) || "1") : 1;
+      return Math.max(1, dbStep, localStep);
+    }
+
+    function canAdvanceToStep(targetStep) {
+      if (isCurrentUserLeader()) return true;
+      return getLeaderUnlockedStep() >= Number(targetStep);
+    }
+
+    async function handleLeaderNextStep(targetStep) {
+      const nextS = Number(targetStep);
+      const rk = ensureRoomKey();
+      const s = getSession();
+
+      if (isCurrentUserLeader() && currentStep === 1 && !roomMembers.length) {
+        alert("먼저 참여 등록을 완료해 주세요.");
+        return;
+      }
+
+      if (rk && s && isCurrentUserLeader()) {
+        const prevUnlocked = getLeaderUnlockedStep();
+        const newUnlocked = Math.max(prevUnlocked, nextS);
+        localStorage.setItem(`dubu_leader_step_${rk}`, String(newUnlocked));
+        try {
+          const packedReason = packLeaderStepIntoReason(roomState?.selected_reason || "", newUnlocked);
+          await sb.upsert("group_rooms", {
+            room_key: rk,
+            topic_id: "topic_highschool_promo",
+            year: new Date().getFullYear(),
+            class_name: s.className,
+            group_name: s.groupName,
+            selected_school_name: roomState?.selected_school_name || "",
+            selected_school_type: roomState?.selected_school_type || "일반고",
+            selected_reason: packedReason,
+            updated_at: new Date().toISOString()
+          }, "room_key");
+          await refreshAllData();
+        } catch (e) {
+          console.warn("leader step sync error:", e.message);
+        }
+      }
+      await goStep(nextS);
+    }
+
+    function renderNextStepButton(nextStepNum, extraDisabled = false, customLabel = null) {
+      const label = customLabel || `다음 단계 (${nextStepNum}단계) →`;
+      const isLeader = isCurrentUserLeader();
+      const disabledAttr = extraDisabled ? "disabled" : "";
+      const guideNote = !isLeader
+        ? `<div style="font-size:12px;color:var(--primary);font-weight:700;margin-bottom:6px;text-align:right">
+             💬 모둠장이 다음 단계로 넘어가자는 의견에 따라 버튼을 눌러 다음 단계로 이동하세요.
+           </div>`
+        : "";
+      return `
+        ${guideNote}
+        <button type="button" class="btn btn-primary btn-lg" ${disabledAttr} onclick="handleLeaderNextStep(${nextStepNum})">${label}</button>
+      `;
+    }
+
+    /* ---------------- 1단계: 참여 등록 ---------------- */
+    const STEP1_ROLES = [
+      "모둠장",
+      "자료조사",
+      "포스터기획",
+      "발표담당",
+      "기록정리",
+      "홍보디자인"
+    ];
+
+    let step1Draft = null;
+
+    function syncStep1DraftFromInputs() {
+      const s = getSession() || {};
+      const clsEl = document.getElementById("sClass");
+      const grpEl = document.getElementById("sGroup");
+      const noEl = document.getElementById("sNo");
+      const nameEl = document.getElementById("sName");
+      const roleEl = document.getElementById("sRole");
+      step1Draft = {
+        className: clsEl ? clsEl.value : (step1Draft?.className || s.className || "1반"),
+        groupName: grpEl ? grpEl.value : (step1Draft?.groupName || s.groupName || "1모둠"),
+        studentNo: noEl ? noEl.value : (step1Draft?.studentNo ?? s.studentNo ?? ""),
+        studentName: nameEl ? nameEl.value : (step1Draft?.studentName ?? s.studentName ?? ""),
+        role: roleEl ? roleEl.value : (step1Draft?.role || s.role || "모둠장")
+      };
+      return step1Draft;
+    }
+
+    function hasLeaderInRoom() {
+      return roomMembers.some(m => (m.role || "").includes("모둠장"));
+    }
+
+    function isCurrentUserLeader() {
+      const s = getSession();
+      if (!s) return false;
+      if ((s.role || "").includes("모둠장")) return true;
+      return roomMembers.some(m => `${m.student_no} ${m.student_name}` === s.displayLabel && (m.role || "").includes("모둠장"));
+    }
+
+    function getTakenRolesInRoom(currentDisplayLabel = "") {
+      const taken = new Set();
+      roomMembers.forEach(m => {
+        const lbl = `${m.student_no} ${m.student_name}`;
+        if (lbl !== currentDisplayLabel && m.role) {
+          taken.add(m.role);
+        }
+      });
+      return taken;
+    }
+
+    function renderStep1() {
+      const s = getSession() || { className: "1반", groupName: "1모둠", studentNo: "", studentName: "", role: "모둠장" };
+      const draft = step1Draft || {
+        className: s.className || "1반",
+        groupName: s.groupName || "1모둠",
+        studentNo: s.studentNo || "",
+        studentName: s.studentName || "",
+        role: s.role || "모둠장"
+      };
+
+      const rawNoTrim = (draft.studentNo || "").trim();
+      const normNo = rawNoTrim ? (rawNoTrim.endsWith("번") ? rawNoTrim : `${rawNoTrim}번`) : "";
+      const myLabel = (normNo && (draft.studentName || "").trim()) ? `${normNo} ${(draft.studentName || "").trim()}` : (s.displayLabel || "");
+
+      const takenRoles = getTakenRolesInRoom(myLabel);
+      const leaderTakenByOther = roomMembers.some(m => (m.role || "").includes("모둠장") && `${m.student_no} ${m.student_name}` !== myLabel);
+
+      // 현재 선택된 역할이 다른 사람이 이미 가져간 역할이면 선택 가능한 첫 역할로 보정
+      let selectedRole = draft.role || "모둠장";
+      if (takenRoles.has(selectedRole) || (selectedRole === "모둠장" && leaderTakenByOther)) {
+        const fallback = STEP1_ROLES.find(r => !takenRoles.has(r) && !(r === "모둠장" && leaderTakenByOther));
+        if (fallback) selectedRole = fallback;
+      }
+
+      const canNext = isCurrentUserLeader() && roomMembers.length > 0;
+      const isFullTeam = roomMembers.length >= 6;
+
+      const membersBadges = roomMembers.length
+        ? roomMembers.map(m => {
+            const isLdr = (m.role || "").includes("모둠장");
+            return `<span class="pill ${isLdr ? "pill-accent" : "pill-mint"}">${isLdr ? "👑 " : "✓ 참여 · "}${renderBlueMemberName(m.student_name || m.student_no)} (${escapeHtml(m.role || "모둠원")})</span>`;
+          }).join(" ")
+        : `<span style="font-size:13px;color:var(--muted)">'등록 완료'를 누르면 우리 모둠원 참여 현황이 여기에 표시됩니다.</span>`;
+
+      const roleOptions = STEP1_ROLES.map(r => {
+        const isTaken = takenRoles.has(r) || (r === "모둠장" && leaderTakenByOther);
+        const labelSuffix = r === "모둠장"
+          ? (isTaken ? " (모둠장 지정됨·중복 불가)" : " (1명 지정)")
+          : (isTaken ? " (선택됨·중복 불가)" : "");
+        return `<option value="${escapeAttr(r)}" ${selectedRole === r ? "selected" : ""} ${isTaken ? "disabled" : ""}>${escapeHtml(r)}${labelSuffix}</option>`;
+      }).join("");
+
+      return `
+        <h2 style="margin:0 0 6px;font-size:clamp(18px, 1.9vw, 22px)">1단계 · 참여 등록</h2>
+        <p style="margin:0 0 18px;font-size:13.5px;color:var(--muted)">모둠은 최대 6명까지 참여할 수 있으며, 모둠장은 1명만 지정됩니다. 역할은 중복 선택이 불가합니다.</p>
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <div>
+            <label class="lbl" for="sClass">소속 학급 선택</label>
+            <select id="sClass" onchange="onStep1ClassOrGroupChange()">
+              ${CLASSES.map(c => `<option value="${c}" ${draft.className === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="lbl" for="sGroup">우리 모둠 선택</label>
+            <select id="sGroup" onchange="onStep1ClassOrGroupChange()">
+              ${GROUPS.map(g => `<option value="${g}" ${draft.groupName === g ? "selected" : ""}>${g}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:16px">
+          <div>
+            <label class="lbl" for="sNo">번호</label>
+            <input type="text" id="sNo" value="${escapeAttr(draft.studentNo)}" placeholder="예: 1번" oninput="syncStep1DraftFromInputs()" />
+          </div>
+          <div>
+            <label class="lbl" for="sName">별명 (실명은 쓰지 않아요)</label>
+            <input type="text" id="sName" value="${escapeAttr(draft.studentName)}" placeholder="예: 반짝별" oninput="syncStep1DraftFromInputs()" />
+          </div>
+          <div>
+            <label class="lbl" for="sRole">모둠 역할</label>
+            <select id="sRole" onchange="onStep1RoleChange()">${roleOptions}</select>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+          <button type="button" class="btn btn-mint" onclick="registerOnlyStep1()">등록 완료</button>
+        </div>
+
+        <div class="card-soft" style="margin-bottom:18px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <strong style="font-size:13px">현재 등록된 모둠원 (참여 여부 확인 · ${roomMembers.length}/6명)</strong>
+            <span style="font-size:12px;color:var(--muted)">${isCurrentUserLeader() ? "👑 모둠장 권한 확인됨" : "모둠원 참여 확인 중 (모둠장만 2단계 이동 가능)"}</span>
+          </div>
+          <div id="step1MemberList">${membersBadges}</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div style="font-size:13px;color:var(--muted);font-weight:700">
+            📌 모둠원 참여를 모두 확인한 후, 모둠장이 '다음 단계 (2단계)' 버튼을 눌러 주세요.${isFullTeam ? " (6명 참여 완료)" : ""}
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            ${renderNextStepButton(2, isCurrentUserLeader() && !canNext)}
+          </div>
+        </div>
+      `;
+    }
+
+    function onStep1RoleChange() {
+      const d = syncStep1DraftFromInputs();
+      const rawNoTrim = (d.studentNo || "").trim();
+      const normNo = rawNoTrim ? (rawNoTrim.endsWith("번") ? rawNoTrim : `${rawNoTrim}번`) : "";
+      const myLabel = (normNo && (d.studentName || "").trim()) ? `${normNo} ${(d.studentName || "").trim()}` : "";
+      const takenRoles = getTakenRolesInRoom(myLabel);
+      if (takenRoles.has(d.role)) {
+        alert(`'${d.role}' 역할은 이미 다른 모둠원이 선택했습니다. 다른 역할을 골라 주세요.`);
+        const avail = STEP1_ROLES.find(r => !takenRoles.has(r)) || "자료조사";
+        d.role = avail;
+        renderCurrentStep();
+      }
+    }
+
+    async function onStep1ClassOrGroupChange() {
+      const d = syncStep1DraftFromInputs();
+      const rk = makeRoomKey(d.className, d.groupName);
+      try {
+        const list = await sb.select("group_members", `room_key=eq.${encodeURIComponent(rk)}&order=student_no.asc`);
+        roomMembers = list;
+        renderCurrentStep();
+      } catch (e) {}
+    }
+
+    async function registerOnlyStep1() {
+      const d = syncStep1DraftFromInputs();
+      const className = d.className;
+      const groupName = d.groupName;
+      const rawNo = (d.studentNo || "").trim();
+      if (!rawNo) {
+        alert("번호를 입력해 주세요.");
+        document.getElementById("sNo")?.focus();
+        return;
+      }
+      const studentNo = rawNo.endsWith("번") ? rawNo : `${rawNo}번`;
+      const studentName = (d.studentName || "").trim();
+      const role = d.role;
+      if (!studentName) {
+        alert("이름을 입력해 주세요.");
+        document.getElementById("sName")?.focus();
+        return;
+      }
+
+      const rk = makeRoomKey(className, groupName);
+      try {
+        const existingMembers = await sb.select("group_members", `room_key=eq.${encodeURIComponent(rk)}&order=student_no.asc`);
+        const displayLabel = `${studentNo} ${studentName}`;
+        const isExistingMember = existingMembers.some(m => `${m.student_no} ${m.student_name}` === displayLabel);
+
+        if (!isExistingMember && existingMembers.length >= 6) {
+          alert("이 모둠은 최대 6명까지만 참여 등록할 수 있습니다.");
+          return;
+        }
+
+        const roleConflict = existingMembers.some(m => `${m.student_no} ${m.student_name}` !== displayLabel && m.role === role);
+        if (roleConflict) {
+          alert(`'${role}' 역할은 이미 다른 모둠원이 선택했습니다. 중복 선택할 수 없습니다.`);
+          return;
+        }
+
+        await sb.upsert("group_rooms", {
+          room_key: rk,
+          topic_id: "topic_highschool_promo",
+          year: new Date().getFullYear(),
+          class_name: className,
+          group_name: groupName,
+          updated_at: new Date().toISOString()
+        }, "room_key");
+
+        await sb.upsert("group_members", {
+          room_key: rk,
+          class_name: className,
+          group_name: groupName,
+          student_no: studentNo,
+          student_name: studentName,
+          role,
+          last_seen: new Date().toISOString()
+        }, "room_key,student_no,student_name");
+
+        step1Draft = { className, groupName, studentNo, studentName, role };
+        saveStudentSession({
+          className, groupName, studentNo, studentName, role,
+          displayLabel,
+          lastStep: 1
+        });
+        showToast(`${displayLabel} 님 (${role}) 참여 등록이 완료되었습니다!`);
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("등록 중 오류가 발생했습니다: " + e.message);
+      }
+    }
+
+    function isLeaderAdvancedToStep2() {
+      if (roomState && Number(roomState.current_step || 1) >= 2) return true;
+      const rk = ensureRoomKey();
+      if (!rk) return false;
+      return localStorage.getItem(`dubu_leader_step2_${rk}`) === "1";
+    }
+
+    async function nextStepFromStep1() {
+      if (!isCurrentUserLeader()) {
+        alert("1단계에서 2단계로 넘어가는 기능은 모둠장 학생에게만 부여되어 있습니다.");
+        return;
+      }
+      if (!roomMembers.length) {
+        alert("먼저 참여 등록을 완료해 주세요.");
+        return;
+      }
+      const rk = ensureRoomKey();
+      if (rk) {
+        localStorage.setItem(`dubu_leader_step2_${rk}`, "1");
+        try {
+          await sb.upsert("group_rooms", {
+            room_key: rk,
+            topic_id: "topic_highschool_promo",
+            year: new Date().getFullYear(),
+            class_name: getSession().className,
+            group_name: getSession().groupName,
+            updated_at: new Date().toISOString()
+          }, "room_key");
+        } catch (e) {}
+      }
+      await goStep(2);
+    }
+
+    /* ---------------- 2단계: 희망 고등학교 선정하기 ---------------- */
+    function renderStep2() {
+      const s = getSession() || { displayLabel: "학생" };
+      const roundVotes = roomVotes.filter(v => Number(v.round_num) === Number(voteRound));
+
+      const candMap = new Map();
+      roomOpinions.forEach(op => {
+        if (!candMap.has(op.school_name)) {
+          candMap.set(op.school_name, { school_name: op.school_name, school_type: op.school_type || "일반고", votes: 0 });
+        }
+      });
+      roundVotes.forEach(v => {
+        if (!candMap.has(v.school_name)) {
+          candMap.set(v.school_name, { school_name: v.school_name, school_type: v.school_type || "일반고", votes: 0 });
+        }
+        candMap.get(v.school_name).votes += 1;
+      });
+
+      const candidates = Array.from(candMap.values());
+      const maxVotes = candidates.reduce((m, c) => Math.max(m, c.votes), 0);
+      const topCandidates = maxVotes > 0 ? candidates.filter(c => c.votes === maxVotes) : [];
+      const isTie = topCandidates.length > 1;
+      const isClearWinner = maxVotes > 0 && topCandidates.length === 1;
+
+      const opinionsHtml = roomOpinions.length
+        ? roomOpinions.map(op => `
+            <div class="candidate-row">
+              <div>
+                <strong>${escapeHtml(op.school_name)}</strong> <span class="pill">${escapeHtml(op.school_type)}</span>
+                <div style="font-size:13px;color:var(--muted);margin-top:3px">${escapeHtml(op.reason)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px">
+                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11.5px" onclick="editOpinionSchoolName('${op.id}', '${escapeAttr(op.school_name)}')">학교명 수정</button>
+                ${renderBlueMemberName(op.author_label)}
+              </div>
+            </div>
+          `).join("")
+        : `<p style="font-size:13px;color:var(--muted)">아직 모둠원 희망 고등학교가 없습니다. 아래에서 먼저 적어 주세요.</p>`;
+
+      const voteListHtml = candidates.length
+        ? candidates.map(c => {
+            const isTiedItem = isTie && c.votes === maxVotes;
+            const isWinItem = isClearWinner && c.school_name === topCandidates[0].school_name;
+            const myVoted = roundVotes.some(v => v.voter_label === s.displayLabel && v.school_name === c.school_name);
+            return `
+              <div class="candidate-row ${isTiedItem ? "tie" : ""} ${isWinItem ? "winner" : ""}">
+                <div>
+                  <strong>${escapeHtml(c.school_name)}</strong> <span class="pill">${escapeHtml(c.school_type)}</span>
+                  <div style="font-size:12.5px;margin-top:2px">득표: <b>${c.votes}표</b> ${isTiedItem ? '<span class="pill pill-amber">동률</span>' : ''} ${isWinItem ? '<span class="pill pill-mint">최다득표</span>' : ''}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn ${myVoted ? "btn-primary" : "btn-outline"} btn-sm" onclick="castStep2Vote('${escapeAttr(c.school_name)}', '${escapeAttr(c.school_type)}')">
+                    ${myVoted ? "✓ 투표함" : "투표하기"}
+                  </button>
+                  <button type="button" class="btn btn-mint btn-sm" ${isCurrentUserLeader() ? "" : "disabled"} title="${isCurrentUserLeader() ? "모둠장 권한으로 선정" : "모둠장만 선정할 수 있습니다."}" onclick="selectSchoolForStep3('${escapeAttr(c.school_name)}', '${escapeAttr(c.school_type)}')">
+                    이 학교로 선정
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="font-size:13px;color:var(--muted)">투표할 후보가 없습니다.</p>`;
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <div>
+            <h2 style="margin:0;font-size:clamp(18px, 1.9vw, 22px)">2단계 · 희망 고등학교 선정하기</h2>
+            <p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">탐구 희망 고등학교는 '00고'가 아닌 '00고등학교' 등 정식 명칭으로 적어 주세요. 고교 유형은 자동 입력되며 분류가 어려우면 '기타'로 설정됩니다.</p>
+          </div>
+          <span class="pill">투표 ${voteRound}차</span>
+        </div>
+
+        <div class="card-soft" style="margin-bottom:14px">
+          <div class="grid-3" style="margin-bottom:10px">
+            <div>
+              <label class="lbl" for="hopSchoolName">탐구 희망 고등학교명 (정식 명칭: 00고등학교)</label>
+              <input type="text" id="hopSchoolName" value="${escapeAttr(getStep2Draft().hopSchoolName)}" placeholder="예: OO고등학교 (잘못 적었어도 언제든 수정 가능)" oninput="onHopSchoolNameInput()" />
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap">
+                <span style="font-size:11.5px;color:var(--muted)">정식 학교명(예: OO고등학교)으로 입력·수정하세요.</span>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:2px 8px;font-size:11px" onclick="fixToOfficialSchoolName()">정식명칭 교정</button>
+              </div>
+            </div>
+            <div>
+              <label class="lbl" for="hopSchoolType">고교 유형 (자동 입력)</label>
+              <select id="hopSchoolType" onchange="onStep2TypeChange()">
+                ${SCHOOL_TYPES.map(t => `<option value="${t}" ${getStep2Draft().hopSchoolType === t ? "selected" : ""}>${t}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="lbl" for="hopSchoolReason">희망 이유 (간단히)</label>
+              <input type="text" id="hopSchoolReason" value="${escapeAttr(getStep2Draft().hopSchoolReason)}" placeholder="예: 진로 동아리와 교육과정이 잘 맞음" oninput="syncStep2DraftFromInputs()" />
+            </div>
+          </div>
+          <div style="text-align:right">
+            <button type="button" class="btn btn-primary btn-sm" onclick="addHopefulSchool()">+ 희망 고등학교 등록</button>
+          </div>
+        </div>
+
+        <div id="step2DynamicLists">
+          <div class="grid-2" style="margin-bottom:16px">
+            <div>
+              <h3 style="margin:0 0 8px;font-size:15.5px">모둠원 희망 목록</h3>
+              ${opinionsHtml}
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+                <h3 style="margin:0;font-size:15.5px">모둠 투표 현황</h3>
+                ${isTie ? `<button type="button" class="btn btn-accent btn-sm" onclick="startRevote()">🔁 동률 재투표하기</button>` : ""}
+              </div>
+              ${voteListHtml}
+            </div>
+          </div>
+
+          <div class="card-soft" style="margin-bottom:16px">
+            <label class="lbl">우리 모둠 선정 고등학교 (3단계 자동 입력)</label>
+            <div style="font-size:15px;font-weight:800;color:var(--primary)">
+              ${roomState?.selected_school_name ? `${escapeHtml(roomState.selected_school_name)} (${escapeHtml(roomState.selected_school_type || "일반고")})` : "아직 선정되지 않았습니다. 투표 후 '이 학교로 선정'을 눌러 주세요."}
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline" onclick="goStep(1)">← 1단계</button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            ${renderNextStepButton(3)}
+          </div>
+        </div>
+      `;
+    }
+
+    let step2Draft = { hopSchoolName: "", hopSchoolType: "기타", hopSchoolReason: "" };
+
+    function getStep2Draft() {
+      return step2Draft || { hopSchoolName: "", hopSchoolType: "기타", hopSchoolReason: "" };
+    }
+
+    function syncStep2DraftFromInputs() {
+      const nEl = document.getElementById("hopSchoolName");
+      const tEl = document.getElementById("hopSchoolType");
+      const rEl = document.getElementById("hopSchoolReason");
+      step2Draft = {
+        hopSchoolName: nEl ? nEl.value : step2Draft.hopSchoolName,
+        hopSchoolType: tEl ? tEl.value : step2Draft.hopSchoolType,
+        hopSchoolReason: rEl ? rEl.value : step2Draft.hopSchoolReason
+      };
+      return step2Draft;
+    }
+
+    function onStep2TypeChange() {
+      syncStep2DraftFromInputs();
+    }
+
+    function inferSchoolTypeFromName(name) {
+      const n = String(name || "").trim();
+      if (!n) return "기타";
+      if (/마이스터/.test(n)) return "마이스터고";
+      if (/특목|과학고|외국어고|외고|국제고|예술고|예고|체육고|체고/.test(n)) return "특목고";
+      if (/자사고|자율형사립|민족사관|상산고|하나고|용인외대부고|현대청운고|북일고|휘문고|세화고|중동고|보인고|한대부고|신성고|안산동산고/.test(n)) return "자사고";
+      if (/특성화|공업고|공고|상업고|상고|정보고|미용고|관광고|조리고|디자인고|보건고|간호고|농업고|농고|수산고|해양고|예체능고|실업고|비즈니스고/.test(n)) return "특성화고";
+      if (/고등학교$/.test(n) || /고$/.test(n)) return "일반고";
+      return "기타";
+    }
+
+    function formatOfficialSchoolName(rawName) {
+      let n = String(rawName || "").trim().replace(/\s+/g, " ");
+      if (!n) return "";
+      if (/고$/.test(n) && !/고등학교$/.test(n)) {
+        n = n.slice(0, -1) + "고등학교";
+      }
+      return n;
+    }
+
+    function onHopSchoolNameInput() {
+      const d = syncStep2DraftFromInputs();
+      const typeEl = document.getElementById("hopSchoolType");
+      if (!typeEl) return;
+      const val = (d.hopSchoolName || "").trim();
+      const nextType = val ? inferSchoolTypeFromName(val) : "기타";
+      typeEl.value = nextType;
+      step2Draft.hopSchoolType = nextType;
+    }
+
+    function fixToOfficialSchoolName() {
+      const d = syncStep2DraftFromInputs();
+      const nameEl = document.getElementById("hopSchoolName");
+      const typeEl = document.getElementById("hopSchoolType");
+      const raw = (d.hopSchoolName || "").trim();
+      if (!raw) {
+        alert("먼저 고등학교명을 입력해 주세요.");
+        nameEl?.focus();
+        return;
+      }
+      const fixed = formatOfficialSchoolName(raw);
+      step2Draft.hopSchoolName = fixed;
+      if (nameEl) nameEl.value = fixed;
+      const nextType = inferSchoolTypeFromName(fixed);
+      step2Draft.hopSchoolType = nextType;
+      if (typeEl) typeEl.value = nextType;
+      showToast(`정식 명칭 '${fixed}'(으)로 교정했습니다.`);
+    }
+
+    async function editOpinionSchoolName(opinionId, currentSchoolName) {
+      const input = prompt("정식 고등학교명으로 수정해 주세요 (예: OO고등학교):", currentSchoolName);
+      if (input === null) return;
+      const cleaned = formatOfficialSchoolName(input.trim());
+      if (!cleaned) {
+        alert("고등학교명을 입력해 주세요.");
+        return;
+      }
+      const newType = inferSchoolTypeFromName(cleaned);
+      try {
+        await sb.update("group_opinions", `id=eq.${encodeURIComponent(opinionId)}`, {
+          school_name: cleaned,
+          school_type: newType
+        });
+        showToast(`'${cleaned}' (${newType})으로 수정되었습니다!`);
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("학교명 수정 실패: " + e.message);
+      }
+    }
+
+    async function addHopefulSchool() {
+      const s = getSession();
+      if (!s || !s.displayLabel) {
+        alert("1단계에서 참여 등록을 먼저 완료해 주세요.");
+        return;
+      }
+      const d = syncStep2DraftFromInputs();
+      const rawSchool = (d.hopSchoolName || "").trim();
+      const reason = (d.hopSchoolReason || "").trim();
+      if (!rawSchool || !reason) {
+        alert("희망 고등학교명과 이유를 모두 입력해 주세요.");
+        return;
+      }
+      let school_name = rawSchool;
+      if (/고$/.test(rawSchool) && !/고등학교$/.test(rawSchool)) {
+        const suggested = formatOfficialSchoolName(rawSchool);
+        const useSuggested = confirm(`'${rawSchool}' 대신 정식 명칭 '${suggested}'(으)로 교정하여 등록할까요?`);
+        school_name = useSuggested ? suggested : rawSchool;
+      }
+      const inferred = inferSchoolTypeFromName(school_name);
+      const typeSelectVal = d.hopSchoolType;
+      const school_type = SCHOOL_TYPES.includes(typeSelectVal) ? typeSelectVal : inferred;
+      const rk = ensureRoomKey();
+      try {
+        await sb.insert("group_opinions", {
+          room_key: rk,
+          author_label: formatNameOnly(s.studentName || s.displayLabel),
+          school_name,
+          school_type,
+          reason
+        });
+        step2Draft = { hopSchoolName: "", hopSchoolType: "기타", hopSchoolReason: "" };
+        showToast(`'${school_name}' 희망 고등학교가 등록되었습니다.`);
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("등록 실패: " + e.message);
+      }
+    }
+
+    async function castStep2Vote(school_name, school_type) {
+      const s = getSession() || { displayLabel: "학생" };
+      const rk = ensureRoomKey();
+      const existing = roomVotes.find(v => Number(v.round_num) === Number(voteRound) && v.voter_label === s.displayLabel && v.school_name === school_name);
+      try {
+        if (existing) {
+          await sb.delete("group_votes", `id=eq.${encodeURIComponent(existing.id)}`);
+          showToast(`'${school_name}' 투표를 취소했습니다.`);
+        } else {
+          await sb.upsert("group_votes", {
+            room_key: rk,
+            round_num: voteRound,
+            voter_label: s.displayLabel,
+            school_name,
+            school_type
+          }, "room_key,round_num,voter_label");
+          showToast(`'${school_name}'에 투표했습니다.`);
+        }
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("투표 처리 실패: " + e.message);
+      }
+    }
+
+    function startRevote() {
+      voteRound += 1;
+      showToast(`동률 재투표(${voteRound}차)가 시작되었습니다!`);
+      renderCurrentStep();
+    }
+
+    async function selectSchoolForStep3(school_name, school_type) {
+      if (!isCurrentUserLeader()) {
+        alert("'이 학교로 선정'은 모둠장 학생만 누를 수 있습니다.");
+        return;
+      }
+      const rk = ensureRoomKey();
+      try {
+        await sb.upsert("group_rooms", {
+          room_key: rk,
+          topic_id: "topic_highschool_promo",
+          year: new Date().getFullYear(),
+          class_name: getSession().className,
+          group_name: getSession().groupName,
+          selected_school_name: school_name,
+          selected_school_type: school_type,
+          selected_reason: packLeaderStepIntoReason(roomState?.selected_reason || "", getLeaderUnlockedStep()),
+          updated_at: new Date().toISOString()
+        }, "room_key");
+        showToast(`'${school_name}' (${school_type})가 선정되어 3단계에 자동 입력되었습니다.`);
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("선정 저장 실패: " + e.message);
+      }
+    }
+
+    /* ---------------- 3단계: 고등학교 탐구 보고서 작성 ---------------- */
+    function renderStep3() {
+      const s = getSession() || { displayLabel: "학생" };
+      const selectedSchool = roomState?.selected_school_name || "";
+      const selectedType = roomState?.selected_school_type || "일반고";
+      const autoCombined = roomNotes.map(n => `${formatNameOnly(n.author_label).replace(/^[\[\]]+|[\[\]]+$/g, '')}: ${n.content}`).join("\n");
+      const isCompleted = !!(roomState && roomState.completed_by);
+
+      return `
+        <h2 style="margin:0 0 6px;font-size:clamp(18px, 1.9vw, 22px)">3단계 · 고등학교 탐구 보고서 작성</h2>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted)">내가 생각하는 매력 포인트 & 추천 이유를 입력하면 모둠 칸에 자동 반영됩니다.</p>
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <div>
+            <label class="lbl" for="repSchoolName">선정된 고등학교명</label>
+            <input type="text" id="repSchoolName" value="${escapeAttr(selectedSchool)}" placeholder="2단계에서 선정된 학교명" />
+          </div>
+          <div>
+            <label class="lbl" for="repSchoolType">유형 분류</label>
+            <select id="repSchoolType">
+              ${SCHOOL_TYPES.map(t => `<option value="${t}" ${selectedType === t ? "selected" : ""}>${t}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="card-soft" style="margin-bottom:14px">
+          <label class="lbl" for="myCharmReason">내가 생각하는 이 학교의 매력 포인트 & 추천 이유</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="myCharmReason" style="flex:1;min-width:200px" placeholder="예: 진로 맞춤형 선택과목과 동아리 활동이 풍부해서 추천합니다." />
+            <button type="button" class="btn btn-outline btn-sm" onclick="addMyCharmNote()">+ 모둠에 반영</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px">
+          <label class="lbl" for="groupCharmCombined">우리 모둠이 뽑은 이 학교의 매력 포인트 & 추천 이유 (자동 입력)</label>
+          <textarea id="groupCharmCombined" rows="4" readonly style="background:#faf9fe">${escapeHtml(expoReport ? expoReport.charm_points : autoCombined)}</textarea>
+        </div>
+
+        <div class="card-soft" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px">
+          <div>
+            <strong>탐구 완료 상태:</strong>
+            ${isCompleted ? `<span class="pill pill-mint">${renderBlueMemberName(roomState.completed_by)} 님이 완료 저장함</span>` : `<span class="pill pill-amber">저장 대기 중</span>`}
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" ${(isCompleted || !isCurrentUserLeader()) ? "disabled" : ""} onclick="completeAndUploadReport()">
+                탐구 완료 저장하기
+              </button>
+              <button type="button" class="btn btn-danger" ${!isCompleted ? "disabled" : ""} onclick="cancelCompletedReport()">
+                탐구 완료 취소하기
+              </button>
+            </div>
+            <span style="font-size:12px;color:var(--muted)">${isCurrentUserLeader() ? "👑 모둠장 권한으로 탐구 완료 저장 가능" : "탐구 완료 저장은 모둠장만 할 수 있습니다."}</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline" onclick="goStep(2)">← 2단계</button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            ${renderNextStepButton(4)}
+          </div>
+        </div>
+      `;
+    }
+
+    async function addMyCharmNote() {
+      const s = getSession();
+      const txt = document.getElementById("myCharmReason").value.trim();
+      if (!txt) {
+        alert("매력 포인트 & 추천 이유를 입력해 주세요.");
+        return;
+      }
+      const rk = ensureRoomKey();
+      const dupExists = roomNotes.some(n => n.category === "매력 포인트 & 추천 이유" && n.author_label === s.displayLabel && n.content.trim() === txt);
+      if (dupExists) {
+        showToast("이미 동일한 내용이 모둠에 반영되어 있습니다.");
+        return;
+      }
+      try {
+        await sb.insert("group_research_notes", {
+          room_key: rk,
+          author_label: formatNameOnly(s.studentName || s.displayLabel),
+          category: "매력 포인트 & 추천 이유",
+          content: txt
+        });
+        document.getElementById("myCharmReason").value = "";
+        showToast("모둠 칸에 자동 반영되었습니다.");
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("반영 실패: " + e.message);
+      }
+    }
+
+    async function completeAndUploadReport() {
+      if (!isCurrentUserLeader()) {
+        alert("탐구 완료 저장하기는 모둠장 학생만 할 수 있습니다.");
+        return;
+      }
+      const s = getSession();
+      const rk = ensureRoomKey();
+      const school_name = document.getElementById("repSchoolName").value.trim();
+      const school_type = document.getElementById("repSchoolType").value;
+      const combinedText = document.getElementById("groupCharmCombined").value.trim();
+      if (!school_name) {
+        alert("고등학교명을 입력해 주세요.");
+        return;
+      }
+      if (!combinedText) {
+        alert("매력 포인트 & 추천 이유를 먼저 입력해 주세요.");
+        return;
+      }
+      const authors = roomMembers.length
+        ? roomMembers.map(m => formatNameOnly(m.student_name || m.student_no)).join(", ")
+        : formatNameOnly(s.displayLabel || s.studentName);
+      try {
+        await sb.upsert("expo_reports", {
+          room_key: rk,
+          year: new Date().getFullYear(),
+          class_name: s.className,
+          group_name: s.groupName,
+          authors,
+          school_name,
+          school_type,
+          charm_points: combinedText,
+          recommend_reason: combinedText,
+          updated_at: new Date().toISOString()
+        }, "room_key");
+
+        await sb.upsert("group_rooms", {
+          room_key: rk,
+          topic_id: "topic_highschool_promo",
+          year: new Date().getFullYear(),
+          class_name: s.className,
+          group_name: s.groupName,
+          selected_school_name: school_name,
+          selected_school_type: school_type,
+          completed_by: s.displayLabel,
+          completed_at: new Date().toISOString(),
+          exhibition_published: true,
+          updated_at: new Date().toISOString()
+        }, "room_key");
+
+        showToast("고등학교 탐구관에 카드 형태로 업로드되었습니다! (중복 방지 잠금)");
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("저장 실패: " + e.message);
+      }
+    }
+
+    async function cancelCompletedReport() {
+      const rk = ensureRoomKey();
+      if (!confirm("탐구 완료를 취소하면 고등학교 탐구관 카드도 삭제됩니다. 진행할까요?")) return;
+      try {
+        await sb.delete("expo_reports", `room_key=eq.${encodeURIComponent(rk)}`);
+        await sb.update("group_rooms", `room_key=eq.${encodeURIComponent(rk)}`, {
+          completed_by: null,
+          completed_at: null,
+          exhibition_published: false,
+          updated_at: new Date().toISOString()
+        });
+        showToast("탐구 완료가 취소되고 고등학교 탐구관 카드가 삭제되었습니다.");
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("취소 실패: " + e.message);
+      }
+    }
+
+    /* ---------------- 4단계: 고등학교 탐구관 ---------------- */
+    function renderStep4() {
+      const actor = getClientActorKey();
+      const cardsHtml = expoReportsAll.length
+        ? expoReportsAll.map(rep => {
+            const likes = expoLikesAll.filter(l => l.report_id === rep.id);
+            const iLiked = likes.some(l => l.liker_key === actor);
+            const comments = expoCommentsAll.filter(c => c.report_id === rep.id);
+            return `
+              <div class="gallery-card">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+                    <span class="pill">${escapeHtml(rep.class_name)} · ${escapeHtml(rep.group_name)}</span>
+                    <span class="pill pill-mint">${escapeHtml(rep.school_type)}</span>
+                  </div>
+                  <h3 style="margin:4px 0;font-size:17px">${escapeHtml(rep.school_name)}</h3>
+                  <p style="margin:0 0 8px;font-size:13px;color:var(--muted);white-space:pre-line">${escapeHtml(rep.charm_points)}</p>
+                  <div style="font-size:12px;color:var(--muted)">작성: ${renderBlueMemberName(rep.authors)}</div>
+                </div>
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-bottom:8px">
+                    <button type="button" class="btn ${iLiked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleExpoLikeStep4('${rep.id}')">
+                      ❤️ 좋아요 (${likes.length})
+                    </button>
+                    <span style="font-size:12px;color:var(--muted)">댓글 ${comments.length}개</span>
+                  </div>
+                  <div style="max-height:110px;overflow-y:auto;margin-bottom:6px;font-size:12.5px">
+                    ${comments.map(c => `<div style="margin-bottom:3px">${renderBlueMemberName(c.author_label)}: ${escapeHtml(c.comment_text)}</div>`).join("")}
+                  </div>
+                  <div style="display:flex;gap:6px">
+                    <input type="text" id="cmtInput_${rep.id}" placeholder="이 학교는 이런 점이 좋아요." style="padding:6px 10px;font-size:12.5px" />
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addExpoCommentStep4('${rep.id}')">등록</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p style="color:var(--muted);grid-column:1/-1">아직 등록된 고등학교 탐구 카드가 없습니다.</p>`;
+
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:clamp(18px, 1.9vw, 22px)">4단계 · 고등학교 탐구관</h2>
+            <p style="margin:0;font-size:14px;font-weight:700;color:var(--primary)">선배들과 친구들이 추천하는 고등학교 탐구 카드를 살펴보고, 좋아요(❤️)와 댓글을 남겨보세요!</p>
+          </div>
+          <a href="pages/expo.html" class="btn btn-outline btn-sm">별도 탐구관 전체화면 보기 ↗</a>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px">${cardsHtml}</div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline" onclick="goStep(3)">← 3단계</button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            ${renderNextStepButton(5)}
+          </div>
+        </div>
+      `;
+    }
+
+    async function toggleExpoLikeStep4(reportId) {
+      const actor = getClientActorKey();
+      const existing = expoLikesAll.find(l => l.report_id === reportId && l.liker_key === actor);
+      try {
+        if (existing) {
+          await sb.delete("expo_likes", `id=eq.${encodeURIComponent(existing.id)}`);
+        } else {
+          await sb.insert("expo_likes", { report_id: reportId, liker_key: actor });
+        }
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("좋아요 처리 실패: " + e.message);
+      }
+    }
+
+    async function addExpoCommentStep4(reportId) {
+      const s = getSession();
+      const inp = document.getElementById(`cmtInput_${reportId}`);
+      const txt = inp?.value.trim();
+      if (!txt) return;
+      try {
+        await sb.insert("expo_comments", {
+          report_id: reportId,
+          author_label: s ? s.displayLabel : "친구",
+          comment_text: txt
+        });
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("댓글 등록 실패: " + e.message);
+      }
+    }
+
+    /* ---------------- 5단계: 고등학교 장점으로 인포그래픽 홍보 포스터 만들기 ---------------- */
+    function getStep3CombinedText() {
+      if (expoReport && expoReport.charm_points) return String(expoReport.charm_points).trim();
+      const charmNotes = roomNotes.filter(n => n.category === "매력 포인트 & 추천 이유");
+      const srcList = charmNotes.length ? charmNotes : roomNotes;
+      return srcList.map(n => `${formatNameOnly(n.author_label).replace(/^[\[]+|[\]]+$/g, '')}: ${n.content}`).join("\n").trim();
+    }
+
+    function getStep5GroupAdvantagesText() {
+      const advNotes = roomNotes.filter(n => n.category === "모둠이 찾은 장점");
+      return advNotes.map(n => `${formatNameOnly(n.author_label).replace(/^[\[]+|[\]]+$/g, '')}: ${n.content}`).join("\n").trim();
+    }
+
+    function generateRandomPosterTitle(school, reasonText) {
+      const cleanSchool = (school || "우리 고등학교").trim();
+      const baseSnippet = String(reasonText || "").replace(/\[[^\]]+\]/g, "").trim().slice(0, 24);
+      const templates = [
+        `${cleanSchool}, 꿈과 성장이 시작되는 곳!`,
+        `함께 만들고 싶은 미래, ${cleanSchool} 탐구 포스터`,
+        baseSnippet ? `${cleanSchool} · ${baseSnippet}` : `${cleanSchool}의 특별한 매력 발견!`,
+        `우리 모둠이 픽한 ${cleanSchool} 인포그래픽`,
+        `내일의 나를 키우는 ${cleanSchool} 이야기`
+      ];
+      const idx = Math.floor(Math.random() * templates.length);
+      return templates[idx];
+    }
+
+    function renderStep5() {
+      const s = getSession() || { className: "1반", groupName: "1모둠", displayLabel: "학생" };
+      const school = roomState?.selected_school_name || expoReport?.school_name || "선정 고등학교";
+      const sType = roomState?.selected_school_type || expoReport?.school_type || "일반고";
+      const step3Reason = getStep3CombinedText();
+      const groupAdvText = getStep5GroupAdvantagesText();
+      const rk = ensureRoomKey() || "default_room";
+      const titleStorageKey = `dubu_step5_title_${rk}`;
+      let savedTitle = "";
+      try { savedTitle = localStorage.getItem(titleStorageKey) || ""; } catch (e) {}
+      const initialTitle = (posterState?.headline && posterState.headline.trim())
+        ? posterState.headline.trim()
+        : (savedTitle.trim() ? savedTitle.trim() : (() => {
+            const generated = generateRandomPosterTitle(school, step3Reason);
+            try { localStorage.setItem(titleStorageKey, generated); } catch (e) {}
+            return generated;
+          })());
+
+      return `
+        <h2 style="margin:0 0 6px;font-size:clamp(18px, 1.9vw, 22px)">5단계 · 고등학교 장점으로 인포그래픽 홍보 포스터 만들기</h2>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted)">3단계에서 정리한 내용과 모둠이 찾은 장점을 바탕으로 인포그래픽 홍보 포스터를 구성해 보세요.</p>
+
+        <div class="grid-2" style="margin-bottom:18px">
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openSchoolInfoWithPrefill()">학교알리미</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openNaverMapForSchool()">지도</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="copySchoolResearchPrompt()">프롬프트 복사</button>
+              <a href="${SITE_CONFIG.chatgptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">ChatGPT로 이동 ↗</a>
+            </div>
+
+            <div style="margin-bottom:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+                <label class="lbl" for="posHeadline" style="margin:0">포스터 제목 (자동입력)</label>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11.5px" onclick="rerollPosterTitle()">🎲 제목 다시 뽑기</button>
+              </div>
+              <input type="text" id="posHeadline" value="${escapeAttr(initialTitle)}" oninput="livePosterUpdate()" />
+            </div>
+
+            <div style="margin-bottom:10px">
+              <label class="lbl" for="posSec1">주요 장점 & 추천 이유 (자동입력)</label>
+              <textarea id="posSec1" rows="3" oninput="livePosterUpdate()">${escapeHtml(step3Reason)}</textarea>
+            </div>
+
+            <div class="card-soft" style="margin-bottom:10px">
+              <label class="lbl" for="myFoundAdvantage">내가 찾은 이 학교의 장점</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input type="text" id="myFoundAdvantage" style="flex:1;min-width:180px" placeholder="이 학교에서 찾은 장점을 입력해 보세요" />
+                <button type="button" class="btn btn-outline btn-sm" onclick="addFoundAdvantageToGroup()">+모둠에 반영</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px">
+              <label class="lbl" for="groupFoundAdvantages">우리 모둠이 찾은 이 학교의 장점 (자동입력)</label>
+              <textarea id="groupFoundAdvantages" rows="3" readonly style="background:#faf9fe" oninput="livePosterUpdate()">${escapeHtml(groupAdvText)}</textarea>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary" onclick="copyPosterPrompt()">프롬프트 복사</button>
+              <a href="${SITE_CONFIG.chatgptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">ChatGPT로 이동 ↗</a>
+              <a href="${SITE_CONFIG.thinkerbellUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint">띵커벨 열기 ↗</a>
+            </div>
+            <p style="margin:10px 0 0;font-size:12.5px;font-weight:700;color:var(--primary)">
+              ChatGPT로 만든 포스터 이미지를 띵커벨 본인 번호에 올려주세요. 모둠장은 모둠 게시판에도 올려주세요.
+            </p>
+          </div>
+
+          <div>
+            <div class="poster-preview-box">
+              <div style="font-size:12px;color:#a5b4fc;font-weight:700">${escapeHtml(s.className)} ${escapeHtml(s.groupName)} · ${escapeHtml(sType)}</div>
+              <h3 id="pvHead" style="margin:6px 0 10px;font-size:clamp(17px, 1.8vw, 20px);color:#fff">${escapeHtml(initialTitle)}</h3>
+              <div class="poster-grid-2">
+                <div class="poster-cell"><small>주요 장점 & 추천 이유 (자동입력)</small><div id="pv1" style="font-size:12.5px;white-space:pre-line">${escapeHtml(step3Reason || "-")}</div></div>
+                <div class="poster-cell"><small>우리 모둠이 찾은 장점 (자동입력)</small><div id="pv2" style="font-size:12.5px;white-space:pre-line">${escapeHtml(groupAdvText || "-")}</div></div>
+              </div>
+              <div style="font-size:12px;color:#e0e7ff">🏫 대상 고등학교: <b>${escapeHtml(school)}</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-outline" onclick="goStep(4)">← 4단계</button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end">
+            ${renderNextStepButton(6)}
+          </div>
+        </div>
+      `;
+    }
+
+    function rerollPosterTitle() {
+      const school = roomState?.selected_school_name || expoReport?.school_name || "선정 고등학교";
+      const reasonText = document.getElementById("posSec1")?.value || getStep3CombinedText();
+      const inp = document.getElementById("posHeadline");
+      const currentVal = (inp?.value || "").trim();
+      let nextTitle = generateRandomPosterTitle(school, reasonText);
+      if (nextTitle === currentVal) {
+        nextTitle = `${school}의 특별한 매력을 찾아서!`;
+      }
+      const rk = ensureRoomKey() || "default_room";
+      try { localStorage.setItem(`dubu_step5_title_${rk}`, nextTitle); } catch (e) {}
+      if (inp) {
+        inp.value = nextTitle;
+        livePosterUpdate();
+      }
+    }
+
+    async function addFoundAdvantageToGroup() {
+      const s = getSession() || { displayLabel: "학생" };
+      const inp = document.getElementById("myFoundAdvantage");
+      const txt = inp?.value.trim();
+      if (!txt) {
+        alert("내가 찾은 이 학교의 장점을 입력해 주세요.");
+        inp?.focus();
+        return;
+      }
+      const rk = ensureRoomKey();
+      if (!rk) {
+        alert("1단계에서 학급과 모둠을 먼저 등록해 주세요.");
+        return;
+      }
+      const dup = roomNotes.some(n => n.category === "모둠이 찾은 장점" && n.author_label === s.displayLabel && n.content.trim() === txt);
+      if (dup) {
+        showToast("이미 동일한 장점이 모둠에 반영되어 있습니다.");
+        return;
+      }
+      try {
+        await sb.insert("group_research_notes", {
+          room_key: rk,
+          author_label: formatNameOnly(s.studentName || s.displayLabel),
+          category: "모둠이 찾은 장점",
+          content: txt
+        });
+        if (inp) inp.value = "";
+        showToast("'우리 모둠이 찾은 이 학교의 장점'에 자동 입력되었습니다!");
+        await refreshAllData();
+        renderCurrentStep();
+      } catch (e) {
+        alert("반영 실패: " + e.message);
+      }
+    }
+
+    function getTargetSchoolForStep5() {
+      return (roomState?.selected_school_name || expoReport?.school_name || "고등학교").trim();
+    }
+
+    function openSchoolInfoWithPrefill() {
+      const schoolName = getTargetSchoolForStep5();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(schoolName).catch(() => {});
+        }
+      } catch (e) {}
+      window.open("https://www.schoolinfo.go.kr/", "_blank", "noopener,noreferrer");
+      showToast(`학교알리미 홈으로 이동합니다. ('${schoolName}' 복사됨)`);
+    }
+
+    function openNaverMapForSchool() {
+      const schoolName = getTargetSchoolForStep5();
+      const url = `https://map.naver.com/p/search/${encodeURIComponent(schoolName)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+
+    function buildSchoolExplorationPrompt() {
+      const schoolName = getTargetSchoolForStep5();
+      const sType = roomState?.selected_school_type || expoReport?.school_type || "고등학교";
+      const s1 = (document.getElementById("posSec1")?.value || "").trim() || getStep3CombinedText();
+      const s2 = (document.getElementById("groupFoundAdvantages")?.value || "").trim() || getStep5GroupAdvantagesText();
+
+      return [
+        `'${schoolName}' (${sType})에 대해 전반적으로 조사해 주세요.`,
+        `학생이 별도 입력하지 않더라도 '${schoolName}'의 장점, 동아리, 학교생활, 진로, 교육과정 등을 정리해 주세요.`,
+        s1 ? `[주요 장점 & 추천 이유] ${s1}` : "",
+        s2 ? `[우리 모둠이 찾은 이 학교의 장점] ${s2}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    async function copySchoolResearchPrompt() {
+      const promptText = buildSchoolExplorationPrompt();
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = promptText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast("학교 조사 프롬프트가 복사되었습니다!");
+    }
+
+    function buildStudentPosterPrompt() {
+      const school = getTargetSchoolForStep5();
+      const sType = roomState?.selected_school_type || expoReport?.school_type || "일반고";
+      const title = (document.getElementById("posHeadline")?.value || "").trim() || generateRandomPosterTitle(school, getStep3CombinedText());
+      const mainReason = (document.getElementById("posSec1")?.value || "").trim() || getStep3CombinedText() || `${school}의 주요 매력과 추천 이유`;
+      const groupAdv = (document.getElementById("groupFoundAdvantages")?.value || "").trim() || getStep5GroupAdvantagesText() || `${school}의 다양한 장점`;
+
+      return [
+        `'${school}' (${sType}) 인포그래픽 홍보 포스터를 제작해 주세요.`,
+        `- 포스터 제목: ${title}`,
+        `- 주요 장점 & 추천 이유: ${mainReason}`,
+        `- 우리 모둠이 찾은 이 학교의 장점: ${groupAdv}`,
+        `위 두 가지 항목의 내용을 핵심으로 담아 깔끔하고 한눈에 들어오는 인포그래픽 홍보 포스터로 구성해 주세요.`
+      ].join("\n");
+    }
+
+    function livePosterUpdate() {
+      const school = roomState?.selected_school_name || expoReport?.school_name || "선정 고등학교";
+      const headlineEl = document.getElementById("posHeadline");
+      const h = headlineEl ? headlineEl.value : school;
+      const rk = ensureRoomKey() || "default_room";
+      if (headlineEl) {
+        try { localStorage.setItem(`dubu_step5_title_${rk}`, headlineEl.value); } catch (e) {}
+      }
+      const s1 = document.getElementById("posSec1")?.value || "-";
+      const s2 = document.getElementById("groupFoundAdvantages")?.value || "-";
+      if (document.getElementById("pvHead")) document.getElementById("pvHead").textContent = h || school;
+      if (document.getElementById("pv1")) document.getElementById("pv1").textContent = s1;
+      if (document.getElementById("pv2")) document.getElementById("pv2").textContent = s2;
+    }
+
+    async function copyPosterPrompt() {
+      const promptText = buildStudentPosterPrompt();
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = promptText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      showToast("인포그래픽 홍보 포스터 제작 프롬프트가 복사되었습니다!");
+    }
+
+    /* ---------------- 6단계: 평가 및 소감 나누기 ---------------- */
+    function renderStep6() {
+      return `
+        <h2 style="margin:0 0 6px;font-size:clamp(18px, 1.9vw, 22px)">6단계 · 평가 및 소감 나누기</h2>
+        <p style="margin:0 0 16px;font-size:13.5px;color:var(--muted)">자기평가와 모둠평가는 관리자만 확인하며, 소감과 꿈꾸는 고등학교 카드는 '내가 꿈꾸는 고등학교' 페이지에 자동 등록됩니다.</p>
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="card-soft">
+            <h3 style="margin:0 0 10px;font-size:15.5px">🔒 자기 평가 & 모둠 평가 (관리자 전용 열람)</h3>
+            <div class="grid-2" style="margin-bottom:10px">
+              <div>
+                <label class="lbl" for="selfScore">자기 평가 점수 (1~5)</label>
+                <select id="selfScore">
+                  <option value="5">5점 (매우 적극적)</option>
+                  <option value="4">4점 (적극적)</option>
+                  <option value="3" selected>3점 (보통)</option>
+                  <option value="2">2점 (노력 필요)</option>
+                  <option value="1">1점 (부족)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="groupScore">모둠 평가 점수 (1~5)</label>
+                <select id="groupScore">
+                  <option value="5">5점 (최고 협력)</option>
+                  <option value="4">4점 (우수 협력)</option>
+                  <option value="3" selected>3점 (보통)</option>
+                  <option value="2">2점 (조율 필요)</option>
+                  <option value="1">1점 (미흡)</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:10px">
+              <label class="lbl" for="selfReviewText">자기 평가 내용</label>
+              <textarea id="selfReviewText" rows="2" placeholder="나의 활동 참여와 배운 점을 적어 주세요."></textarea>
+            </div>
+            <div>
+              <label class="lbl" for="groupReviewText">모둠 평가 내용</label>
+              <textarea id="groupReviewText" rows="2" placeholder="우리 모둠의 협력 과정과 잘한 점을 적어 주세요."></textarea>
+            </div>
+          </div>
+
+          <div class="card-soft">
+            <h3 style="margin:0 0 10px;font-size:15.5px">💭 소감 나누기 → '내가 꿈꾸는 고등학교' 자동 등록</h3>
+            <div style="margin-bottom:10px">
+              <label class="lbl" for="dreamSchoolInput">내가 꿈꾸는 고등학교</label>
+              <input type="text" id="dreamSchoolInput" placeholder="예: OO고등학교" />
+            </div>
+            <div>
+              <label class="lbl" for="reflectionInput">이유 또는 소감</label>
+              <textarea id="reflectionInput" rows="4" placeholder="이 고등학교를 꿈꾸는 이유나 다짐을 적어 주세요."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+          <button type="button" class="btn btn-outline" onclick="goStep(5)">← 5단계</button>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn btn-mint" onclick="submitStep6AndGoDreamPage()">평가 저장 및 '내가 꿈꾸는 고등학교' 카드 등록</button>
+              ${renderNextStepButton(7)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function submitStep6AndGoDreamPage() {
+      const s = getSession() || { className: "1반", groupName: "1모둠", displayLabel: "학생" };
+      const rk = ensureRoomKey() || makeRoomKey(s.className, s.groupName);
+      const self_score = Number(document.getElementById("selfScore").value || 5);
+      const group_score = Number(document.getElementById("groupScore").value || 5);
+      const self_review = document.getElementById("selfReviewText").value.trim();
+      const group_review = document.getElementById("groupReviewText").value.trim();
+      const dream_school = document.getElementById("dreamSchoolInput").value.trim();
+      const reflection_text = document.getElementById("reflectionInput").value.trim();
+
+      if (!self_review || !group_review) {
+        alert("자기 평가와 모둠 평가를 모두 입력해 주세요.");
+        return;
+      }
+      if (!dream_school || !reflection_text) {
+        alert("내가 꿈꾸는 고등학교와 활동 소감을 입력해 주세요.");
+        return;
+      }
+
+      try {
+        try {
+          await sb.insert("group_evaluations", {
+            room_key: rk,
+            class_name: s.className,
+            group_name: s.groupName,
+            author_label: formatNameOnly(s.studentName || s.displayLabel),
+            self_score,
+            group_score,
+            self_review,
+            group_review
+          });
+        } catch (evalErr) {
+          console.warn("group_evaluations insert fallback:", evalErr.message);
+        }
+
+        await sb.insert("dream_school_cards", {
+          year: new Date().getFullYear(),
+          class_name: s.className,
+          group_name: s.groupName,
+          author_label: formatNameOnly(s.studentName || s.displayLabel),
+          dream_school,
+          reflection_text
+        });
+
+        showToast("평가 저장 및 '내가 꿈꾸는 고등학교' 카드가 등록되었습니다! 7단계로 이동합니다.");
+        await goStep(7);
+      } catch (e) {
+        alert("저장 실패: " + e.message);
+      }
+    }
+
+    async function nextStepFromStep6() {
+      if (!isCurrentUserLeader()) {
+        alert("다음 단계(7단계)로 가기 기능은 모둠장 학생만 할 수 있습니다.");
+        return;
+      }
+      await goStep(7);
+    }
+
+    /* ---------------- 7단계: 마무리 ---------------- */
+    function renderStep7() {
+      return `
+        <div style="text-align:center;padding:clamp(16px, 3vw, 28px) 10px">
+          <img src="../../assets/img/cheer.png" alt="서여진" class="dubu-avatar-lg" style="margin:0 auto 14px;display:block" />
+          <span class="pill" style="margin-bottom:8px">7단계 · 마무리</span>
+          <h2 style="margin:6px auto 12px;max-width:680px;font-size:clamp(19px, 2.2vw, 24px);line-height:1.45">
+            여러분이 원하는 고등학교에 꼭 진학하기를 진심으로 응원합니다! 🌸
+          </h2>
+          <p style="margin:0 auto 24px;max-width:600px;font-size:14px;color:var(--muted)">
+            모둠원들과 함께 나눈 소중한 탐구 경험이 여러분의 멋진 고등학교 생활과 꿈을 여는 든든한 디딤돌이 되기를 바랍니다.
+          </p>
+
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap">
+            <button type="button" class="btn btn-primary" onclick="goStep(1)">모둠 활동실로 돌아가기</button>
+            <a href="pages/expo.html" class="btn btn-outline">고등학교 탐구관</a>
+            <a href="pages/hot-schools.html" class="btn btn-outline">요즘 뜨는 고등학교</a>
+            <button type="button" class="btn btn-outline" onclick="openDreamSchoolModal()">내가 꿈꾸는 고등학교</button>
+            <a href="${SITE_CONFIG.thinkerbellUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint">홍보포스터 감상하기 ↗</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDreamSchoolModal() {
+      document.getElementById("dreamSchoolModal").classList.remove("hidden");
+      document.getElementById("modalDreamSchool").focus();
+    }
+
+    function closeDreamSchoolModal() {
+      document.getElementById("dreamSchoolModal").classList.add("hidden");
+    }
+
+    async function submitDreamSchoolFromStep7() {
+      const s = getSession();
+      const dream_school = document.getElementById("modalDreamSchool").value.trim();
+      const reflection_text = document.getElementById("modalDreamReason").value.trim() || `${dream_school} 진학을 꿈꿉니다!`;
+      if (!dream_school) {
+        alert("원하는 고등학교명을 입력해 주세요.");
+        document.getElementById("modalDreamSchool").focus();
+        return;
+      }
+      try {
+        await sb.insert("dream_school_cards", {
+          year: new Date().getFullYear(),
+          class_name: s?.className || "1반",
+          group_name: s?.groupName || "1모둠",
+          author_label: formatNameOnly(s?.studentName || s?.displayLabel) || "학생",
+          dream_school,
+          reflection_text
+        });
+        closeDreamSchoolModal();
+        showToast("'내가 꿈꾸는 고등학교'에 카드로 자동 등록되었습니다!");
+        window.location.href = "pages/dream-schools.html";
+      } catch (e) {
+        alert("카드 등록 실패: " + e.message);
+      }
+    }
+
+    /* ---------------- 큐알코드 & 실시간 모둠 현황판 모달 ---------------- */
+    function openStudentQrModal() {
+      const url = SITE_CONFIG.githubUrl;
+      document.getElementById("qrLinkInput").value = url;
+      const box = document.getElementById("qrCanvasBox");
+      box.innerHTML = "";
+      if (typeof qrcode !== "undefined") {
+        const qr = qrcode(0, "M");
+        qr.addData(url);
+        qr.make();
+        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
+        const svg = box.querySelector("svg");
+        if (svg) { svg.style.width = "100%"; svg.style.height = "100%"; }
+      }
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    async function copyQrUrl() {
+      try { await navigator.clipboard.writeText(SITE_CONFIG.githubUrl); } catch (e) {}
+      showToast("학생 접속 링크가 복사되었습니다.");
+    }
+
+    async function openLiveBoardModal() {
+      const s = getSession();
+      if (s && CLASSES.includes(s.className)) {
+        document.getElementById("boardClassSelect").value = s.className;
+      }
+      document.getElementById("liveBoardModal").classList.remove("hidden");
+      await renderLiveBoard();
+    }
+
+    async function renderLiveBoard() {
+      const cls = document.getElementById("boardClassSelect").value;
+      const box = document.getElementById("liveBoardContent");
+      try {
+        const rooms = await sb.select("group_rooms", `class_name=eq.${encodeURIComponent(cls)}`);
+        const members = await sb.select("group_members", `class_name=eq.${encodeURIComponent(cls)}`);
+        box.innerHTML = `
+          <div class="grid-3">
+            ${GROUPS.map(g => {
+              const r = rooms.find(x => x.group_name === g);
+              const mList = members.filter(m => m.group_name === g);
+              const doneBadge = r?.completed_by
+                ? `<span class="pill pill-mint">탐구완료 (${escapeHtml(r.completed_by)})</span>`
+                : `<span class="pill">진행중</span>`;
+              return `
+                <div class="gallery-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                      <strong>${g}</strong>
+                      ${doneBadge}
+                    </div>
+                    <div style="font-size:13px;margin-bottom:4px"><b>선정 고교:</b> ${r?.selected_school_name ? `${escapeHtml(r.selected_school_name)} (${escapeHtml(r.selected_school_type || "")})` : "미선정"}</div>
+                    <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px"><b>참여 학생:</b> ${mList.length}명</div>
+                    ${r?.teacher_feedback ? `<div class="card-soft" style="padding:8px 10px;font-size:12px"><b>피드백:</b> ${escapeHtml(r.teacher_feedback)}</div>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<p style="color:var(--muted)">현황판을 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
+      }
+    }
+
+    let syncInFlight = false;
+    let lastFormInteractionAt = 0;
+
+    document.addEventListener("pointerdown", (e) => {
+      if (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) {
+        lastFormInteractionAt = Date.now();
+      }
+    }, { passive: true });
+
+    document.addEventListener("focusin", (e) => {
+      if (e.target && e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) {
+        lastFormInteractionAt = Date.now();
+      }
+    }, { passive: true });
+
+    function isUserEditingForm() {
+      const active = document.activeElement;
+      const formFocused = !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT" || active.isContentEditable));
+      const recentlyInteracted = (Date.now() - lastFormInteractionAt) < 1200;
+      return formFocused || recentlyInteracted;
+    }
+
+    async function fastSyncTick() {
+      if (syncInFlight) return;
+      syncInFlight = true;
+      try {
+        await refreshAllData();
+        const hasStep2DraftInput = currentStep === 2 && (
+          String(document.getElementById("hopSchoolName")?.value || "").trim().length > 0 ||
+          String(document.getElementById("hopSchoolReason")?.value || "").trim().length > 0
+        );
+        if (!isUserEditingForm() && !hasStep2DraftInput) {
+          renderCurrentStep();
+        } else {
+          renderStepBar();
+          if (currentStep === 1) {
+            const membersBadges = roomMembers.length
+              ? roomMembers.map(m => {
+                  const isLdr = (m.role || "").includes("모둠장");
+                  return `<span class="pill ${isLdr ? "pill-accent" : "pill-mint"}">${isLdr ? "👑 " : "✓ 참여 · "}${renderBlueMemberName(m.student_name || m.student_no)} (${escapeHtml(m.role || "모둠원")})</span>`;
+                }).join(" ")
+              : `<span style="font-size:13px;color:var(--muted)">'등록 완료'를 누르면 우리 모둠원 참여 현황이 여기에 표시됩니다.</span>`;
+            const listEl = document.getElementById("step1MemberList");
+            if (listEl) listEl.innerHTML = membersBadges;
+          }
+        }
+      } finally {
+        syncInFlight = false;
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !isUserEditingForm()) fastSyncTick();
+    });
+
+    try {
+      currentStep = 1;
+      renderStepBar();
+      renderCurrentStep();
+    } catch (e) {
+      const st = document.getElementById("stepStage");
+      if (st) st.innerHTML = renderStep1();
+    }
+
+    (async function boot() {
+      try {
+        await checkConnection();
+        await refreshAllData();
+        if (!isUserEditingForm()) renderCurrentStep();
+      } catch (e) {}
+      pollTimer = setInterval(fastSyncTick, 2000);
+    })();
+  </script>
+</body>
+</html>

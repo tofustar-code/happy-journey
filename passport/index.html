@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>나의 진로 여권 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<style>
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);border:var(--edge);border-radius:var(--r);overflow:hidden;background:#fff}
+.idcard{background:var(--lilac);padding:28px;display:grid;gap:18px;align-content:start}
+.idcard img{height:210px;width:auto;margin:auto;background:var(--pink);border:7px solid #fff;border-radius:20px;padding:12px 18px 0}
+.idcard .input{color:var(--ink)}
+.idcard dl{margin:0;display:grid;gap:10px}
+.idcard dt{color:var(--pass);font-weight:800;font-size:.95rem} .idcard dd{margin:0}
+.pages{padding:28px}
+.stamps{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:18px 12px}
+.stamps a{display:grid;place-items:center;align-content:center;gap:2px;aspect-ratio:1;border-radius:50%;border:2px dashed var(--line-strong);color:var(--sub);text-decoration:none;text-align:center;padding:12px;font-weight:700;font-size:.9rem;line-height:1.3}
+.stamps a.on{border:4px double var(--c);color:var(--c);transform:rotate(var(--r2));background:var(--pink-soft)}
+.stamps small{font-weight:400;font-size:.8rem}
+.post{background:var(--pink-soft)}
+.postcard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:#fff;border:var(--edge);border-radius:var(--r);overflow:hidden}
+.postcard form{padding:26px;display:grid;gap:14px}
+.postcard .right{border-left:2px dashed var(--line-strong);padding:26px;display:grid;justify-items:center;align-content:space-between;gap:14px;text-align:center}
+.postcard .right img{height:170px;width:auto}
+.past{margin-top:22px}
+.past summary{cursor:pointer;font-weight:700;padding:10px 0}
+.past ol{padding-left:1.6em;display:grid;gap:14px}
+@media(max-width:820px){.book,.postcard{grid-template-columns:minmax(0,1fr)}.postcard .right{border-left:0;border-top:2px dashed var(--line-strong)}.postcard .right img{height:110px}}
+@media(max-width:820px){.idcard{grid-template-columns:auto minmax(0,1fr);gap:14px 20px;padding:20px;align-items:center}.idcard img{height:130px;margin:0;padding:8px 10px 0}.idcard dl{grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.pages{padding:20px 16px}}
+@media(max-width:480px){.stamps{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.stamps a{padding:6px;font-size:.8rem}.stamps small{font-size:.75rem}}
+@media print{.post{background:#fff;border:0}.postcard{display:none}.idcard{-webkit-print-color-adjust:exact;print-color-adjust:exact}.band{padding-block:10px}}
+</style>
+</head>
+<body data-zone="pass">
+<main id="main">
+  <section class="band"><div class="wrap">
+    <div class="band-head"><h1>나의 진로 여권</h1><p>활동을 마치고 받은 도장과 내가 발견한 것들이 모이는 곳이에요. 이 기기에만 저장되니, 함께 쓰는 기기라면 인쇄하거나 PDF로 저장한 뒤 지워 주세요.</p></div>
+    <div class="book">
+      <div class="idcard">
+        <img src="../assets/img/happy.png" alt="활짝 웃는 서여진">
+        <label class="field" for="nick">여행자 별명<input class="input" id="nick" maxlength="10" placeholder="별명을 써요" autocomplete="off"></label>
+        <dl id="facts"></dl>
+      </div>
+      <div class="pages"><h2 id="count"></h2><ul class="stamps" id="stamps"></ul></div>
+    </div>
+    <div class="btns no-print" style="margin-top:22px"><button class="btn main" id="print">인쇄 또는 PDF 저장</button><button class="btn" id="copy">글로 복사하기</button><button class="btn" id="wipe">여권 지우기</button></div>
+  </div></section>
+
+  <section class="band post" id="postcard"><div class="wrap">
+    <div class="band-head"><h2>하루 한 장 진로 엽서</h2><p>하루에 질문 하나씩, 서른 장이 모이면 나를 소개할 수 있어요.</p></div>
+    <div class="postcard" id="cardBox"></div>
+    <details class="past" id="past" hidden><summary>내가 쓴 엽서 모아 보기</summary><ol id="pastList"></ol></details>
+  </div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script src="../assets/js/data.js"></script>
+<script>
+{
+  const J = Journey, D = JourneyData, $ = id => document.getElementById(id);
+  const colors = { class: "var(--class)", game: "var(--game)", care: "var(--care)" };
+  const posts = () => J.load().posts || [];
+  function facts() {
+    const s = J.load(), likes = (s.likes || []).map(i => D.JOBS[i]?.name).filter(Boolean);
+    return [["소중한 가치", (s.values || []).join(", ") + (s.valueWhy ? `\n${s.valueWhy}` : "")], ["관심 직업", likes.join(", ")], ["모은 직업 카드", `${(s.cards || []).length}장`], ["쓴 엽서", `${posts().length}장`]].map(([k, v]) => [k, v || "아직 찾는 중"]);
+  }
+  function draw() {
+    const s = J.load();
+    $("facts").innerHTML = facts().map(([k, v]) => `<div><dt>${k}</dt><dd style="white-space:pre-wrap">${J.esc(v)}</dd></div>`).join("");
+    $("count").textContent = `여행 도장 ${J.STOPS.filter(x => J.stamped(x.id)).length} / ${J.STOPS.length}`;
+    $("stamps").innerHTML = J.STOPS.map((x, i) => `<li><a class="${J.stamped(x.id) ? "on" : ""}" style="--c:${colors[x.zone]};--r2:${[-9, 6, -4, 10][i % 4]}deg" href="${J.url(x.href)}">${x.name}<small>${J.stamped(x.id) ? J.esc(s.stamps[x.id].slice(5).replace("-", ".")) : "여행 전"}</small></a></li>`).join("");
+    drawCard();
+  }
+  function drawCard() {
+    const list = posts(), wrote = list.at(-1)?.date === J.today(), full = list.length >= D.POSTCARDS.length;
+    const i = wrote ? list.length - 1 : list.length;
+    $("cardBox").innerHTML = full && !wrote ? `<form><h3>서른 장을 모두 썼어요!</h3><p>아래에서 처음부터 읽어 보세요. 그동안 내가 얼마나 자랐는지 보일 거예요.</p></form><div class="right"><img src="../assets/img/cheer.png" alt=""></div>`
+      : `<form id="postForm"><b>${i + 1}번째 엽서</b><label class="field" for="answer"><span style="font:800 1.25rem/1.45 var(--display)">${D.POSTCARDS[i]}</span><textarea id="answer" rows="5" maxlength="500" placeholder="한 줄이어도 좋아요." required></textarea></label><div><button class="btn main">${wrote ? "고쳐 쓰기" : "엽서 보내기"}</button></div></form><div class="right"><img src="../assets/img/read.png" alt=""><p><b>받는 사람: 미래의 나</b><br>${wrote ? "오늘 엽서를 썼어요. 내일 새 질문으로 만나요." : `${D.POSTCARDS.length - i}장 남았어요.`}</p></div>`;
+    if ($("postForm")) {
+      if (wrote) $("answer").value = list.at(-1).text;
+      $("postForm").onsubmit = e => {
+        e.preventDefault();
+        const text = $("answer").value.trim(); if (!text) return;
+        J.save({ posts: wrote ? [...list.slice(0, -1), { ...list.at(-1), text }] : [...list, { q: i, text, date: J.today() }] });
+        if (!J.stamp("postcard")) J.toast("미래의 나에게 엽서를 보냈어요.");
+        draw();
+      };
+    }
+    $("past").hidden = !list.length;
+    $("pastList").innerHTML = list.map(p => `<li><b>${D.POSTCARDS[p.q] || ""}</b><br><span style="white-space:pre-wrap">${J.esc(p.text)}</span> <small>${J.esc(p.date)}</small></li>`).join("");
+  }
+  $("nick").value = J.load().name || "";
+  $("nick").oninput = () => J.save({ name: $("nick").value.trim() });
+  $("print").onclick = () => { $("past").open = true; window.print(); };
+  $("copy").onclick = async () => {
+    const got = J.STOPS.filter(x => J.stamped(x.id)).map(x => x.name).join(", ") || "아직 없음";
+    const text = [`[${J.load().name || "나"}의 진로 여권]`, `다녀온 곳: ${got}`, ...facts().map(([k, v]) => `${k}: ${v}`), ...posts().map(p => `\nQ. ${D.POSTCARDS[p.q]}\n${p.text}`)].join("\n");
+    J.toast(await J.copy(text) ? "여권 내용을 복사했어요." : "복사하지 못했어요.");
+  };
+  $("wipe").onclick = () => { if (confirm("도장, 직업 카드, 엽서를 모두 지울까요? 지우면 되돌릴 수 없어요.")) { J.reset(); $("nick").value = ""; draw(); J.toast("여권을 새로 만들었어요."); } };
+  draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>인생 여행 주사위 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.png">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<style>
+body{background:#effaf4}
+.play{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.map{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:var(--grass);border:var(--edge);border-radius:var(--r);padding:16px}
+.cell{aspect-ratio:1;border:1.5px solid #fff;border-radius:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:7px;font-size:.82rem;font-weight:700;line-height:1.25;position:relative}
+.cell.choice{background:#fff}.cell.luck{background:var(--gold)}.cell.talk{background:var(--pink)}.cell.end{background:var(--red);color:#fff}.cell.now{outline:4px solid var(--red);outline-offset:1px}
+.pawns{display:flex;flex-wrap:wrap;gap:3px}
+.pawn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--c);color:#fff;font:700 .78rem/20px var(--body);text-align:center;display:inline-block;flex:none}
+.side{display:grid;gap:16px}
+.die{width:84px;height:84px;border:var(--edge);border-radius:18px;background:#fff;font:800 2.6rem/80px var(--display);text-align:center;flex:none}
+.turn{display:flex;gap:18px;align-items:center}
+.team{padding:12px 0;border-top:1.5px solid var(--line)}
+.team h3{display:flex;gap:8px;align-items:center;font-size:1.15rem}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:.88rem;margin-top:6px;text-align:center}
+.stats b{display:block;font:800 1.2rem var(--display)}
+.event h2{margin-bottom:8px}
+.event .btns{margin-top:16px;flex-direction:column}
+.event .btn{justify-content:flex-start;text-align:left}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:.92rem}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border:1.5px solid var(--line-strong);border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-2px}
+.final{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:24px}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}.side{display:contents}.side>.event{order:-1}.side>:last-child{order:1}}
+@media(max-width:520px){.map{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;gap:6px}.cell{font-size:.74rem;padding:5px;border-radius:10px}.pawn{width:20px;height:20px;line-height:16px}}
+</style>
+</head>
+<body data-zone="game">
+<main id="main" class="band"><div class="wrap" id="app"></div></main>
+<script src="../assets/js/journey.js"></script>
+<script>
+{
+  const J = Journey, app = document.getElementById("app"), $ = id => document.getElementById(id);
+  const STATS = ["용기", "실력", "우정", "여유"], COLORS = ["#c5303f", "#1a7191", "#8b3fa0", "#b85c00"];
+  const END = ["도전하는 개척자", "실력파 전문가", "모두의 동반자", "행복한 균형가"];
+  // 선택 : [상황, [선택지, 용기, 실력, 우정, 여유], ...]
+  const CHOICE = [
+    ["동아리를 고르는 날! 어디로 갈까?", ["새로 생긴 낯선 동아리", 2, 1, 0, 0], ["친한 친구와 같은 동아리", 0, 0, 2, 1]],
+    ["발표할 사람을 찾고 있어.", ["손을 번쩍 든다", 2, 1, 0, 0], ["자료 조사를 맡는다", 0, 2, 1, 0]],
+    ["시험이 일주일 남았는데 주말 여행 이야기가 나왔어.", ["계획을 세워 공부한다", 0, 2, 0, 0], ["하루만 푹 쉬고 온다", 0, 0, 1, 2]],
+    ["부모님이 원하는 길과 내가 원하는 길이 달라.", ["자료를 모아 차분히 설득한다", 2, 1, 0, 0], ["부모님의 이유를 먼저 들어 본다", 0, 0, 2, 1]],
+    ["직업 체험의 날, 신청서를 내야 해.", ["전혀 모르는 직업을 고른다", 2, 0, 0, 1], ["관심 직업을 더 깊이 본다", 0, 2, 0, 1]],
+    ["모둠 활동에서 의견이 갈렸어.", ["모두의 생각을 모아 정리한다", 0, 1, 2, 0], ["내 생각을 끝까지 설명한다", 2, 1, 0, 0]],
+    ["고등학교 설명회가 두 곳에서 동시에 열려.", ["집에서 먼 새로운 학교", 2, 1, 0, 0], ["친구들이 많이 가는 학교", 0, 0, 2, 1]],
+    ["대회에서 아쉽게 떨어졌어.", ["무엇이 부족했는지 적어 본다", 0, 2, 0, 0], ["맛있는 것을 먹고 기운을 낸다", 0, 0, 1, 2]],
+    ["좋아하는 일로 작은 가게를 열 기회가 왔어.", ["바로 도전한다", 3, 0, 0, -1], ["먼저 관련 기술을 배운다", 0, 3, 0, 0]],
+    ["중요한 약속과 하고 싶은 일이 겹쳤어.", ["약속을 지킨다", 0, 0, 2, 0], ["사정을 말하고 날짜를 바꾼다", 1, 0, 0, 1]]
+  ];
+  const LUCK = [
+    ["선배가 공부 비법을 알려 줬어!", 0, 2, 0, 0], ["우연히 본 영상에서 새 꿈을 발견했어!", 2, 0, 0, 0], ["친구가 깜짝 응원 편지를 줬어!", 0, 0, 2, 0],
+    ["비가 와서 하루 쉬어 가게 됐어.", 0, 0, 0, 2], ["버스를 놓쳤지만 멋진 풍경을 봤어.", -1, 0, 0, 2], ["두부쌤과 상담하고 마음이 가벼워졌어!", 1, 0, 0, 1]
+  ];
+  const TALK = [
+    "나의 장점 하나를 자신 있게 말해 보기", "옆 사람의 좋은 점 한 가지 칭찬하기", "어릴 때 꿈과 지금의 꿈 말해 보기", "10년 뒤 나의 하루를 한 문장으로 말하기",
+    "가장 좋아하는 꿈 동사와 이유 말하기", "요즘 궁금한 직업 하나 소개하기", "힘들 때 나를 일으키는 방법 말하기", "나에게 가장 소중한 가치 하나 말하기"
+  ];
+  const NAMES = ["출발", "선택", "행운", "이야기", "선택", "선택", "행운", "이야기", "선택", "행운", "선택", "이야기", "선택", "선택", "행운", "이야기", "선택", "행운", "선택", "이야기", "선택", "행운", "선택", "꿈 도착"];
+  const KIND = { 출발: "", 선택: "choice", 행운: "luck", 이야기: "talk", "꿈 도착": "end" };
+  let g;
+  const draw1 = key => { if (!g.deck[key]?.length) g.deck[key] = [...{ CHOICE, LUCK, TALK }[key]].sort(() => Math.random() - .5); return g.deck[key].pop(); };
+
+  function home() {
+    app.innerHTML = `<div class="play" style="align-items:end"><div><div class="band-head"><h1>인생 여행 주사위</h1><p>스물네 칸을 지나 꿈에 도착하는 여행이에요. 빨리 도착하는 것보다 어떤 선택을 했는지가 더 중요해요. 정답인 선택은 없어요.</p></div>
+      <div class="box"><h2>몇 팀이 떠날까요?</h2><p class="note">한 화면에서 돌아가며 해요.</p><div class="btns" style="margin-top:14px">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? "main" : ""}" data-n="${n}">${n === 1 ? "혼자" : n + "팀"}</button>`).join("")}</div></div></div><img src="../assets/img/guide.png" alt="여행을 안내하는 서여진" style="height:clamp(170px,30vw,380px);width:auto;margin:auto"></div>`;
+    app.querySelectorAll("[data-n]").forEach(b => { b.onclick = () => { g = { t: 0, die: "", deck: {}, teams: Array.from({ length: +b.dataset.n }, (_, i) => ({ name: +b.dataset.n === 1 ? "나" : `${i + 1}팀`, pos: 0, s: [0, 0, 0, 0], done: false })), ev: null }; draw(); }; });
+  }
+  const gain = a => a.map((n, i) => n ? `${STATS[i]} ${n > 0 ? "+" : ""}${n}` : "").filter(Boolean).join(", ");
+  const add = a => { const s = g.teams[g.t].s; a.forEach((n, i) => { s[i] = Math.max(0, s[i] + n); }); };
+  function roll() {
+    const t = g.teams[g.t]; g.die = 1 + Math.floor(Math.random() * 6);
+    t.pos = Math.min(NAMES.length - 1, t.pos + g.die);
+    const k = NAMES[t.pos];
+    if (k === "선택") g.ev = { k, c: draw1("CHOICE") };
+    else if (k === "행운") { const c = draw1("LUCK"); add(c.slice(1)); g.ev = { k, text: c[0], got: gain(c.slice(1)) }; }
+    else if (k === "이야기") g.ev = { k, text: draw1("TALK") };
+    else { t.done = true; g.ev = { k, text: "꿈의 도시에 도착했어요! 여기까지 온 나에게 박수!" }; }
+    draw();
+  }
+  function next() {
+    if (g.teams.every(t => t.done)) return end();
+    do g.t = (g.t + 1) % g.teams.length; while (g.teams[g.t].done);
+    g.ev = null; g.die = ""; draw();
+  }
+  function draw() {
+    const t = g.teams[g.t], e = g.ev;
+    const pawn = i => `<span class="pawn" style="--c:${COLORS[i]}" title="${g.teams[i].name}">${i + 1}</span>`;
+    const body = !e ? `<div class="turn"><div class="die" aria-hidden="true">?</div><div><h2>${t.name} 차례</h2><button class="btn main" id="roll">주사위 굴리기</button></div></div>`
+      : `<div class="turn" style="margin-bottom:14px"><div class="die" aria-label="주사위 ${g.die}">${g.die}</div><h2>${t.name}, ${e.k} 칸!</h2></div>` + (e.c ? `<p><b>${e.c[0]}</b></p><div class="btns">${e.c.slice(1).map((o, i) => `<button class="btn" data-o="${i}">${o[0]}</button>`).join("")}</div>`
+        : `<p><b>${e.text}</b></p>${e.got ? `<p>${e.got}</p>` : ""}<div class="btns"><button class="btn main" id="ok">${e.k === "이야기" ? "이야기했어요 (우정 +1, 용기 +1)" : g.teams.every(x => x.done) ? "여행 앨범 보기" : "계속하기"}</button></div>`);
+    app.innerHTML = `<div class="play"><div><div class="map">${NAMES.map((n, i) => `<div class="cell ${KIND[n]} ${i === t.pos ? "now" : ""}"><span>${i || ""} ${n}</span><div class="pawns">${g.teams.map((x, k) => x.pos === i ? pawn(k) : "").join("")}</div></div>`).join("")}</div><div class="key"><span style="--c:#fff">선택: 갈림길에서 고르기</span><span style="--c:var(--gold)">행운: 뜻밖의 일</span><span style="--c:var(--pink)">이야기: 소리 내어 말하기</span></div></div>
+      <div class="side"><section class="box event" aria-live="polite">${body}</section><section class="box"><h2>여행 가방</h2>${g.teams.map((x, i) => `<div class="team"><h3>${pawn(i)}${x.name}</h3><div class="stats">${STATS.map((s, k) => `<span><b>${x.s[k]}</b>${s}</span>`).join("")}</div></div>`).join("")}</section></div></div>`;
+    if (!e) { $("roll").onclick = roll; $("roll").focus({ preventScroll: true }); }
+    app.querySelectorAll("[data-o]").forEach(b => { b.onclick = () => { const o = e.c[+b.dataset.o + 1]; add(o.slice(1)); g.ev = { k: e.k, text: `'${o[0]}'을(를) 골랐어요.`, got: gain(o.slice(1)) }; draw(); }; });
+    if ($("ok")) $("ok").onclick = () => { if (e.k === "이야기") add([1, 0, 1, 0]); next(); };
+  }
+  function end() {
+    J.stamp("dice");
+    app.innerHTML = `<div class="band-head"><h1>모두 꿈에 도착했어요!</h1><p>가방에 가장 많이 담긴 것이 이번 여행에서 여러분이 소중히 여긴 것이에요. 실제의 나와도 비슷한가요?</p></div>
+      <div class="final">${g.teams.map((t, i) => { const m = t.s.indexOf(Math.max(...t.s)); return `<section class="box"><h2>${t.name}</h2><p><b style="color:${COLORS[i]}">${END[m]}</b></p><div class="stats" style="margin-top:12px">${STATS.map((s, k) => `<span><b>${t.s[k]}</b>${s}</span>`).join("")}</div></section>`; }).join("")}</div><div class="btns"><button class="btn main" id="again">다시 떠나기</button><a class="btn" href="index.html">다른 게임 하기</a></div>`;
+    $("again").onclick = home;
+  }
+  home();
+}
+</script>
+</body>
+</html>
