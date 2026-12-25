@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join";
-  const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1";
+  const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo";
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const drop = k => { try { localStorage.removeItem(k); } catch { /* 저장소 차단 */ } };
@@ -21,14 +21,17 @@
 
   const adminKey = () => { try { return sessionStorage.getItem("counseling-admin") || undefined; } catch { return undefined; } };
 
-  // ---------- 학년 단계 : 1~3 중학교, 4~6 고등학교, 7~10 대학교, 11부터 성인 1년차 (해마다 3월 1일에 서버가 올려 줌) ----------
-  const stage = n => (n = +n) <= 3 ? `중학교 ${n}학년` : n <= 6 ? `고등학교 ${n - 3}학년` : n <= 10 ? `대학교 ${n - 6}학년` : `성인 ${n - 10}년차`;
+  // ---------- 학년 단계 : 1~3 중학교, 4~6 고등학교, 7~10 대학교, 11부터 직업인 1년차 (해마다 3월 1일에 서버가 올려 줌) ----------
+  // 고등학교를 졸업하고 바로 직업인이 되는 사람은 여권 기록에 way: "work"를 남기고, 대학교 단계(7~10)가 되면 직업인 단계로 옮김
+  const stage = n => (n = +n) <= 3 ? `중학교 ${n}학년` : n <= 6 ? `고등학교 ${n - 3}학년` : n <= 10 ? `대학교 ${n - 6}학년` : `직업인 ${n - 10}년차`;
+  const who = t => String(t ?? "").replace(/^성인 (?=\d+년차)/, "직업인 "); // 소식 마을의 예전 글에 남은 이름
   const schoolYear = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); };
   const now = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(); return `${d.slice(0, 10)} ${d.slice(11, 16)}`; }; // 예: 2027-04-01 19:00
   // 화면에 적는 소속. 새 학년이 되어 아직 반을 고치지 않았으면 학년만 적음
   const seatText = () => !me ? "" : +me.grade > 3 ? `${stage(me.grade)}${me.grad_year ? ` · ${me.grad_year}년 졸업` : ""}` : me.fresh === false ? stage(me.grade) : `${me.grade}학년 ${me.class_no}반 ${me.student_no}번`;
 
   let me = signed();
+  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록과 사진
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
 
   // ---------- 문 지키기 ----------
@@ -133,8 +136,16 @@
       if (r.data) put(dataKey(), state().dirty ? merge(JSON.parse(raw()), r.data) : r.data);
       mark({ rev: r.rev, t: Date.now() });
       tellPage();
+      toWork();
     } catch (e) { if (e.code === "AUTH_REQUIRED") expire(); throw e; }
   }
+  // 바로 직업인이 되기로 한 졸업생 : 대1이 될 차례에 직업인 1년차로
+  function toWork() {
+    const n = +me?.grade;
+    if (n > 6 && n < 11 && get(dataKey())?.way === "work") setProfile({ grade: String(n + 4) }).catch(() => {});
+  }
+  // 본인이 학년(재학생은 반과 번호까지)을 고침
+  async function setProfile(v) { const r = await call("student/profile", { ...v, token: me.token }); me = { ...me, ...r.profile }; keepMe(); tellPage(); }
   function expire() { drop(ME); tab.drop(); me = null; if (!JOIN) toJoin("again"); }
 
   // ---------- 가입과 로그인 ----------
@@ -144,7 +155,7 @@
     const old = get(`${DATA}:${r.profile.id}`), waiting = get(SYNC);
     me = { ...r.profile, token: r.token };
     if (!keepMe(keep)) { me = null; throw new Error("이 기기는 로그인을 저장할 수 없어요. 시크릿 창이 아닌지 확인해 주세요."); }
-    if (waiting?.once && waiting.id !== me.id && !waiting.dirty) [`${DATA}:${waiting.id}`, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
+    if (waiting?.once && waiting.id !== me.id && !waiting.dirty) { wipe(waiting.id); ["happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); }
     const unsent = old && waiting?.id === me.id && waiting.dirty; // 보내지 못하고 남은 기록이 있으면 합침
     put(dataKey(), unsent ? merge(old, r.data || {}) : r.data || {});
     put(SYNC, { id: me.id, rev: r.rev || 0, dirty: Boolean(unsent), t: Date.now(), once: !kept() });
@@ -159,7 +170,7 @@
   }
   async function logout(force) {
     if (me && state().dirty && !force) { try { await push(); } catch { /* 아래에서 확인 */ } if (me && state().dirty) return false; }
-    if (me) drop(dataKey());
+    if (me) wipe(me.id);
     // 함께 쓰는 태블릿에서 다음 학생에게 모둠 로그인이 넘어가지 않게 함께 지움
     [SYNC, ME, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
     tab.drop();
@@ -169,16 +180,17 @@
 
   window.Student = {
     get me() { return me; }, get teacher() { return teacher(); }, get dataKey() { return dataKey(); }, get waiting() { return state().dirty; },
-    BASE, stage, schoolYear, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
-    touch, push, pull, logout, early, takeEarly,
+    BASE, stage, who, schoolYear, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
+    touch, push, pull, logout, early, takeEarly, setProfile,
+    // 여권 사진 : 이 기기에만 저장. 로그아웃하면 함께 지움
+    get photo() { return me && get(`${PHOTO}:${me.id}`) || ""; },
+    setPhoto: v => { const k = `${PHOTO}:${me.id}`; return v ? put(k, v) : (drop(k), true); },
     // 가입 : 핀번호까지 정하고 끝냄. 로그인은 하지 않음. 핀번호를 저장하지 못했으면 false (처음 번호 0000으로 로그인하면 이어서 정함)
     async join(v, pin) {
       const r = await call("student/join", { ...v, consent: true });
       try { await call("student/pin", { token: r.token, pin }); return true; } catch { return false; }
     },
     login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
-    // 본인이 학년(재학생은 반과 번호까지)을 고침
-    async setProfile(v) { const r = await call("student/profile", { ...v, token: me.token }); me = { ...me, ...r.profile }; keepMe(); tellPage(); },
     // 투표소와 모둠 활동에서 씀 (live.js). 학생 로그인 없이 선생님으로 들어왔으면 선생님으로 보냄
     ask: (action, body = {}) => call(action, { ...body, token: me?.token }).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
     town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }),
@@ -187,7 +199,7 @@
 
   // 저장하지 않고 로그인했던 학생이 창을 닫고 갔으면, 서버에 다 보낸 기록은 세 시간 뒤 이 기기에서 지움 (다른 학생이 로그인하면 바로)
   const last = get(SYNC);
-  if (!me && last?.once && !last.dirty && Date.now() - last.t > 3 * 3600000) [`${DATA}:${last.id}`, SYNC, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
+  if (!me && last?.once && !last.dirty && Date.now() - last.t > 3 * 3600000) { wipe(last.id); [SYNC, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); }
 
   // 저장하지 않고 로그인한 학생은 창을 닫으면 다시 보낼 기회가 없으므로, 화면을 떠날 때 바로 보냄
   if (me && !kept()) {
