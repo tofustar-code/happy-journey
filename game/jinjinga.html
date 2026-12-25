@@ -129,8 +129,8 @@
     show(top(`${list.length}문제 중 ${ok}문제 정답, ${point}점!`, ok === list.length ? "가짜를 모두 찾았어요. 대단해요!" : ok ? "잘 찾았어요. 다음 판에서 더 찾아봐요." : "감쪽같이 속았네요. 다음엔 꼭 찾아봐요!", "", ok * 2 >= list.length ? "cheer" : "calm")
       + `<ol class="done">${list.map(a => a.gone ? "<li><b>지워진 문제예요</b></li>" : `<li class="${a.pick === a.lie ? "ok" : ""}"><b>${a.pick === a.lie ? `정답! +${r.right}점` : "속았어요"}</b><span class="lie">가짜: ${esc(a.lines[a.lie - 1])}</span>${a.pick === a.lie ? "" : `<span>내가 고른 문장: ${esc(a.lines[a.pick - 1])}</span>`}${a.why ? `<span>${esc(a.why)}</span>` : ""}<small class="note">${esc(a.by)}의 문제</small></li>`).join("")}</ol>
       <div class="btns" style="margin-top:20px"><button class="btn main" id="back" type="button">순위 보고 한 판 더</button><button class="btn gold" id="new" type="button">문제 내기</button><button class="btn" id="shot" type="button">이미지 저장</button></div>`);
-    $("back").onclick = e => { e.target.disabled = true; home(); };
-    $("new").onclick = make;
+    $("back").onclick = e => { e.target.disabled = true; home(r.home); };
+    $("new").onclick = () => { d = r.home || d; make(); };
     $("shot").onclick = () => J.image({ from: "진진가퀴즈방", title: `가짜 찾기 ${point}점`, sub: `${list.length}문제 중 ${ok}문제 정답`, pose: "cheer", rows: list.filter(a => !a.gone).map(a => [a.pick === a.lie ? "찾아낸 가짜" : "나를 속인 가짜", a.lines[a.lie - 1] + (a.why ? `\n${a.why}` : "")]) });
   }
 

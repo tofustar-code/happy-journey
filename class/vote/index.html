@@ -1224,6 +1224,7 @@
     }
     async function submitBallot(mode) {
       if (!picked) return showToast("투표할 후보자를 먼저 선택해 주세요.");
+      if (!busy) showToast("투표를 보내고 있어요. 잠시만 기다려 주세요.");
       const r = await act(() => Live.ask("vote/cast", { mode, id: picked }), "");
       if (!r) return;
       done[mode] = S.turn; picked = null;

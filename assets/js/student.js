@@ -74,8 +74,8 @@
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
-  const SAFE = new Set(["student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add"]);
-  async function call(action, body, again = 2) {
+  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add"]);
+  async function call(action, body, again = 3) {
     let data;
     const began = Date.now();
     try {
@@ -87,7 +87,7 @@
       });
       data = await res.json();
     } catch { data = { error: "NETWORK" }; }
-    if (again && (data.error === "BUSY" || (data.error === "NETWORK" && SAFE.has(action) && Date.now() - began < 20000 && navigator.onLine !== false))) { await wait(1500 + Math.random() * 3000); return call(action, body, again - 1); }
+    if (again && (data.error === "BUSY" || (data.error === "NETWORK" && SAFE.has(action) && Date.now() - began < 20000 && navigator.onLine !== false))) { await wait((1200 + Math.random() * 2800) * (4 - again)); return call(action, body, again - 1); }
     if (data.error) throw Object.assign(new Error(MSG[data.error] || "잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요."), { code: data.error });
     return data;
   }
@@ -187,7 +187,8 @@
     setPhoto: v => { const k = `${PHOTO}:${me.id}`; return v ? put(k, v) : (drop(k), true); },
     // 가입 : 핀번호까지 정하고 끝냄. 로그인은 하지 않음. 핀번호를 저장하지 못했으면 false (처음 번호 0000으로 로그인하면 이어서 정함)
     async join(v, pin) {
-      const r = await call("student/join", { ...v, consent: true });
+      const r = await call("student/join", { ...v, pin, consent: true });
+      if (!r.needPin) return true;
       try { await call("student/pin", { token: r.token, pin }); return true; } catch { return false; }
     },
     login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
