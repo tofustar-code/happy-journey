@@ -11,21 +11,32 @@
     zep: "https://zep.us/play/8LpVMR"
   };
 
-  // 진로 수업 탭과 메인 화면에 나오는 수업 도구 (새 창으로 열림)
+  // 진로 수업 탭과 메인 화면에 나오는 수업 도구 (새 창으로 열림). board가 있으면 로그인한 학생의 반 게시판으로 바로 갑니다.
   const TOOLS = [
-    { name: "띵커벨", href: LINKS.tinker, desc: "퀴즈 풀고 활동 결과 올리기", pose: "cheer", color: "b-yellow" },
+    { name: "띵커벨", board: "tinker", desc: "수업 활동 결과 올리기", pose: "cheer", color: "b-yellow" },
+    { name: "퀴즈제작", board: "quiz", desc: "퀴즈 제작하고 같이 풀기", pose: "thumb", color: "b-green" },
     { name: "클래스툴", href: LINKS.ctool, desc: "수업에 실시간으로 참여하기", pose: "happy", color: "b-blue" },
     { name: "패들렛", href: LINKS.padlet, desc: "꿈 갤러리에서 친구들의 꿈 구경하기", pose: "star", color: "b-pink" }
   ];
 
-  // 띵커벨 학급 게시판 (학년-반). 새 반이 생기면 한 줄을 더하세요. 없는 반은 위의 tinker 주소로 갑니다.
+  // 학급 게시판 (학년-반). 새 반이 생기면 두 목록에 한 줄씩 더하세요.
   const BOARDS = {
-    "1-1": "https://b.tkbell.co.kr/tkboard/woi/1306793/b1NE5TjP1n.do?pageSeq=1093318",
-    "1-2": "https://b.tkbell.co.kr/tkboard/woi/1306793/a62LpRIX6X.do?pageSeq=1093388",
-    "1-3": "https://b.tkbell.co.kr/tkboard/woi/1306793/stGnGwC9f7.do?pageSeq=1093392",
-    "1-4": "https://b.tkbell.co.kr/tkboard/woi/1306793/5q56518vEV.do?pageSeq=1295788",
-    "1-5": "https://b.tkbell.co.kr/tkboard/woi/1306793/tA305sgGu4.do?pageSeq=1093401",
-    "1-6": "https://b.tkbell.co.kr/tkboard/woi/1306793/dstDjy6H6o.do?pageSeq=1093404"
+    tinker: {
+      "1-1": "https://b.tkbell.co.kr/tkboard/woi/1306793/b1NE5TjP1n.do?pageSeq=1093318",
+      "1-2": "https://b.tkbell.co.kr/tkboard/woi/1306793/a62LpRIX6X.do?pageSeq=1093388",
+      "1-3": "https://b.tkbell.co.kr/tkboard/woi/1306793/stGnGwC9f7.do?pageSeq=1093392",
+      "1-4": "https://b.tkbell.co.kr/tkboard/woi/1306793/5q56518vEV.do?pageSeq=1295788",
+      "1-5": "https://b.tkbell.co.kr/tkboard/woi/1306793/tA305sgGu4.do?pageSeq=1093401",
+      "1-6": "https://b.tkbell.co.kr/tkboard/woi/1306793/dstDjy6H6o.do?pageSeq=1093404"
+    },
+    quiz: {
+      "1-1": "https://b.tkbell.co.kr/tkboard/woi/1306793/r47y88zL28.do?pageSeq=2143328",
+      "1-2": "https://b.tkbell.co.kr/tkboard/woi/1306793/naY0vFv722.do?pageSeq=2038699",
+      "1-3": "https://b.tkbell.co.kr/tkboard/woi/1306793/59ly3aXJXw.do?pageSeq=2053539",
+      "1-4": "https://b.tkbell.co.kr/tkboard/woi/1306793/G3v3fDn1K9.do?pageSeq=2045082",
+      "1-5": "https://b.tkbell.co.kr/tkboard/woi/1306793/TQKefA1qlM.do?pageSeq=2173712",
+      "1-6": "https://b.tkbell.co.kr/tkboard/woi/1306793/781cuBRDXE.do?pageSeq=2053538"
+    }
   };
 
   const STOPS = [
@@ -44,8 +55,9 @@
     { id: "postcard", pose: "power", goals: ["me", "talk"], zone: "care", name: "하루 한 장 진로 엽서", href: "passport/index.html#postcard", desc: "하루에 질문 하나, 30일 동안 나를 알아가기" }
   ];
 
-  // 미니 게임 (새 창으로 열림, 도장 없음). 진로 게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다. 새 게임은 한 줄을 더하세요.
+  // 미니 게임 (도장 없음, https로 시작하는 주소는 새 창으로 열림). 진로 게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다. 새 게임은 한 줄을 더하세요.
   const MINI = [
+    { name: "진진가퀴즈방", href: "game/jinjinga.html", desc: "진짜 둘, 가짜 하나! 문제를 내고 친구의 가짜를 찾아 최고 득점자 되기", pose: "wink" },
     { name: "여진이와 도장 팡팡", href: "https://muse.ai/s/yeoni-dojang-pangpang-ey6xexhxzxwxwkx0i/IV9AEku5H-zfzbZoSrWJR19ZClxWbyExiF5qcnbziEc", desc: "30초 동안 튀어나오는 여진이를 빠르게 찾아 도장 찍기", pose: "happy" }
   ];
 
@@ -110,7 +122,31 @@
   const ZONE = { act: "진로 활동", game: "진로 게임", care: "진로 상담" };
   const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic"><img src="${BASE}assets/img/${s.pose}.webp" alt="" loading="lazy"></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
 
-  const miniSpot = m => `<a class="spot game" href="${m.href}" target="_blank" rel="noopener"><span class="pic"><img src="${BASE}assets/img/${m.pose}.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">미니 게임 · 새 창</span><h3>${m.name}</h3><p>${m.desc}</p></span></a>`;
+  const NEW = 'target="_blank" rel="noopener"', out = m => /^https:/.test(m.href);
+  const miniSpot = m => `<a class="spot game" href="${out(m) ? m.href : BASE + m.href}"${out(m) ? " " + NEW : ""}><span class="pic"><img src="${BASE}assets/img/${m.pose}.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">미니 게임${out(m) ? " · 새 창" : ""}</span><h3>${m.name}</h3><p>${m.desc}</p></span></a>`;
+
+  // ---------- 우리 반 게시판 : 로그인한 학생의 학년과 반으로 주소를 고름 ----------
+  // 새 학년이 되어 반을 아직 고치지 않은 학생과 졸업생은 반을 알 수 없으므로 빈 값
+  const myRoom = () => { const m = window.Student?.me; return m && +m.grade <= 3 && m.fresh !== false ? `${m.grade}-${+m.class_no}` : ""; };
+  const roomName = k => k.replace("-", "학년 ") + "반";
+  const myBoard = kind => BOARDS[kind][myRoom()] || "";
+  // 수업 도구의 링크 속성과, 어느 반으로 가는지 알리는 글자
+  const toolLink = t => { const url = t.board ? myBoard(t.board) : t.href; return url ? `href="${url}" ${NEW}` : `href="#" data-board="${t.board}"`; };
+  const toolRoom = t => t.board && myBoard(t.board) ? roomName(myRoom()) : "";
+  // 반을 모를 때 : 선생님은 반을 고르고, 학생에게는 까닭을 알려 줌
+  function askRoom(kind) {
+    const tool = TOOLS.find(t => t.board === kind), room = myRoom(), m = window.Student?.me;
+    if (kind === "tinker" && m) return open(LINKS.tinker, "_blank", "noopener"); // 게시판이 없는 반은 띵커벨 첫 화면에서 고름
+    const d = document.createElement("dialog");
+    d.className = "rooms"; d.setAttribute("aria-labelledby", "roomsTitle");
+    d.innerHTML = `<h2 id="roomsTitle">${tool.name}</h2>` + (!m ? `<p>학생은 자기 반으로 바로 가요. 선생님은 볼 반을 골라 주세요.</p><div class="btns">${Object.entries(BOARDS[kind]).map(([k, url]) => `<a class="btn" href="${url}" ${NEW}>${roomName(k)}</a>`).join("")}${LINKS[kind] ? `<a class="btn" href="${LINKS[kind]}" ${NEW}>${tool.name} 첫 화면</a>` : ""}</div>`
+      : `<p>${+m.grade > 3 ? "재학생이 수업 시간에 쓰는 곳이에요." : room ? `${roomName(room)} ${tool.name} 방은 아직 없어요. 두부쌤께 말씀드려 주세요.` : "새 반을 먼저 알려 주면 우리 반으로 바로 갈 수 있어요."}</p>${+m.grade <= 3 && !room ? `<div class="btns"><a class="btn main" href="${BASE}passport/index.html">내 학년과 반 고치기</a></div>` : ""}`)
+      + '<div class="btns"><button class="btn" type="button">닫기</button></div>';
+    d.querySelector("button").onclick = () => d.close();
+    d.onclose = () => d.remove();
+    document.body.append(d); d.showModal();
+  }
+  document.addEventListener("click", e => { const a = e.target.closest?.("[data-board]"); if (a) { e.preventDefault(); askRoom(a.dataset.board); } });
 
   // 활동 결과를 그림으로 저장 : 그리는 코드(shot.js)는 단추를 처음 누를 때만 내려받음
   let shot;
@@ -124,7 +160,7 @@
     } catch (e) { console.error(e); if (!window.Shot) shot = null; toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
   }
 
-  window.Journey = { BASE, image, LINKS, BOARDS, TOOLS, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
+  window.Journey = { BASE, image, LINKS, TOOLS, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {

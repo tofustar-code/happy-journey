@@ -118,7 +118,8 @@
   const GOALS = [["all", "전체"], ["me", "나를 알고 싶어"], ["job", "직업"], ["school", "고등학교"], ["with", "친구랑 함께"], ["talk", "고민 상담"], ["mini", "미니 게임"]];
   let goal = "all";
   $("metaverse").href = J.LINKS.zep;
-  $("tools").innerHTML = J.TOOLS.map(t => `<li><a href="${t.href}" target="_blank" rel="noopener"><b>${t.name}</b><span>${t.desc}</span></a></li>`).join("");
+  const tools = () => { $("tools").innerHTML = J.TOOLS.map(t => `<li><a ${J.toolLink(t)}><b>${t.name}</b><span>${t.desc}${J.toolRoom(t) ? ` (${J.toolRoom(t)})` : ""}</span></a></li>`).join(""); };
+  tools(); addEventListener("journey:data", tools);
   const draw = () => {
     $("goals").innerHTML = GOALS.map(([k, t]) => `<button type="button" data-g="${k}" aria-pressed="${k === goal}">${t}</button>`).join("");
     $("spots").innerHTML = J.STOPS.filter(s => goal === "all" || s.goals.includes(goal)).map(s => `<li>${J.spot(s)}</li>`).join("")

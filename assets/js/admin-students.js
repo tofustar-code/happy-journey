@@ -195,8 +195,62 @@ function startTown() {
   return { open(t) { if (t && TABS[t]) tab = t; if (!loaded) run("새 글을 받고 있어요.", "", {}, ""); else if (t) draw(); } };
 }
 
+// 진진가퀴즈방 관리 : 문제를 보고 고치고 지우기, 점수판 새로 시작하기
+function startJin() {
+  "use strict";
+  const $ = id => document.getElementById(id), esc = Journey.esc, box = $("jin"), form = $("jinForm"), f = form.elements;
+  const SAMPLES = [
+    ["수의사가 되려면 국가시험에 합격해야 한다", "간호사가 되려면 국가시험에 합격해야 한다", "약학대학은 4년만 다니면 졸업한다", "약학대학은 6년 과정이에요."],
+    ["소방관은 국가직 공무원이다", "판사가 되려면 변호사 자격이 있어야 한다", "변호사가 되려면 반드시 법학과를 졸업해야 한다", "어떤 학과를 졸업해도 법학전문대학원에 지원할 수 있어요."],
+    ["비행기 조종사가 되려면 자격증명이 필요하다", "초등학교 교사가 되려면 교원 자격증이 필요하다", "웹툰 작가가 되려면 국가 자격증이 있어야 한다", "웹툰 작가는 자격증 없이 작품으로 도전해요."],
+    ["마이스터고는 특수목적고등학교에 들어간다", "특성화고를 졸업해도 대학교에 갈 수 있다", "자율형 사립고는 특수목적고등학교에 들어간다", "자율형 사립고는 자율고예요."]
+  ];
+  let list = [], fixing = "", loaded = false, size = 30;
+  async function run(text, what, body, done) {
+    const parts = [...box.querySelectorAll("button,input")];
+    parts.forEach(el => { el.disabled = true; }); $("jinTell").textContent = text;
+    try {
+      const r = await Teacher.ask("admin/jin" + (what && "/" + what), body);
+      parts.forEach(el => { el.disabled = false; }); list = r.quizzes; loaded = true; $("jinTell").textContent = done; draw(r.top); return true;
+    } catch (e) { parts.forEach(el => { el.disabled = false; }); $("jinTell").textContent = e.message; return false; }
+  }
+  function draw(top) {
+    if (top) $("jinTop").textContent = top.length ? "최고 득점: " + top.slice(0, 5).map(r => `${r.rank}위 ${r.step} ${r.name} ${r.point}점`).join(", ") : "아직 점수를 받은 학생이 없어요.";
+    const key = $("jinFind").value.replace(/\s/g, ""), some = list.filter(q => !key || (q.by + q.lines.join("") + q.why).replace(/\s/g, "").includes(key));
+    $("jinCount").textContent = `문제 ${some.length}개`;
+    $("jinSample").hidden = list.length > 0;
+    $("jinRows").innerHTML = some.slice(0, size).map(q => `<li><small>${esc(q.by)} · ${new Date(q.at).toLocaleDateString("ko-KR")} · ${q.tried}명이 풀고 ${q.fooled}명이 속음</small><p>${q.lines.map((t, i) => (i + 1 === q.lie ? "[가짜] " : "[진짜] ") + esc(t)).join("\n")}</p>${q.why ? `<p class="note">${esc(q.why)}</p>` : ""}<div class="btns"><button class="btn" type="button" data-do="fix" data-id="${q.id}">고치기</button><button class="btn" type="button" data-do="remove" data-id="${q.id}">지우기</button></div></li>`).join("");
+    $("jinMore").hidden = some.length <= size;
+  }
+  function fix(q) {
+    fixing = q ? q.id : ""; form.reset();
+    if (q) { q.lines.forEach((t, i) => { f["j" + (i + 1)].value = t; }); f.jlie.value = q.lie; f.why.value = q.why; }
+    $("jinTitle").textContent = q ? `${q.by}의 문제 고치기` : "선생님 문제 내기";
+    $("jinGo").textContent = q ? "고친 내용 저장" : "올리기"; $("jinStop").hidden = !q;
+    if (q) { form.scrollIntoView({ block: "center" }); f.j1.focus({ preventScroll: true }); }
+  }
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const v = { one: f.j1.value, two: f.j2.value, three: f.j3.value, lie: f.jlie.value, why: f.why.value };
+    if (await (fixing ? run("고치고 있어요.", "edit", { ...v, id: fixing }, "문제를 고쳤어요. 정답을 바꿨다면 점수도 새로 셈했어요.") : run("올리고 있어요.", "add", { list: [v] }, "문제를 올렸어요."))) fix(null);
+  };
+  $("jinStop").onclick = () => fix(null);
+  $("jinFind").oninput = () => draw();
+  $("jinMore").onclick = () => { size += 100; draw(); };
+  $("jinLoad").onclick = () => run("문제를 받고 있어요.", "", {}, "");
+  $("jinSample").onclick = () => run("넣고 있어요.", "add", { list: SAMPLES.map(([one, two, three, why]) => ({ one, two, three, lie: 3, why })) }, "직업 상식 문제 네 개를 넣었어요.");
+  $("jinReset").onclick = () => { if (confirm("모든 학생의 점수와 푼 기록을 지우고 점수판을 새로 시작할까요?\n문제는 그대로 남고, 지운 점수는 되돌릴 수 없어요.")) run("점수판을 비우고 있어요.", "reset", {}, "점수판을 새로 시작했어요. 모든 문제를 다시 풀 수 있어요."); };
+  $("jinRows").onclick = e => {
+    const b = e.target.closest("[data-do]"), q = b && list.find(x => x.id === b.dataset.id); if (!q) return;
+    if (b.dataset.do === "fix") return fix(q);
+    if (confirm(`${q.by}의 문제를 지울까요?${q.tried ? "\n이 문제로 얻은 점수도 함께 빠져요." : ""}\n되돌릴 수 없어요.`)) run("지우고 있어요.", "remove", { id: q.id }, "문제를 지웠어요.").then(ok => { if (ok && fixing === q.id) fix(null); });
+  };
+  box.ontoggle = () => { if (box.open && !loaded) $("jinLoad").onclick(); };
+  return { open() { box.open = true; if (loaded) $("jinLoad").onclick(); setTimeout(() => box.scrollIntoView({ block: "start", behavior: "instant" }), 50); } };
+}
+
 // 관리자 첫 화면 : 지금 확인할 일의 개수와 알아 둘 것
-function startHome(town) {
+function startHome(town, jin) {
   "use strict";
   const $ = id => document.getElementById(id), esc = Journey.esc, talk = "../counsel/booking/teacher.html";
   let at = 0;
@@ -205,7 +259,7 @@ function startHome(town) {
     const card = (n, name, more, href, go = "") => `<a href="${href}" data-go="${go}"${n && go !== "all" ? ' class="has"' : ""}><span>${name}</span><b>${n}</b><small>${more}</small></a>`;
     const known = h.version !== undefined; // 예전 서버 코드는 개수를 알려 주지 않음
     $("todo").innerHTML = known ? card(h.wait, "확인할 글", "공개해야 모두에게 보여요", "#town", "wait") + card(h.letters, "답장 전 편지", "학생과 선생님만 봐요", "#town", "letter")
-      + card(h.requested, "새 상담 신청", "확정을 기다려요", talk) + card(h.today, "오늘 상담", "상담 관리에서 봐요", talk) + card(h.students, "등록한 학생", h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
+      + card(h.requested, "새 상담 신청", "확정을 기다려요", talk) + card(h.today, "오늘 상담", "상담 관리에서 봐요", talk) + card(h.quiz || 0, "새 진진가 문제", "하루 사이 학생이 낸 문제", "#manage", "jin") + card(h.students, "등록한 학생", h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
     const memo = [];
     if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 소식 마을과 자동 진급은 쓸 수 없어요.', 1]);
     if (known) {
@@ -222,7 +276,7 @@ function startHome(town) {
     try { draw(await Teacher.home()); $("homeTell").textContent = ""; } catch (e) { $("homeTell").textContent = e.message; } finally { $("homeLoad").disabled = false; }
   }
   $("homeLoad").onclick = load;
-  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") town.open(go); };
+  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") town.open(go); if (go === "jin") jin.open(); };
   // 로그인하며 받은 자료를 먼저 보여 주고, 다른 메뉴에 다녀오면 다시 확인
   return { open() { if (!at && Teacher.first) draw(Teacher.first); else load(); } };
 }

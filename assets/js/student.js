@@ -74,7 +74,7 @@
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
-  const SAFE = new Set(["student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency"]);
+  const SAFE = new Set(["student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add"]);
   async function call(action, body, again = 2) {
     let data;
     const began = Date.now();

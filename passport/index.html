@@ -20,7 +20,7 @@
 .diary li{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1.5px solid var(--line)}
 .diary li>div:only-child{grid-column:1/-1}
 .diary time{color:var(--sub);font-weight:700}.diary p{overflow-wrap:anywhere}
-.diary #more{margin-top:14px}.diary header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.diary #more{margin-top:14px}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px;counter-reset:n}
 .steps li{display:grid;gap:12px;align-content:start;justify-items:start}
 .steps h3::before{counter-increment:n;content:counter(n);display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:50%;background:var(--lilac);color:var(--navy);font-size:1rem}
@@ -71,7 +71,7 @@
   <section class="band"><div class="wrap">
     <div class="book">
       <div class="idcard">
-        <div class="photo"><img id="face" src="../assets/img/happy.webp" alt="활짝 웃는 서여진"><div class="btns no-print" id="photoBtns" hidden><button class="btn" id="photoPick" type="button">사진 바꾸기</button><button class="btn" id="photoBack" type="button">여진이로</button></div><small class="no-print" id="photoNote" hidden>내 사진은 이 기기에만 저장되고, 로그아웃하면 지워져요.</small><input id="photoFile" type="file" accept="image/*" aria-label="여권 사진 파일" hidden></div>
+        <div class="photo"><img id="face" src="../assets/img/happy.webp" alt="활짝 웃는 서여진"><div class="btns no-print" id="photoBtns" hidden><button class="btn" id="photoPick" type="button">사진 바꾸기</button><button class="btn" id="photoFit" type="button" hidden>위치 맞추기</button><button class="btn" id="photoBack" type="button">여진이로</button></div><small class="no-print" id="photoNote" hidden>내 사진은 이 기기에만 저장되고, 로그아웃하면 지워져요.</small><input id="photoFile" type="file" accept="image/*" aria-label="여권 사진 파일" hidden></div>
         <div class="who"><h2 id="who"></h2><p id="seat"></p></div>
         <details class="mygrade no-print" id="mygrade" hidden><summary>내 학년 고치기</summary><form id="gradeForm">
           <p class="note">해마다 3월 1일에 한 학년씩 저절로 올라가요. 다르면 여기에서 고쳐요.</p>
@@ -84,9 +84,9 @@
       </div>
       <div class="pages"><ol class="road" id="road" aria-label="나의 성장 길"></ol><h2 id="count"></h2><ul class="stamps" id="stamps"></ul></div>
     </div>
-    <section class="diary" aria-labelledby="diaryTitle"><header><h2 id="diaryTitle">나의 활동 기록</h2><button class="btn no-print" id="diaryShot" type="button">이미지 저장</button></header><ol id="diary"></ol><button class="btn no-print" id="more" type="button" hidden>기록 더 보기</button></section>
+    <section class="diary" aria-labelledby="diaryTitle"><h2 id="diaryTitle">나의 활동 기록</h2><ol id="diary"></ol><button class="btn no-print" id="more" type="button" hidden>기록 더 보기</button></section>
     <p class="note no-print" id="syncNote" role="status" style="margin-top:18px"></p>
-    <div class="btns no-print" style="margin-top:14px"><button class="btn" id="print">인쇄 또는 PDF 저장</button><button class="btn" id="copy">글로 복사하기</button><a class="btn" id="changePin" href="../join/index.html?pin=1">핀번호 바꾸기</a><button class="btn" id="leave">로그아웃</button></div>
+    <div class="btns no-print" style="margin-top:14px"><button class="btn" id="diaryShot" type="button">이미지 저장</button><button class="btn" id="print">PDF저장</button><button class="btn" id="copy">글로 복사하기</button><a class="btn" id="changePin" href="../join/index.html?pin=1">핀번호 바꾸기</a><button class="btn" id="leave">로그아웃</button></div>
   </div></section>
   <section class="band write"><div class="wrap">
     <details class="fold post" id="postcard" open><summary><h2>하루 한 장 진로 엽서</h2><p>하루에 질문 하나씩, 서른 장이 모이면 나를 소개할 수 있어요.</p></summary><div>
@@ -167,21 +167,25 @@
   aim(); addEventListener("hashchange", aim);
 
   // ---------- 여권 사진 (이 기기에만 저장) ----------
+  const saved = () => { const p = S.photo; return typeof p === "string" ? p && { v: p, raw: p } : p; }; // { v: 여권 그림, raw: 줄인 원본, at: 위치와 크기 }
   function face() {
-    const own = S.photo, img = $("face");
+    const own = saved()?.v, img = $("face");
     img.src = own || "../assets/img/happy.webp"; img.alt = own ? "내 여권 사진" : "활짝 웃는 서여진"; img.classList.toggle("own", Boolean(own));
-    $("photoBtns").hidden = $("photoNote").hidden = !me; $("photoBack").hidden = $("faceTick").hidden = !own;
+    $("photoBtns").hidden = $("photoNote").hidden = !me; $("photoFit").hidden = $("photoBack").hidden = $("faceTick").hidden = !own;
     if (!own) $("withFace").checked = false;
   }
-  $("photoPick").onclick = () => $("photoFile").click();
-  $("photoFile").onchange = async e => {
-    const file = e.target.files[0]; e.target.value = ""; if (!file) return;
+  async function editPhoto(from) {
     try {
-      if (!window.Photo) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../assets/js/photo.js", onload: ok, onerror: () => no(new Error("인터넷 연결을 확인하고 다시 해 주세요.")) })));
-      const v = await window.Photo(file); if (!v) return;
-      J.toast(S.setPhoto(v) ? "여권 사진을 바꿨어요." : "이 기기에 사진을 저장할 공간이 없어요."); face();
-    } catch (x) { J.toast(x.message); }
-  };
+      if (!window.Photo) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../assets/js/photo.js?2", onload: ok, onerror: () => no(new Error("인터넷 연결을 확인하고 다시 해 주세요.")) })));
+      const p = await window.Photo(from); if (!p) return;
+      // 저장 공간이 모자라면 다시 맞추기용 원본은 빼고 저장
+      if (!S.setPhoto(p) && !S.setPhoto(p.v)) throw new Error("이 기기에 사진을 저장할 공간이 없어요. 시크릿 창이 아닌지 확인해 주세요.");
+      face(); J.toast("여권 사진을 바꿨어요.");
+    } catch (x) { alert(x.message); }
+  }
+  $("photoPick").onclick = () => $("photoFile").click();
+  $("photoFile").onchange = e => { const file = e.target.files[0]; if (file) editPhoto(file).finally(() => { e.target.value = ""; }); };
+  $("photoFit").onclick = () => editPhoto(saved());
   $("photoBack").onclick = () => { if (confirm("내 사진을 지우고 여진이 그림으로 돌아갈까요?")) { S.setPhoto(""); face(); } };
   face();
 
@@ -308,7 +312,7 @@
   $("image").onclick = async e => {
     const b = e.target; b.disabled = true; b.textContent = "그리고 있어요";
     try {
-      const blob = await makeImage($("withName").checked ? S.me?.name : "", $("withFace").checked && S.photo);
+      const blob = await makeImage($("withName").checked ? S.me?.name : "", $("withFace").checked && saved()?.v);
       if (shotUrl) URL.revokeObjectURL(shotUrl);
       shotUrl = URL.createObjectURL(blob);
       $("shotImg").src = $("down").href = shotUrl;
@@ -321,7 +325,7 @@
 
   // ---------- 띵커벨 ----------
   function board() {
-    const m = S.me, sure = m && !S.grad && m.fresh !== false, url = sure && J.BOARDS[`${m.grade}-${m.class_no}`], no = sure ? m.student_no + "번" : "내 번호";
+    const m = S.me, sure = m && !S.grad && m.fresh !== false, url = J.myBoard("tinker"), no = sure ? m.student_no + "번" : "내 번호";
     document.querySelectorAll("[data-school]").forEach(el => { el.hidden = S.grad; });
     if (S.grad) { document.querySelector("#share h2").textContent = "내 여권 간직하기"; document.querySelector("#share summary p").textContent = "여권을 그림으로 저장해 간직하거나 친구에게 보여 줘요."; }
     $("board").href = url || J.LINKS.tinker;

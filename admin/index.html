@@ -45,6 +45,7 @@
 .town-list li{background:#fff;border:var(--edge);border-radius:18px;padding:16px 20px;display:grid;gap:8px}
 .town-list li.wait{background:var(--gold)}
 .town-list p{white-space:pre-wrap;overflow-wrap:anywhere}
+.jin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.jin-row label{display:flex;gap:6px;align-items:center;min-height:44px;font-weight:700}.jin-row [type=radio]{width:20px;height:20px}
 .town-list form{display:grid;gap:10px}
 .stu-top{margin-bottom:14px}#stuTell{font-weight:700;margin-bottom:14px}#stuTell:empty{display:none}
 .stu-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;padding:4px clamp(18px,3vw,26px) 24px}
@@ -168,8 +169,21 @@
       <li><b>두근두근 투표소</b><span>후보 확정, 투표 시작, 당선인 발표, 새 투표 준비</span><a class="btn main" href="../class/vote/index.html">투표 관리</a></li>
       <li><b>꿈이야기 여행 도서관</b><span>작품 승인은 연결된 구글 시트에서 해요</span><a class="btn" href="../class/library/index.html">도서관 보기</a></li>
     </ul>
-    <details class="fold" style="margin-top:20px"><summary><h3>수업에 쓰는 바깥 사이트</h3><p>띵커벨, 메타버스, 클래스툴, 패들렛</p></summary><div><ul class="desk">
-      <li><b>띵커벨</b><span>학생들이 결과를 올리는 게시판</span><a class="btn" data-link="tinker" target="_blank" rel="noopener">열기</a></li>
+    <details class="fold" id="jin" style="margin-top:20px"><summary><h3>진진가퀴즈방 관리</h3><p>문제 보기, 고치기, 지우기, 점수판 새로 시작</p></summary><div>
+      <p id="jinTell" role="status"></p><p id="jinTop"></p>
+      <div class="btns" style="margin:12px 0"><button class="btn main" id="jinLoad" type="button">새로 고침</button><a class="btn" href="../game/jinjinga.html">퀴즈방 보기</a><button class="btn" id="jinSample" type="button" hidden>예시 문제 넣기</button><button class="btn" id="jinReset" type="button">점수판 새로 시작</button></div>
+      <form class="box" id="jinForm" style="display:grid;gap:12px"><h3 id="jinTitle">선생님 문제 내기</h3>
+        <div class="jin-row"><input class="input" name="j1" maxlength="60" aria-label="1번 문장" required><label><input type="radio" name="jlie" value="1" required> 가짜</label></div>
+        <div class="jin-row"><input class="input" name="j2" maxlength="60" aria-label="2번 문장" required><label><input type="radio" name="jlie" value="2"> 가짜</label></div>
+        <div class="jin-row"><input class="input" name="j3" maxlength="60" aria-label="3번 문장" required><label><input type="radio" name="jlie" value="3"> 가짜</label></div>
+        <label class="field">정답 설명 (없으면 비워 두세요)<input name="why" maxlength="100"></label>
+        <div class="btns"><button class="btn main" id="jinGo">올리기</button><button class="btn" id="jinStop" type="button" hidden>그만두기</button></div></form>
+      <label class="field" style="margin-top:16px">이름이나 낱말로 찾기<input id="jinFind" autocomplete="off"></label><p class="note" id="jinCount"></p>
+      <ul class="town-list" id="jinRows"></ul><button class="btn" id="jinMore" type="button" hidden>더 보기</button>
+    </div></details>
+    <details class="fold"><summary><h3>수업에 쓰는 바깥 사이트</h3><p>띵커벨, 퀴즈제작, 메타버스, 클래스툴, 패들렛</p></summary><div><ul class="desk">
+      <li><b>띵커벨</b><span>수업 활동 결과를 올리는 학급 게시판</span><a class="btn" href="#" data-board="tinker">반 고르기</a></li>
+      <li><b>퀴즈제작</b><span>퀴즈를 제작하고 같이 푸는 학급 방</span><a class="btn" href="#" data-board="quiz">반 고르기</a></li>
       <li><b>천안서여중 메타버스</b><span>메인 화면의 ‘입장하기’와 같은 ZEP 공간</span><a class="btn" data-link="zep" target="_blank" rel="noopener">열기</a></li>
       <li><b>클래스툴</b><span>학생 참여 화면</span><a class="btn" data-link="ctool" target="_blank" rel="noopener">열기</a></li>
       <li><b>패들렛</b><span>꿈 갤러리 워크 게시판</span><a class="btn" data-link="padlet" target="_blank" rel="noopener">열기</a></li>
@@ -198,7 +212,7 @@
     <ul class="safe">
       <li>이 페이지는 비밀번호를 넣어야 열려요. 함께 쓰는 컴퓨터에서는 다 쓴 뒤 위쪽의 ‘로그아웃’을 눌러 주세요.</li>
       <li>투표소는 한 번에 투표 하나만 열 수 있어요. 다음 반이 쓰기 전에 투표소의 ‘관리자 패널’에서 모두 지우고 새로 시작해 주세요.</li>
-      <li>학생 명단과 여권 기록은 상담 구글 시트의 ‘학생’, ‘학생여권’, ‘소식’ 시트에, 투표와 모둠 활동은 ‘후보’, ‘투표자’, ‘모둠활동’ 시트에 저장돼요. 시트를 다른 사람과 공유하지 마세요.</li>
+      <li>학생 명단과 여권 기록은 상담 구글 시트의 ‘학생’, ‘학생여권’, ‘소식’ 시트에, 투표, 모둠 활동, 퀴즈방은 ‘후보’, ‘투표자’, ‘모둠활동’, ‘진진가’ 시트에 저장돼요. 시트를 다른 사람과 공유하지 마세요.</li>
       <li>함께 쓰는 태블릿은 수업 끝에 학생이 ‘나의 여권’에서 로그아웃하게 해 주세요.</li>
       <li>초기 핀번호 0000은 누구나 알아요. 미리 등록한 학생은 첫 시간에 바로 로그인해서 핀번호를 바꾸게 해 주세요.</li>
       <li>비밀번호, 관리자 UID, 상담 자료 파일은 깃허브에 올리지 마세요.</li>
@@ -219,7 +233,7 @@ addEventListener("DOMContentLoaded", async () => {
     $("lock").remove();
     $("main").append($("desk").content);
     startDesk();
-    const students = startStudents(), town = startTown(), home = startHome(town);
+    const students = startStudents(), town = startTown(), home = startHome(town, startJin());
     const load = { "#home": home.open, "#students": students.open, "#town": town.open }; // 메뉴를 열 때 필요한 자료만 받음
     // 위쪽 메뉴에서 고른 구역만 보여 줌
     const links = [...document.querySelectorAll(".jump a")], ids = links.map(a => a.hash);

@@ -10,9 +10,10 @@
 <link rel="stylesheet" href="../assets/css/journey.css">
 <script src="../assets/js/season.js"></script>
 <style>
-.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,34px);padding-top:8px}
-.booth .who img{height:clamp(120px,17vw,210px)}
+.doors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px);padding-top:8px}
+.booth .who img{height:clamp(120px,14vw,170px)}
 .booth .btn{margin-top:12px}
+@media(max-width:1023px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){
   .doors{grid-template-columns:minmax(0,1fr)}
   .booth{display:grid;grid-template-columns:112px minmax(0,1fr)}
@@ -31,8 +32,14 @@
 </main>
 <script src="../assets/js/journey.js"></script>
 <script>
-// 이름과 주소는 assets/js/journey.js의 LINKS와 TOOLS에서 고칩니다.
-document.getElementById("tools").innerHTML = Journey.TOOLS.map(t => `<a class="booth ${t.color}" href="${t.href}" target="_blank" rel="noopener"><span class="who"><img src="../assets/img/${t.pose}.webp" alt=""></span><span class="cap"><b>${t.name}</b><small>${t.desc}</small><span class="btn">바로가기</span></span></a>`).join("");
+// 이름과 주소는 assets/js/journey.js의 LINKS, TOOLS, BOARDS에서 고칩니다.
+{
+  const J = Journey;
+  const draw = () => {
+    document.getElementById("tools").innerHTML = J.TOOLS.map(t => `<a class="booth ${t.color}" ${J.toolLink(t)}><span class="who"><img src="../assets/img/${t.pose}.webp" alt=""></span><span class="cap"><b>${t.name}</b><small>${t.desc}</small><span class="btn">${J.toolRoom(t) ? J.toolRoom(t) + " 바로가기" : "바로가기"}</span></span></a>`).join("");
+  };
+  draw(); addEventListener("journey:data", draw); // 반을 고치면 주소도 바뀜
+}
 </script>
 </body>
 </html>

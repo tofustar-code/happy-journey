@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>진진가퀴즈방 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<script src="../assets/js/season.js"></script>
+<style>
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:end;margin-bottom:26px}
+.top img{height:200px;width:auto}
+.top .band-head{margin:0;padding-bottom:14px}
+.top .btns{margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.two h2{font-size:1.3rem}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.best{background:var(--gold);border-radius:16px;padding:14px 18px;margin-bottom:10px}
+.best small{display:block;font-weight:700;color:var(--game)}
+.best b{font-size:1.35rem;font-weight:800}
+.rank{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 8px;border-bottom:var(--edge)}
+.rank li.me{background:var(--sky-soft);border-radius:10px}
+.rank small{color:var(--sub)}
+.rank b,.score{font-variant-numeric:tabular-nums}
+.mine{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.mine li{border:var(--edge);border-radius:14px;padding:12px 16px;display:grid;gap:4px}
+.lie{color:var(--red-dark);font-weight:700}
+.quiz{max-width:760px;margin-inline:auto;display:grid;gap:18px}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;font-weight:700}
+.ask{display:grid;gap:12px;border:0;margin:0;padding:0}
+.ask legend{font-weight:800;font-size:1.3rem;padding:0;margin-bottom:12px}
+.ask .btn{justify-content:flex-start;text-align:left;min-height:66px;padding:13px 18px;font-size:1.08rem;font-weight:600;line-height:1.5}
+.ask .btn[aria-pressed=true]{background:#ffe48f;border-color:var(--game)}
+.done{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.done li{border:var(--edge);border-radius:16px;padding:16px 18px;display:grid;gap:5px;background:#fff}
+.done li.ok{background:var(--grass);border-color:transparent}
+.done li>b:first-child{font-size:1.1rem}
+.make{max-width:760px;margin-inline:auto;display:grid;gap:16px}
+.make fieldset{border:0;margin:0;padding:0;display:grid;gap:12px}
+.make legend{font-weight:700;margin-bottom:8px;padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.row .chips span{min-height:50px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:639px){.top{grid-template-columns:minmax(0,1fr);gap:8px}.top img{height:110px}}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap" id="app"><p role="status">퀴즈방 문을 열고 있어요.</p></div></main>
+<script src="../assets/js/journey.js"></script>
+<script src="../assets/js/live.js"></script>
+<script>
+// 진진가퀴즈방 : 세 문장 가운데 가짜 하나 찾기. 정답과 점수는 구글 서버가 셈하고, 풀기 전에는 정답을 보내지 않습니다.
+{
+  const J = Journey, S = Student, app = document.getElementById("app"), $ = id => document.getElementById(id), esc = J.esc;
+  const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const solved = new Set(); // 방금 푼 문제가 서버의 짧은 저장분 때문에 다시 나오지 않게 함
+  let d, view = "all", room = J.myRoom(), g;
+
+  const top = (title, text, more = "", pose = "wink") => `<div class="top"><img src="../assets/img/${pose}.webp" alt=""><div class="band-head"><h1 tabindex="-1">${title}</h1><p>${text}</p>${more}</div></div>`;
+  const show = html => { app.innerHTML = html; scrollTo({ top: 0, behavior: "instant" }); app.querySelector("h1,legend")?.focus({ preventScroll: true }); };
+  // 누른 단추를 잠그고 서버에 물음. 실패하면 까닭을 알리고 false
+  async function ask(button, action, body = {}) {
+    if (button) button.disabled = true;
+    try { return await Live.ask(action, { ...body, room }); }
+    catch (e) { J.toast(e.message); return false; }
+    finally { if (button) button.disabled = false; }
+  }
+
+  // ---------- 첫 화면 ----------
+  async function home(data) {
+    try { d = data || await Live.ask("jin", { room }); }
+    catch (e) { show(top("진진가퀴즈방", esc(e.message), '<div class="btns"><button class="btn main" id="retry" type="button">다시 열기</button></div>', "calm")); $("retry").onclick = () => home(); return; }
+    d.next = d.next.filter(q => !solved.has(q.id));
+    const me = d.me, play = S.me
+      ? `<p class="score"><b>내 점수 ${me ? me.point : 0}점</b>${me ? ` · 전체 ${me.rank}위 · 가짜 찾기 ${me.right}번 · 친구 속이기 ${me.fool}번` : ""}</p><div class="btns"><button class="btn main" id="go" type="button"${d.next.length ? "" : " disabled"}>${d.next.length ? `문제 풀기 (남은 문제 ${Math.max(d.left, d.next.length)}개)` : "새 문제를 기다려요"}</button><button class="btn gold" id="new" type="button">문제 내기</button></div>`
+      : '<div class="btns"><a class="btn main" href="../admin/index.html#manage">문제 관리</a></div>';
+    show(top("진진가퀴즈방", "진짜 둘, 가짜 하나! 가짜를 찾으면 10점, 내 문제에 친구가 속으면 2점을 받아요.", play)
+      + `<div class="two"><section class="box"><div class="head"><h2>최고 득점자</h2><button class="btn" id="again" type="button">새로 고침</button></div><div class="chips" id="tabs"></div><div id="rank" style="margin-top:14px"></div></section>`
+      + (S.me ? `<section class="box"><div class="head"><h2>내가 낸 문제 ${d.mine.length}개</h2></div>${d.mine.length ? `<ul class="mine">${d.mine.map(q => `<li>${lines(q)}<small class="note">${q.tried ? `${q.tried}명이 풀고 ${q.fooled}명이 속았어요` : "아직 푼 친구가 없어요"}</small>${q.tried ? "" : `<div><button class="btn" type="button" data-del="${q.id}">지우기</button></div>`}</li>`).join("")}</ul>` : "<p>나에 대한 이야기나 직업 상식으로 첫 문제를 내 봐요.</p>"}</section>`
+        : `<section class="box"><h2>선생님 화면</h2><p>지금 문제가 ${d.total}개 있어요. 학생으로 로그인한 기기에서 풀 수 있어요. 문제를 고치거나 지우는 곳은 관리자 페이지의 ‘상담과 활동’이에요.</p></section>`) + "</div>");
+    drawRank();
+    $("again").onclick = async e => { const r = await ask(e.target, "jin"); if (r) home(r); };
+    if (!S.me) return;
+    $("go").onclick = start; $("new").onclick = make;
+    app.querySelectorAll("[data-del]").forEach(b => { b.onclick = async () => { if (!confirm("이 문제를 지울까요?")) return; const r = await ask(b, "jin/remove", { id: b.dataset.del }); if (r) { home(r); J.toast("문제를 지웠어요."); } }; });
+  }
+  const lines = q => q.lines.map((t, i) => i + 1 === q.lie ? `<span class="lie">가짜: ${esc(t)}</span>` : `<span>진짜: ${esc(t)}</span>`).join("") + (q.why ? `<small>${esc(q.why)}</small>` : "");
+  const roomName = r => r.replace("-", "학년 ") + "반";
+  function drawRank() {
+    // 학생은 우리 반, 선생님은 점수가 있는 모든 반을 고를 수 있음
+    const rooms = S.me ? [room].filter(Boolean) : d.rooms;
+    $("tabs").innerHTML = rooms.length ? `<button type="button" data-v="all" aria-pressed="${view === "all"}">전체</button>` + rooms.map(r => `<button type="button" data-v="${r}" aria-pressed="${view === r}">${S.me ? "우리 반" : roomName(r)}</button>`).join("") : "";
+    const list = view === "all" ? d.top : d.room, first = list.filter(r => r.rank === 1);
+    $("rank").innerHTML = first.length ? `<div class="best"><small>${view === "all" ? "전체" : roomName(view)} 최고 득점자</small><b>${first.map(r => esc(r.name)).join(", ")} · ${first[0].point}점</b></div><ol class="rank">${list.map(r => `<li${r.me ? ' class="me"' : ""}><b>${r.rank}위</b><span>${esc(r.name)}${r.me ? " (나)" : ""} <small>${r.room ? roomName(r.room) : esc(r.step)}</small></span><b>${r.point}점</b></li>`).join("")}</ol>` : "<p>아직 점수를 받은 사람이 없어요. 첫 번째 주인공이 되어 봐요!</p>";
+    $("tabs").onclick = async e => {
+      const b = e.target.closest("[data-v]"); if (!b) return;
+      if (!S.me && b.dataset.v !== "all" && b.dataset.v !== room) { room = b.dataset.v; const r = await ask(b, "jin"); if (!r) return; d = r; }
+      view = b.dataset.v; drawRank(); app.querySelector(`[data-v="${view}"]`)?.focus();
+    };
+  }
+
+  // ---------- 문제 풀기 ----------
+  function start() { g = { list: d.next.map(q => ({ ...q, order: shuffle([1, 2, 3]), pick: 0 })), i: 0 }; question(); }
+  function question() {
+    const q = g.list[g.i], last = g.i + 1 === g.list.length;
+    show(`<div class="quiz box"><div class="bar"><span>문제 ${g.i + 1} / ${g.list.length}</span><span>${esc(q.by)}의 문제</span></div>
+      <fieldset class="ask"><legend tabindex="-1">가짜 문장은 무엇일까요?</legend>${q.order.map(n => `<button class="btn" type="button" data-n="${n}" aria-pressed="${q.pick === n}">${esc(q.lines[n - 1])}</button>`).join("")}</fieldset>
+      <div class="btns"><button class="btn main" id="next" type="button"${q.pick ? "" : " disabled"}>${last ? "결과 보기" : "다음 문제"}</button>${g.i ? '<button class="btn" id="prev" type="button">앞 문제</button>' : ""}<button class="btn" id="quit" type="button">그만두기</button></div></div>`);
+    app.querySelector(".ask").onclick = e => {
+      const b = e.target.closest("[data-n]"); if (!b) return;
+      q.pick = +b.dataset.n; $("next").disabled = false;
+      app.querySelectorAll("[data-n]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    };
+    $("next").onclick = async e => {
+      if (!last) { g.i++; return question(); }
+      e.target.textContent = "채점하고 있어요.";
+      const r = await ask(e.target, "jin/solve", { picks: g.list.map(x => ({ id: x.id, pick: x.pick })) });
+      if (r) result(r); else e.target.textContent = "다시 보내기"; // 고른 답은 그대로 있음
+    };
+    if (g.i) $("prev").onclick = () => { g.i--; question(); };
+    $("quit").onclick = () => { if (confirm("지금까지 고른 답은 저장되지 않아요. 그만둘까요?")) home(); };
+  }
+  function result(r) {
+    const list = r.list.map((a, i) => ({ ...g.list[i], ...a })), ok = list.filter(a => !a.gone && a.pick === a.lie).length, point = ok * r.right;
+    list.forEach(a => solved.add(a.id));
+    show(top(`${list.length}문제 중 ${ok}문제 정답, ${point}점!`, ok === list.length ? "가짜를 모두 찾았어요. 대단해요!" : ok ? "잘 찾았어요. 다음 판에서 더 찾아봐요." : "감쪽같이 속았네요. 다음엔 꼭 찾아봐요!", "", ok * 2 >= list.length ? "cheer" : "calm")
+      + `<ol class="done">${list.map(a => a.gone ? "<li><b>지워진 문제예요</b></li>" : `<li class="${a.pick === a.lie ? "ok" : ""}"><b>${a.pick === a.lie ? `정답! +${r.right}점` : "속았어요"}</b><span class="lie">가짜: ${esc(a.lines[a.lie - 1])}</span>${a.pick === a.lie ? "" : `<span>내가 고른 문장: ${esc(a.lines[a.pick - 1])}</span>`}${a.why ? `<span>${esc(a.why)}</span>` : ""}<small class="note">${esc(a.by)}의 문제</small></li>`).join("")}</ol>
+      <div class="btns" style="margin-top:20px"><button class="btn main" id="back" type="button">순위 보고 한 판 더</button><button class="btn gold" id="new" type="button">문제 내기</button><button class="btn" id="shot" type="button">이미지 저장</button></div>`);
+    $("back").onclick = e => { e.target.disabled = true; home(); };
+    $("new").onclick = make;
+    $("shot").onclick = () => J.image({ from: "진진가퀴즈방", title: `가짜 찾기 ${point}점`, sub: `${list.length}문제 중 ${ok}문제 정답`, pose: "cheer", rows: list.filter(a => !a.gone).map(a => [a.pick === a.lie ? "찾아낸 가짜" : "나를 속인 가짜", a.lines[a.lie - 1] + (a.why ? `\n${a.why}` : "")]) });
+  }
+
+  // ---------- 문제 내기 ----------
+  function make() {
+    const hint = ["예: 나는 자전거로 바다까지 가 본 적이 있다", "예: 나는 수의사를 꿈꾼 적이 있다", "예: 나는 물고기를 열 마리 키운다"];
+    show(`<form class="make box" id="form"><div class="band-head" style="margin:0"><h1 tabindex="-1">문제 내기</h1><p>나에 대한 이야기, 꿈, 직업 상식으로 진짜 두 문장과 가짜 한 문장을 적어요. 친구가 헷갈릴수록 재미있어요!</p></div>
+      <fieldset><legend>세 문장을 적고, 가짜를 하나 골라요</legend>${hint.map((h, i) => `<div class="row"><input class="input" name="t${i + 1}" maxlength="60" autocomplete="off" required aria-label="${i + 1}번 문장" placeholder="${h}"><div class="chips"><label><input type="radio" name="lie" value="${i + 1}" required aria-label="${i + 1}번이 가짜"><span>가짜</span></label></div></div>`).join("")}</fieldset>
+      <label class="field">정답 설명 (안 적어도 돼요)<input name="why" maxlength="100" autocomplete="off"></label>
+      <p class="note">올리면 바로 모두에게 보여요. 친구 이야기, 비밀, 놀리는 말, 전화번호는 적지 않아요. 하루에 다섯 문제까지 낼 수 있어요.</p>
+      <p class="lie" id="say" role="alert"></p>
+      <div class="btns"><button class="btn main" id="send">문제 올리기</button><button class="btn" id="back" type="button">돌아가기</button></div></form>`);
+    const f = $("form"), e = f.elements;
+    $("back").onclick = () => { if (![e.t1, e.t2, e.t3].some(x => x.value.trim()) || confirm("쓰던 문제가 사라져요. 돌아갈까요?")) home(); };
+    f.onsubmit = async x => {
+      x.preventDefault();
+      const t = [e.t1, e.t2, e.t3].map(i => i.value.trim()), key = t.map(v => v.replace(/\s+/g, "").toLowerCase());
+      $("say").textContent = t.some(v => !v) ? "세 문장을 모두 적어 주세요." : new Set(key).size < 3 ? "세 문장을 서로 다르게 적어 주세요." : "";
+      if ($("say").textContent) return;
+      const r = await ask($("send"), "jin/add", { one: t[0], two: t[1], three: t[2], lie: e.lie.value, why: e.why.value });
+      if (r) { home(r); J.toast("문제를 올렸어요!"); }
+    };
+  }
+  home();
+}
+</script>
+</body>
+</html>
