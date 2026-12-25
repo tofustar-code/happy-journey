@@ -40,7 +40,6 @@
   }
 
   // 2단계 : 정보
-  $("#topicChoices").append(...cfg.TOPICS.map(t => h("label", {}, h("input", { type: "radio", name: "topic", value: t }), h("span", {}, t))));
   const now = new Date(), schoolYear = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
   f.entry_year.append(...[1, 0, -1, -2, -3].map(n => h("option", { value: String(schoolYear + n) }, `${schoolYear + n}년`)));
   f.entry_year.value = String(schoolYear);
@@ -51,11 +50,17 @@
     const d = f.phone.value.replace(/\D/g, "").slice(0, 11);
     f.phone.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, -4)}-${d.slice(-4)}`;
   });
+  let topics = null;
   function syncType() {
-    const type = f.applicant_type.value;
+    const type = f.applicant_type.value, list = type === "교직원" ? cfg.STAFF_TOPICS : cfg.TOPICS;
+    if (topics !== list) $("#topicChoices").replaceChildren(...(topics = list).map(t => h("label", {}, h("input", { type: "radio", name: "topic", value: t }), h("span", {}, t))));
     $$("[data-for]", form).forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(type); });
     $("#applicantLabel").textContent = type === "학생" ? "학생 이름" : type === "교직원" ? "이름" : "보호자 이름";
   }
+  // 로그인하지 않은 보호자와 교직원 : 학생 항목을 숨기고, 입구에서 고른 사람을 미리 골라 둠
+  const guest = Boolean(window.Student?.guest), who = { parent: "보호자", staff: "교직원" }[new URLSearchParams(location.search).get("who")] || (guest ? "보호자" : "학생");
+  [...f.applicant_type].forEach(r => { r.checked = r.defaultChecked = r.value === who; if (guest && r.value === "학생") r.closest("label").hidden = true; });
+  $("#guestHint").hidden = !guest;
   $("#typeChoices").addEventListener("change", syncType);
   syncType();
   $("#showPw").onclick = e => {
@@ -118,7 +123,7 @@
       booking = { ...slot, name: v.student_name || v.applicant_name, topic: v.topic, status: "requested" };
       $("#receiptBox").replaceChildren(A.receiptNode(booking));
       form.reset(); syncType(); go(4); $("#done").focus();
-      window.Journey?.stamp("booking", "상담을 신청했어요");
+      if (window.Student?.me) window.Journey?.stamp("booking", "상담을 신청했어요");
     } catch (err) {
       console.error(err);
       $("#sendError").textContent = err.message;

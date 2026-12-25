@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js" data-page="open"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>담임·교직원을 위한 안내 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/guest.css">
+<script src="../assets/js/season.js"></script>
+<style>
+.enter{display:grid;gap:14px;max-width:34rem}
+.enter .seat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 8px}
+.sum div{background:#fff;border:var(--edge);border-radius:var(--r);padding:16px;text-align:center}
+.sum dt{color:var(--sub);font-size:.92rem}.sum dd{margin:4px 0 0;font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.nos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.nos li{background:#fff;border:var(--edge);border-radius:14px;padding:10px 14px}
+.nos b{display:block}.nos small{color:var(--sub)}
+.nos .none{background:var(--gold-soft);border-style:dashed}
+#classTell{font-weight:700}#classTell:empty{display:none}
+</style>
+</head>
+<body data-zone="guest">
+<main id="main">
+  <section class="hero fest sub"><div class="wrap">
+    <div class="say"><p class="sign">담임과 교직원을 위한 안내</p><h1 class="lettering">우리 반과 함께하는 <span class="r">진로</span></h1><p class="bubble">고입 지도에 필요한 정보와 조회 시간에 쓸 활동을 모았어요.</p></div>
+    <img class="me" src="../assets/img/read.webp" alt="책을 보며 생각하는 서여진">
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <nav class="hop" aria-label="이 화면의 차례"><a class="btn main" href="#class">우리 반</a><a class="btn" href="#flow">고입 지도</a><a class="btn" href="#morning">조회 활동</a><a class="btn" href="#link">자료</a></nav>
+  </div></section>
+
+  <section class="band soft" id="class"><div class="wrap">
+    <div class="band-head"><h2>우리 반 화면</h2><p>두부쌤이 등록한 담임만 핀번호로 열 수 있어요. 번호와 참여 정도만 보이고, 학생의 이름, 쓴 글, 상담 내용은 나오지 않아요.</p></div>
+    <p id="classTell" role="status"></p>
+    <form class="box enter" id="classForm" autocomplete="off">
+      <div class="seat"><label class="field" for="cGrade">학년<select class="input" id="cGrade" required><option value="">선택</option><option>1</option><option>2</option><option>3</option></select></label><label class="field" for="cNo">반<input id="cNo" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required></label></div>
+      <label class="field" for="cCode" id="codeBox" hidden>등록 번호 (여덟 자리)<input id="cCode" inputmode="numeric" pattern="[0-9]{8}" maxlength="8"><small>두부쌤께 받은 번호예요. 한 번만 쓸 수 있어요.</small></label>
+      <label class="field" for="cPin"><span id="pinText">핀번호 (여섯 자리)</span><input id="cPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label>
+      <label class="field" for="cPin2" id="pin2Box" hidden>핀번호 한 번 더<input id="cPin2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"></label>
+      <div class="btns"><button class="btn main" id="cGo">우리 반 열기</button><button class="btn" type="button" id="cMode">처음이에요</button></div>
+    </form>
+    <div id="classBox" hidden></div>
+  </div></section>
+
+  <section class="band" id="flow"><div class="wrap">
+    <div class="band-head"><h2>고입 지도 한 해 흐름</h2><p>2027학년도 고입을 기준으로 정리했어요. 날짜는 해마다 새 공고로 확인해 주세요.</p></div>
+    <div class="cards">
+      <div class="card"><small>3 ~ 4월</small><h3>희망 알아보기</h3><p>진로와 진학 희망을 묻고, 충남 고입 기본계획 공고를 확인해요.</p></div>
+      <div class="card"><small>5 ~ 7월</small><h3>학교 유형 알기</h3><p>유형별 특징을 안내하고, 7월 중순에 나오는 전기학교 요강을 살펴봐요.</p></div>
+      <div class="card"><small>8 ~ 9월</small><h3>후보 좁히기</h3><p>8월 말 후기학교 요강을 확인하고, 설명회 일정과 희망 학교를 정리해요.</p></div>
+      <div class="card"><small>10 ~ 11월</small><h3>원서 준비</h3><p>마이스터고와 예술·체육고 원서를 접수하고, 11월 말 내신 산출 전에 기록을 점검해요.</p></div>
+      <div class="card"><small>12월</small><h3>원서 접수</h3><p>특성화고, 자율형 사립고와 외국어고, 일반고 순서로 접수해요.</p></div>
+      <div class="card"><small>1월</small><h3>배정과 추가모집</h3><p>합격과 배정을 확인하고, 추가모집이 필요한 학생을 챙겨요.</p></div>
+    </div>
+    <h3 class="sub-title">충남 고입 일정</h3>
+    <div class="wide"><table><thead><tr><th>날짜</th><th>학교</th><th>할 일</th></tr></thead><tbody>
+      <tr data-end="2026-11-04"><th>10월 19일 ~ 22일</th><td>예술고, 체육고, 마이스터고, 고등기술학교, 각종학교</td><td>원서 접수 (발표 11월 4일)</td></tr>
+      <tr data-end="2026-11-30"><th>11월 30일</th><td>특성화고, 자율형 사립고, 외국어고, 일반고</td><td>내신 성적 산출 기준일</td></tr>
+      <tr data-end="2026-12-08"><th>12월 2일 ~ 3일</th><td>특성화고, 일반고 특성화학과</td><td>원서 접수 (발표 12월 8일)</td></tr>
+      <tr data-end="2026-12-31"><th>12월 8일 ~ 10일</th><td>자율형 사립고, 외국어고</td><td>원서 접수 (발표 12월 31일)</td></tr>
+      <tr data-end="2026-12-15"><th>12월 9일 ~ 10일</th><td>일반고(학교장전형), 자율형 공립고</td><td>원서 접수 (발표 12월 15일)</td></tr>
+      <tr data-end="2027-01-06"><th>12월 9일 ~ 10일</th><td>일반고(교육감전형)</td><td>원서 접수 (발표 1월 6일)</td></tr>
+      <tr data-end="2027-01-15"><th>1월 15일</th><td>일반고(교육감전형)</td><td>학교 배정 발표 (17시)</td></tr>
+      <tr data-end="2027-01-20"><th>1월 18일 ~ 20일</th><td>특성화고, 자율형 사립고, 외국어고, 일반고(학교장전형) 등</td><td>추가모집 접수와 전형</td></tr>
+      <tr data-end="2027-01-21"><th>1월 21일</th><td>일반고(교육감전형)</td><td>예비소집 (14시)</td></tr>
+    </tbody></table></div>
+    <p class="from">2026년 10월 ~ 2027년 1월에 진행하는 2027학년도 고입 일정이에요. 흐린 줄은 지난 일정이에요. 과학고는 더 일찍 시작해요. 다음 해 날짜는 달라지니 새 공고를 꼭 확인하세요. (출처: 충남교육청 고입전형 누리집, 2026년 12월 25일 확인)</p>
+    <h3 class="sub-title">두부쌤이 알려 드리는 일정</h3>
+    <ul class="plans" id="plans"><li>일정을 불러오고 있어요.</li></ul>
+    <h3 class="sub-title">보호자가 자주 묻는 것</h3>
+    <div class="cards">
+      <div class="card"><h3>내신은 어떻게 달라졌나요?</h3><p>고등학교 내신은 5등급이고, 1등급은 상위 10%예요.</p></div>
+      <div class="card"><h3>학점을 못 채우면요?</h3><p>3년 동안 192학점을 채워야 졸업해요. 공통 과목은 출석과 성취율을, 선택 과목은 출석을 봐요.</p></div>
+      <div class="card"><h3>더 자세한 내용은요?</h3><p>보호자 화면을 안내해 주세요. 로그인하지 않아도 볼 수 있어요.</p><div class="btns"><a class="btn" href="parent.html">보호자 화면</a></div></div>
+    </div>
+  </div></section>
+
+  <section class="band soft" id="morning"><div class="wrap">
+    <div class="band-head"><h2>조회 시간 10분 활동</h2><p>링크를 복사해 학급방에 올리면, 학생이 로그인한 뒤 그 활동이 첫 화면에 나와요.</p></div>
+    <div class="cards">
+      <div class="card"><h3>나를 알아보기</h3><p>꿈 동사 하나를 고르고 짝에게 까닭을 말해요.</p><div class="btns"><button class="btn" type="button" data-plan="compass" data-title="나를 알아보기">링크 복사</button></div></div>
+      <div class="card"><h3>가치 고르기</h3><p>소중한 가치 세 개를 고르고 한 줄로 나눠요.</p><div class="btns"><button class="btn" type="button" data-plan="auction" data-title="가치 고르기">링크 복사</button></div></div>
+      <div class="card"><h3>직업 맞히기</h3><p>모둠이 함께 단서를 열어 직업을 맞혀요.</p><div class="btns"><button class="btn" type="button" data-plan="detective" data-title="직업 맞히기">링크 복사</button></div></div>
+      <div class="card"><h3>고등학교 살펴보기</h3><p>관심 있는 학교 하나를 찾아 카드로 정리해요.</p><div class="btns"><button class="btn" type="button" data-plan="navi" data-title="고등학교 살펴보기">링크 복사</button></div></div>
+      <div class="card"><h3>갈림길 이야기</h3><p>주사위를 굴리고 내 선택을 이야기해요.</p><div class="btns"><button class="btn" type="button" data-plan="dice" data-title="갈림길 이야기">링크 복사</button></div></div>
+      <div class="card"><h3>상담 준비하기</h3><p>담임 상담 전에 나누고 싶은 말을 골라요.</p><div class="btns"><button class="btn" type="button" data-plan="prep" data-title="상담 준비하기">링크 복사</button></div></div>
+    </div>
+  </div></section>
+
+  <section class="band" id="link"><div class="wrap">
+    <div class="band-head"><h2>지도에 필요한 자료</h2></div>
+    <ul class="links">
+      <li><a id="support" href="https://tofustar-code.github.io/cheonan-goip/" target="_blank" rel="noopener noreferrer"><b>천안고입지원단</b><span>천안 지역 고등학교 입학 정보와 도움</span></a></li>
+      <li><a href="http://www.cne.go.kr/hischool/main.do" target="_blank" rel="noopener noreferrer"><b>충남교육청 고입전형</b><span>충남 고입 일정, 학교별 요강, 합격·배정 조회</span></a></li>
+      <li><a href="https://www.hischool.go.kr" target="_blank" rel="noopener noreferrer"><b>고입정보포털</b><span>전국 고등학교 유형과 시·도별 입학 전형</span></a></li>
+      <li><a href="https://star.moe.go.kr" target="_blank" rel="noopener noreferrer"><b>학교생활기록부 종합지원포털</b><span>기재요령, 도움 자료, 기재 문의</span></a></li>
+      <li><a href="https://www.hscredit.kr" target="_blank" rel="noopener noreferrer"><b>고교학점제</b><span>선택 과목과 학점제 안내</span></a></li>
+      <li><a href="https://jinhak.cne.go.kr" target="_blank" rel="noopener noreferrer"><b>충남진학있슈</b><span>충남 진로진학상담센터 1:1 상담 신청과 진학 자료</span></a></li>
+      <li><a href="https://www.career.go.kr" target="_blank" rel="noopener noreferrer"><b>커리어넷</b><span>진로심리검사와 직업·학과 정보</span></a></li>
+    </ul>
+    <h3 class="sub-title">두부쌤이 고른 정보</h3>
+    <ul class="infos" id="infos"><li>정보를 불러오고 있어요.</li></ul>
+    <h3 class="sub-title">두부쌤과 의논하기</h3>
+    <div class="cards">
+      <div class="card"><h3>학생 지도 협의</h3><p>비어 있는 시간을 골라 신청해 주세요. 신청 글에는 학생 이름 대신 학년과 반만 적어 주세요.</p><div class="btns"><a class="btn main" href="../counsel/booking/index.html?who=staff">협의 신청</a><a class="btn" href="../counsel/booking/check.html">내 예약</a></div></div>
+      <div class="card"><h3>교육청 진학 상담</h3><p><b>충남 천안진로진학상담센터</b> <a href="tel:041-529-0598">041-529-0598</a></p><p>학생과 보호자에게 1:1 상담을 안내할 수 있어요.</p></div>
+      <div class="card"><h3>급히 도움이 필요할 때</h3><p>학생이 위험해 보이면 기다리지 말고 학교 상담실에 바로 알려 주세요. 청소년상담전화는 <a href="tel:1388"><b>1388</b></a>이에요.</p></div>
+    </div>
+  </div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script src="../assets/js/guest.js"></script>
+<script src="../assets/js/homeroom-class.js"></script>
+</body>
+</html>

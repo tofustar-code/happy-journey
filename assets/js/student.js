@@ -1,9 +1,9 @@
 // 학생 로그인 : 가입한 학생만 활동 화면을 열 수 있게 하고, 여권 기록을 서버에 쌓습니다.
 // 핀번호는 구글 Apps Script 서버가 확인하며, 이 파일과 학생 기기에는 핀번호가 남지 않습니다.
-// 각 화면의 <head>에서 불러옵니다. 가입 화면(join)은 data-page="join"을 붙입니다.
+// 각 화면의 <head>에서 불러옵니다. 가입 화면(join)은 data-page="join", 로그인하지 않아도 되는 화면(보호자·교직원 입구, 상담 신청)은 data-page="open"을 붙입니다.
 (() => {
   "use strict";
-  const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join";
+  const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join", OPEN = script.dataset.page === "open";
   const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo";
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -41,10 +41,10 @@
     if (why) q.set("why", why);
     location.replace(`${BASE}join/index.html?${q}`);
   }
-  const blocked = !JOIN && !me && !teacher();
+  const blocked = !JOIN && !OPEN && !me && !teacher();
   if (blocked) toJoin();
   // 로그아웃한 뒤 ‘뒤로’를 눌렀을 때 예전 화면이 보이지 않게 함
-  if (!JOIN) addEventListener("pageshow", e => { if (e.persisted && !signed() && !teacher()) toJoin(); });
+  if (!JOIN && !OPEN) addEventListener("pageshow", e => { if (e.persisted && !signed() && !teacher()) toJoin(); });
 
   // ---------- 서버 ----------
   const MSG = {
@@ -74,7 +74,7 @@
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
-  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add"]);
+  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest"]);
   async function call(action, body, again = 3) {
     let data;
     const began = Date.now();
@@ -146,7 +146,7 @@
   }
   // 본인이 학년(재학생은 반과 번호까지)을 고침
   async function setProfile(v) { const r = await call("student/profile", { ...v, token: me.token }); me = { ...me, ...r.profile }; keepMe(); tellPage(); }
-  function expire() { drop(ME); tab.drop(); me = null; if (!JOIN) toJoin("again"); }
+  function expire() { drop(ME); tab.drop(); me = null; if (!JOIN && !OPEN) toJoin("again"); }
 
   // ---------- 가입과 로그인 ----------
   // 새 핀번호까지 정해야 이 기기에 로그인이 남습니다.
@@ -179,7 +179,8 @@
   }
 
   window.Student = {
-    get me() { return me; }, get teacher() { return teacher(); }, get dataKey() { return dataKey(); }, get waiting() { return state().dirty; },
+    get me() { return me; }, get teacher() { return teacher(); }, get guest() { return !me && !teacher(); }, // guest : 보호자, 교직원처럼 로그인하지 않은 사람
+    get dataKey() { return dataKey(); }, get waiting() { return state().dirty; },
     BASE, stage, who, schoolYear, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
     touch, push, pull, logout, early, takeEarly, setProfile,
     // 여권 사진 : 이 기기에만 저장. 로그아웃하면 함께 지움

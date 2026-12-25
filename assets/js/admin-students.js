@@ -126,7 +126,7 @@ function startStudents() {
 function startTown() {
   "use strict";
   const $ = id => document.getElementById(id), esc = Journey.esc;
-  const NAMES = { news: "기쁜 소식", info: "진로·진학 정보", month: "이달의 질문", ask: "선배에게 묻기", meet: "선배와 만남", story: "선배의 길", letter: "두부쌤께 편지" };
+  const NAMES = { news: "기쁜 소식", info: "진로·진학 정보", month: "이달의 질문", ask: "선배에게 묻기", meet: "선배와 만남", story: "선배의 길", letter: "두부쌤께 편지", plan: "진학 일정" };
   const TABS = { wait: "확인할 글", letter: "두부쌤께 편지", all: "모든 글" };
   // 이달의 질문을 고르면 그 달의 질문을 미리 적어 둠 (1월부터 12월)
   const MONTHLY = ["올해 꼭 해 보고 싶은 도전은 무엇인가요?", "지난 한 해, 가장 뿌듯했던 순간은 언제인가요?", "새 학년의 나를 한 낱말로 소개한다면?", "요즘 시간 가는 줄 모르고 빠져드는 일은 무엇인가요?", "고마운 어른이나 닮고 싶은 사람은 누구인가요?", "하루만 다른 직업으로 살아 본다면 무엇을 해 볼까요?", "방학에 배워 보고 싶은 것은 무엇인가요?", "실패했지만 배운 것이 있었던 경험을 들려주세요.", "친구가 말해 준 나의 강점은 무엇인가요?", "10년 뒤의 나는 어떤 아침을 보내고 있을까요?", "진로 때문에 고민될 때 나는 어떻게 하나요?", "올해의 나에게 상을 준다면 어떤 상을 줄까요?"];
@@ -153,8 +153,9 @@ function startTown() {
   $("townMore").onclick = () => { size += 100; run("지난 글을 받고 있어요.", "", {}, ""); };
   $("townTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); } };
   const fit = () => {
-    const k = $("tKind").value, meet = k === "meet", q = MONTHLY[new Date().getMonth()];
+    const k = $("tKind").value, meet = k === "meet", plan = k === "plan", q = MONTHLY[new Date().getMonth()];
     $("tWhen").required = meet; $("tWhen").closest("label").hidden = !meet;
+    $("tFrom").required = plan; $("tDays").hidden = !plan; $("tGuestBox").hidden = k !== "info";
     $("tLinkText").textContent = meet ? "만남 주소 (줌, 구글 미트 등. 아직 없으면 비워 두고 나중에 고쳐요)" : "관련 주소 (없으면 비워 두세요)";
     if (k === "month" && !$("tTitle").value) { $("tTitle").value = q; $("tBody").value = "짧게 한 줄만 적어도 좋아요. 선배들의 답도 기다려요."; }
     else if (k !== "month" && $("tTitle").value === q) $("tTitle").value = $("tBody").value = "";
@@ -164,7 +165,8 @@ function startTown() {
   // 올린 글 고치기 : 위쪽 글쓰기 칸에 그대로 불러옴. 종류는 바꾸지 않음
   function fix(p) {
     fixing = p ? p.id : ""; form.reset(); delete form.dataset.typed;
-    if (p) { $("tKind").value = p.kind; $("tTitle").value = p.title; $("tBody").value = p.body; $("tLink").value = p.link; $("tWhen").value = p.meet_at.replace(" ", "T"); }
+    if (p) { $("tKind").value = p.kind; $("tTitle").value = p.title; $("tBody").value = p.body; $("tLink").value = p.link; $("tWhen").value = p.kind === "meet" ? p.meet_at.replace(" ", "T") : ""; $("tGuest").checked = Boolean(p.tag);
+      if (p.kind === "plan") [$("tFrom").value, $("tTo").value] = p.meet_at.split("~"); }
     fit();
     $("tKind").closest("label").hidden = Boolean(p); $("tStop").hidden = $("tEdit").hidden = !p;
     $("tEdit").textContent = p ? `‘${p.title}’ 글을 고치고 있어요. 댓글과 참여 신청은 그대로 있어요.` : "";
@@ -178,7 +180,8 @@ function startTown() {
   addEventListener("beforeunload", e => { if ($("townBox").querySelector("form[data-typed]")) e.preventDefault(); });
   $("townForm").onsubmit = async e => {
     e.preventDefault();
-    if (await run(fixing ? "고치고 있어요." : "올리고 있어요.", fixing ? "edit" : "write", { id: fixing, kind: $("tKind").value, title: $("tTitle").value, body: $("tBody").value, link: $("tLink").value, meet_at: $("tWhen").value.replace("T", " ") },  fixing ? "글을 고쳤어요." : "글을 올렸어요.")) fix(null);
+    if (await run(fixing ? "고치고 있어요." : "올리고 있어요.", fixing ? "edit" : "write", { id: fixing, kind: $("tKind").value, title: $("tTitle").value, body: $("tBody").value, link: $("tLink").value, guest: $("tGuest").checked,
+      meet_at: $("tKind").value === "plan" ? `${$("tFrom").value}~${$("tTo").value || $("tFrom").value}` : $("tWhen").value.replace("T", " ") },  fixing ? "글을 고쳤어요." : "글을 올렸어요.")) fix(null);
   };
   $("townRows").onclick = e => {
     const b = e.target.closest("[data-do]"); if (!b) return;
@@ -193,6 +196,55 @@ function startTown() {
     b.closest("li").append(f); f.querySelector("textarea").focus();
   };
   return { open(t) { if (t && TABS[t]) tab = t; if (!loaded) run("새 글을 받고 있어요.", "", {}, ""); else if (t) draw(); } };
+}
+
+// 보호자·교직원 입구 : 주소를 복사하거나 가정통신문에 넣을 QR코드 그림을 만듦
+function startGate() {
+  "use strict";
+  const $ = id => document.getElementById(id), url = Student.BASE + "guest/index.html";
+  $("gateCopy").onclick = async () => Journey.toast(await Journey.copy(url) ? "입구 주소를 복사했어요." : "복사하지 못했어요.");
+  $("gateQr").onclick = () => {
+    if (typeof qrcode === "undefined") return Journey.toast("인터넷 연결을 확인하고 다시 해 주세요.");
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    const n = q.getModuleCount(), k = Math.floor(900 / (n + 8)), c = document.createElement("canvas"), x = c.getContext("2d");
+    c.width = c.height = k * (n + 8); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.width); x.fillStyle = "#000";
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect((j + 4) * k, (i + 4) * k, k, k);
+    const d = document.createElement("dialog"), png = c.toDataURL();
+    d.className = "stu-edit"; d.setAttribute("aria-label", "입구 QR코드");
+    d.innerHTML = `<h3>보호자·교직원 입구 QR코드</h3><img src="${png}" alt="보호자·교직원 입구로 가는 QR코드" style="display:block;width:100%"><p class="note">${url}</p><div class="btns"><a class="btn main" href="${png}" download="보호자·교직원 입구 QR코드.png">그림으로 저장</a><button class="btn" type="button">닫기</button></div>`;
+    d.querySelector("button").onclick = () => d.close(); d.onclose = () => d.remove();
+    document.body.append(d); d.showModal();
+  };
+}
+
+// 담임 등록 : 등록 번호는 만든 직후에 한 번만 보임 (서버에는 원문이 남지 않음)
+function startClass() {
+  "use strict";
+  const $ = id => document.getElementById(id), box = $("homeroom"), STATE = { ok: "사용 중", wait: "등록 번호를 기다리는 중", late: "등록 번호가 지났어요" };
+  let list = [], loaded = false;
+  async function run(what, body, done) {
+    const parts = [...box.querySelectorAll("button,input,select")];
+    parts.forEach(x => { x.disabled = true; }); $("clsTell").textContent = "처리하고 있어요.";
+    try {
+      const r = await Teacher.ask("admin/class" + (what && "/" + what), body || {});
+      list = r.classes; loaded = true;
+      if (what !== "add" && what !== "code") $("supUrl").value = r.support;
+      $("clsTell").textContent = done || "";
+      $("clsCode").hidden = !r.code;
+      if (r.code) $("clsCode").innerHTML = `<p>${r.grade}학년 ${r.class_no}반 담임께 드릴 등록 번호</p><p class="big">${r.code.slice(0, 4)} ${r.code.slice(4)}</p><p class="note">지금 한 번만 보여요. 7일 안에 담임 선생님께 직접 알려 주세요. 단체방에는 올리지 마세요.</p>`;
+    } catch (e) { $("clsTell").textContent = e.message; }
+    finally { parts.forEach(x => { x.disabled = false; }); draw(); }
+  }
+  function draw() {
+    $("clsRows").innerHTML = list.map(c => `<li><b>${c.grade}학년 ${c.class_no}반</b><p>${STATE[c.state]}${c.last_at ? ` · 마지막 로그인 ${new Date(c.last_at).toLocaleDateString("ko-KR")}` : ""}</p><div class="btns"><button class="btn" type="button" data-do="code" data-id="${c.id}">새 등록 번호</button><button class="btn" type="button" data-do="remove" data-id="${c.id}">지우기</button></div></li>`).join("") || "<li>등록한 담임이 없어요.</li>";
+  }
+  box.addEventListener("toggle", () => { if (box.open && !loaded) run(""); });
+  $("clsForm").onsubmit = e => { e.preventDefault(); run("add", { grade: $("clsGrade").value, class_no: $("clsNo").value }); };
+  $("supForm").onsubmit = e => { e.preventDefault(); run("support", { url: $("supUrl").value.trim() }, "주소를 저장했어요. 5분 안에 화면에 반영돼요."); };
+  $("clsRows").onclick = e => {
+    const b = e.target.closest("[data-do]"); if (!b) return;
+    if (confirm(b.dataset.do === "code" ? "새 등록 번호를 만들까요? 지금 쓰는 핀번호와 로그인은 바로 끊겨요." : "이 반의 담임 등록을 지울까요? 바로 열 수 없게 돼요. 학생 기록은 그대로예요.")) run(b.dataset.do, { id: b.dataset.id }, b.dataset.do === "remove" ? "지웠어요." : "");
+  };
 }
 
 // 진진가퀴즈방 관리 : 문제를 보고 고치고 지우기, 점수판 새로 시작하기

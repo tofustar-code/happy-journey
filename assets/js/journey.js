@@ -173,22 +173,23 @@
     pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
   };
   function siteFrame(zone) {
+    const plain = zone === "join" || zone === "guest"; // 메뉴가 없는 화면
     const menu = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴">${zone === "join" ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${zone === "guest" ? "guest/" : ""}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴">${plain ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
-    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
+    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
     // 휴대폰에서만 보이는 아래쪽 메뉴
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
     tabs.setAttribute("aria-label", "아래쪽 메뉴");
     tabs.innerHTML = menu.map(m => link(m, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[m[0]]}</svg>${m[1].split(" ").pop()}`)).join("");
     document.body.append(foot);
-    if (zone !== "join") document.body.append(tabs);
+    if (!plain) document.body.append(tabs);
   }
   // 도장을 받으며 한 줄 기록 남기기
   function note(id, done) {
@@ -213,9 +214,10 @@
   function travelBar(id) {
     const s = stop(id), bar = document.createElement("div");
     bar.className = "travel-bar";
-    const back = s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
-    bar.innerHTML = `<a href="${BASE}index.html">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
-    if (s) {
+    const guest = Boolean(window.Student?.guest), home = guest ? "guest/index.html" : "index.html";
+    const back = guest ? [home, "보호자·교직원 입구"] : s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
+    bar.innerHTML = `<a href="${BASE + home}">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
+    if (s && !guest) {
       const b = document.createElement("button");
       b.type = "button";
       const paint = () => { b.textContent = stamped(id) ? "기록 더하기" : "도장 받기"; };

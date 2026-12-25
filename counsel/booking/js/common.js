@@ -203,7 +203,7 @@
     return h("div", { class: "receipt" },
       h("p", { class: "receipt-brand" }, "두부쌤 상담 정류장"), h("h3", {}, "상담 예약증"),
       h("dl", {},
-        h("dt", {}, "학생"), h("dd", {}, b.name),
+        h("dt", {}, "이름"), h("dd", {}, b.name),
         h("dt", {}, "일시"), h("dd", {}, `${fmtDate(b.slot_date, true)} ${slotRange(b)}`),
         h("dt", {}, "주제"), h("dd", {}, b.topic || "미기재"),
         h("dt", {}, "상태"), h("dd", {}, STATUS[b.status])));

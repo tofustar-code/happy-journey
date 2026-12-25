@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff7fa">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<script src="../../assets/js/student.js"></script>
+<script src="../../assets/js/student.js" data-page="open"></script>
 <meta name="description" content="두부쌤 상담 정류장 상담 신청">
 <title>두부쌤 상담 정류장 | 두부쌤 진로 플랫폼</title>
 
@@ -58,6 +58,7 @@
     <p class="picked" id="pickedTime"></p>
     <fieldset>
       <legend>누가 신청하나요?</legend>
+      <p id="guestHint" hidden>학생은 <a href="../../join/index.html?next=counsel/booking/index.html">로그인한 뒤</a> 신청해 주세요.</p>
       <div class="choices" id="typeChoices">
         <label><input type="radio" name="applicant_type" value="학생" checked><span>학생</span></label>
         <label><input type="radio" name="applicant_type" value="보호자"><span>보호자</span></label>
