@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>가입과 로그인 | 행복한 진로 여행</title>
-<link rel="icon" href="../assets/img/face.png">
+<link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
 <link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
@@ -14,10 +14,13 @@
 .enter{max-width:34rem;margin:auto;display:grid;gap:18px}
 .enter form{display:grid;gap:16px}
 .enter [hidden]{display:none}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tabs .btn{padding-inline:6px}
 .tabs button[aria-pressed=true]{background:var(--navy);color:#fff}
 .seat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pin{letter-spacing:.5em;font-size:1.5rem;text-align:center;max-width:11rem}
+.seat.two{grid-template-columns:repeat(2,minmax(0,1fr))}.seat.two .pin{max-width:none}
+.keep{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:800;cursor:pointer}.keep input{width:24px;height:24px;flex:none}.keep small{display:block;font-weight:400;color:var(--sub)}
+#tell{border-radius:14px}#tell.good{background:var(--mint);padding:12px 16px}
 .agree{border:1.5px solid var(--line-strong);border-radius:16px;padding:14px 16px;background:var(--gold-soft);font-size:.95rem}
 .agree ul{margin:6px 0 12px;padding-left:1.2em}
 .agree label{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px;cursor:pointer}
@@ -27,24 +30,29 @@
 </head>
 <body data-zone="join" class="village">
 <main id="main">
-  <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.png" alt=""><div class="wrap">
+  <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.webp" alt=""><div class="wrap">
     <div class="say"><p class="sign">두부쌤과 함께하는</p><h1 class="lettering"><span class="y">행복한</span> <span class="r">진로</span> 여행</h1><p class="bubble" id="hello">가입한 친구만 여행할 수 있어요. 여권을 만들고 출발해요!</p></div>
-    <img class="me" src="../assets/img/wink.png" alt="윙크하는 서여진">
+    <img class="me" src="../assets/img/wink.webp" alt="윙크하는 서여진">
   </div></section>
   <section class="band"><div class="wrap"><div class="box enter">
-    <div class="tabs" id="tabs"><button type="button" class="btn" data-mode="login">로그인</button><button type="button" class="btn" data-mode="join">처음이에요</button></div>
+    <div class="tabs" id="tabs"><button type="button" class="btn" data-mode="login">로그인</button><button type="button" class="btn" data-mode="grad">졸업생</button><button type="button" class="btn" data-mode="join">처음이에요</button></div>
     <h2 id="title"></h2>
 
     <form id="who" autocomplete="off">
+      <label class="field" for="gradYear" data-for="grad">천안서여중을 졸업한 해<select class="input" id="gradYear"></select><small>올해 고등학교 1학년이면 올해를 골라요. 재학생일 때 쓰던 이름과 핀번호로 들어와요.</small></label>
       <div class="seat">
-        <label class="field" for="grade">학년<select class="input" id="grade" required><option value="">선택</option><option>1</option><option>2</option><option>3</option></select></label>
-        <label class="field" for="classNo">반<input id="classNo" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required></label>
-        <label class="field" for="no">번호<input id="no" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required></label>
+        <label class="field" for="grade" data-for="login join">학년<select class="input" id="grade" required><option value="">선택</option><option>1</option><option>2</option><option>3</option></select></label>
+        <label class="field" for="classNo"><span id="classText">반</span><input id="classNo" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required></label>
+        <label class="field" for="no"><span id="noText">번호</span><input id="no" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" required></label>
       </div>
+      <p class="note" data-for="grad">반과 번호는 비워 두세요. 이름과 핀번호가 같은 사람이 있을 때만 필요해요.</p>
       <label class="field" for="name">이름<input id="name" maxlength="20" required></label>
-      <label class="field" for="pin" data-for="login">핀번호<input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"><small>처음에는 0000이에요. 잊었다면 두부쌤께 말씀드려요.</small></label>
+      <label class="field" for="pin" data-for="login grad">핀번호<input class="pin" id="pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"><small>선생님이 등록해 주었다면 처음에는 0000이에요. 잊었다면 두부쌤께 말씀드려요.</small></label>
+      <div class="seat two" data-for="join"><label class="field" for="new1">내 핀번호<input class="pin" id="new1" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"></label><label class="field" for="new2">한 번 더<input class="pin" id="new2" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="new-password"></label></div>
+      <p class="note" data-for="join">로그인할 때 쓰는 숫자 네 자리예요. 생일이나 1234처럼 맞히기 쉬운 번호는 피해요.</p>
+      <label class="keep" for="keep" data-for="login grad"><input type="checkbox" id="keep"><span>이 기기에 저장하고 자동 로그인<small>내 휴대폰이나 내 컴퓨터에서만 골라요. 학교 태블릿에서는 고르지 않아요.</small></span></label>
       <div class="agree" data-for="join"><b>개인정보 안내</b>
-        <ul><li>모으는 것: 학년, 반, 번호, 이름, 활동 기록(도장, 가치, 관심 직업, 엽서)</li><li>쓰는 곳: 진로 수업에서 나의 여권을 만들고 이어서 쓰기</li><li>보관: 두부쌤이 관리하는 구글 시트에 두고, 학생 명단에서 지우면 함께 지워져요.</li><li>동의하지 않을 수 있어요. 그때는 여권을 쓸 수 없으니 두부쌤께 말씀드려요.</li></ul>
+        <ul><li>모으는 것: 학년, 반, 번호, 이름, 졸업한 해, 활동 기록(도장, 가치, 관심 직업, 엽서, 내년의 나에게 쓴 편지), 소식 마을에 쓴 글</li><li>쓰는 곳: 진로 수업에서 나의 여권을 만들고 이어서 쓰기, 졸업한 뒤에도 소식 나누기</li><li>학년: 해마다 3월 1일에 한 학년씩 저절로 올라가고, ‘나의 여권’에서 고칠 수 있어요.</li><li>보관: 졸업한 뒤에도 이어서 보관해요. 지우고 싶으면 언제든 두부쌤께 말씀드려요. 두부쌤이 관리하는 구글 시트에 두고, 학생 명단에서 지우면 함께 지워져요.</li><li>동의하지 않을 수 있어요. 그때는 여권을 쓸 수 없으니 두부쌤께 말씀드려요.</li></ul>
         <label for="consent"><input type="checkbox" id="consent">읽었고 동의해요</label></div>
       <button class="btn main" id="go"></button>
     </form>
@@ -59,7 +67,7 @@
     </form>
 
     <p id="tell" role="status"></p>
-    <p class="note" id="auto">한 번 로그인하면 이 기기에서는 다음부터 저절로 들어와요. 함께 쓰는 태블릿이라면 다 쓴 뒤 ‘나의 여권’에서 로그아웃해요.</p>
+    <p class="note" id="auto">자동 로그인을 끄려면 ‘나의 여권’에서 로그아웃해요. 저장하지 않으면 창을 닫을 때 로그인이 끝나요.</p>
   </div></div></section>
 </main>
 <script src="../assets/js/journey.js"></script>
@@ -69,16 +77,18 @@
   // 원래 가려던 화면으로 보내되, 이 사이트 안의 주소만 허락함
   const home = S.BASE + "index.html";
   const next = () => { try { const u = new URL(q.get("next") || "index.html", S.BASE); return u.href.startsWith(S.BASE) && !u.href.startsWith(S.BASE + "join/") ? u.href : home; } catch { return home; } };
-  const tell = (text, bad) => { $("tell").textContent = text; $("tell").className = bad ? "bad" : ""; };
+  const tell = (text, bad) => { $("tell").textContent = text; $("tell").className = bad === "good" ? "good" : bad ? "bad" : ""; };
   let mode = "login", token = "";
 
   function show(m) {
     mode = m; tell("");
     document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-    document.querySelectorAll("[data-for]").forEach(el => { el.hidden = el.dataset.for !== m; });
-    $("pin").required = m === "login"; $("consent").required = m === "join";
-    $("title").textContent = m === "login" ? "다시 만나서 반가워!" : "여권 만들기";
-    $("go").textContent = m === "login" ? "로그인" : "가입하기";
+    document.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(m); });
+    $("pin").required = m !== "join"; $("grade").required = $("classNo").required = $("no").required = m !== "grad";
+    $("classText").textContent = m === "grad" ? "중3 때 반" : "반"; $("noText").textContent = m === "grad" ? "중3 때 번호" : "번호"; $("consent").required = $("new1").required = $("new2").required = m === "join";
+    $("title").textContent = { login: "다시 만나서 반가워!", grad: "선배님, 어서 오세요!", join: "여권 만들기" }[m];
+    $("go").textContent = m === "join" ? "가입하기" : "로그인";
+    if (m === "grad") tell("재학생 때 가입하지 않았다면 두부쌤께 등록을 부탁드려요. 등록하면 처음 핀번호는 0000이에요.");
   }
   function askPin(name, change) {
     $("who").hidden = $("tabs").hidden = true; $("fresh").hidden = false;
@@ -97,12 +107,29 @@
     try { return await work(); } catch (e) { tell(e.message, true); return null; } finally { busy(form, false); }
   }
 
+  // 가입을 마치면 로그인 화면으로 돌아가고, 적었던 학년, 반, 번호, 이름은 그대로 둠
+  async function signUp(form, v) {
+    const pin = $("new1").value;
+    if (pin !== $("new2").value) { $("new2").value = ""; $("new2").focus(); return tell("두 핀번호가 달라요. 다시 적어 주세요.", true); }
+    if (pin === "0000") { $("new1").focus(); return tell("0000 말고 다른 번호로 정해 주세요.", true); }
+    let already = false;
+    const done = await run(form, "여권을 만들고 있어요. 화면을 닫지 말고 기다려 주세요.", () => S.join(v, pin).catch(x => { already = x.code === "ALREADY_JOINED"; throw x; }));
+    if (done === null && !already) return;
+    $("new1").value = $("new2").value = ""; $("consent").checked = false;
+    show("login");
+    if (already) tell("이미 가입된 번호예요. 내 핀번호로 로그인해요. 핀번호를 정한 적이 없다면 0000을 적어요. 내가 가입한 적이 없다면 두부쌤께 말씀드려요.", true);
+    else if (done) tell("가입했어요! 방금 정한 핀번호로 로그인해요.", "good");
+    else tell("가입은 됐지만 핀번호를 저장하지 못했어요. 핀번호에 0000을 적고 로그인하면 다시 정할 수 있어요.", true);
+    $("pin").focus();
+  }
   $("tabs").onclick = e => { const b = e.target.closest("[data-mode]"); if (b) show(b.dataset.mode); };
   $("who").onsubmit = async e => {
     e.preventDefault();
     const v = { grade: $("grade").value, class_no: $("classNo").value, student_no: $("no").value, name: $("name").value.trim() };
-    if (mode === "login") v.pin = $("pin").value;
-    const r = await run(e.target, mode === "login" ? "확인하고 있어요." : "여권을 만들고 있어요.", () => mode === "login" ? S.login(v) : S.join(v));
+    if (mode === "grad") { delete v.grade; v.grad_year = $("gradYear").value; }
+    if (mode !== "join") v.pin = $("pin").value;
+    if (mode === "join") return signUp(e.target, v);
+    const r = await run(e.target, "확인하고 있어요.", () => S.login(v, $("keep").checked));
     $("pin").value = "";
     if (!r) return;
     if (r.needPin) { token = r.token; askPin(r.name); } else start();
@@ -112,11 +139,12 @@
     const change = !token;
     if ($("pin1").value !== $("pin2").value) { $("pin2").value = ""; $("pin2").focus(); return tell("두 번호가 달라요. 다시 적어 주세요.", true); }
     if ($("pin1").value === "0000") return tell("0000 말고 다른 번호로 정해 주세요.", true);
-    const r = await run(e.target, "새 핀번호를 저장하고 있어요.", () => S.setPin(token || S.me.token, $("pin1").value, $("oldPin").value));
+    const r = await run(e.target, "새 핀번호를 저장하고 있어요.", () => S.setPin(token || S.me.token, $("pin1").value, $("oldPin").value, change ? undefined : $("keep").checked));
     if (r) start(change);
   };
 
-  show(q.get("mode") === "join" ? "join" : "login");
+  $("gradYear").innerHTML = Array.from({ length: 30 }, (_, i) => `<option value="${S.schoolYear() - i}">${S.schoolYear() - i}년</option>`).join("");
+  show(["join", "grad"].includes(q.get("mode")) ? q.get("mode") : "login");
   if (S.me && q.has("pin")) { $("hello").textContent = "나만 아는 번호로 바꿔 봐요."; $("auto").hidden = true; askPin(S.me.name, true); }
   else if (S.me) location.replace(next());
   else if (q.get("why") === "again") tell("다시 로그인해 주세요. 핀번호가 바뀌었거나 처음 번호로 돌아갔을 수 있어요.");

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>소식 마을 | 행복한 진로 여행</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css">
+<link rel="stylesheet" href="../assets/css/village.css">
+<script src="../assets/js/season.js"></script>
+<style>
+.top{display:grid;gap:16px;margin-bottom:22px}
+.lead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.lead div{flex:1 1 300px}.lead p{color:var(--sub)}
+.write{display:grid;gap:16px;margin-bottom:22px}
+.tick{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px;cursor:pointer}.tick input{width:22px;height:22px;flex:none}
+#tell{font-weight:700;margin-bottom:14px}#tell:empty{display:none}
+.posts{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.posts>li{background:#fff;border:var(--edge);border-radius:var(--r);box-shadow:var(--lift);padding:clamp(16px,2.6vw,26px);display:grid;gap:10px}
+.posts small{color:var(--sub)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-bottom:20px}
+.map section{background:#fff;border:var(--edge);border-radius:18px;padding:14px 16px}
+.map h3{margin-bottom:8px}
+.map button{display:flex;justify-content:space-between;width:100%;min-height:44px;align-items:center;padding:4px 12px;border:0;border-radius:12px;background:none;font-weight:700;text-align:left}
+.map button:hover:not(:disabled){background:var(--pink-soft)}.map button[aria-pressed=true]{background:var(--yellow)}
+.map button:disabled{color:var(--sub);font-weight:400;cursor:default}
+@media(max-width:639px){.map section{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding:10px 12px}.map h3{grid-column:1/-1;margin:0}.map button{padding:4px 8px;font-size:.92rem}}
+.posts .meet{background:var(--gold-soft)}
+.when{font:400 1.25rem/1.4 var(--display);color:var(--red-dark)}
+.badge{justify-self:start;background:var(--gold);border:2px solid var(--ink);border-radius:12px;padding:2px 12px;font-weight:800;font-size:.88rem}
+.notes{list-style:none;margin:0;padding:0}
+.notes li{border-top:1.5px solid var(--line);padding:12px 0;display:grid;gap:4px}
+.notes li.t{background:var(--gold-soft);padding-inline:12px;border-radius:12px;border-top:0}
+.reply{display:grid;gap:10px}
+.btn[aria-pressed=true]{background:var(--pink)}
+.notes+.plain{margin-top:4px}.notes summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.plain{border:0;background:none;padding:8px 0;min-height:44px;text-decoration:underline;color:var(--sub);justify-self:start}
+</style>
+</head>
+<body data-zone="town" class="village">
+<main id="main">
+  <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.webp" alt=""><div class="wrap">
+    <div class="say"><p class="sign">재학생과 졸업생이 만나는 곳</p><h1 class="lettering"><span class="y">소식</span> <span class="r">마을</span></h1><p class="bubble">기쁜 일은 함께 기뻐하고, 궁금한 건 먼저 가 본 선배에게 물어봐요.</p></div>
+    <img class="me" src="../assets/img/mega.webp" alt="확성기를 든 서여진">
+  </div></section>
+  <section class="band"><div class="wrap">
+    <div class="top"><div class="chips" id="tabs" role="group" aria-label="소식 종류"></div>
+      <div class="lead"><div><h2 id="title"></h2><p id="about"></p></div><button class="btn main" id="open" type="button"></button></div></div>
+    <div class="map" id="map" hidden></div>
+    <form class="box write" id="write" hidden>
+      <label class="field" for="wPick"><span id="pickText"></span><select class="input" id="wPick"></select></label>
+      <label class="field" for="wTitle">제목<input id="wTitle" maxlength="60" required></label>
+      <label class="field" for="wBody">내용<textarea id="wBody" rows="6" maxlength="1500" required></textarea></label>
+      <label class="field" for="wLink" id="linkBox">관련 주소 (없으면 비워 두세요)<input id="wLink" type="url" pattern="https://.+" maxlength="500" placeholder="https://"></label>
+      <label class="tick" for="wName" id="nameBox"><input type="checkbox" id="wName"><span id="nameText"></span></label>
+      <p class="note" id="rule"></p>
+      <div class="btns"><button class="btn main">보내기</button><button class="btn" type="button" id="close">닫기</button></div>
+    </form>
+    <p id="tell" role="status"></p>
+    <ul class="posts" id="posts"></ul>
+    <button class="btn" id="more" type="button" style="margin-top:18px" hidden>지난 글 더 보기</button>
+  </div></section>
+</main>
+<script src="../assets/js/journey.js"></script>
+<script>
+{
+  const J = Journey, S = Student, $ = id => document.getElementById(id), esc = J.esc;
+  // 탭 하나에 비슷한 글을 묶음. kinds : 보여 줄 종류, go : 쓰기 단추 (없으면 선생님만 올림), pick : 쓸 때 고르는 것
+  const TABS = {
+    news: { name: "소식", kinds: ["news", "info"], about: "기쁜 일을 함께 축하하고, 진로와 진학 정보를 나눠요.", go: "소식 나누기", hint: "예: 자격증 시험에 합격했어요!", pick: "어떤 소식인가요?" },
+    month: { name: "이달의 질문", kinds: ["month"], about: "한 달에 하나, 재학생과 졸업생이 같은 질문에 답해요.", empty: "이달의 질문을 준비하고 있어요." },
+    ask: { name: "선배에게 묻기", kinds: ["meet", "ask"], about: "고등학교, 학과, 직업이 궁금하면 물어봐요. 선배와 온라인으로 만나는 날도 여기에서 알려요.", go: "질문하기", hint: "예: 특성화고에서는 어떤 걸 배우나요?" },
+    story: { name: "선배의 길", kinds: ["story"], about: "졸업한 선배들이 어떤 길로 갔는지 보고, 갈래를 눌러 이야기를 읽어요.", go: "내 길 들려주기", hint: "예: 간호학과 1학년의 하루", pick: "지금 걷고 있는 길", empty: "선배들의 이야기를 기다리고 있어요." },
+    letter: { name: "두부쌤께 편지", kinds: ["letter"], about: "나와 두부쌤만 볼 수 있어요. 졸업한 뒤의 안부도 기다릴게요.", go: "편지 쓰기", hint: "예: 선생님, 잘 지내시죠?" }
+  };
+  const LABEL = { news: "기쁜 소식", info: "진로·진학 정보" }, CHEER = { news: "축하해요", meet: "참여할래요", month: "좋은 질문" }, REPLY = { letter: "이어서 쓰기", ask: "답해 주기", month: "내 답 쓰기", meet: "미리 질문하기" };
+  const tabOf = hash => Object.keys(TABS).find(k => TABS[k].kinds.includes(hash.slice(1))) || "news";
+  let kind = tabOf(location.hash), tag = "", data = { posts: [], more: {}, roads: [] }, size = 30, busy = false, loaded = false;
+  const tell = t => { $("tell").textContent = t; };
+  const day = t => new Date(t).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
+  const STATE = { wait: "두부쌤이 확인하고 있어요. 지금은 나에게만 보여요.", hide: "공개되지 않은 글이에요. 궁금하면 두부쌤께 물어봐요." };
+
+  async function run(text, work, done = "") {
+    if (busy) return false;
+    busy = true; tell(text);
+    try { const r = await work(); if (r.posts) { data = r; if (done) tag = ""; if (!S.me) data.posts = r.posts.filter(p => p.kind !== "letter" && p.status === "ok"); // 선생님이 교실 화면에 띄워도 편지와 공개 전 글은 나오지 않음
+      loaded = true; draw(); } tell(done); return r; }
+    catch (e) { tell(e.code === "INVALID_INPUT" || e.code === "SETUP_REQUIRED" ? "소식 마을을 준비하고 있어요. 조금만 기다려 주세요." : e.message); return false; } finally { busy = false; }
+  }
+  const state = p => p.status && STATE[p.status] && p.kind !== "letter" ? `<span class="badge">${S.me ? STATE[p.status] : "공개하지 않은 글"}</span>` : "";
+  const erase = p => p.mine ? `<button class="plain" type="button" data-remove="${p.id}">${p.parent ? "내 댓글 지우기" : "내 글 지우기"}</button>` : "";
+  function card(p) {
+    const notes = data.posts.filter(x => x.parent === p.id), letter = p.kind === "letter", open = !p.status || p.status === "ok", over = p.kind === "meet" && p.meet_at < S.now();
+    const list = notes.map(n => `<li class="${n.teacher ? "t" : ""}">${state(n)}<small>${esc(n.who)} · ${day(n.at)}</small><p class="text">${esc(n.body)}</p>${erase(n)}</li>`).join("");
+    const [d, time] = p.meet_at ? p.meet_at.split(" ") : [];
+    return `<li class="${p.kind}">${state(p)}${LABEL[p.kind] || p.tag ? `<span class="badge">${esc(LABEL[p.kind] || p.tag)}</span>` : ""}${d ? `<span class="badge">${over ? "지난 만남" : "선배와 만남"}</span><p class="when">${new Date(d + "T00:00").toLocaleDateString("ko-KR", { month: "long", day: "numeric", weekday: "long" })} ${esc(time)}</p>` : ""}<h3>${esc(p.title)}</h3><small>${esc(p.who)} · ${day(p.at)}</small><p class="text">${esc(p.body)}</p>${p.link && !over ? `<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${d ? "만남 주소" : "관련 주소"} 열기 (${esc(new URL(p.link).hostname)})</a>` : ""}
+      ${S.me && open ? `<div class="btns">${letter || over ? "" : `<button class="btn" type="button" data-cheer="${p.id}" aria-pressed="${p.cheered}">${CHEER[p.kind] || "고마워요"} ${p.cheers}</button>`}${over ? "" : `<button class="btn" type="button" data-reply="${p.id}">${REPLY[p.kind] || "댓글 쓰기"}</button>`}</div>` : ""}
+      ${!list ? "" : notes.length > 3 && !letter ? `<details class="notes" data-notes="${p.id}"${opened.has(p.id) ? " open" : ""}><summary>${p.kind === "month" || p.kind === "ask" ? "답" : "댓글"} ${notes.length}개 보기</summary><ul class="notes">${list}</ul></details>` : `<ul class="notes">${list}</ul>`}${erase(p)}</li>`;
+  }
+  const opened = new Set(); // 펼쳐 둔 댓글은 다시 그려도 그대로 둠
+  // 다가오는 만남은 가까운 날부터 맨 위에, 지난 만남은 맨 아래에
+  const rank = p => p.kind !== "meet" ? 1 : p.meet_at >= S.now() ? 0 : 2;
+  const order = (a, b) => rank(a) - rank(b) || (rank(a) === 0 ? (a.meet_at < b.meet_at ? -1 : 1) : a.at < b.at ? 1 : -1);
+  function draw() {
+    const v = TABS[kind], list = data.posts.filter(p => v.kinds.includes(p.kind) && !p.parent).sort(order), pick = $("wPick").value;
+    $("tabs").innerHTML = Object.entries(TABS).map(([k, x]) => `<button type="button" data-kind="${k}" aria-pressed="${k === kind}">${x.name}</button>`).join("");
+    $("title").textContent = v.name; $("about").textContent = v.about; $("open").textContent = v.go || ""; $("wTitle").placeholder = v.hint || "";
+    $("open").hidden = !S.me || !v.go || (kind === "story" && !S.grad);
+    $("map").hidden = kind !== "story" || !loaded;
+    $("map").innerHTML = data.roads.map(([group, tags]) => `<section><h3>${group}</h3>${tags.map(([name, n]) => `<button type="button" data-tag="${name}" aria-pressed="${name === tag}"${n ? "" : " disabled"}><span>${name}</span><span>${n}명</span></button>`).join("")}</section>`).join("");
+    $("wPick").closest("label").hidden = !v.pick; $("pickText").textContent = v.pick || "";
+    $("wPick").innerHTML = kind === "story" ? data.roads.map(([group, tags]) => `<optgroup label="${group}">${tags.map(([name]) => `<option>${name}</option>`).join("")}</optgroup>`).join("") : Object.entries(LABEL).map(([k, x]) => `<option value="${k}">${x}</option>`).join("");
+    if ([...$("wPick").options].some(o => o.value === pick)) $("wPick").value = pick;
+    $("nameBox").hidden = kind === "letter"; $("linkBox").hidden = kind === "letter" || kind === "ask";
+    $("nameText").textContent = S.me ? `이름 보이기 (끄면 ‘${S.stage(S.me.grade)} ${S.grad ? "선배" : "여행자"}’처럼 나와요)` : "";
+    $("rule").textContent = kind === "letter" ? "급하게 도움이 필요할 때는 편지 대신 가까운 어른에게 바로 말하거나 청소년 상담전화 1388로 연락해요." : "두부쌤이 읽어 본 다음 공개해요. 친구 이야기나 사진 주소는 허락을 받고 적고, 전화번호와 SNS 아이디는 적지 않아요.";
+    $("posts").innerHTML = list.map(card).join("") || (loaded ? `<li><p>${v.empty || "아직 글이 없어요. 첫 글을 남겨 볼까요?"}</p></li>` : "");
+    $("more").hidden = !v.kinds.some(k => data.more[k]);
+  }
+  const load = () => run("소식을 가져오고 있어요.", () => S.town("", { size, tag }));
+  const go = k => { kind = k; $("write").hidden = true; draw(); };
+  $("tabs").onclick = e => { const b = e.target.closest("[data-kind]"); if (!b) return; history.replaceState(null, "", "#" + b.dataset.kind); go(b.dataset.kind); document.querySelector(`[data-kind=${kind}]`).focus({ preventScroll: true }); };
+  addEventListener("hashchange", () => go(tabOf(location.hash)));
+  $("map").onclick = e => { const b = e.target.closest("[data-tag]"); if (!b) return; tag = tag === b.dataset.tag ? "" : b.dataset.tag; load(); };
+  $("posts").addEventListener("toggle", e => { const id = e.target.dataset?.notes; if (id) e.target.open ? opened.add(id) : opened.delete(id); }, true);
+  $("open").onclick = () => { $("write").hidden = false; $("wTitle").focus(); };
+  $("close").onclick = () => { $("write").hidden = true; };
+  $("more").onclick = () => { size += 60; load(); };
+  $("write").onsubmit = async e => {
+    e.preventDefault();
+    const letter = kind === "letter", v = { kind: kind === "news" ? $("wPick").value : kind, tag: kind === "story" ? $("wPick").value : "", title: $("wTitle").value, body: $("wBody").value, link: $("linkBox").hidden ? "" : $("wLink").value.trim(), show_name: $("wName").checked, size };
+    if (await run("보내고 있어요.", () => S.town("write", v), letter ? "두부쌤께 편지를 보냈어요." : "잘 받았어요! 두부쌤이 확인하면 모두에게 보여요.")) { e.target.reset(); e.target.hidden = true; }
+  };
+  $("posts").onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const { cheer, reply, remove } = b.dataset;
+    if (cheer) {
+      const r = await run("", () => S.town("cheer", { id: cheer }));
+      if (r) { Object.assign(data.posts.find(p => p.id === cheer), r); draw(); document.querySelector(`[data-cheer="${cheer}"]`)?.focus({ preventScroll: true }); }
+    } else if (remove) {
+      if (confirm("이 글을 지울까요? 달린 댓글도 함께 지워지고 되돌릴 수 없어요.")) run("지우고 있어요.", () => S.town("remove", { id: remove, size }), "지웠어요.");
+    } else if (reply && !b.closest("li").querySelector("form")) {
+      const f = document.createElement("form"), letter = kind === "letter";
+      f.className = "reply";
+      f.innerHTML = `<label class="field">하고 싶은 말<textarea rows="3" maxlength="1500" required></textarea></label>${letter ? "" : `<label class="tick"><input type="checkbox">이름 보이기</label>`}<div><button class="btn main">보내기</button></div>`;
+      f.onsubmit = x => { x.preventDefault(); run("보내고 있어요.", () => S.town("write", { parent: reply, body: f.querySelector("textarea").value, show_name: Boolean(f.querySelector("input")?.checked), size }), letter ? "두부쌤께 보냈어요." : "잘 받았어요! 두부쌤이 확인하면 모두에게 보여요."); };
+      b.closest(".btns").after(f); f.querySelector("textarea").focus();
+    }
+  };
+  draw(); load();
+}
+</script>
+</body>
+</html>

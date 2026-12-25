@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>직업 탐정 사무소 | 행복한 진로 여행</title>
-<link rel="icon" href="../assets/img/face.png">
+<link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
 <link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
@@ -40,7 +40,7 @@
   let g;
   function home() {
     const have = (J.load().cards || []).length;
-    app.innerHTML = `<div class="case hi"><div class="duo"><img src="../assets/img/peek.png" alt="벽 뒤에서 살펴보는 서여진"></div><div class="band-head" style="margin:0"><h1>직업 탐정 사무소</h1><p>단서는 네 개. 적게 보고 맞힐수록 점수가 높아요. 맞힌 직업은 카드가 되어 직업 수집 앨범에 들어가요.</p><p><b>지금까지 모은 카드 ${have} / ${JOBS.length}장</b></p><div class="btns"><button class="btn main" id="go">사건 맡기</button><a class="btn" href="album.html">앨범 보기</a></div></div></div>`;
+    app.innerHTML = `<div class="case hi"><div class="duo"><img src="../assets/img/peek.webp" alt="벽 뒤에서 살펴보는 서여진"></div><div class="band-head" style="margin:0"><h1>직업 탐정 사무소</h1><p>단서는 네 개. 적게 보고 맞힐수록 점수가 높아요. 맞힌 직업은 카드가 되어 직업 수집 앨범에 들어가요.</p><p><b>지금까지 모은 카드 ${have} / ${JOBS.length}장</b></p><div class="btns"><button class="btn main" id="go">사건 맡기</button><a class="btn" href="album.html">앨범 보기</a></div></div></div>`;
     $("go").onclick = () => {
       const got = new Set(J.load().cards || []), s = shuffle(JOBS); // 아직 못 찾은 직업부터 출제
       g = { jobs: shuffle([...s.filter(j => !got.has(j.id)), ...s.filter(j => got.has(j.id))].slice(0, N)), i: 0, score: 0, hit: [] };
@@ -57,7 +57,7 @@
   function draw(msg) {
     const j = g.jobs[g.i];
     app.innerHTML = `<div class="board"><div class="bar"><span>사건 ${g.i + 1} / ${N}</span><span>점수 ${g.score}점</span></div>
-      <div class="case"><img src="../assets/img/${g.done ? (g.hit.includes(j.id) ? "cheer" : "calm") : "peek"}.png" alt=""><ul class="clues">${j.clues.map((c, i) => i < g.open || g.done ? `<li class="open">${c}</li>` : `<li>아직 잠긴 단서</li>`).join("")}</ul></div>
+      <div class="case"><img src="../assets/img/${g.done ? (g.hit.includes(j.id) ? "cheer" : "calm") : "peek"}.webp" alt=""><ul class="clues">${j.clues.map((c, i) => i < g.open || g.done ? `<li class="open">${c}</li>` : `<li>아직 잠긴 단서</li>`).join("")}</ul></div>
       <p aria-live="polite" style="font-weight:700">${msg || `지금 맞히면 ${points()}점! 이 사람의 직업은 무엇일까요?`}</p>
       <div class="answers">${g.opts.map((o, i) => `<button class="btn ${g.wrong.has(o.id) ? "no" : g.done && o === j ? "yes" : ""}" data-i="${i}" ${g.done || g.wrong.has(o.id) ? "disabled" : ""}>${o.name}</button>`).join("")}</div>
       <div class="btns">${g.done ? `<button class="btn main" id="next">${g.i + 1 < N ? "다음 사건" : "수사 결과 보기"}</button>` : `<button class="btn gold" id="more" ${g.open > 3 ? "disabled" : ""}>단서 하나 더 보기</button>`}</div></div>`;

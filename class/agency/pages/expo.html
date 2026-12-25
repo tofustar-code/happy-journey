@@ -12,9 +12,10 @@
       border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: #fff;
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
+    .cmt-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
     .comment-box { max-height: 120px; overflow-y: auto; background: var(--surface-soft); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; margin-bottom: 8px; }
   </style>
-<link rel="icon" href="../../../assets/img/face.png">
+<link rel="icon" href="../../../assets/img/face.webp">
 <link rel="stylesheet" href="../../../assets/css/stop.css">
 </head>
 <body data-stop="agency">
@@ -22,7 +23,7 @@
   <div class="container">
     <header class="top-nav">
       <div class="brand-group">
-        <img src="../../../assets/img/read.png" alt="서여진" class="dubu-avatar" />
+        <img src="../../../assets/img/read.webp" alt="서여진" class="dubu-avatar" />
         <div>
           <h1 class="brand-title">🏛️ 우리 모둠 고교 여행사 · 고등학교 탐구관</h1>
           <p class="brand-sub">선배들과 친구들이 추천하는 고등학교 탐구 카드를 살펴보고, 좋아요(❤️)와 댓글을 남겨보세요!</p>
@@ -78,11 +79,12 @@
 
   </div>
 
+  <script src="../../../counsel/booking/js/config.js"></script>
+  <script src="../../../assets/js/teacher.js"></script>
+  <script src="../../../assets/js/live.js"></script>
   <script src="../assets/js/shared.js"></script>
   <script>
     let reports = [];
-    let likes = [];
-    let comments = [];
 
     function normalizeSchoolType(raw) {
       const t = String(raw || "");
@@ -95,30 +97,33 @@
 
     async function loadExpoData() {
       try {
-        reports = await sb.select("expo_reports", "order=year.desc,created_at.desc");
-        likes = await sb.select("expo_likes");
-        comments = await sb.select("expo_comments", "order=created_at.asc");
-
-        const years = Array.from(new Set(reports.map(r => Number(r.year || new Date(r.created_at).getFullYear())))).sort((a, b) => b - a);
+        const r = await Agency.load({ scope: "expo" });
+        if (!r.changed && reports.length) return false;
+        reports = r.data.cards;
+        const years = Array.from(new Set(reports.map(r => Number(r.year)))).sort((a, b) => b - a);
         const ySel = document.getElementById("fYear");
         const curY = ySel.value;
         ySel.innerHTML = `<option value="ALL">전체 연도</option>` + years.map(y => `<option value="${y}">${y}년</option>`).join("");
         if (years.map(String).includes(curY)) ySel.value = curY;
 
-        renderExpoList();
+        redraw();
+        return true;
       } catch (e) {
-        document.getElementById("expoGrid").innerHTML = `<p style="color:var(--muted)">탐구관 데이터를 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
+        if (!reports.length) document.getElementById("expoGrid").innerHTML = `<p style="color:var(--muted)">탐구관 데이터를 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
       }
     }
+
+    // 댓글을 쓰는 중이면 지우지 않도록 다 쓴 뒤에 다시 그림
+    let waiting = false;
+    const typing = () => [...document.querySelectorAll("#expoGrid input")].some(i => i.value || i === document.activeElement);
+    function redraw() { waiting = typing(); if (!waiting) renderExpoList(); }
 
     function renderExpoList() {
       const yVal = document.getElementById("fYear").value;
       const cVal = document.getElementById("fClass").value;
       const tVal = document.getElementById("fType").value;
-      const actor = getClientActorKey();
-
       const filtered = reports.filter(r => {
-        const yr = String(r.year || new Date(r.created_at).getFullYear());
+        const yr = String(r.year);
         const normType = normalizeSchoolType(r.school_type);
         if (yVal !== "ALL" && yr !== yVal) return false;
         if (cVal !== "ALL" && r.class_name !== cVal) return false;
@@ -133,11 +138,8 @@
       }
 
       grid.innerHTML = filtered.map(r => {
-        const yr = r.year || new Date(r.created_at).getFullYear();
+        const yr = escapeHtml(r.year);
         const normType = normalizeSchoolType(r.school_type);
-        const rLikes = likes.filter(l => l.report_id === r.id);
-        const iLiked = rLikes.some(l => l.liker_key === actor);
-        const rComments = comments.filter(c => c.report_id === r.id);
 
         return `
           <div class="expo-card">
@@ -145,6 +147,7 @@
               <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px">
                 <span class="pill">${yr}년 · ${escapeHtml(r.class_name)} · ${escapeHtml(r.group_name)}</span>
                 <span class="pill pill-mint">${escapeHtml(normType)}</span>
+                ${Teacher.on ? `<button type="button" class="btn btn-danger btn-sm" onclick="if (confirm('이 카드와 댓글을 삭제할까요?')) send('remove', { id: '${r.id}' })">교사 삭제</button>` : ""}
               </div>
               <h3 style="margin:4px 0;font-size:17.5px">${escapeHtml(r.school_name)}</h3>
               <p style="margin:0 0 8px;font-size:13px;color:var(--muted);white-space:pre-line">${escapeHtml(r.charm_points)}</p>
@@ -153,13 +156,13 @@
 
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin-bottom:8px">
-                <button type="button" class="btn ${iLiked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleLike('${r.id}')">
-                  ❤️ 좋아요 (${rLikes.length})
+                <button type="button" class="btn ${r.liked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleLike('${r.id}')">
+                  ❤️ 좋아요 (${r.likes})
                 </button>
-                <span style="font-size:12px;color:var(--muted)">댓글 ${rComments.length}</span>
+                <span style="font-size:12px;color:var(--muted)">댓글 ${r.notes.length}</span>
               </div>
               <div class="comment-box">
-                ${rComments.length ? rComments.map(c => `<div style="margin-bottom:4px"><b>${escapeHtml(c.author_label)}:</b> ${escapeHtml(c.comment_text)}</div>`).join("") : `<span style="color:var(--muted)">첫 댓글을 남겨 보세요!</span>`}
+                ${r.notes.length ? r.notes.map(c => `<div class="cmt-item"><span><b>${escapeHtml(c.who)}:</b> ${escapeHtml(c.text)}</span>${c.mine || Teacher.on ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:11px" onclick="send('uncomment', { id: '${c.id}' })">지우기</button>` : ""}</div>`).join("") : `<span style="color:var(--muted)">첫 댓글을 남겨 보세요!</span>`}
               </div>
               <div style="display:flex;gap:6px">
                 <input type="text" id="ec_${r.id}" placeholder="응원 댓글 입력" style="padding:6px 10px;font-size:12.5px" />
@@ -171,37 +174,21 @@
       }).join("");
     }
 
-    async function toggleLike(reportId) {
-      const actor = getClientActorKey();
-      const existing = likes.find(l => l.report_id === reportId && l.liker_key === actor);
-      try {
-        if (existing) await sb.delete("expo_likes", `id=eq.${encodeURIComponent(existing.id)}`);
-        else await sb.insert("expo_likes", { report_id: reportId, liker_key: actor });
-        await loadExpoData();
-      } catch (e) {
-        alert("좋아요 처리 오류: " + e.message);
-      }
+    async function send(op, body) {
+      try { reports = (await Agency.send(op, { ...body, scope: "expo" })).cards; redraw(); poll.wake(); return true; }
+      catch (e) { alert(e.message); return false; }
+    }
+    const toggleLike = id => send("like", { id });
+    async function addComment(id) {
+      const inp = document.getElementById(`ec_${id}`), text = inp.value.trim();
+      if (!text) return;
+      inp.value = ""; inp.blur();
+      if (!(await send("comment", { id, text, who: getCurrentStudentSession()?.displayLabel || (Teacher.on ? "두부쌤" : "친구") }))) document.getElementById(`ec_${id}`).value = text;
     }
 
-    async function addComment(reportId) {
-      const s = getCurrentStudentSession();
-      const inp = document.getElementById(`ec_${reportId}`);
-      const txt = inp?.value.trim();
-      if (!txt) return;
-      try {
-        await sb.insert("expo_comments", {
-          report_id: reportId,
-          author_label: s?.displayLabel || "친구",
-          comment_text: txt
-        });
-        await loadExpoData();
-      } catch (e) {
-        alert("댓글 등록 오류: " + e.message);
-      }
-    }
-
+    const poll = Live.watch(async () => { const changed = await loadExpoData(); if (waiting) redraw(); return changed; }, 10000);
     loadExpoData();
-    setInterval(loadExpoData, 2500);
+    Teacher.check().then(on => { if (on) loadExpoData().then(renderExpoList); });
   </script>
 </body>
 </html>

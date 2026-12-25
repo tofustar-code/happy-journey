@@ -67,9 +67,9 @@ body[data-stop=navi]{--ink:#2b2130;--muted:#5d5263;--pink:#d4232f;--pink-soft:#f
 [data-stop=navi] .step-guide{background:#fff1f4;border:0}
 [data-stop=navi] .bar{background:#1f2c70}
 [data-stop=navi] .dubu-sprite{background-color:transparent;background-size:contain;background-position:center;border:0;box-shadow:none;border-radius:0!important}
-[data-stop=navi] .sprite-idea{background-image:url(../img/heart.png)}
-[data-stop=navi] .sprite-think{background-image:url(../img/calm.png)}
-[data-stop=navi] .sprite-star{background-image:url(../img/star.png)}
+[data-stop=navi] .sprite-idea{background-image:url(../img/heart.webp)}
+[data-stop=navi] .sprite-think{background-image:url(../img/calm.webp)}
+[data-stop=navi] .sprite-star{background-image:url(../img/star.webp)}
 
 /* ---------- 우리 모둠 고교 여행사 ---------- */
 body[data-stop=agency],body[data-stop=agency-teacher]{--bg:#e9f7fe;--ink:#2b2130;--muted:#5d5263;--line:#dbe5f1;--surface-soft:#e9f7fe;--primary:#1f2c70;--primary-soft:#e4f0ff;--accent:#d4232f;--accent-soft:#fff1f4;--shadow:none;background:#e9f7fe}
@@ -160,3 +160,12 @@ body[data-stop=booking],body[data-stop=booking-teacher]{--bg:#e9f7fe;--ink:#2b21
 body[data-stop] :is(img,video,iframe){max-width:100%}
 body[data-stop] :is(.btn,.linkbtn){border-radius:22px}
 body[data-stop] .toast:not(.journey-toast){border-radius:22px}
+/* 투표소와 모둠 활동에서 선생님 로그인 시간이 끝났을 때 뜨는 창 (teacher.js) */
+.stu-edit{border:var(--j-line);border-radius:20px;padding:22px;width:min(92vw,420px);margin:auto;color:#2b2130;font-family:var(--j-display)}
+.stu-edit::backdrop{background:rgba(43,33,48,.5)}
+.stu-edit form{display:grid;gap:12px}
+.stu-edit h3,.stu-edit p{margin:0}
+.stu-edit input{display:block;width:100%;min-height:46px;margin-top:6px;box-sizing:border-box;border:1.5px solid #2b2130;border-radius:12px;padding:8px 12px;font-size:16px}
+.stu-edit .btns{display:flex;gap:8px}
+.stu-edit .btn{flex:1;min-height:46px;border:1.5px solid #2b2130;border-radius:23px;background:#fff;color:#2b2130;font-weight:800;justify-content:center}
+.stu-edit .btn.main{background:#d4232f;color:#fff}

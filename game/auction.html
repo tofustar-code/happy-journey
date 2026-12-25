@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>가치 보물 경매장 | 행복한 진로 여행</title>
-<link rel="icon" href="../assets/img/face.png">
+<link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
 <link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
@@ -50,7 +50,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
 
   function home() {
     clearTimeout(timer);
-    app.innerHTML = `<div class="band-head"><h1>가치 보물 경매장</h1><p>여행 경비 ${START}냥으로 내가 일할 때 가장 소중하게 여기는 가치를 낙찰받아요. 모두 살 수는 없으니, 무엇에 돈을 쓸지 먼저 생각해 보세요.</p></div><div class="duo" style="justify-content:flex-start;margin-bottom:-3px"><img src="../assets/img/star.png" alt="별을 안은 서여진"></div>
+    app.innerHTML = `<div class="band-head"><h1>가치 보물 경매장</h1><p>여행 경비 ${START}냥으로 내가 일할 때 가장 소중하게 여기는 가치를 낙찰받아요. 모두 살 수는 없으니, 무엇에 돈을 쓸지 먼저 생각해 보세요.</p></div><div class="duo" style="justify-content:flex-start;margin-bottom:-3px"><img src="../assets/img/star.webp" alt="별을 안은 서여진"></div>
       <div class="modes">
         <section class="box"><h2>혼자 하기</h2><p>다른 여행자 세 명과 겨뤄요. 마지막에 나의 가치 3가지를 골라 여권에 기록해요.</p><div><button class="btn main" id="solo">혼자 시작하기</button></div></section>
         <section class="box"><h2>모둠 대항</h2><p>큰 화면에 띄우고 선생님이 경매사가 되어 진행해요. 손을 들어 가격을 부르면, 낙찰된 모둠과 금액을 입력해요.</p>
@@ -108,10 +108,10 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
   function pass() { g.over = true; g.waited = false; g.log = "아무도 부르지 않아 유찰됐어요."; drawSolo(); }
   function drawSolo() {
     const v = g.lots[g.i], focus = document.activeElement?.id;
-    app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p></div><img src="../assets/img/${g.over ? (g.top === g.me ? "cheer" : "calm") : "mega"}.png" alt=""></div>
+    app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p></div><img src="../assets/img/${g.over ? (g.top === g.me ? "cheer" : "calm") : "mega"}.webp" alt=""></div>
       <div class="desk"><div class="price"><strong>${g.price}냥</strong><span>${g.top ? `최고가: ${g.top.name}` : "아직 아무도 부르지 않았어요"}</span></div><p class="log" aria-live="polite">${g.log}</p>
       <div class="btns">${g.over ? `<button class="btn main" id="go">${g.i + 1 < g.lots.length ? "다음 보물 보기" : "경매 결과 보기"}</button>` : [10, 50, 100].map(n => `<button class="btn ${n === 50 ? "gold" : ""}" id="b${n}" ${g.top === g.me || g.price + n > g.me.money ? "disabled" : ""}>+${n}냥</button>`).join("")}</div></div></section>
-      <aside class="box"><h2>여행자 지갑</h2><ul class="rank">${[g.me, ...g.bots].map(p => `<li><div><span><i class="face" aria-hidden="true" style="${p.me ? "background-image:url(../assets/img/face.png)" : `background:${p.color}`}">${p.me ? "" : p.name[0]}</i>${p.name}</span><span>${p.money}냥</span></div><small>${p.won.map(w => w.name).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;
+      <aside class="box"><h2>여행자 지갑</h2><ul class="rank">${[g.me, ...g.bots].map(p => `<li><div><span><i class="face" aria-hidden="true" style="${p.me ? "background-image:url(../assets/img/face.webp)" : `background:${p.color}`}">${p.me ? "" : p.name[0]}</i>${p.name}</span><span>${p.money}냥</span></div><small>${p.won.map(w => w.name).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;
     if (g.over) { $("go").onclick = nextLot; $("go").focus({ preventScroll: true }); } else { [10, 50, 100].forEach(n => { $("b" + n).onclick = () => bid(n); }); if (focus) $(focus)?.focus({ preventScroll: true }); }
   }
   function soloEnd() {
@@ -139,7 +139,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
   function drawTeam() {
     if (g.i >= g.lots.length) return teamEnd();
     const v = g.lots[g.i];
-    app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p></div><img src="../assets/img/mega.png" alt=""></div>
+    app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p></div><img src="../assets/img/mega.webp" alt=""></div>
       <form class="desk" id="sell"><div class="modes" style="gap:14px"><label class="field" for="who">낙찰 모둠<select id="who">${g.teams.map((t, i) => `<option value="${i}">${t.name} (${t.money}냥)</option>`).join("")}</select></label><label class="field" for="cost">낙찰 금액<input id="cost" type="number" min="10" step="10" max="${START}" inputmode="numeric" placeholder="예: 250" required></label></div>
       <p class="log" id="msg" role="alert"></p><div class="btns"><button class="btn main">낙찰!</button><button class="btn" type="button" id="skip">유찰</button><button class="btn" type="button" id="undo" ${g.past.length ? "" : "disabled"}>한 단계 되돌리기</button></div></form></section>
       <aside class="box"><h2>모둠 지갑</h2><ul class="rank">${g.teams.map(t => `<li><div><span>${t.name}</span><span>${t.money}냥</span></div><small>${t.won.map(w => `${w.name} ${w.price}`).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;

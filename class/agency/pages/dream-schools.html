@@ -13,7 +13,7 @@
     }
     .cmt-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
   </style>
-<link rel="icon" href="../../../assets/img/face.png">
+<link rel="icon" href="../../../assets/img/face.webp">
 <link rel="stylesheet" href="../../../assets/css/stop.css">
 </head>
 <body data-stop="agency">
@@ -21,7 +21,7 @@
   <div class="container">
     <header class="top-nav">
       <div class="brand-group">
-        <img src="../../../assets/img/heart.png" alt="서여진" class="dubu-avatar" />
+        <img src="../../../assets/img/heart.webp" alt="서여진" class="dubu-avatar" />
         <div>
           <h1 class="brand-title">💭 우리 모둠 고교 여행사 · 내가 꿈꾸는 고등학교</h1>
           <p class="brand-sub">활동 소감과 내가 꿈꾸는 고등학교 이야기를 나누고 공감과 댓글로 응원해 보세요.</p>
@@ -77,14 +77,11 @@
   </div>
 
   <script src="../../../counsel/booking/js/config.js"></script>
-
   <script src="../../../assets/js/teacher.js"></script>
-
+  <script src="../../../assets/js/live.js"></script>
   <script src="../assets/js/shared.js"></script>
   <script>
     let cards = [];
-    let dLikes = [];
-    let dComments = [];
 
     function onFilterModeChange() {
       const mode = document.getElementById("dFilterMode").value;
@@ -95,43 +92,43 @@
 
     async function loadDreamData() {
       try {
-        cards = await sb.select("dream_school_cards", "order=created_at.desc");
-        dLikes = await sb.select("dream_school_likes");
-        dComments = await sb.select("dream_school_comments", "order=created_at.asc");
-
-        const years = Array.from(new Set(cards.map(c => Number(c.year || new Date(c.created_at).getFullYear())))).sort((a, b) => b - a);
-        const ySel = document.getElementById("dYearSelect");
+        const r = await Agency.load({ scope: "dream" });
+        if (!r.changed && cards.length) return false;
+        cards = r.data.cards;
+        const years = Array.from(new Set(cards.map(c => Number(c.year)))).sort((a, b) => b - a);
+        const ySel = document.getElementById("dYearSelect"), before = ySel.value;
         ySel.innerHTML = `<option value="ALL">전체 연도</option>` + years.map(y => `<option value="${y}">${y}년</option>`).join("");
-
-        renderDreamGallery();
+        if (years.map(String).includes(before)) ySel.value = before;
+        redraw();
+        return true;
       } catch (e) {
-        document.getElementById("dreamGrid").innerHTML = `<p style="color:var(--muted)">카드를 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
+        if (!cards.length) document.getElementById("dreamGrid").innerHTML = `<p style="color:var(--muted)">카드를 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
       }
     }
+
+    // 댓글을 쓰는 중이면 지우지 않도록 다 쓴 뒤에 다시 그림
+    let waiting = false;
+    const typing = () => [...document.querySelectorAll("#dreamGrid input")].some(i => i.value || i === document.activeElement);
+    function redraw() { waiting = typing(); if (!waiting) renderDreamGallery(); }
 
     function renderDreamGallery() {
       const mode = document.getElementById("dFilterMode").value;
       const ySel = document.getElementById("dYearSelect").value;
       const cSel = document.getElementById("dClassSelect").value;
-      const actor = getClientActorKey();
       const canTeacherDelete = Teacher.on;
 
-      let list = cards.map(c => {
-        const likesCount = dLikes.filter(l => l.card_id === c.id).length;
-        const commentsCount = dComments.filter(cm => cm.card_id === c.id).length;
-        return { ...c, likesCount, commentsCount };
-      });
+      let list = [...cards];
 
       if (mode === "YEAR" && ySel && ySel !== "ALL") {
-        list = list.filter(c => String(c.year || new Date(c.created_at).getFullYear()) === ySel);
+        list = list.filter(c => String(c.year) === ySel);
       }
       if (mode === "CLASS" && cSel && cSel !== "ALL") {
         list = list.filter(c => c.class_name === cSel);
       }
       if (mode === "EMPATHY") {
-        list.sort((a, b) => b.likesCount - a.likesCount);
+        list.sort((a, b) => b.likes - a.likes);
       } else if (mode === "POPULAR") {
-        list.sort((a, b) => b.commentsCount - a.commentsCount);
+        list.sort((a, b) => b.notes.length - a.notes.length);
       }
 
       const grid = document.getElementById("dreamGrid");
@@ -141,9 +138,7 @@
       }
 
       grid.innerHTML = list.map(c => {
-        const yr = c.year || new Date(c.created_at).getFullYear();
-        const iEmpathized = dLikes.some(l => l.card_id === c.id && l.liker_key === actor);
-        const cardComments = dComments.filter(cm => cm.card_id === c.id);
+        const yr = escapeHtml(c.year);
 
         return `
           <div class="dream-card">
@@ -159,17 +154,17 @@
 
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;margin-bottom:8px">
-                <button type="button" class="btn ${iEmpathized ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleEmpathy('${c.id}')">
-                  💜 공감 (${c.likesCount})
+                <button type="button" class="btn ${c.liked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleEmpathy('${c.id}')">
+                  💜 공감 (${c.likes})
                 </button>
-                <span style="font-size:12px;color:var(--muted)">댓글 ${c.commentsCount}</span>
+                <span style="font-size:12px;color:var(--muted)">댓글 ${c.notes.length}</span>
               </div>
 
               <div class="card-soft" style="padding:8px 10px;max-height:125px;overflow-y:auto;margin-bottom:8px;font-size:12.5px">
-                ${cardComments.length ? cardComments.map(cm => `
+                ${c.notes.length ? c.notes.map(cm => `
                   <div class="cmt-item">
-                    <span><b>${escapeHtml(cm.author_label)}:</b> ${escapeHtml(cm.comment_text)}</span>
-                    <button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:11px" onclick="cancelComment('${cm.id}')" title="댓글 취소">취소</button>
+                    <span><b>${escapeHtml(cm.who)}:</b> ${escapeHtml(cm.text)}</span>
+                    ${cm.mine || canTeacherDelete ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:11px" onclick="send('uncomment', { id: '${cm.id}' }, '댓글을 지웠어요.')">지우기</button>` : ""}
                   </div>
                 `).join("") : `<span style="color:var(--muted)">댓글이 없습니다.</span>`}
               </div>
@@ -184,63 +179,22 @@
       }).join("");
     }
 
-    async function toggleEmpathy(cardId) {
-      const actor = getClientActorKey();
-      const existing = dLikes.find(l => l.card_id === cardId && l.liker_key === actor);
-      try {
-        if (existing) await sb.delete("dream_school_likes", `id=eq.${encodeURIComponent(existing.id)}`);
-        else await sb.insert("dream_school_likes", { card_id: cardId, liker_key: actor });
-        await loadDreamData();
-      } catch (e) {
-        alert("공감 처리 오류: " + e.message);
-      }
+    async function send(op, body, msg) {
+      try { cards = (await Agency.send(op, { ...body, scope: "dream" })).cards; redraw(); if (msg) showToast(msg); poll.wake(); return true; }
+      catch (e) { alert(e.message); return false; }
     }
-
-    async function addDreamComment(cardId) {
-      const s = getCurrentStudentSession();
-      const inp = document.getElementById(`dc_${cardId}`);
-      const txt = inp?.value.trim();
-      if (!txt) return;
-      try {
-        await sb.insert("dream_school_comments", {
-          card_id: cardId,
-          author_label: s?.displayLabel || "친구",
-          comment_text: txt
-        });
-        await loadDreamData();
-      } catch (e) {
-        alert("댓글 등록 오류: " + e.message);
-      }
+    const toggleEmpathy = id => send("like", { id });
+    async function addDreamComment(id) {
+      const inp = document.getElementById(`dc_${id}`), text = inp.value.trim();
+      if (!text) return;
+      inp.value = ""; inp.blur();
+      if (!(await send("comment", { id, text, who: getCurrentStudentSession()?.displayLabel || (Teacher.on ? "두부쌤" : "친구") }))) document.getElementById(`dc_${id}`).value = text;
     }
+    function deleteDreamCard(id) { if (confirm("이 카드와 댓글을 삭제할까요?")) send("remove", { id }, "카드를 삭제했어요."); }
 
-    async function cancelComment(commentId) {
-      try {
-        await sb.delete("dream_school_comments", `id=eq.${encodeURIComponent(commentId)}`);
-        showToast("댓글이 취소되었습니다.");
-        await loadDreamData();
-      } catch (e) {
-        alert("댓글 취소 오류: " + e.message);
-      }
-    }
-
-    async function deleteDreamCard(cardId) {
-      if (!Teacher.on) {
-        alert("모둠 관리 화면에서 선생님 로그인을 먼저 해 주세요.");
-        return;
-      }
-      if (!confirm("이 카드를 삭제할까요?")) return;
-      try {
-        const n = await sb.delete("dream_school_cards", `id=eq.${encodeURIComponent(cardId)}`);
-        if (n) showToast("카드를 삭제했어요."); else alert("삭제하지 못했어요. 데이터베이스에서 삭제를 막아 둔 상태예요.");
-        await loadDreamData();
-      } catch (e) {
-        alert("카드 삭제 오류: " + e.message);
-      }
-    }
-
+    const poll = Live.watch(async () => { const changed = await loadDreamData(); if (waiting) redraw(); return changed; }, 10000);
     loadDreamData();
-    Teacher.check().then(on => { if (on) renderDreamGallery(); });
-    setInterval(loadDreamData, 2500);
+    Teacher.check().then(on => { if (on) loadDreamData().then(renderDreamGallery); });
   </script>
 </body>
 </html>

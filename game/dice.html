@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>인생 여행 주사위 | 행복한 진로 여행</title>
-<link rel="icon" href="../assets/img/face.png">
+<link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
 <link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
@@ -70,7 +70,7 @@
 
   function home() {
     app.innerHTML = `<div class="play" style="align-items:end"><div><div class="band-head"><h1>인생 여행 주사위</h1><p>스물네 칸을 지나 꿈에 도착하는 여행이에요. 빨리 도착하는 것보다 어떤 선택을 했는지가 더 중요해요. 정답인 선택은 없어요.</p></div>
-      <div class="box"><h2>몇 팀이 떠날까요?</h2><p class="note">한 화면에서 돌아가며 해요.</p><div class="btns" style="margin-top:14px">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? "main" : ""}" data-n="${n}">${n === 1 ? "혼자" : n + "팀"}</button>`).join("")}</div></div></div><div class="duo"><img src="../assets/img/guide.png" alt="여행을 안내하는 서여진"></div></div>`;
+      <div class="box"><h2>몇 팀이 떠날까요?</h2><p class="note">한 화면에서 돌아가며 해요.</p><div class="btns" style="margin-top:14px">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? "main" : ""}" data-n="${n}">${n === 1 ? "혼자" : n + "팀"}</button>`).join("")}</div></div></div><div class="duo"><img src="../assets/img/guide.webp" alt="여행을 안내하는 서여진"></div></div>`;
     app.querySelectorAll("[data-n]").forEach(b => { b.onclick = () => { g = { t: 0, die: "", deck: {}, teams: Array.from({ length: +b.dataset.n }, (_, i) => ({ name: +b.dataset.n === 1 ? "나" : `${i + 1}팀`, pos: 0, s: [0, 0, 0, 0], done: false })), ev: null }; draw(); }; });
   }
   const gain = a => a.map((n, i) => n ? `${STATS[i]} ${n > 0 ? "+" : ""}${n}` : "").filter(Boolean).join(", ");

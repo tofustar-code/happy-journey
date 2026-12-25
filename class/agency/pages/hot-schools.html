@@ -10,7 +10,7 @@
     .rank-bar { height: 10px; border-radius: 999px; background: var(--surface-soft); overflow: hidden; margin-top: 6px; }
     .rank-fill { height: 100%; background: var(--primary); border-radius: 999px; }
   </style>
-<link rel="icon" href="../../../assets/img/face.png">
+<link rel="icon" href="../../../assets/img/face.webp">
 <link rel="stylesheet" href="../../../assets/css/stop.css">
 </head>
 <body data-stop="agency">
@@ -18,7 +18,7 @@
   <div class="container">
     <header class="top-nav">
       <div class="brand-group">
-        <img src="../../../assets/img/star.png" alt="서여진" class="dubu-avatar" />
+        <img src="../../../assets/img/star.webp" alt="서여진" class="dubu-avatar" />
         <div>
           <h1 class="brand-title">🔥 우리 모둠 고교 여행사 · 요즘 뜨는 고등학교</h1>
           <p class="brand-sub">지금 가장 선호하고 관심 가는 고등학교에 투표하고 실시간 인기 순위를 확인해 보세요.</p>
@@ -81,42 +81,33 @@
 
   </div>
 
+  <script src="../../../assets/js/live.js"></script>
   <script src="../assets/js/shared.js"></script>
   <script>
-    let allVotes = [];
+    let ranking = [];
 
     async function loadHotVotes() {
       try {
-        allVotes = await sb.select("hot_school_votes", "order=created_at.desc");
+        const r = await Agency.load({ scope: "hot" });
+        if (!r.changed && ranking.length) return false;
+        ranking = r.data.list;
         renderHotRanking();
+        return true;
       } catch (e) {
-        document.getElementById("hotRankingList").innerHTML = `<p style="color:var(--muted)">투표 현황을 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
+        if (!ranking.length) document.getElementById("hotRankingList").innerHTML = `<p style="color:var(--muted)">투표 현황을 불러오지 못했습니다: ${escapeHtml(e.message)}</p>`;
       }
     }
 
     function renderHotRanking() {
       const box = document.getElementById("hotRankingList");
-      if (!allVotes.length) {
+      if (!ranking.length) {
         box.innerHTML = `<p style="color:var(--muted)">아직 투표가 없습니다. 첫 투표의 주인공이 되어 보세요!</p>`;
         return;
       }
 
-      const map = new Map();
-      allVotes.forEach(v => {
-        const key = v.school_name.trim();
-        if (!key) return;
-        if (!map.has(key)) {
-          map.set(key, { school_name: key, school_type: v.school_type || "일반고", count: 0, reasons: [] });
-        }
-        const item = map.get(key);
-        item.count += 1;
-        if (v.reason && item.reasons.length < 3) item.reasons.push(v.reason);
-      });
+      const topCount = ranking[0].count;
 
-      const sorted = Array.from(map.values()).sort((a, b) => b.count - a.count);
-      const topCount = sorted[0]?.count || 1;
-
-      box.innerHTML = sorted.map((item, idx) => {
+      box.innerHTML = ranking.map((item, idx) => {
         const pct = Math.round((item.count / topCount) * 100);
         return `
           <div class="card-soft" style="margin-bottom:10px">
@@ -144,19 +135,12 @@
         alert("선호하는 고등학교명을 입력해 주세요.");
         return;
       }
-      const voter_key = getClientActorKey();
       try {
-        await sb.upsert("hot_school_votes", {
-          voter_key,
-          class_name,
-          school_name,
-          school_type,
-          reason
-        }, "voter_key,school_name");
+        ranking = (await Agency.send("hot", { scope: "hot", cls: class_name, school: school_name, type: school_type, reason })).list;
+        renderHotRanking();
         document.getElementById("hvSchool").value = "";
         document.getElementById("hvReason").value = "";
         showToast(`'${school_name}' 투표가 반영되었습니다!`);
-        await loadHotVotes();
       } catch (e) {
         alert("투표 실패: " + e.message);
       }
@@ -166,7 +150,7 @@
       const s = getCurrentStudentSession();
       if (s && CLASSES.includes(s.className)) document.getElementById("hvClass").value = s.className;
       loadHotVotes();
-      setInterval(loadHotVotes, 2500);
+      Live.watch(loadHotVotes, 10000);
     })();
   </script>
 </body>

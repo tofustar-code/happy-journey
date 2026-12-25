@@ -15,7 +15,7 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
   </style>
-<link rel="icon" href="../../../assets/img/face.png">
+<link rel="icon" href="../../../assets/img/logo.webp">
 <link rel="stylesheet" href="../../../assets/css/stop.css">
 </head>
 <body data-stop="agency-teacher">
@@ -23,9 +23,8 @@
   <div class="container">
     <header class="top-nav">
       <div class="brand-group">
-        <img src="../../../assets/img/thumb.png" alt="서여진" class="dubu-avatar" />
         <div>
-          <h1 class="brand-title">👩‍🏫 우리 모둠 고교 여행사 · 교사 관리 페이지</h1>
+          <h1 class="brand-title">우리 모둠 고교 여행사 · 교사 관리 페이지</h1>
           
         </div>
       </div>
@@ -129,10 +128,16 @@
       </div>
     </section>
 
+    <details class="card">
+      <summary style="cursor:pointer;font-weight:800">예전 모둠 자료 가져오기 (한 번만)</summary>
+      <p style="margin:10px 0;font-size:13px;color:var(--muted)">내 컴퓨터에 있는 ‘예전 모둠자료(옮기기용).json’을 골라 주세요. 여러 번 넣어도 겹치지 않아요. 학생 이름이 들어 있으니 다 옮긴 뒤 파일은 지워 주세요.</p>
+      <input type="file" id="oldFile" accept=".json" aria-label="예전 모둠 자료 파일" onchange="importOld(this)" />
+    </details>
+
     <!-- 자기 평가 & 모둠 평가  -->
     <section class="card">
       <h2 style="margin:0 0 6px;font-size:18px">자기 평가와 모둠 평가</h2>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">학생들이 6단계에서 쓴 평가를 모아 보는 곳이에요.</p>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">학생들이 6단계에서 쓴 평가예요. 위에서 고른 반의 올해 평가가 보여요.</p>
       <div id="evaluationsBox"></div>
     </section>
     </div>
@@ -153,12 +158,13 @@
 
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="../../../counsel/booking/js/config.js"></script>
   <script src="../../../assets/js/teacher.js"></script>
+  <script src="../../../assets/js/live.js"></script>
   <script src="../assets/js/shared.js"></script>
   <script>
     const $ = id => document.getElementById(id);
+    let poll = null;
     function renderAuthState() {
       $("loginFormBox").classList.toggle("hidden", Teacher.on);
       $("loggedInBadge").classList.toggle("hidden", !Teacher.on);
@@ -198,30 +204,29 @@
     // 피드백을 쓰거나 초기화할 학생을 고르는 동안에는 화면을 새로 그리지 않음
     const isTyping = () => [...document.querySelectorAll("[id^=tfb_]")].some(i => i.value || i === document.activeElement) || document.activeElement?.id?.startsWith("init") || $("initMemberSelect").value !== "ALL";
 
+    let drawn = ""; // 지금 그려 둔 반
+    const groupsAt = async cls => { const r = await Agency.load({ scope: "teach", cls }); return { ...r.data, changed: r.changed }; };
     async function refreshTeacherAll() {
-      if (!Teacher.on) return;      const cls = document.getElementById("tClassSelect").value;
+      if (!Teacher.on) return;
+      const cls = document.getElementById("tClassSelect").value;
       try {
-        const rooms = await sb.select("group_rooms", `class_name=eq.${encodeURIComponent(cls)}`);
-        const members = await sb.select("group_members", `class_name=eq.${encodeURIComponent(cls)}`);
-        const opinions = await sb.select("group_opinions");
-        const notes = await sb.select("group_research_notes");
+        const { groups, evals, changed } = await groupsAt(cls);
+        if (!changed && drawn === cls) return false;
+        drawn = cls;
 
         document.getElementById("teacherGroupsGrid").innerHTML = GROUPS.map(g => {
-          const r = rooms.find(x => x.group_name === g);
-          const mList = members.filter(m => m.group_name === g);
-          const opCount = r ? opinions.filter(o => o.room_key === r.room_key).length : 0;
-          const noteCount = r ? notes.filter(n => n.room_key === r.room_key).length : 0;
+          const r = groups.find(x => x.group_name === g), mList = r?.members || [];
 
           return `
             <div class="board-card">
               <div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
                   <strong>${cls} · ${g}</strong>
-                  ${r?.completed_by ? `<span class="pill pill-mint">탐구완료 (${escapeHtml(r.completed_by)})</span>` : `<span class="pill">활동중</span>`}
+                  ${r?.completed_by ? `<span class="pill pill-mint">탐구완료 (${escapeHtml(r.completed_by)})</span>` : `<span class="pill">${r ? `${Number(r.step) || 1}단계` : "시작 전"}</span>`}
                 </div>
                 <div style="font-size:13px;margin-bottom:4px"><b>선정 고교:</b> ${r?.selected_school_name ? `${escapeHtml(r.selected_school_name)} (${escapeHtml(r.selected_school_type || "")})` : "미선정"}</div>
                 <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px"><b>참여자 (${mList.length}명):</b> ${mList.length ? mList.map(m => `${escapeHtml(m.student_no)} ${escapeHtml(m.student_name)}`).join(", ") : "없음"}</div>
-                <div style="font-size:12px;color:var(--muted)">의견 ${opCount}건 · 탐구메모 ${noteCount}건</div>
+                <div style="font-size:12px;color:var(--muted)">의견 ${r?.opinions || 0}건 · 탐구메모 ${r?.notes || 0}건</div>
                 ${r?.teacher_feedback ? `<div class="card-soft" style="padding:8px 10px;font-size:12px;margin-top:6px"><b>피드백:</b> ${escapeHtml(r.teacher_feedback)}</div>` : ""}
               </div>
               <div style="display:flex;gap:6px">
@@ -233,9 +238,10 @@
         }).join("");
 
         await loadParticipantsForReset();
-        await loadEvaluationsForAdmin();
+        drawEvals(evals);
+        return true;
       } catch (e) {
-        document.getElementById("teacherGroupsGrid").innerHTML = `<p style="color:var(--muted)">현황 조회 오류: ${escapeHtml(e.message)}</p>`;
+        if (!drawn) document.getElementById("teacherGroupsGrid").innerHTML = `<p style="color:var(--muted)">현황 조회 오류: ${escapeHtml(e.message)}</p>`;
       }
     }
 
@@ -244,43 +250,42 @@
       const inp = document.getElementById(`tfb_${grp}`);
       const msg = inp?.value.trim();
       if (!msg) return;
-      const rk = makeRoomKey(cls, grp);
-      try {
-        await sb.upsert("group_rooms", {
-          room_key: rk,
-          topic_id: "topic_highschool_promo",
-          year: new Date().getFullYear(),
-          class_name: cls,
-          group_name: grp,
-          teacher_feedback: msg,
-          teacher_feedback_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }, "room_key");
-        inp.value = "";
-        showToast(`${cls} ${grp}에 피드백이 전송되었습니다.`);
-        await refreshTeacherAll();
-      } catch (e) {
-        alert("피드백 전송 실패: " + e.message);
+      if (await teach("feedback", { cls, grp, text: msg })) { inp.value = ""; showToast(`${cls} ${grp}에 피드백이 전송되었습니다.`); await refreshTeacherAll(); }
+    }
+    // 처리한 개수를 돌려줌. 실패하면 false
+    async function teach(op, body) {
+      try { const r = await Agency.send(op, { ...body, scope: "teach" }); drawn = ""; poll?.wake(); return r; }
+      catch (e) { alert(e.message); return false; }
+    }
+
+    async function importOld(input) {
+      const file = input.files[0];
+      if (!file || !requireTeacher()) return;
+      let rows;
+      try { rows = JSON.parse(await file.text()).rows; } catch { /* 아래에서 알림 */ }
+      if (!Array.isArray(rows)) alert("옮기기용 파일이 아니에요. 파일을 다시 확인해 주세요.");
+      else {
+        showToast("옮기고 있어요. 잠시 기다려 주세요.");
+        const cls = rows.find(r => r.kind === "모둠")?.room.split("__")[1] || $("tClassSelect").value, r = await teach("import", { cls, rows });
+        if (r) {
+          alert(r.done ? `${r.done}건을 옮겼어요.` : "이미 모두 옮긴 자료예요.");
+          $("tClassSelect").value = cls;
+          await refreshTeacherAll();
+        }
       }
+      input.value = "";
     }
 
     async function saveClassNotice() {
       if (!requireTeacher()) return;
-      const cls = document.getElementById("tClassSelect").value;
-      const msg = document.getElementById("classNoticeInput").value.trim();
-      if (!msg) return;
-      try {
-        // 이미 시작한 모둠의 피드백 칸에 저장하므로 학생 현황판에 바로 보임
-        const now = new Date().toISOString();
-        const year = new Date().getFullYear();
-        const sent = await sb.update("group_rooms", `class_name=eq.${encodeURIComponent(cls)}&year=eq.${year}`, { teacher_feedback: msg, teacher_feedback_at: now, updated_at: now });
-        if (!sent.length) { alert(`${cls}에는 아직 활동을 시작한 모둠이 없어요.`); return; }
-        $("classNoticeInput").value = "";
-        showToast(`${cls} ${sent.length}개 모둠에 보냈어요.`);
-        await refreshTeacherAll();
-      } catch (e) {
-        alert("보내지 못했어요: " + e.message);
-      }
+      const cls = $("tClassSelect").value, text = $("classNoticeInput").value.trim();
+      if (!text) return;
+      const r = await teach("feedback", { cls, text });
+      if (!r) return;
+      if (!r.done) return alert(`${cls}에는 아직 활동을 시작한 모둠이 없어요.`);
+      $("classNoticeInput").value = "";
+      showToast(`${cls} ${r.done}개 모둠에 보냈어요.`);
+      await refreshTeacherAll();
     }
     async function loadParticipantsForReset() {
       if (!Teacher.on) return;
@@ -288,9 +293,7 @@
       const grp = document.getElementById("initGroup").value;
       const sel = document.getElementById("initMemberSelect");
       try {
-        let q = `class_name=eq.${encodeURIComponent(cls)}&order=student_no.asc`;
-        if (grp !== "ALL") q += `&group_name=eq.${encodeURIComponent(grp)}`;
-        const list = await sb.select("group_members", q);
+        const list = (await groupsAt(cls)).groups.filter(g => grp === "ALL" || g.group_name === grp).flatMap(g => g.members.map(m => ({ ...m, group_name: g.group_name })));
         sel.innerHTML = `<option value="ALL">해당 범위 전체 참여자</option>` +
           list.map(m => `<option value="${m.id}">${escapeHtml(m.group_name)} · ${escapeHtml(m.student_no)} ${escapeHtml(m.student_name)}</option>`).join("");
       } catch (e) {}
@@ -302,31 +305,19 @@
       const grp = document.getElementById("initGroup").value;
       const memberId = document.getElementById("initMemberSelect").value;
       const scopeDesc = memberId !== "ALL"
-        ? `${cls} ${grp} 선택 참여자 기록`
+        ? `${cls}${grp === "ALL" ? "" : " " + grp} 선택 참여자 기록`
         : (grp === "ALL" ? `${cls} 전체 모둠 활동` : `${cls} ${grp} 활동`);
 
-      if (!confirm(`${scopeDesc}을(를) 초기화하시겠습니까?`)) return;
+      if (!confirm(`${scopeDesc}을(를) 지울까요? 되돌릴 수 없어요.${memberId === "ALL" ? "\n모둠원, 의견, 투표, 메모, 탐구관 카드, 평가가 지워지고 ‘내가 꿈꾸는 고등학교’ 카드는 남아요." : ""}`)) return;
 
-      try {
-        let n;
-        if (memberId !== "ALL") n = await sb.delete("group_members", `id=eq.${encodeURIComponent(memberId)}`);
-        else if (grp === "ALL") {
-          n = await sb.delete("group_rooms", `class_name=eq.${encodeURIComponent(cls)}`);
-          n += await sb.delete("expo_reports", `class_name=eq.${encodeURIComponent(cls)}`);
-        } else n = await sb.delete("group_rooms", `room_key=eq.${encodeURIComponent(makeRoomKey(cls, grp))}`);
-        if (n) showToast(`${scopeDesc}을 초기화했어요.`);
-        else alert("지워진 기록이 없어요. 기록이 원래 없거나, 데이터베이스에서 삭제를 막아 둔 상태예요.");
-        $("initMemberSelect").value = "ALL";
-        await refreshTeacherAll();
-      } catch (e) {
-        alert("초기화하지 못했어요: " + e.message);
-      }
+      const r = await teach("reset", memberId !== "ALL" ? { cls, id: memberId } : grp === "ALL" ? { cls } : { cls, grp });
+      if (!r) return;
+      if (r.done) showToast(`${scopeDesc}을 초기화했어요.`); else alert("지울 기록이 없어요.");
+      $("initMemberSelect").value = "ALL";
+      await refreshTeacherAll();
     }
-    async function loadEvaluationsForAdmin() {
-      const box = document.getElementById("evaluationsBox");
-      if (!Teacher.on) return;
-      try {
-        const evals = await sb.select("group_evaluations", "order=created_at.desc");
+    function drawEvals(evals) {
+      const box = $("evaluationsBox");
         if (!evals.length) {
           box.innerHTML = `<p style="color:var(--muted)">제출된 자기평가 및 모둠평가가 아직 없습니다.</p>`;
           return;
@@ -335,28 +326,16 @@
           <div class="card-soft">
             <div style="display:flex;justify-content:space-between;margin-bottom:4px">
               <strong>${escapeHtml(ev.class_name)} · ${escapeHtml(ev.group_name)} · ${escapeHtml(ev.author_label)}</strong>
-              <span class="pill">자기 ${ev.self_score}점 / 모둠 ${ev.group_score}점</span>
+              <span class="pill">자기 ${Number(ev.self_score)}점 / 모둠 ${Number(ev.group_score)}점</span>
             </div>
             <div style="font-size:13px"><b>자기평가:</b> ${escapeHtml(ev.self_review)}</div>
             <div style="font-size:13px;margin-top:3px"><b>모둠평가:</b> ${escapeHtml(ev.group_review)}</div>
           </div>
         `).join("")}</div>`;
-      } catch (e) {
-        box.innerHTML = `<p style="color:var(--muted)">평가 조회 오류: ${escapeHtml(e.message)}</p>`;
-      }
     }
 
     function showTeacherQr() {
-      const box = document.getElementById("tQrBox");
-      box.innerHTML = "";
-      if (typeof qrcode !== "undefined") {
-        const qr = qrcode(0, "M");
-        qr.addData(SITE_CONFIG.githubUrl);
-        qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
-        const svg = box.querySelector("svg");
-        if (svg) { svg.style.width = "100%"; svg.style.height = "100%"; }
-      }
+      Live.qr($("tQrBox"), SITE_CONFIG.githubUrl);
       document.getElementById("tQrModal").classList.remove("hidden");
     }
 
@@ -364,10 +343,10 @@
       if (!requireTeacher()) return;
       const cls = document.getElementById("tClassSelect").value;
       try {
-        const rooms = await sb.select("group_rooms", `class_name=eq.${encodeURIComponent(cls)}`);
+        const { groups } = await groupsAt(cls);
         const rows = [["반", "모둠", "선정고등학교", "고교유형", "탐구완료여부", "완료자"]];
         GROUPS.forEach(g => {
-          const r = rooms.find(x => x.group_name === g);
+          const r = groups.find(x => x.group_name === g);
           rows.push([cls, g, r?.selected_school_name || "", r?.selected_school_type || "", r?.completed_by ? "완료" : "진행중", r?.completed_by || ""]);
         });
         const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -388,7 +367,7 @@
       $("loginMsg").textContent = "";
       renderAuthState();
       await refreshTeacherAll();
-      setInterval(() => { if (Teacher.on && !document.hidden && !isTyping()) refreshTeacherAll(); }, 5000);
+      poll = Live.watch(async () => Teacher.on && !isTyping() ? refreshTeacherAll() : false, 10000);
     })();  </script>
 </body>
 </html>

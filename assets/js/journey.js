@@ -44,6 +44,11 @@
     { id: "postcard", pose: "power", goals: ["me", "talk"], zone: "care", name: "하루 한 장 진로 엽서", href: "passport/index.html#postcard", desc: "하루에 질문 하나, 30일 동안 나를 알아가기" }
   ];
 
+  // 미니 게임 (새 창으로 열림, 도장 없음). 진로 게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다. 새 게임은 한 줄을 더하세요.
+  const MINI = [
+    { name: "여진이와 도장 팡팡", href: "https://muse.ai/s/yeoni-dojang-pangpang-ey6xexhxzxwxwkx0i/IV9AEku5H-zfzbZoSrWJR19ZClxWbyExiF5qcnbziEc", desc: "30초 동안 튀어나오는 여진이를 빠르게 찾아 도장 찍기", pose: "happy" }
+  ];
+
   // ---------- 저장 (이 기기에 먼저 저장하고, 로그인한 학생이면 student.js가 서버에 쌓음) ----------
   const me = window.Student?.me || null;
   const KEY = window.Student?.dataKey || "happy_journey_v1";
@@ -103,9 +108,11 @@
 
   // 활동 카드 한 장 (tag를 넣으면 카드 위쪽 글자를 바꿈)
   const ZONE = { act: "진로 활동", game: "진로 게임", care: "진로 상담" };
-  const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic check"><img src="${BASE}assets/img/${s.pose}.png" alt=""></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
+  const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic check"><img src="${BASE}assets/img/${s.pose}.webp" alt="" loading="lazy"></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
 
-  window.Journey = { BASE, LINKS, BOARDS, TOOLS, STOPS, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, copy, url: h => BASE + h };
+  const miniSpot = m => `<a class="spot game" href="${m.href}" target="_blank" rel="noopener"><span class="pic check"><img src="${BASE}assets/img/${m.pose}.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">미니 게임 · 새 창</span><h3>${m.name}</h3><p>${m.desc}</p></span></a>`;
+
+  window.Journey = { BASE, LINKS, BOARDS, TOOLS, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -114,18 +121,19 @@
     act: '<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2.200 4.800-4.800 2.200 2.200-4.800z"/>',
     game: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/>',
     care: '<path d="M12 4.500c-5 0-8.500 3-8.500 6.800 0 2.300 1.200 4.200 3.200 5.400L6 20.500l4.300-2.600c.6.1 1.100.1 1.700.1 5 0 8.500-3 8.500-6.700S17 4.500 12 4.500z"/>',
+    town: '<path d="M4 10v4a1 1 0 0 0 1 1h3l8 4.500V4.500L8 9H5a1 1 0 0 0-1 1z"/><path d="M19 9.500a4 4 0 0 1 0 5"/>',
     pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
   };
   function siteFrame(zone) {
-    const menu = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["pass", "나의 여권", "passport/index.html"]];
+    const menu = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}index.html"><img src="${BASE}assets/img/face.png" alt="">행복한 진로 여행</a><nav aria-label="주요 메뉴">${zone === "join" ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}index.html"><img src="${BASE}assets/img/${zone === "admin" ? "logo" : "face"}.webp" alt="">행복한 진로 여행</a><nav aria-label="주요 메뉴">${zone === "join" ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
-    foot.innerHTML = `<div class="wrap"><img src="${BASE}assets/img/logo.png" alt="천안서여자중학교 로고"><p>두부쌤과 함께하는 행복한 진로 여행<br>${me ? `<a href="${BASE}passport/index.html">${me.grade}학년 ${me.class_no}반 ${me.student_no}번 ${esc(me.name)}</a>` : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
+    foot.innerHTML = `<div class="wrap"><img src="${BASE}assets/img/logo.webp" alt="천안서여자중학교 로고"><p>두부쌤과 함께하는 행복한 진로 여행<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
     // 휴대폰에서만 보이는 아래쪽 메뉴
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
@@ -158,7 +166,7 @@
     const s = stop(id), bar = document.createElement("div");
     bar.className = "travel-bar";
     const back = s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
-    bar.innerHTML = `<a href="${BASE}index.html"><img src="${BASE}assets/img/face.png" alt="처음 화면" width="38" height="38"><span>행복한 진로 여행</span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
+    bar.innerHTML = `<a href="${BASE}index.html"><img src="${BASE}assets/img/${s ? "face" : "logo"}.webp" alt="처음 화면" width="38" height="38"><span>행복한 진로 여행</span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
     if (s) {
       const b = document.createElement("button");
       b.type = "button";

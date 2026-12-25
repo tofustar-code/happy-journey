@@ -7,6 +7,21 @@ function startStudents() {
   const tell = text => { $("stuTell").textContent = text; };
   const order = (a, b) => a.grade - b.grade || a.class_no - b.class_no || a.student_no - b.student_no;
 
+  const stage = Student.stage;
+  // 학년을 고르면 재학생은 반과 번호를, 졸업생은 졸업한 해를 받음
+  const forms = {};
+  ["s", "e"].forEach(p => {
+    $(p + "Grade").innerHTML = Array.from({ length: 40 }, (_, i) => `<option value="${i + 1}">${stage(i + 1)}</option>`).join("");
+    const fit = forms[p] = keep => {
+      const g = +$(p + "Grade").value, old = g > 3;
+      $(p + "Class").required = $(p + "No").required = !old;
+      $(p + "Grad").required = old; $(p + "Grad").closest("label").hidden = !old;
+      if (old && !keep) $(p + "Grad").value = Student.schoolYear() + 4 - g;
+    };
+    $(p + "Grade").onchange = () => fit(); fit();
+  });
+  const input = p => ({ grade: $(p + "Grade").value, class_no: $(p + "Class").value, student_no: $(p + "No").value, name: $(p + "Name").value.trim(), grad_year: +$(p + "Grade").value > 3 ? $(p + "Grad").value : "" });
+
   // 서버 작업 : 하는 동안 버튼을 잠그고, 받은 최신 명단으로 다시 그림
   async function run(text, what, body, done) {
     const parts = [...$("students").querySelectorAll("button,input,select,textarea")];
@@ -19,7 +34,6 @@ function startStudents() {
       tell(done ? done(r) : "");
       return true;
     } catch (e) {
-      if (e.code === "AUTH_REQUIRED") location.reload();
       tell(e.message);
       return false;
     } finally { parts.forEach(el => { el.disabled = false; }); if (open !== undefined && $("stuBox").dataset.on) draw(); }
@@ -30,11 +44,12 @@ function startStudents() {
     return all.filter(s => (!$("fGrade").value || s.grade === $("fGrade").value) && (!$("fClass").value || s.class_no === $("fClass").value) && s.name.includes(name));
   };
   function options(id, key, unit) {
-    const now = $(id).value, list = [...new Set(all.map(s => s[key]))].sort((a, b) => a - b);
-    $(id).innerHTML = `<option value="">전체</option>` + list.map(v => `<option value="${esc(v)}">${esc(v)}${unit}</option>`).join("");
+    const now = $(id).value, list = [...new Set(all.map(s => s[key]).filter(Boolean))].sort((a, b) => a - b);
+    $(id).innerHTML = `<option value="">전체</option>` + list.map(v => `<option value="${esc(v)}">${key === "grade" ? stage(v) : esc(v) + unit}</option>`).join("");
     if (list.includes(now)) $(id).value = now;
   }
   function draw() {
+    if (!all.length) $("stuNew").open = true;
     options("fGrade", "grade", "학년"); options("fClass", "class_no", "반");
     $("stuBox").hidden = $("stuJoin").hidden = false;
     $("stuJoin").textContent = open ? "학생이 직접 가입: 받는 중 (누르면 멈춤)" : "학생이 직접 가입: 멈춤 (누르면 받기)";
@@ -42,7 +57,7 @@ function startStudents() {
   }
   function rows() {
     const list = visible();
-    $("stuRows").innerHTML = list.map(s => `<tr><td><input type="checkbox" data-pick="${s.id}" aria-label="${esc(s.name)} 고르기"${picked.has(s.id) ? " checked" : ""}></td><td>${esc(s.grade)}</td><td>${esc(s.class_no)}</td><td>${esc(s.student_no)}</td><td><b>${esc(s.name)}</b></td><td>${s.first_pin ? "초기 번호 0000" : "바꿈"}</td><td>${+s.stamps}</td><td>${s.last_at ? new Date(s.last_at).toLocaleDateString("ko-KR") : "아직 없음"}</td><td><button class="btn" type="button" data-edit="${s.id}">고치기</button></td></tr>`).join("")
+    $("stuRows").innerHTML = list.map(s => `<tr><td><input type="checkbox" data-pick="${s.id}" aria-label="${esc(s.name)} 고르기"${picked.has(s.id) ? " checked" : ""}></td><td>${stage(s.grade)}${+s.grade > 3 ? ` <small>(${esc(s.grad_year)} 졸업)</small>` : s.fresh === false ? " <small>(반 확인 전)</small>" : ""}</td><td>${esc(s.class_no)}</td><td>${esc(s.student_no)}</td><td><b>${esc(s.name)}</b></td><td>${s.first_pin ? "초기 번호 0000" : "바꿈"}</td><td>${+s.stamps}</td><td>${s.last_at ? new Date(s.last_at).toLocaleDateString("ko-KR") : "아직 없음"}</td><td><button class="btn" type="button" data-edit="${s.id}">고치기</button></td></tr>`).join("")
       || `<tr><td colspan="9">${all.length ? "조건에 맞는 학생이 없어요." : "아직 등록한 학생이 없어요."}</td></tr>`;
     count();
   }
@@ -56,7 +71,8 @@ function startStudents() {
   }
   const names = list => list.slice(0, 5).map(s => s.name).join(", ") + (list.length > 5 ? ` 외 ${list.length - 5}명` : "");
 
-  $("stuLoad").onclick = () => { $("stuBox").dataset.on = "1"; load(); };
+  const start = () => { $("stuBox").dataset.on = "1"; load(); };
+  $("stuLoad").onclick = start;
   async function load() { if (!await run("학생 명단을 받고 있어요.", "", {}, () => "") && !all.length) $("stuBox").hidden = $("stuJoin").hidden = true; }
   $("stuJoin").onclick = () => run("바꾸고 있어요.", "open", { open: !open }, r => r.join ? "이제 학생이 직접 가입할 수 있어요." : "가입을 멈췄어요. 이미 가입한 학생은 그대로 쓸 수 있어요.");
   $("fGrade").onchange = $("fClass").onchange = rows; $("fName").oninput = rows;
@@ -65,20 +81,22 @@ function startStudents() {
 
   $("stuOne").onsubmit = async e => {
     e.preventDefault();
-    const s = { grade: $("sGrade").value, class_no: $("sClass").value, student_no: $("sNo").value, name: $("sName").value.trim() };
-    if (await run("등록하고 있어요.", "add", { list: [s] }, r => r.added ? `${s.name} 학생을 등록했어요. 처음 핀번호는 0000이에요.` : "같은 학년, 반, 번호의 학생이 이미 있어요.")) { $("sName").value = ""; $("sNo").value = ""; $("sNo").focus(); }
+    const s = input("s");
+    if (await run("등록하고 있어요.", "add", { list: [s] }, r => r.added ? `${s.name} 학생을 등록했어요. 처음 핀번호는 0000이에요.` : r.moved ? `지난해부터 있던 ${s.name} 학생의 반과 번호를 고쳤어요.` : "이미 등록한 학생이거나, 이름이 같아 누구인지 가릴 수 없어요.")) { $("sName").value = ""; $("sNo").value = ""; $("sNo").focus(); }
   };
   $("stuMany").onsubmit = async e => {
     e.preventDefault();
     const list = [], bad = [];
     $("sList").value.split(/\r?\n/).forEach((line, i) => {
       if (!line.trim()) return;
+      const g = line.trim().match(/^((?:19|20)\d\d)(?:년)?(?:\s*졸업)?[\s,]+(.{1,20})$/), year = Student.schoolYear();
+      if (g && +g[1] <= year) return void list.push({ grade: year + 4 - g[1], grad_year: g[1], name: g[2].trim() });
       const m = line.trim().match(/^([1-3])(?:학년)?[\s,]+(\d{1,2})반?[\s,]+(\d{1,2})번?[\s,]+(.{1,20})$/);
       if (m) list.push({ grade: m[1], class_no: m[2], student_no: m[3], name: m[4].trim() }); else bad.push(i + 1);
     });
-    if (bad.length) return tell(`${bad.slice(0, 8).join(", ")}번째 줄을 확인해 주세요. ‘학년 반 번호 이름’ 순서로 적어요. 아직 아무도 등록하지 않았어요.`);
+    if (bad.length) return tell(`${bad.slice(0, 8).join(", ")}번째 줄을 확인해 주세요. ‘학년 반 번호 이름’ 순서로, 졸업생은 ‘졸업한 해 이름’ 순서로 적어요. 아직 아무도 등록하지 않았어요.`);
     if (!list.length) return tell("등록할 학생을 적어 주세요.");
-    if (await run(`${list.length}명을 등록하고 있어요.`, "add", { list }, r => `${r.added}명을 등록했어요.${r.skipped ? ` 이미 있는 번호 ${r.skipped}명은 건너뛰었어요.` : ""} 처음 핀번호는 0000이에요.`)) $("sList").value = "";
+    if (await run(`${list.length}명을 등록하고 있어요.`, "add", { list }, r => `${r.added}명을 등록했어요.${r.moved ? ` ${r.moved}명은 반과 번호를 고쳤어요.` : ""}${r.skipped ? ` 이미 있거나 이름이 겹친 ${r.skipped}명은 건너뛰었어요.` : ""} 새로 등록한 학생의 처음 핀번호는 0000이에요.`)) $("sList").value = "";
   };
   $("stuReset").onclick = () => {
     const list = chosen();
@@ -86,19 +104,125 @@ function startStudents() {
   };
   $("stuRemove").onclick = () => {
     const list = chosen();
-    if (confirm(`${names(list)} 학생을 삭제할까요? (모두 ${list.length}명)\n여권 기록도 함께 지워지고, 되돌릴 수 없어요.`)) run("삭제하고 있어요.", "remove", { ids: list.map(s => s.id) }, r => `${r.removed}명을 삭제했어요.`);
+    if (confirm(`${names(list)} 학생을 삭제할까요? (모두 ${list.length}명)\n여권 기록과 소식 마을에 쓴 글도 함께 지워지고, 되돌릴 수 없어요.`)) run("삭제하고 있어요.", "remove", { ids: list.map(s => s.id) }, r => `${r.removed}명을 삭제했어요.`);
   };
 
   $("stuRows").onclick = e => {
     const b = e.target.closest("[data-edit]"), s = b && all.find(x => x.id === b.dataset.edit);
     if (!s) return;
     editing = s.id;
-    $("eGrade").value = s.grade; $("eClass").value = s.class_no; $("eNo").value = s.student_no; $("eName").value = s.name;
+    $("eGrade").value = s.grade; $("eClass").value = s.class_no; $("eNo").value = s.student_no; $("eName").value = s.name; $("eGrad").value = s.grad_year || ""; forms.e(true);
     $("stuEdit").showModal();
   };
   $("eClose").onclick = () => $("stuEdit").close();
   $("stuEditForm").onsubmit = e => {
     e.preventDefault(); $("stuEdit").close();
-    run("고치고 있어요.", "edit", { id: editing, grade: $("eGrade").value, class_no: $("eClass").value, student_no: $("eNo").value, name: $("eName").value }, () => "학생 정보를 고쳤어요.");
+    run("고치고 있어요.", "edit", { id: editing, ...input("e") }, () => "학생 정보를 고쳤어요.");
   };
+  return { open() { if (!all.length) start(); } };
+}
+
+// 관리자 페이지의 소식 관리 : 학생과 졸업생의 글을 확인하고 공개합니다.
+function startTown() {
+  "use strict";
+  const $ = id => document.getElementById(id), esc = Journey.esc;
+  const NAMES = { news: "기쁜 소식", info: "진로·진학 정보", month: "이달의 질문", ask: "선배에게 묻기", meet: "선배와 만남", story: "선배의 길", letter: "두부쌤께 편지" };
+  const TABS = { wait: "확인할 글", letter: "두부쌤께 편지", all: "모든 글" };
+  // 이달의 질문을 고르면 그 달의 질문을 미리 적어 둠 (1월부터 12월)
+  const MONTHLY = ["올해 꼭 해 보고 싶은 도전은 무엇인가요?", "지난 한 해, 가장 뿌듯했던 순간은 언제인가요?", "새 학년의 나를 한 낱말로 소개한다면?", "요즘 시간 가는 줄 모르고 빠져드는 일은 무엇인가요?", "고마운 어른이나 닮고 싶은 사람은 누구인가요?", "하루만 다른 직업으로 살아 본다면 무엇을 해 볼까요?", "방학에 배워 보고 싶은 것은 무엇인가요?", "실패했지만 배운 것이 있었던 경험을 들려주세요.", "친구가 말해 준 나의 강점은 무엇인가요?", "10년 뒤의 나는 어떤 아침을 보내고 있을까요?", "진로 때문에 고민될 때 나는 어떻게 하나요?", "올해의 나에게 상을 준다면 어떤 상을 줄까요?"];
+  let posts = [], more = {}, tab = "wait", size = 30, loaded = false, fixing = "";
+  async function run(text, what, body, done) {
+    const parts = [...$("town").querySelectorAll("button,input,select,textarea")];
+    parts.forEach(el => { el.disabled = true; }); $("townTell").textContent = text;
+    try {
+      const r = await Teacher.town(what, { ...body, size });
+      posts = r.posts; more = r.more; loaded = true; $("townBox").hidden = false; $("townTell").textContent = done; parts.forEach(el => { el.disabled = false; }); draw(); return true;
+    } catch (e) { $("townTell").textContent = e.message; parts.forEach(el => { el.disabled = false; }); return false; }
+  }
+  const title = p => p.parent ? `댓글: ${posts.find(x => x.id === p.parent)?.title || ""}` : p.title;
+  // 답장하지 않은 편지 : 마지막 말이 선생님이 아닌 편지
+  const unread = () => posts.filter(p => p.kind === "letter" && !p.parent && ![...posts.filter(x => x.parent === p.id)].at(-1)?.teacher).length;
+  function draw() {
+    const waiting = posts.filter(p => p.status === "wait");
+    $("townTabs").innerHTML = Object.entries(TABS).map(([k, t]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}">${t}${k === "wait" ? ` ${waiting.length}` : k === "letter" && unread() ? ` (답장 전 ${unread()})` : ""}</button>`).join("");
+    const list = tab === "wait" ? waiting : posts.filter(p => (tab === "all" ? p.kind !== "letter" : p.kind === "letter") && !p.parent).flatMap(p => [p, ...posts.filter(x => x.parent === p.id)]);
+    $("townRows").innerHTML = list.map(p => `<li class="${p.status}"><small>${NAMES[p.kind]}${p.tag ? ` (${esc(p.tag)})` : ""}${p.meet_at ? ` (${esc(p.meet_at)})` : ""} · ${esc(p.real || p.who)}${p.teacher ? "" : ` · 화면 이름: ${esc(p.who)}`} · ${new Date(p.at).toLocaleDateString("ko-KR")} · ${p.kind === "letter" ? "비밀 편지" : { wait: "확인 전", ok: "공개", hide: "비공개" }[p.status]}</small><b>${esc(title(p))}</b><p>${esc(p.body)}</p>${p.joined?.length ? `<p class="note">참여 신청 ${p.joined.length}명: ${esc(p.joined.join(", "))}</p>` : ""}${p.link ? `<a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">${esc(p.link)}</a>` : ""}<div class="btns">${p.kind !== "letter" && p.status !== "ok" ? `<button class="btn main" type="button" data-do="ok" data-id="${p.id}">공개하기</button>` : ""}${p.kind !== "letter" && p.status !== "hide" ? `<button class="btn" type="button" data-do="hide" data-id="${p.id}">비공개로 두기</button>` : ""}${p.parent ? "" : `<button class="btn" type="button" data-do="reply" data-id="${p.id}">${p.kind === "letter" ? "답장 쓰기" : "댓글 쓰기"}</button>`}${p.teacher && !p.parent ? `<button class="btn" type="button" data-do="fix" data-id="${p.id}">고치기</button>` : ""}<button class="btn" type="button" data-do="remove" data-id="${p.id}">지우기</button></div></li>`).join("") || `<li>${tab === "wait" ? "확인할 글이 없어요." : "아직 글이 없어요."}</li>`;
+    $("townMore").hidden = tab === "wait" || !(tab === "letter" ? more.letter : Object.keys(more).some(k => k !== "letter"));
+  }
+  $("townLoad").onclick = () => run("새 글을 받고 있어요.", "", {}, "");
+  $("townMore").onclick = () => { size += 100; run("지난 글을 받고 있어요.", "", {}, ""); };
+  $("townTabs").onclick = e => { const b = e.target.closest("[data-tab]"); if (b) { tab = b.dataset.tab; draw(); } };
+  const fit = () => {
+    const k = $("tKind").value, meet = k === "meet", q = MONTHLY[new Date().getMonth()];
+    $("tWhen").required = meet; $("tWhen").closest("label").hidden = !meet;
+    $("tLinkText").textContent = meet ? "만남 주소 (줌, 구글 미트 등. 아직 없으면 비워 두고 나중에 고쳐요)" : "관련 주소 (없으면 비워 두세요)";
+    if (k === "month" && !$("tTitle").value) { $("tTitle").value = q; $("tBody").value = "짧게 한 줄만 적어도 좋아요. 선배들의 답도 기다려요."; }
+    else if (k !== "month" && $("tTitle").value === q) $("tTitle").value = $("tBody").value = "";
+  };
+  $("tKind").onchange = fit; fit();
+  const form = $("townForm");
+  // 올린 글 고치기 : 위쪽 글쓰기 칸에 그대로 불러옴. 종류는 바꾸지 않음
+  function fix(p) {
+    fixing = p ? p.id : ""; form.reset(); delete form.dataset.typed;
+    if (p) { $("tKind").value = p.kind; $("tTitle").value = p.title; $("tBody").value = p.body; $("tLink").value = p.link; $("tWhen").value = p.meet_at.replace(" ", "T"); }
+    fit();
+    $("tKind").closest("label").hidden = Boolean(p); $("tStop").hidden = $("tEdit").hidden = !p;
+    $("tEdit").textContent = p ? `‘${p.title}’ 글을 고치고 있어요. 댓글과 참여 신청은 그대로 있어요.` : "";
+    $("tGo").textContent = p ? "고친 내용 저장" : "올리기";
+    form.closest("details").open = Boolean(p);
+    if (p) { form.closest("details").scrollIntoView({ block: "center" }); $("tTitle").focus({ preventScroll: true }); }
+  }
+  $("tStop").onclick = () => fix(null);
+  // 쓰던 글이 있을 때 창을 닫거나 다른 화면으로 가면 한 번 물어봄
+  $("townBox").addEventListener("input", e => { const f = e.target.closest("form"); if (f) f.dataset.typed = "1"; });
+  addEventListener("beforeunload", e => { if ($("townBox").querySelector("form[data-typed]")) e.preventDefault(); });
+  $("townForm").onsubmit = async e => {
+    e.preventDefault();
+    if (await run(fixing ? "고치고 있어요." : "올리고 있어요.", fixing ? "edit" : "write", { id: fixing, kind: $("tKind").value, title: $("tTitle").value, body: $("tBody").value, link: $("tLink").value, meet_at: $("tWhen").value.replace("T", " ") },  fixing ? "글을 고쳤어요." : "글을 올렸어요.")) fix(null);
+  };
+  $("townRows").onclick = e => {
+    const b = e.target.closest("[data-do]"); if (!b) return;
+    const { do: what, id } = b.dataset, p = posts.find(x => x.id === id);
+    if (what === "ok" || what === "hide") return run("바꾸고 있어요.", "status", { id, status: what }, what === "ok" ? "공개했어요." : "비공개로 두었어요. 쓴 사람에게는 보여요.");
+    if (what === "fix") return fix(p);
+    if (what === "remove") { if (confirm(`‘${title(p)}’ 글을 지울까요?\n댓글도 함께 지워지고, 되돌릴 수 없어요.`)) run("지우고 있어요.", "remove", { id }, "지웠어요."); return; }
+    if (b.closest("li").querySelector("form")) return;
+    const f = document.createElement("form");
+    f.innerHTML = '<textarea class="input" rows="3" maxlength="1500" aria-label="답글" required></textarea><div><button class="btn main">보내기</button></div>';
+    f.onsubmit = x => { x.preventDefault(); run("보내고 있어요.", "write", { parent: id, body: f.querySelector("textarea").value }, "보냈어요."); };
+    b.closest("li").append(f); f.querySelector("textarea").focus();
+  };
+  return { open(t) { if (t && TABS[t]) tab = t; if (!loaded) run("새 글을 받고 있어요.", "", {}, ""); else if (t) draw(); } };
+}
+
+// 관리자 첫 화면 : 지금 확인할 일의 개수와 알아 둘 것
+function startHome(town) {
+  "use strict";
+  const $ = id => document.getElementById(id), esc = Journey.esc, talk = "../counsel/booking/teacher.html";
+  let at = 0;
+  function draw(h) {
+    at = Date.now();
+    const card = (n, name, more, href, go = "") => `<a href="${href}" data-go="${go}"${n && go !== "all" ? ' class="has"' : ""}><span>${name}</span><b>${n}</b><small>${more}</small></a>`;
+    const known = h.version !== undefined; // 예전 서버 코드는 개수를 알려 주지 않음
+    $("todo").innerHTML = known ? card(h.wait, "확인할 글", "공개해야 모두에게 보여요", "#town", "wait") + card(h.letters, "답장 전 편지", "학생과 선생님만 봐요", "#town", "letter")
+      + card(h.requested, "새 상담 신청", "확정을 기다려요", talk) + card(h.today, "오늘 상담", "상담 관리에서 봐요", talk) + card(h.students, "등록한 학생", h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
+    const memo = [];
+    if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 소식 마을과 자동 진급은 쓸 수 없어요.', 1]);
+    if (known) {
+      memo.push([h.join ? "학생이 직접 가입할 수 있어요. 모두 가입했다면 학생 관리에서 멈춰 주세요." : "학생이 직접 가입하는 것을 멈춰 두었어요."]);
+      if (h.meet) memo.push([`다음 선배와 만남: ${h.meet.at} ‘${h.meet.title}’, 참여 신청 ${h.meet.joined}명`]);
+      memo.push([h.month ? "이번 달 질문을 올렸어요." : "이번 달 ‘이달의 질문’을 아직 올리지 않았어요."]);
+      if (h.students > h.max * .9) memo.push([`학생을 ${h.max}명까지 등록할 수 있는데 ${h.students}명이 찼어요. 쓰지 않는 학생을 지워 주세요.`, 1]);
+      if (!h.old) memo.push(["구글 서버와 잘 연결됐고, 서버 코드도 최신이에요."]);
+    }
+    $("memo").innerHTML = memo.map(([t, warn]) => `<li${warn ? ' class="warn"' : ""}>${esc(t)}</li>`).join("");
+  }
+  async function load() {
+    $("homeLoad").disabled = true; $("homeTell").textContent = "새로 확인하고 있어요.";
+    try { draw(await Teacher.home()); $("homeTell").textContent = ""; } catch (e) { $("homeTell").textContent = e.message; } finally { $("homeLoad").disabled = false; }
+  }
+  $("homeLoad").onclick = load;
+  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") town.open(go); };
+  // 로그인하며 받은 자료를 먼저 보여 주고, 다른 메뉴에 다녀오면 다시 확인
+  return { open() { if (!at && Teacher.first) draw(Teacher.first); else load(); } };
 }

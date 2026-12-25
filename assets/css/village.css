@@ -31,10 +31,10 @@ body.village{
 [data-season=spring] body.village{--sky-soft:#fff3f7;--gold-soft:#f3fae4}
 [data-season=summer] body.village{--sky-soft:#e6f8fd;--gold-soft:#fff5d9}
 [data-season=autumn] body.village{--sky-soft:#fff7ea;--gold-soft:#fcebd0}
-[data-season=spring] .village img[src$="/guide.png"]{content:url(../img/season/guide-spring.png)}
-[data-season=summer] .village img[src$="/guide.png"]{content:url(../img/season/guide-summer.png)}
-[data-season=autumn] .village img[src$="/guide.png"]{content:url(../img/season/guide-autumn.png)}
-[data-season=winter] .village img[src$="/guide.png"]{content:url(../img/season/guide-winter.png)}
+[data-season=spring] .village img[src$="/guide.webp"]{content:url(../img/season/guide-spring.webp)}
+[data-season=summer] .village img[src$="/guide.webp"]{content:url(../img/season/guide-summer.webp)}
+[data-season=autumn] .village img[src$="/guide.webp"]{content:url(../img/season/guide-autumn.webp)}
+[data-season=winter] .village img[src$="/guide.webp"]{content:url(../img/season/guide-winter.webp)}
 [data-season=summer] .fest .flower{content:url(../img/season/corner-summer.svg)}
 [data-season=autumn] .fest .flower{content:url(../img/season/corner-autumn.svg)}
 [data-season=winter] .fest .flower{content:url(../img/season/corner-winter.svg)}

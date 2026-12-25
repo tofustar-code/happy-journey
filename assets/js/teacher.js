@@ -12,15 +12,21 @@
     SETUP_REQUIRED: "구글 스크립트 속성에 관리자 비밀번호(12자 이상)를 먼저 등록해 주세요.",
     AUTH_REQUIRED: "로그인 시간이 지났어요. 다시 로그인해 주세요.",
     INVALID_INPUT: "구글 서버에 이 기능이 아직 없어요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 한 번만 넣어 주세요.",
-    CHECK_INPUT: "학년(1~3), 반, 번호, 이름을 다시 확인해 주세요.",
+    CHECK_INPUT: "빠진 칸이나 잘못 적은 칸이 없는지 다시 확인해 주세요.",
+    GONE: "이미 지워진 글이에요. 새 글 확인하기를 다시 눌러 주세요.",
     ALREADY_JOINED: "같은 학년, 반, 번호의 학생이 이미 있어요.",
     STUDENTS_FULL: "학생은 3,000명까지 등록할 수 있어요. 지난 학생을 먼저 지워 주세요.",
+    NO_CONTACT: "전화번호와 이메일은 적을 수 없어요.",
     BUSY: "접속이 몰리고 있어요. 잠시 뒤 다시 해 주세요.",
     NETWORK: "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."
   };
-  let ok = false;
+  const VERSION = "2026-12-25-3"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
+  let ok = false, first = null, asking = null;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
 
-  async function call(action, body) {
+  // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 한 번 더 보냄
+  const SAFE = /^admin\/(home|all|students|town|season)$|^(vote|agency)$/;
+  async function call(action, body, { ask = true, again = 1 } = {}) {
     const fail = code => Object.assign(new Error(MSG[code] || "잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요."), { code });
     let data;
     try {
@@ -29,24 +35,54 @@
         credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(60000)
       });
       data = await res.json();
-    } catch { throw fail("NETWORK"); }
+    } catch { data = { error: "NETWORK" }; }
+    if (again && (data.error === "BUSY" || (data.error === "NETWORK" && SAFE.test(action)))) { await wait(1500 + Math.random() * 1500); return call(action, body, { ask, again: again - 1 }); }
+    if (data.error === "AUTH_REQUIRED" && ask && await relogin()) return call(action, body, { again });
     if (data.error) throw fail(data.error);
     return data;
+  }
+  // 로그인 시간이 끝나도 쓰던 글을 잃지 않도록 그 자리에서 다시 로그인하고 하던 일을 이어 감
+  function relogin() {
+    return asking ||= new Promise(done => {
+      const d = document.createElement("dialog");
+      let good = false;
+      d.className = "stu-edit"; d.setAttribute("aria-label", "다시 로그인");
+      d.innerHTML = '<form><h3>다시 로그인해 주세요</h3><p>로그인 시간이 끝났어요. 쓰던 내용은 그대로 있어요.</p><label class="field">관리자 비밀번호<input type="password" autocomplete="current-password" required></label><p role="alert"></p><div class="btns"><button class="btn main">로그인</button><button class="btn" type="button">닫기</button></div></form>';
+      const pw = d.querySelector("input"), [go, no] = d.querySelectorAll("button"), say = d.querySelector("[role=alert]");
+      d.querySelector("form").onsubmit = async e => {
+        e.preventDefault(); go.disabled = true; say.textContent = "확인하고 있어요.";
+        try { set((await call("admin/login", { password: pw.value }, { ask: false })).admin); good = true; d.close(); }
+        catch (x) { say.textContent = x.message; pw.value = ""; pw.focus(); } finally { go.disabled = false; }
+      };
+      no.onclick = () => d.close();
+      d.onclose = () => { d.remove(); asking = null; done(good); };
+      document.body.append(d); d.showModal();
+    });
+  }
+  // 첫 화면에 보일 개수. 예전 서버 코드에는 없으므로 old로 알림
+  async function home(ask) {
+    try { first = await call("admin/home", {}, { ask }); }
+    catch (e) { if (e.code !== "INVALID_INPUT") throw e; await call("admin/all", {}, { ask }); first = { old: true }; }
+    first.old ||= first.version !== VERSION;
+    return first;
   }
 
   window.Teacher = {
     get on() { return ok; },
     get saved() { return Boolean(get()); }, // 이 창에 남아 있는 로그인이 있는지 (유효한지는 check로 확인)
-    async login(password) { set((await call("admin/login", { password })).admin); ok = true; },
-    async logout() { ok = false; try { await call("admin/logout", {}); } catch { /* 화면에서는 나감 */ } set(""); },
+    async login(password) { set((await call("admin/login", { password }, { ask: false })).admin); ok = true; },
+    async logout() { ok = false; try { await call("admin/logout", {}, { ask: false, again: 0 }); } catch { /* 화면에서는 나감 */ } set(""); },
     // 계절 디자인 저장 : 로그인한 선생님만 서버에서 허락됨
     async season(season) { return (await call("admin/season", { season })).season; },
     // 학생 관리 : 학생 명단은 로그인한 선생님에게만 서버가 보내 줌
     students: (what = "", body = {}) => call("admin/students" + (what && "/" + what), body),
+    ask: call, // 투표소와 모둠 활동에서 씀 (live.js)
+    town: (what = "", body = {}) => call("admin/town" + (what && "/" + what), body),
+    home: () => home(true), get first() { return first; },
     // 저장된 로그인이 아직 유효한지 서버에 확인
     async check() {
       if (!get()) return false;
-      try { await call("admin/all", {}); ok = true; }
+      try { await home(false); ok = true; }
       catch (e) { ok = false; if (e.code === "AUTH_REQUIRED") set(""); }
       return ok;
     }

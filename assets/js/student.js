@@ -8,8 +8,25 @@
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const drop = k => { try { localStorage.removeItem(k); } catch { /* 저장소 차단 */ } };
-  const signed = () => { const m = get(ME); return m && m.token && m.id ? m : null; };
+  // 로그인 : ‘이 기기에 저장’을 고르면 localStorage(다음에도 자동 로그인), 고르지 않으면 sessionStorage(창을 닫으면 끝)에 둠
+  const tab = { get: () => { try { return JSON.parse(sessionStorage.getItem(ME)); } catch { return null; } }, drop: () => { try { sessionStorage.removeItem(ME); } catch { /* 저장소 차단 */ } } };
+  const signed = () => [tab.get(), get(ME)].find(m => m && m.token && m.id) || null;
+  const kept = () => !tab.get();
+  function keepMe(keep = kept()) {
+    if (keep) { tab.drop(); return put(ME, me); }
+    drop(ME);
+    try { sessionStorage.setItem(ME, JSON.stringify(me)); return true; } catch { return false; }
+  }
   const teacher = () => { try { return Boolean(sessionStorage.getItem("counseling-admin")); } catch { return false; } };
+
+  const adminKey = () => { try { return sessionStorage.getItem("counseling-admin") || undefined; } catch { return undefined; } };
+
+  // ---------- 학년 단계 : 1~3 중학교, 4~6 고등학교, 7~10 대학교, 11부터 성인 1년차 (해마다 3월 1일에 서버가 올려 줌) ----------
+  const stage = n => (n = +n) <= 3 ? `중학교 ${n}학년` : n <= 6 ? `고등학교 ${n - 3}학년` : n <= 10 ? `대학교 ${n - 6}학년` : `성인 ${n - 10}년차`;
+  const schoolYear = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); };
+  const now = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(); return `${d.slice(0, 10)} ${d.slice(11, 16)}`; }; // 예: 2027-04-01 19:00
+  // 화면에 적는 소속. 새 학년이 되어 아직 반을 고치지 않았으면 학년만 적음
+  const seatText = () => !me ? "" : +me.grade > 3 ? `${stage(me.grade)}${me.grad_year ? ` · ${me.grad_year}년 졸업` : ""}` : me.fresh === false ? stage(me.grade) : `${me.grade}학년 ${me.class_no}반 ${me.student_no}번`;
 
   let me = signed();
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
@@ -28,7 +45,12 @@
 
   // ---------- 서버 ----------
   const MSG = {
-    WRONG_LOGIN: "학년, 반, 번호, 이름, 핀번호를 다시 확인해 주세요. 처음이라면 ‘처음이에요’에서 가입해요.",
+    WRONG_LOGIN: "적은 내용과 핀번호를 다시 확인해 주세요. 3월이 지났다면 한 학년 올려서 고르고, 졸업했다면 ‘졸업생’을 눌러요.",
+    SAME_NAME: "이름과 핀번호가 같은 친구가 있어요. 전에 쓰던(졸업생은 중3 때) 반과 번호를 적어 주세요.",
+    SEAT_TAKEN: "그 반과 번호를 쓰는 친구가 이미 있어요. 다시 확인하고, 맞다면 두부쌤께 말씀드려 주세요.",
+    NO_CONTACT: "전화번호와 이메일은 적을 수 없어요. 지우고 다시 보내 주세요.",
+    TOO_MANY_POSTS: "하루에 열 개까지 쓸 수 있어요. 내일 또 만나요.",
+    GONE: "지워졌거나 볼 수 없는 글이에요. 화면을 새로 열어 주세요.",
     WRONG_PIN: "지금 쓰는 핀번호가 맞지 않아요.",
     WEAK_PIN: "핀번호는 0000이 아닌 숫자 네 자리로 정해 주세요.",
     TOO_MANY_ATTEMPTS: "여러 번 틀려서 잠시 막혔어요. 5분 뒤에 다시 해 주세요.",
@@ -36,7 +58,7 @@
     JOIN_CLOSED: "지금은 가입을 받지 않아요. 두부쌤께 말씀드려 주세요.",
     STUDENTS_FULL: "가입할 수 있는 인원이 모두 찼어요. 두부쌤께 말씀드려 주세요.",
     CONSENT_REQUIRED: "개인정보 안내를 읽고 동의해 주세요.",
-    CHECK_INPUT: "학년, 반, 번호, 이름을 다시 확인해 주세요.",
+    CHECK_INPUT: "빠진 칸이나 잘못 적은 칸이 없는지 다시 확인해 주세요.",
     TOO_BIG: "여권이 가득 찼어요. 두부쌤께 말씀드려 주세요.",
     INVALID_INPUT: "학생 가입 기능을 준비하고 있어요. 두부쌤께 말씀드려 주세요.",
     SETUP_REQUIRED: "학생 가입 기능을 준비하고 있어요. 두부쌤께 말씀드려 주세요.",
@@ -48,17 +70,21 @@
   const server = () => config ||= window.APP_CONFIG ? Promise.resolve() : new Promise((ok, no) => {
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
   });
+  // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
+  const SAFE = new Set(["student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency"]);
   async function call(action, body, again = 2) {
     let data;
+    const began = Date.now();
     try {
       await server();
+      const text = JSON.stringify({ action, body, admin: me ? undefined : adminKey() });
       const res = await fetch(window.APP_CONFIG.SERVER_URL, {
-        method: "POST", body: JSON.stringify({ action, body }), headers: { "Content-Type": "text/plain;charset=utf-8" },
+        method: "POST", body: text, keepalive: document.hidden && text.length < 20000, headers: { "Content-Type": "text/plain;charset=utf-8" },
         credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(60000)
       });
       data = await res.json();
     } catch { data = { error: "NETWORK" }; }
-    if (data.error === "BUSY" && again) { await wait(1500 + Math.random() * 3000); return call(action, body, again - 1); }
+    if (again && (data.error === "BUSY" || (data.error === "NETWORK" && SAFE.has(action) && Date.now() - began < 20000 && navigator.onLine !== false))) { await wait(1500 + Math.random() * 3000); return call(action, body, again - 1); }
     if (data.error) throw Object.assign(new Error(MSG[data.error] || "잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요."), { code: data.error });
     return data;
   }
@@ -71,9 +97,11 @@
     for (const [k, d] of Object.entries(a.stamps || {})) if (!stamps[k] || d < stamps[k]) stamps[k] = d;
     const posts = new Map([...(b.posts || []), ...(a.posts || [])].map(p => [p.q, p]));
     const log = new Map([...(b.log || []), ...(a.log || [])].map(l => [l.k, l]));
+    const capsules = new Map([...(b.capsules || []), ...(a.capsules || [])].map(c => [c.y, c]));
     return {
       ...b, ...a, stamps,
       cards: [...new Set([...(b.cards || []), ...(a.cards || [])])],
+      capsules: [...capsules.values()].sort((x, y) => x.y - y.y),
       posts: [...posts.values()].sort((x, y) => x.q - y.q),
       log: [...log.values()].sort(byDate).slice(-150)
     };
@@ -85,8 +113,8 @@
 
   let timer = 0, running = null;
   const later = ms => { clearTimeout(timer); timer = setTimeout(() => { push().catch(() => {}); }, ms); };
-  function touch() { if (me) { mark({ dirty: true }); later(1500); } }
-  function push() { return running ||= send().finally(() => { running = null; if (me && state().dirty) later(20000); }); }
+  function touch() { if (me) { mark({ dirty: true }); later(1500 + Math.random() * 2500); } }
+  function push() { return running ||= send().finally(() => { running = null; if (me && state().dirty) later(15000 + Math.random() * 15000); }); }
   async function send() {
     try {
       for (let i = 0; i < 4 && me && state().dirty; i++) {
@@ -101,24 +129,25 @@
     if (state().dirty) return push();
     try {
       const r = await call("student/me", { token: me.token, rev: state().rev });
-      me = { ...me, ...r.profile }; put(ME, me);
+      me = { ...me, ...r.profile }; keepMe();
       if (r.data) put(dataKey(), state().dirty ? merge(JSON.parse(raw()), r.data) : r.data);
       mark({ rev: r.rev, t: Date.now() });
       tellPage();
     } catch (e) { if (e.code === "AUTH_REQUIRED") expire(); throw e; }
   }
-  function expire() { drop(ME); me = null; if (!JOIN) toJoin("again"); }
+  function expire() { drop(ME); tab.drop(); me = null; if (!JOIN) toJoin("again"); }
 
   // ---------- 가입과 로그인 ----------
   // 새 핀번호까지 정해야 이 기기에 로그인이 남습니다.
-  function enter(r) {
+  function enter(r, keep) {
     if (r.needPin) return { needPin: true, token: r.token, name: r.profile.name };
     const old = get(`${DATA}:${r.profile.id}`), waiting = get(SYNC);
     me = { ...r.profile, token: r.token };
-    if (!put(ME, me)) { me = null; throw new Error("이 기기는 로그인을 저장할 수 없어요. 시크릿 창이 아닌지 확인해 주세요."); }
+    if (!keepMe(keep)) { me = null; throw new Error("이 기기는 로그인을 저장할 수 없어요. 시크릿 창이 아닌지 확인해 주세요."); }
+    if (waiting?.once && waiting.id !== me.id && !waiting.dirty) [`${DATA}:${waiting.id}`, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
     const unsent = old && waiting?.id === me.id && waiting.dirty; // 보내지 못하고 남은 기록이 있으면 합침
     put(dataKey(), unsent ? merge(old, r.data || {}) : r.data || {});
-    put(SYNC, { id: me.id, rev: r.rev || 0, dirty: Boolean(unsent), t: Date.now() });
+    put(SYNC, { id: me.id, rev: r.rev || 0, dirty: Boolean(unsent), t: Date.now(), once: !kept() });
     return { needPin: false, name: me.name };
   }
   // 가입하기 전에 이 기기에 모아 둔 여권 (가입 기능이 생기기 전의 기록)
@@ -132,18 +161,39 @@
     if (me && state().dirty && !force) { try { await push(); } catch { /* 아래에서 확인 */ } if (me && state().dirty) return false; }
     if (me) drop(dataKey());
     // 함께 쓰는 태블릿에서 다음 학생에게 모둠 로그인이 넘어가지 않게 함께 지움
-    [SYNC, ME, "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
+    [SYNC, ME, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
+    tab.drop();
     me = null;
     return true;
   }
 
   window.Student = {
     get me() { return me; }, get teacher() { return teacher(); }, get dataKey() { return dataKey(); }, get waiting() { return state().dirty; },
-    BASE, touch, push, pull, logout, early, takeEarly,
-    join: v => call("student/join", { ...v, consent: true }).then(enter),
-    login: v => call("student/login", v).then(enter),
-    setPin: (token, pin, old) => call("student/pin", { token, pin, old }).then(enter)
+    BASE, stage, schoolYear, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
+    touch, push, pull, logout, early, takeEarly,
+    // 가입 : 핀번호까지 정하고 끝냄. 로그인은 하지 않음. 핀번호를 저장하지 못했으면 false (처음 번호 0000으로 로그인하면 이어서 정함)
+    async join(v, pin) {
+      const r = await call("student/join", { ...v, consent: true });
+      try { await call("student/pin", { token: r.token, pin }); return true; } catch { return false; }
+    },
+    login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
+    // 본인이 학년(재학생은 반과 번호까지)을 고침
+    async setProfile(v) { const r = await call("student/profile", { ...v, token: me.token }); me = { ...me, ...r.profile }; keepMe(); tellPage(); },
+    // 투표소와 모둠 활동에서 씀 (live.js). 학생 로그인 없이 선생님으로 들어왔으면 선생님으로 보냄
+    ask: (action, body = {}) => call(action, { ...body, token: me?.token }).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
+    town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }),
+    setPin: (token, pin, old, keep) => call("student/pin", { token, pin, old }).then(r => enter(r, keep))
   };
+
+  // 저장하지 않고 로그인했던 학생이 창을 닫고 갔으면, 서버에 다 보낸 기록은 세 시간 뒤 이 기기에서 지움 (다른 학생이 로그인하면 바로)
+  const last = get(SYNC);
+  if (!me && last?.once && !last.dirty && Date.now() - last.t > 3 * 3600000) [`${DATA}:${last.id}`, SYNC, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
+
+  // 저장하지 않고 로그인한 학생은 창을 닫으면 다시 보낼 기회가 없으므로, 화면을 떠날 때 바로 보냄
+  if (me && !kept()) {
+    server().catch(() => {});
+    addEventListener("visibilitychange", () => { if (document.hidden && me && state().dirty) push().catch(() => {}); });
+  }
 
   if (me && !JOIN) {
     // 한 반이 동시에 접속해도 서버에 몰리지 않도록 조금씩 나누어 맞춤

@@ -5,10 +5,6 @@
 <script src="../../assets/js/student.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>두근두근 투표소</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f5f7f6;
@@ -39,7 +35,7 @@
 
     body {
       margin: 0;
-      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
       background: linear-gradient(180deg, #eef3f0 0%, var(--bg) 45%, #f2f4f3 100%);
       color: var(--ink);
       line-height: 1.55;
@@ -607,6 +603,12 @@
       font-size: 14px;
     }
 
+    .move-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 12px; border: 1.5px dashed var(--line); border-radius: var(--radius-md); background: #fff; font-size: 14px; }
+    .cast-row { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .cast-row p { margin: 0; font-size: 14px; font-weight: 700; }
+    .ballot-line:disabled { cursor: default; opacity: .8; }
+    .qr-box > div { width: 210px; min-height: 40px; text-align: center; }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -644,7 +646,7 @@
       .btn-xl { padding: 15px 24px; font-size: 17px; }
     }
   </style>
-<link rel="icon" href="../../assets/img/face.png">
+<link rel="icon" href="../../assets/img/face.webp">
 <link rel="stylesheet" href="../../assets/css/stop.css">
 </head>
 <body data-stop="vote">
@@ -653,7 +655,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-logo"><img src="../../assets/img/cheer.png" alt=""></div>
+        <div class="brand-logo"><img src="../../assets/img/cheer.webp" alt=""></div>
         <div>
           <div class="brand-title">두근두근 투표소</div>
           <div class="brand-sub">후보자 등록 · 연설 · 투표자 등록 · 투표 · 결과 · 재투표 통합 관리</div>
@@ -663,13 +665,13 @@
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
         <div class="pill">
           <span class="dot local" id="dbDot"></span>
-          <span id="dbStatusLabel">로컬/동기화 준비</span>
+          <span id="dbStatusLabel">연결하고 있어요</span>
         </div>
         <div class="pill">
           <span>참여자: <strong id="participantBadge">미등록</strong></span>
         </div>
         <button class="btn btn-soft btn-sm" type="button" onclick="openQrModal('main')">접속 QR코드</button>
-        <button class="btn btn-outline btn-sm" type="button" onclick="openParticipantModal()">닉네임 등록</button>
+        <button class="btn btn-outline btn-sm" id="btnNick" type="button" onclick="openParticipantModal()">닉네임 등록</button>
       </div>
     </div>
 
@@ -688,6 +690,7 @@
   </header>
 
   <main class="container">
+    <div class="move-bar" id="moveBar" style="display:none;"><span>지금은 선생님 화면만 이 단계예요.</span><button class="btn btn-accent btn-sm" type="button" onclick="moveStudents()">학생 화면도 이 단계로 옮기기</button></div>
     <!-- 1. 후보자 등록 -->
     <section class="page-panel" id="page-register">
       <div class="card">
@@ -725,8 +728,8 @@
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-          <button class="btn btn-primary" type="button" onclick="addCandidate()">후보자 등록 완료</button>
-          <button class="btn btn-accent" id="btnConfirmCandidates" type="button" onclick="confirmCandidatesAndGoSpeech()">후보자 확정 (후보자 연설로 이동)</button>
+          <button class="btn btn-primary" id="btnAddCandidate" type="button" onclick="addCandidate()">후보자 등록 완료</button>
+          <button class="btn btn-accent" id="btnConfirmCandidates" type="button" onclick="toggleConfirm()">후보자 확정 (후보자 연설로 이동)</button>
         </div>
 
         <h2 style="margin:0 0 10px; font-size:16px;">등록된 후보자 명단 (<span id="registerCountText">0</span>명)</h2>
@@ -743,8 +746,8 @@
             <p class="card-desc">후보자 성명 가나다순으로 기호가 자동 부여됩니다. 전체 확인 후 관리자가 <strong>연설 시작</strong>을 누르면 한 후보씩 크게 표시됩니다.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" type="button" onclick="resetSpeechToOverview()">전체 명단 보기</button>
-            <button class="btn btn-primary" id="btnStartSpeech" type="button" onclick="startSpeechSequence()">연설 시작</button>
+            <button class="btn btn-outline btn-sm" id="btnSpeechAll" type="button" onclick="speechTo(-1)">전체 명단 보기</button>
+            <button class="btn btn-primary" id="btnStartSpeech" type="button" onclick="speechTo(0)">연설 시작</button>
           </div>
         </div>
 
@@ -775,11 +778,11 @@
         <div class="card-head">
           <div>
             <h2 class="card-title">투표자 등록</h2>
-            <p class="card-desc">투표에 참여할 사람은 익명 <strong>닉네임</strong>으로만 등록해 주세요.</p>
+            <p class="card-desc">투표에 참여할 사람은 익명 <strong>닉네임</strong>으로만 등록해 주세요. 누가 누구를 뽑았는지는 어디에도 남지 않아요.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-soft btn-sm" id="btnVoterQr" type="button" onclick="openQrModal('voters')">투표자 등록 큐알코드</button>
-            <button class="btn btn-accent" id="btnStartVoting" type="button" onclick="startVotingPage()">투표하기</button>
+            <button class="btn btn-accent" id="btnStartVoting" type="button" onclick="startVoting('main')">투표 시작하기</button>
           </div>
         </div>
 
@@ -815,13 +818,13 @@
             <h2 class="card-title">투표하기</h2>
             <p class="card-desc">기호순으로 후보자를 확인하고 1명을 선택한 뒤 투표를 완료하세요. 완료 시 자동으로 <strong>투표결과</strong> 페이지로 이동합니다.</p>
           </div>
-          <span class="badge badge-primary" id="voteCurrentVoterLabel">투표자: 미등록</span>
+          
         </div>
 
         <div id="ballotCandidateList"></div>
 
-        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-primary btn-xl" type="button" onclick="submitBallot('main')">투표 완료하기</button>
+        <div class="cast-row"><p id="voteSay" role="status"></p>
+          <button class="btn btn-primary btn-xl" type="button" id="btnCast" onclick="submitBallot('main')">투표 완료하기</button>
         </div>
 
         <div class="voter-counter-footer">
@@ -835,7 +838,7 @@
     <section class="page-panel" id="page-result" style="display:none;">
       <div class="card">
         <div class="result-center">
-          <button class="btn btn-primary btn-xl" id="btnAnnounceWinner" type="button" onclick="announceWinner('main')">당선인 발표</button>
+          <button class="btn btn-primary btn-xl" id="btnAnnounceWinner" type="button" onclick="announce('main')">당선인 발표</button>
           <div id="resultAnnouncementArea"></div>
         </div>
       </div>
@@ -854,8 +857,8 @@
 
         <div id="revoteCandidateList"></div>
 
-        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-accent btn-xl" type="button" onclick="submitBallot('revote')">재투표 완료하기</button>
+        <div class="cast-row"><p id="revoteSay" role="status"></p>
+          <button class="btn btn-accent btn-xl" type="button" id="btnRecast" onclick="submitBallot('revote')">재투표 완료하기</button>
         </div>
 
         <div class="voter-counter-footer">
@@ -869,23 +872,22 @@
     <section class="page-panel" id="page-revote_result" style="display:none;">
       <div class="card">
         <div class="result-center">
-          <button class="btn btn-primary btn-xl" id="btnAnnounceRevoteWinner" type="button" onclick="announceWinner('revote')">당선인 발표</button>
+          <button class="btn btn-primary btn-xl" id="btnAnnounceRevoteWinner" type="button" onclick="announce('revote')">당선인 발표</button>
           <div id="revoteResultAnnouncementArea"></div>
         </div>
       </div>
     </section>
 
-    <!-- 8. 관리자 패널 (관리자 PIN 인증 후 노출) -->
+    <!-- 8. 관리자 패널 (선생님 로그인 후 노출) -->
     <section class="page-panel" id="page-admin" style="display:none;">
       <div class="card">
         <div class="card-head">
           <div>
             <h2 class="card-title">관리자 패널</h2>
-            <p class="card-desc">참여자 닉네임 수정 및 초기화, 관리자 PIN 변경, 투표 회차 초기화를 관리합니다.</p>
+            <p class="card-desc">닉네임을 고치거나, 투표가 끝난 뒤 모두 지우고 새 투표를 준비해요.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" type="button" onclick="openPinChangeModal()">핀 번호 변경</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="lockAdminMode()">관리자 잠금</button>
+            <button class="btn btn-outline btn-sm" type="button" onclick="leaveAdmin()">학생 화면으로 보기</button>
           </div>
         </div>
 
@@ -894,7 +896,6 @@
           <table>
             <thead>
               <tr>
-                <th>구분</th>
                 <th>현재 닉네임</th>
                 <th>새 닉네임</th>
                 <th>수정 / 초기화</th>
@@ -905,7 +906,7 @@
         </div>
 
         <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--line); display:flex; gap:10px; flex-wrap:wrap;">
-          <button class="btn btn-danger-soft" type="button" onclick="resetAllElectionData()">투표·등록 데이터 전체 초기화</button>
+          <button class="btn btn-danger-soft" type="button" onclick="resetAll()">투표·등록 데이터 전체 초기화</button>
         </div>
       </div>
     </section>
@@ -916,46 +917,21 @@
     <button class="corner-admin-btn" id="cornerAdminTrigger" type="button" onclick="handleCornerAdminClick()">관리자</button>
   </div>
 
-  <!-- Admin PIN Login / Initial Setup Modal -->
-  <div class="modal-backdrop" id="adminPinModal" role="dialog" aria-modal="true" aria-labelledby="adminPinModalTitle">
-    <div class="modal-card">
+  <!-- 선생님 로그인 -->
+  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+    <form class="modal-card" onsubmit="submitAdmin(event)">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h3 id="adminPinModalTitle" style="margin:0; font-size:18px;">관리자 핀 번호 인증</h3>
-        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal('adminPinModal')">닫기</button>
+        <h3 id="adminLoginTitle" style="margin:0; font-size:18px;">선생님 로그인</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal('adminLoginModal')">닫기</button>
       </div>
-
-      <!-- Case A: First login with 0000 -> set new PIN -->
-      <div id="firstTimePinSetupBox" style="display:none;">
-        <p style="font-size:13.5px; color:var(--ink-muted); margin:0 0 12px;">
-          초기 핀 번호 <strong>0000</strong>으로 접속되었습니다. 앞으로 사용할 <strong>새 핀 번호</strong>를 입력해 설정해 주세요.
-        </p>
-        <div class="field" style="margin-bottom:10px;">
-          <label for="newAdminPinInput">새 핀 번호 (4자리 이상)</label>
-          <input class="input" id="newAdminPinInput" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,12}" maxlength="12" placeholder="숫자 4~12자리 입력" />
-        </div>
-        <div class="field" style="margin-bottom:14px;">
-          <label for="confirmAdminPinInput">새 핀 번호 확인</label>
-          <input class="input" id="confirmAdminPinInput" type="password" inputmode="numeric" autocomplete="new-password" pattern="[0-9]{4,12}" maxlength="12" placeholder="새 핀 번호 다시 입력" />
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
-          <button class="btn btn-primary" type="button" onclick="saveInitialNewPin()">새 핀 번호 저장 및 접속</button>
-        </div>
+      <p style="font-size:13.5px; color:var(--ink-muted); margin:0 0 12px;">관리자 화면과 같은 비밀번호를 써요.</p>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="adminPw">관리자 비밀번호</label>
+        <input class="input" id="adminPw" type="password" autocomplete="current-password" required />
       </div>
-
-      <!-- Case B: Normal PIN entry -->
-      <div id="normalPinLoginBox">
-        <p style="font-size:13.5px; color:var(--ink-muted); margin:0 0 12px;" id="adminPinGuideText">
-          관리자 핀 번호를 입력하세요. (초기 핀 번호: <strong>0000</strong>)
-        </p>
-        <div class="field" style="margin-bottom:14px;">
-          <label for="adminPinInput">핀 번호 (PIN)</label>
-          <input class="input" id="adminPinInput" type="password" inputmode="numeric" autocomplete="current-password" pattern="[0-9]{4,12}" maxlength="12" placeholder="숫자 핀 번호 입력" />
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
-          <button class="btn btn-primary" type="button" onclick="submitAdminPin()">확인</button>
-        </div>
-      </div>
-    </div>
+      <p id="adminMsg" role="alert" style="min-height:1.5em; margin:0 0 10px; font-size:13.5px;"></p>
+      <button class="btn btn-primary" id="adminGo" style="width:100%;">들어가기</button>
+    </form>
   </div>
 
   <!-- Participant Nickname Modal -->
@@ -995,946 +971,307 @@
 
   <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
 
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+  <script src="../../counsel/booking/js/config.js"></script>
+  <script src="../../assets/js/teacher.js"></script>
+  <script src="../../assets/js/live.js"></script>
+  <script>
+    "use strict";
+    // 투표 자료는 구글 시트에 있고, 이 화면에는 표의 수가 오지 않습니다. 단계 이동과 발표는 로그인한 선생님만 합니다.
+    const $ = id => document.getElementById(id);
+    const PAGES = ["register", "speech", "voters", "vote", "result", "revote", "revote_result", "admin"];
+    let S = { rev: "", page: "", candidates: [], voters: [], ids: [], speech: -1, count: 0, recount: 0, me: null };
+    let page = "register", admin = false, picked = null, draftPhoto = "", myNick = "", ready = false;
+    let done = { main: 0, revote: 0 }; // 몇 번째 투표(turn)에서 방금 투표했는지 (서버 화면에 나타나기까지 10초쯤 걸림)
+    const photos = {}; // 후보 사진은 한 번만 받아 둠
 
-    // =========================================================================
-    // [설정] GitHub & Supabase (seo-yeo-dream 공유 DB 전용 Prefix: dubudubu_)
-    // =========================================================================
-    const CONFIG = {
-      githubBaseUrl: new URL(".", location.href).href.replace(/\/$/, ""),
-      supabaseProject: "seo-yeo-dream",
-      supabaseUrl: "https://susfxvtsampovqaqdaeh.supabase.co",
-      supabaseKey: "sb_publishable_SdKJ4L_jxXVNXxqdz9hZuA_ak7Phb_S",
-      defaultPin: "0000",
-      tables: {
-        state: "dubudubu_vote_state"
-      }
-    };
-
-    const STATE_STORAGE_KEY = "dubudubu_vote_state_v1";
-    const SESSION_STORAGE_KEY = "dubudubu_vote_session_v1";
-    const PIN_STORAGE_KEY = "dubudubu_vote_admin_pin_v1";
-
-    let supabase = null;
-    try {
-      if (CONFIG.supabaseUrl && CONFIG.supabaseKey) {
-        supabase = createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
-      }
-    } catch (err) {
-      console.warn("Supabase 초기화 보류:", err);
-    }
-
-    function createInitialState() {
-      return {
-        currentPage: "register",
-        candidatesConfirmed: false,
-        candidates: [],
-        speechStarted: false,
-        speechIndex: 0,
-        voters: [], // { id, nickname, votedMain, votedRevote }
-        mainVotes: {}, // candidateId -> count
-        mainVotersCount: 0,
-        revoteCandidateIds: [],
-        revoteVotes: {}, // candidateId -> count
-        revoteVotersCount: 0,
-        announcedMainWinnerId: null,
-        isMainTie: false,
-        announcedRevoteWinnerId: null,
-        updatedAt: new Date().toISOString()
-      };
-    }
-
-    function loadPinConfig() {
-      try {
-        const raw = localStorage.getItem(PIN_STORAGE_KEY);
-        if (!raw) return { pin: "0000", initialized: false };
-        const parsed = JSON.parse(raw);
-        return {
-          pin: String(parsed.pin || "0000"),
-          initialized: Boolean(parsed.initialized)
-        };
-      } catch {
-        return { pin: "0000", initialized: false };
-      }
-    }
-
-    function savePinConfig(pin, initialized) {
-      try {
-        localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify({ pin: String(pin), initialized: Boolean(initialized) }));
-      } catch {}
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STATE_STORAGE_KEY);
-        if (!raw) return createInitialState();
-        return { ...createInitialState(), ...JSON.parse(raw) };
-      } catch {
-        return createInitialState();
-      }
-    }
-
-    function saveLocalState() {
-      try {
-        localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-    }
-
-    function loadSession() {
-      try {
-        const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
-        if (!raw) return { nickname: "", isAdmin: false };
-        const parsed = JSON.parse(raw);
-        return { nickname: String(parsed.nickname || ""), isAdmin: Boolean(parsed.isAdmin) };
-      } catch {
-        return { nickname: "", isAdmin: false };
-      }
-    }
-
-    function saveSession() {
-      try {
-        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-      } catch {}
-    }
-
-    let pinSetupMode = "initial"; // initial | change
-    let pinCfg = loadPinConfig();
-    let state = loadLocalState();
-    let session = loadSession();
-    let draftPhotoDataUrl = "";
-    let selectedBallotCandidateId = null;
+    // 예전에 이 기기에 남겨 둔 투표 자료 지우기
+    try { ["dubudubu_vote_state_v1", "dubudubu_vote_admin_pin_v1"].forEach(k => localStorage.removeItem(k)); sessionStorage.removeItem("dubudubu_vote_session_v1"); } catch { /* 저장소 차단 */ }
 
     function showToast(msg) {
-      const el = document.getElementById("toastEl");
+      const el = $("toastEl");
       el.textContent = msg;
       el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => el.classList.remove("show"), 3200);
     }
+    const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    function setStatus(ok, text) { $("dbDot").classList.toggle("local", !ok); $("dbStatusLabel").textContent = text; }
 
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
+    // 기호 : 이름 가나다순으로 1번부터
+    const ordered = (list = S.candidates) => {
+      const all = [...S.candidates].sort((a, b) => a.name.localeCompare(b.name, "ko") || (a.id < b.id ? -1 : 1));
+      return all.map((c, i) => ({ ...c, symbolLabel: `기호 ${i + 1}번` })).filter(c => list.some(x => x.id === c.id));
+    };
+    const tied = () => ordered(S.candidates.filter(c => S.ids.includes(c.id)));
+    const nickNow = () => S.me?.nick || myNick;
+    const voted = mode => (done[mode] && done[mode] === S.turn) || Boolean(S.me?.[mode === "main" ? "voted" : "revoted"]);
+
+    // ---------- 서버와 맞추기 ----------
+    function take(r) {
+      if (r.unchanged) return false;
+      const moved = r.page !== S.page || r.turn !== S.turn;
+      S = { ...S, ...r };
+      if (picked && !S.candidates.some(c => c.id === picked)) picked = null;
+      setStatus(true, "연결됨");
+      if (moved && ready) show(S.page); else render();
+      loadPhotos();
+      return true;
     }
-
-    // 기호순 정렬 (성명 가나다순 자동부여: 기호 1번, 2번...)
-    function getOrderedCandidates(list = state.candidates) {
-      const sorted = [...(list || [])].sort((a, b) =>
-        String(a.name || "").localeCompare(String(b.name || ""), "ko")
-      );
-      return sorted.map((c, idx) => ({
-        ...c,
-        symbolNumber: idx + 1,
-        symbolLabel: `기호 ${idx + 1}번`
-      }));
-    }
-
-    function setDbStatus(connected, text) {
-      const dot = document.getElementById("dbDot");
-      const label = document.getElementById("dbStatusLabel");
-      dot.classList.toggle("local", !connected);
-      label.textContent = text;
-    }
-
-    async function syncFromSupabase() {
-      if (!supabase) {
-        setDbStatus(false, "로컬 저장소 모드");
-        return;
-      }
+    async function sync() {
       try {
-        const { data, error } = await supabase
-          .from(CONFIG.tables.state)
-          .select("payload")
-          .eq("id", "main_election")
-          .maybeSingle();
-
-        if (!error && data && data.payload) {
-          state = { ...createInitialState(), ...data.payload };
-          saveLocalState();
-          setDbStatus(true, "연결됨");
-          return true;
-        } else {
-          setDbStatus(false, "로컬 백업 모드");
-        }
-      } catch {
-        setDbStatus(false, "로컬 백업 모드");
-      }
+        const r = await Live.ask("vote", { rev: S.rev }, admin);
+        setStatus(true, "연결됨");
+        return take(r);
+      } catch (e) { setStatus(false, "연결 확인 중"); throw e; }
+    }
+    async function loadPhotos() {
+      const ids = S.candidates.filter(c => c.photo && !(c.id in photos)).map(c => c.id);
+      if (!ids.length) return;
+      ids.forEach(id => { photos[id] = ""; });
+      try { Object.assign(photos, (await Live.ask("vote/photos", { ids }, admin)).photos); render(); }
+      catch { ids.forEach(id => { delete photos[id]; }); }
+    }
+    const poll = Live.watch(sync, 5000);
+    let busy = false;
+    // 버튼 하나를 처리하는 동안 다시 눌러도 두 번 보내지 않음
+    async function act(work, msg) {
+      if (busy) return false;
+      busy = true; document.body.style.cursor = "progress";
+      try { const r = await work(); if (r?.rev) take(r); if (msg) showToast(msg); poll.wake(); return r; }
+      catch (e) { showToast(e.message); return false; }
+      finally { busy = false; document.body.style.cursor = ""; }
+    }
+    // 선생님만 하는 일
+    function lead(op, body = {}, msg = "") {
+      if (!admin) { handleCornerAdminClick(); return false; }
+      return act(() => Live.ask("admin/vote", { op, ...body }, true), msg);
     }
 
-    async function persistState(targetPage = null) {
-      if (targetPage) state.currentPage = targetPage;
-      state.updatedAt = new Date().toISOString();
-      saveLocalState();
-
-      if (!supabase) return;
-      try {
-        const { error } = await supabase
-          .from(CONFIG.tables.state)
-          .upsert({ id: "main_election", payload: state, updated_at: state.updatedAt }, { onConflict: "id" });
-        if (!error) setDbStatus(true, "연결됨");
-      } catch {
-        // 기존 DB 미설정 시 로컬 상태 유지
-      }
+    // ---------- 화면 옮기기 ----------
+    function show(key) {
+      if (!PAGES.includes(key) || (key === "admin" && !admin)) key = "register";
+      if (key !== page) picked = null;
+      page = key;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.page === key));
+      document.querySelectorAll(".page-panel").forEach(p => { p.style.display = p.id === `page-${key}` ? "block" : "none"; });
+      render();
+      scrollTo({ top: 0, behavior: "smooth" });
     }
+    document.querySelectorAll(".nav-btn").forEach(b => b.addEventListener("click", () => show(b.dataset.page)));
+    const moveStudents = () => lead("page", { page }, "학생 화면도 이 단계로 옮겼어요.");
 
-    // Navigation & Page Switching
-    window.goToPage = async function(pageKey, persist = true) {
-      if (pageKey === "admin" && !session.isAdmin) {
-        handleCornerAdminClick();
-        return;
-      }
-      state.currentPage = pageKey;
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.page === pageKey);
-      });
-      document.querySelectorAll(".page-panel").forEach(panel => {
-        panel.style.display = panel.id === `page-${pageKey}` ? "block" : "none";
-      });
-      renderCurrentPage();
-      if (persist) await persistState(pageKey);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
+    const openModal = id => $(id).classList.add("open");
+    const closeModal = id => $(id).classList.remove("open");
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => goToPage(btn.dataset.page));
-    });
-
-    // Modals
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
+    // ---------- 선생님 로그인 (모둠 관리, 상담 관리와 같은 비밀번호) ----------
+    async function enterAdmin() {
+      admin = true; S.rev = "";
+      closeModal("adminLoginModal");
+      show("admin");
+      await sync().catch(e => showToast(e.message));
     }
-    window.closeModal = function(id) {
-      document.getElementById(id).classList.remove("open");
-    };
-
-    // Admin PIN (0000 -> 최초 접속 시 새 핀 번호 입력 후 다음부터 새 번호 사용)
-    window.handleCornerAdminClick = function() {
-      if (session.isAdmin) {
-        goToPage("admin");
-        return;
-      }
-      pinCfg = loadPinConfig();
-      pinSetupMode = "initial";
-      document.getElementById("adminPinModalTitle").textContent = "관리자 핀 번호 인증";
-      document.querySelector("#firstTimePinSetupBox p").innerHTML =
-        '초기 핀 번호 <strong>0000</strong>으로 접속되었습니다. 앞으로 사용할 <strong>새 핀 번호</strong>를 입력해 설정해 주세요.';
-      document.getElementById("firstTimePinSetupBox").style.display = "none";
-      document.getElementById("normalPinLoginBox").style.display = "block";
-      document.getElementById("adminPinInput").value = "";
-      document.getElementById("adminPinGuideText").innerHTML = state.adminPinHash
-        ? "등록된 관리자 핀 번호를 입력하세요."
-        : "초기 핀 번호 <strong>0000</strong>을 입력하면 새 핀 번호를 설정할 수 있습니다.";
-      openModal("adminPinModal");
-    };
-
-    // 핀 번호는 해시로 바꿔 투표 자료와 함께 저장 : 선생님이 한 번 정하면 다른 기기에서 0000으로 들어올 수 없음
-    async function hashPin(pin) {
-      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("dubu-vote:" + pin));
-      return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+    function handleCornerAdminClick() {
+      if (admin) return show("admin");
+      if (Teacher.on) return enterAdmin();
+      $("adminPw").value = ""; $("adminMsg").textContent = "";
+      openModal("adminLoginModal"); $("adminPw").focus();
     }
+    async function submitAdmin(e) {
+      e.preventDefault();
+      $("adminGo").disabled = true; $("adminMsg").textContent = "확인하고 있어요.";
+      try { await Teacher.login($("adminPw").value); $("adminPw").value = ""; await enterAdmin(); }
+      catch (x) { $("adminMsg").textContent = x.message; }
+      $("adminGo").disabled = false;
+    }
+    function leaveAdmin() { admin = false; S.rev = ""; show(S.page); sync().catch(() => {}); }
 
-    window.submitAdminPin = async function() {
-      const synced = await syncFromSupabase();
-      pinCfg = loadPinConfig();
-      const entered = document.getElementById("adminPinInput").value.trim();
-      const enteredHash = await hashPin(entered);
-      const sharedHash = state.adminPinHash;
+    // ---------- 닉네임 ----------
+    async function join(nick) {
+      nick = nick.trim();
+      if (!nick) { showToast("닉네임을 입력해 주세요."); return false; }
+      const r = await act(() => Live.ask("vote/join", { nick }), `${nick} 닉네임으로 등록했어요.`);
+      if (r) { myNick = r.me.nick; S.me = r.me; if (!S.voters.some(v => v.nick === myNick)) S.voters.push({ nick: myNick }); render(); }
+      return r;
+    }
+    function openParticipantModal() { $("memberNickInput").value = nickNow(); openModal("participantModal"); }
+    async function saveParticipantNickname() { if (await join($("memberNickInput").value)) closeModal("participantModal"); }
+    async function registerVoter() { if (await join($("voterNicknameInput").value)) $("voterNicknameInput").value = ""; }
 
-      // 서버에 정해 둔 핀이 없으면, 이 브라우저에 예전 투표 프로그램의 핀이 남아 있어도 0000으로 새 핀을 정할 수 있음
-      if (!sharedHash && (synced || !pinCfg.initialized) && entered === "0000") {
-        document.getElementById("normalPinLoginBox").style.display = "none";
-        document.getElementById("firstTimePinSetupBox").style.display = "block";
-        document.getElementById("newAdminPinInput").value = "";
-        document.getElementById("confirmAdminPinInput").value = "";
-        showToast("초기 핀 번호 0000 확인! 새 핀 번호를 입력하세요.");
-        return;
-      }
-
-      if (sharedHash ? enteredHash === sharedHash : entered === pinCfg.pin) {
-        state.adminPinHash = enteredHash;
-        session.isAdmin = true;
-        saveSession();
-        closeModal("adminPinModal");
-        renderHeaderAndControls();
-        goToPage("admin");
-        showToast("관리자 모드로 접속되었습니다.");
-      } else {
-        showToast("핀 번호가 올바르지 않습니다.");
-      }
-    };
-
-    window.saveInitialNewPin = async function() {
-      const p1 = document.getElementById("newAdminPinInput").value.trim();
-      const p2 = document.getElementById("confirmAdminPinInput").value.trim();
-      if (!/^\d{4,12}$/.test(p1)) {
-        showToast("새 핀 번호는 숫자 4~12자리로 입력해 주세요.");
-        return;
-      }
-      if (pinSetupMode === "initial" && p1 === "0000") {
-        showToast("초기 핀 번호 0000과 다른 번호를 설정해 주세요.");
-        return;
-      }
-      if (p1 !== p2) {
-        showToast("입력한 새 핀 번호가 서로 일치하지 않습니다.");
-        return;
-      }
-      savePinConfig(p1, true);
-      state.adminPinHash = await hashPin(p1);
-      pinCfg = loadPinConfig();
-      session.isAdmin = true;
-      saveSession();
-      closeModal("adminPinModal");
-      renderHeaderAndControls();
-      goToPage("admin");
-      showToast(pinSetupMode === "initial"
-        ? "새 핀 번호가 저장되었습니다. 다음부터 새 핀 번호로 접속하세요."
-        : "관리자 핀 번호가 변경되었습니다.");
-    };
-
-    window.openPinChangeModal = function() {
-      if (!session.isAdmin) return;
-      pinSetupMode = "change";
-      document.getElementById("adminPinModalTitle").textContent = "관리자 핀 번호 변경";
-      document.getElementById("normalPinLoginBox").style.display = "none";
-      document.getElementById("firstTimePinSetupBox").style.display = "block";
-      document.getElementById("newAdminPinInput").value = "";
-      document.getElementById("confirmAdminPinInput").value = "";
-      document.querySelector("#firstTimePinSetupBox p").innerHTML =
-        "앞으로 사용할 <strong>새 관리자 핀 번호</strong>를 입력해 주세요. 기존 핀 번호는 즉시 사용할 수 없게 됩니다.";
-      document.querySelector('#newAdminPinInput').previousElementSibling.textContent = "새 핀 번호 (숫자 4~12자리)";
-      openModal("adminPinModal");
-    };
-
-    window.lockAdminMode = function() {
-      session.isAdmin = false;
-      saveSession();
-      renderHeaderAndControls();
-      goToPage(state.currentPage === "admin" ? "register" : state.currentPage);
-      showToast("관리자 모드가 잠겼습니다.");
-    };
-
-    // Participant Nickname Registration
-    window.openParticipantModal = function() {
-      document.getElementById("memberNickInput").value = session.nickname || "";
-      openModal("participantModal");
-    };
-
-    window.saveParticipantNickname = async function() {
-      const nick = document.getElementById("memberNickInput").value.trim();
-      if (!nick) {
-        showToast("닉네임을 입력해 주세요.");
-        return;
-      }
-      session.nickname = nick;
-      saveSession();
-
-      if (!state.voters.some(v => v.nickname === nick)) {
-        state.voters.push({ id: `v_${Date.now()}`, nickname: nick, votedMain: false, votedRevote: false });
-        await persistState();
-      }
-      closeModal("participantModal");
-      renderHeaderAndControls();
-      renderCurrentPage();
-      showToast(`${nick} 닉네임이 등록되었습니다.`);
-    };
-
-    // QR Code Modal (main / voters)
-    window.openQrModal = function(mode = "main") {
-      const base = CONFIG.githubBaseUrl;
-      const url = mode === "voters" ? `${base}/?page=voters` : `${base}/`;
-      document.getElementById("qrModalTitle").textContent = mode === "voters" ? "투표자 등록 큐알코드" : "웹페이지 접속 큐알코드";
-      document.getElementById("qrModalDesc").textContent = mode === "voters"
-        ? "스마트폰 카메라로 스캔하면 투표자 등록 페이지로 연결됩니다."
-        : "스마트폰 카메라로 스캔하면 두근두근 투표소에 접속할 수 있습니다.";
-      document.getElementById("qrTargetUrlText").textContent = url;
-
-      const box = document.getElementById("qrcodeContainer");
-      box.innerHTML = "";
-      if (typeof window.QRCode === "function") {
-        new window.QRCode(box, {
-          text: url,
-          width: 200,
-          height: 200,
-          colorDark: "#17201c",
-          colorLight: "#ffffff"
-        });
-      } else {
-        box.innerHTML = `<div style="padding:20px; font-size:13px;">QR 라이브러리 로딩 중입니다. 주소: ${escapeHtml(url)}</div>`;
-      }
+    function openQrModal(mode) {
+      const voters = mode === "voters", url = new URL(voters ? "?page=voters" : ".", location.href.split(/[?#]/)[0]).href;
+      $("qrModalTitle").textContent = voters ? "투표자 등록 큐알코드" : "투표소 접속 큐알코드";
+      $("qrModalDesc").textContent = voters ? "카메라로 비추면 투표자 등록 화면이 열려요." : "카메라로 비추면 두근두근 투표소가 열려요.";
+      $("qrTargetUrlText").textContent = url;
       openModal("qrModal");
-    };
+      Live.qr($("qrcodeContainer"), url);
+    }
 
-    // 1. 후보자 등록
-    window.handleCandidatePhotoUpload = function(event) {
-      const file = event.target.files?.[0];
+    // ---------- 1. 후보자 등록 ----------
+    // 사진은 이 기기에서 작게 줄인 뒤에 보냄 (시트 한 칸에 들어가는 크기)
+    async function shrink(file) {
+      const img = new Image(), src = URL.createObjectURL(file);
+      try {
+        img.src = src; await img.decode();
+        for (let size = 360; size > 120; size -= 60) {
+          const k = Math.min(1, size / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          const x = c.getContext("2d");
+          x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          for (const q of [.82, .7, .55]) { const d = c.toDataURL("image/jpeg", q); if (d.length <= 40000) return d; }
+        }
+      } finally { URL.revokeObjectURL(src); }
+      throw new Error();
+    }
+    async function handleCandidatePhotoUpload(e) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      if (file.size > 1.8 * 1024 * 1024) {
-        showToast("사진 용량은 1.8MB 이하로 선택해 주세요.");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftPhotoDataUrl = String(reader.result || "");
-        document.getElementById("photoPreviewImg").src = draftPhotoDataUrl;
-        document.getElementById("photoPreviewWrap").style.display = "flex";
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.clearPhotoDraft = function() {
-      draftPhotoDataUrl = "";
-      document.getElementById("candPhotoFile").value = "";
-      document.getElementById("photoPreviewWrap").style.display = "none";
-    };
-
-    window.addCandidate = async function() {
-      const studentId = document.getElementById("candStudentId").value.trim();
-      const name = document.getElementById("candName").value.trim();
-      const pledge = document.getElementById("candPledge").value.trim();
-
-      if (!studentId || !name || !pledge) {
-        showToast("학번, 이름, 간단한 공약을 모두 입력해 주세요.");
-        return;
-      }
-
-      state.candidates.push({
-        id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        studentId,
-        name,
-        pledge,
-        photo: draftPhotoDataUrl || ""
-      });
-      state.candidatesConfirmed = false;
-
-      document.getElementById("candStudentId").value = "";
-      document.getElementById("candName").value = "";
-      document.getElementById("candPledge").value = "";
-      clearPhotoDraft();
-
-      await persistState();
-      renderRegisterPage();
-      showToast(`${name} 후보자가 등록되었습니다.`);
-    };
-
-    window.removeCandidate = async function(candId) {
-      state.candidates = state.candidates.filter(c => c.id !== candId);
-      state.candidatesConfirmed = false;
-      await persistState();
-      renderRegisterPage();
-      showToast("후보자가 삭제되었습니다.");
-    };
-
-    window.confirmCandidatesAndGoSpeech = async function() {
-      if (!session.isAdmin) {
-        handleCornerAdminClick();
-        showToast("후보자 확정은 관리자만 가능합니다.");
-        return;
-      }
-      if (!state.candidates.length) {
-        showToast("먼저 후보자를 1명 이상 등록해 주세요.");
-        return;
-      }
-      state.candidatesConfirmed = true;
-      state.speechStarted = false;
-      state.speechIndex = 0;
-      await persistState("speech");
-      await goToPage("speech");
-      showToast("후보자가 확정되어 후보자 연설 페이지로 이동했습니다.");
-    };
-
-    function renderAvatar(cand, large = false) {
-      if (cand.photo) {
-        if (large) return `<img src="${escapeHtml(cand.photo)}" alt="${escapeHtml(cand.name)} 사진" />`;
-        return `<img class="avatar-sm" src="${escapeHtml(cand.photo)}" alt="${escapeHtml(cand.name)} 사진" />`;
-      }
-      const initial = escapeHtml((cand.name || "?").slice(0, 1));
-      if (large) {
-        return `<div style="font-size:64px; font-weight:900; color:var(--primary);">${initial}</div>`;
-      }
-      return `<div class="avatar-placeholder">${initial}</div>`;
+      try {
+        draftPhoto = await shrink(file);
+        $("photoPreviewImg").src = draftPhoto;
+        $("photoPreviewWrap").style.display = "flex";
+      } catch { clearPhotoDraft(); showToast("이 사진은 열 수 없어요. 다른 사진을 골라 주세요."); }
     }
-
-    function renderRegisterPage() {
-      const ordered = getOrderedCandidates();
-      document.getElementById("registerCountText").textContent = String(ordered.length);
-      document.getElementById("registerStatusBadge").textContent = state.candidatesConfirmed ? "후보자 확정됨" : "등록 진행 중";
-
-      const btnConfirm = document.getElementById("btnConfirmCandidates");
-      btnConfirm.disabled = !session.isAdmin || ordered.length === 0;
-      btnConfirm.title = session.isAdmin ? "후보자 확정" : "관리자만 확정을 누를 수 있습니다";
-
-      const listEl = document.getElementById("registerCandidateList");
-      if (!ordered.length) {
-        listEl.innerHTML = `<div class="empty-box">아직 등록된 후보자가 없습니다. 위 입력란에서 후보자를 등록해 주세요.</div>`;
-        return;
+    function clearPhotoDraft() { draftPhoto = ""; $("candPhotoFile").value = ""; $("photoPreviewWrap").style.display = "none"; }
+    async function addCandidate() {
+      const [number, name, pledge] = ["candStudentId", "candName", "candPledge"].map(id => $(id).value.trim());
+      if (!number || !name || !pledge) return showToast("학번, 이름, 간단한 공약을 모두 입력해 주세요.");
+      if (await act(() => Live.ask("vote/add", { number, name, pledge, photo: draftPhoto }, admin), `${name} 후보자를 등록했어요.`)) {
+        ["candStudentId", "candName", "candPledge"].forEach(id => { $(id).value = ""; });
+        clearPhotoDraft();
       }
+    }
+    function removeCandidate(id) {
+      const c = S.candidates.find(x => x.id === id);
+      if (c && confirm(`${c.name} 후보자를 지울까요?`)) act(() => Live.ask("vote/remove", { id }, admin), "후보자를 지웠어요.");
+    }
+    function toggleConfirm() { lead("confirm", { on: !S.confirmed }, S.confirmed ? "다시 후보자를 등록할 수 있어요." : "후보자를 확정했어요. 후보자 연설로 넘어가요."); }
 
-      listEl.innerHTML = ordered.map(c => `
+    function avatar(c, large) {
+      const src = photos[c.id];
+      if (src) return `<img ${large ? "" : 'class="avatar-sm" '}src="${escapeHtml(src)}" alt="${escapeHtml(c.name)} 사진">`;
+      const first = escapeHtml(c.name.slice(0, 1));
+      return large ? `<div style="font-size:64px;font-weight:900;color:var(--primary)">${first}</div>` : `<div class="avatar-placeholder">${first}</div>`;
+    }
+    const empty = text => `<div class="empty-box">${text}</div>`;
+
+    function renderRegister() {
+      const list = ordered(), b = $("btnConfirmCandidates");
+      $("registerCountText").textContent = list.length;
+      $("registerStatusBadge").textContent = S.confirmed ? "후보자 확정됨" : "등록 진행 중";
+      $("btnAddCandidate").disabled = Boolean(S.open) || (S.confirmed && !admin);
+      b.style.display = admin ? "" : "none";
+      b.disabled = !list.length || Boolean(S.open);
+      b.textContent = S.confirmed ? "확정 취소 (다시 등록 받기)" : "후보자 확정 (후보자 연설로 이동)";
+      $("registerCandidateList").innerHTML = list.length ? list.map(c => `
         <div class="candidate-row">
-          <div class="candidate-row-left">
-            ${renderAvatar(c, false)}
+          <div class="candidate-row-left">${avatar(c)}
             <div>
-              <div><span class="badge badge-primary">${escapeHtml(c.symbolLabel)}</span> <strong style="font-size:16px;">${escapeHtml(c.name)}</strong> <span style="font-size:13px; color:var(--ink-muted);">(${escapeHtml(c.studentId)})</span></div>
-              <div style="font-size:13.5px; color:var(--ink-muted); margin-top:3px;">공약: ${escapeHtml(c.pledge)}</div>
+              <div><span class="badge badge-primary">${c.symbolLabel}</span> <strong style="font-size:16px">${escapeHtml(c.name)}</strong> <span style="font-size:13px;color:var(--ink-muted)">(${escapeHtml(c.studentId)})</span></div>
+              <div style="font-size:13.5px;color:var(--ink-muted);margin-top:3px">공약: ${escapeHtml(c.pledge)}</div>
             </div>
           </div>
-          <button class="btn btn-danger-soft btn-sm" type="button" onclick="removeCandidate('${c.id}')">삭제</button>
-        </div>
-      `).join("");
+          ${!S.open && (admin || (c.mine && !S.confirmed)) ? `<button class="btn btn-danger-soft btn-sm" type="button" onclick="removeCandidate('${c.id}')">삭제</button>` : ""}
+        </div>`).join("") : empty("아직 등록된 후보자가 없어요. 위 칸에 적어 등록해 주세요.");
     }
 
-    // 2. 후보자 연설
-    window.startSpeechSequence = async function() {
-      if (!session.isAdmin) {
-        handleCornerAdminClick();
-        showToast("연설 시작은 관리자만 누를 수 있습니다.");
+    // ---------- 2. 후보자 연설 ----------
+    const speechTo = (index, msg) => lead("speech", { index }, msg);
+    function nextSpeechCandidate() { const last = S.speech + 1 >= S.candidates.length; speechTo(S.speech + 1, last ? "연설이 모두 끝나 투표자 등록으로 넘어가요." : ""); }
+    function renderSpeech() {
+      const list = ordered(), now = list[S.speech];
+      $("btnStartSpeech").style.display = $("btnSpeechAll").style.display = $("btnNextSpeechCandidate").style.display = admin ? "" : "none";
+      $("btnStartSpeech").disabled = !list.length;
+      $("speechOverviewBox").style.display = now ? "none" : "block";
+      $("speechSpotlightBox").style.display = now ? "block" : "none";
+      if (!now) {
+        $("speechOverviewList").innerHTML = list.length ? list.map(c => `<div class="candidate-row"><div class="candidate-row-left"><span class="badge badge-primary" style="font-size:13px">${c.symbolLabel}</span>${avatar(c)}<strong style="font-size:17px">${escapeHtml(c.name)}</strong></div></div>`).join("") : empty("등록된 후보자가 없어요. 먼저 후보자를 등록해 주세요.");
         return;
       }
-      const ordered = getOrderedCandidates();
-      if (!ordered.length) {
-        showToast("연설할 후보자가 없습니다.");
-        return;
-      }
-      state.speechStarted = true;
-      state.speechIndex = 0;
-      await persistState("speech");
-      renderSpeechPage();
-    };
-
-    window.nextSpeechCandidate = async function() {
-      if (!session.isAdmin) {
-        handleCornerAdminClick();
-        showToast("다음 후보자 이동은 관리자만 가능합니다.");
-        return;
-      }
-      const ordered = getOrderedCandidates();
-      if (state.speechIndex + 1 < ordered.length) {
-        state.speechIndex += 1;
-        await persistState("speech");
-        renderSpeechPage();
-      } else {
-        state.speechStarted = false;
-        state.speechIndex = 0;
-        await persistState("voters");
-        await goToPage("voters");
-        showToast("모든 후보자 연설이 끝나 투표자 등록 페이지로 이동합니다.");
-      }
-    };
-
-    window.resetSpeechToOverview = async function() {
-      state.speechStarted = false;
-      state.speechIndex = 0;
-      await persistState("speech");
-      renderSpeechPage();
-    };
-
-    function renderSpeechPage() {
-      const ordered = getOrderedCandidates();
-      const btnStart = document.getElementById("btnStartSpeech");
-      btnStart.disabled = !session.isAdmin || ordered.length === 0;
-
-      const overviewBox = document.getElementById("speechOverviewBox");
-      const spotlightBox = document.getElementById("speechSpotlightBox");
-      const overviewList = document.getElementById("speechOverviewList");
-
-      if (!ordered.length) {
-        overviewBox.style.display = "block";
-        spotlightBox.style.display = "none";
-        overviewList.innerHTML = `<div class="empty-box">등록된 후보자가 없습니다. 먼저 후보자 등록을 진행해 주세요.</div>`;
-        return;
-      }
-
-      if (!state.speechStarted) {
-        overviewBox.style.display = "block";
-        spotlightBox.style.display = "none";
-        overviewList.innerHTML = ordered.map(c => `
-          <div class="candidate-row">
-            <div class="candidate-row-left">
-              <span class="badge badge-primary" style="font-size:13px;">${escapeHtml(c.symbolLabel)}</span>
-              ${renderAvatar(c, false)}
-              <strong style="font-size:17px;">${escapeHtml(c.name)}</strong>
-            </div>
-          </div>
-        `).join("");
-      } else {
-        overviewBox.style.display = "none";
-        spotlightBox.style.display = "block";
-        const idx = Math.min(state.speechIndex, ordered.length - 1);
-        const cur = ordered[idx];
-        document.getElementById("speechSymbolBadge").textContent = `${cur.symbolLabel} (${idx + 1} / ${ordered.length})`;
-        document.getElementById("speechSpotlightPhoto").innerHTML = renderAvatar(cur, true);
-        document.getElementById("speechSpotlightStudentId").textContent = `학번: ${cur.studentId}`;
-        document.getElementById("speechSpotlightName").textContent = cur.name;
-        document.getElementById("speechSpotlightPledge").textContent = cur.pledge;
-
-        const btnNext = document.getElementById("btnNextSpeechCandidate");
-        btnNext.disabled = !session.isAdmin;
-        btnNext.textContent = idx + 1 < ordered.length ? "다음 후보자" : "다음 후보자 (투표자 등록으로 이동)";
-      }
+      $("speechSymbolBadge").textContent = `${now.symbolLabel} (${S.speech + 1} / ${list.length})`;
+      $("speechSpotlightPhoto").innerHTML = avatar(now, true);
+      $("speechSpotlightStudentId").textContent = `학번: ${now.studentId}`;
+      $("speechSpotlightName").textContent = now.name;
+      $("speechSpotlightPledge").textContent = now.pledge;
+      $("btnNextSpeechCandidate").textContent = S.speech + 1 < list.length ? "다음 후보자" : "연설 마치기 (투표자 등록으로)";
     }
 
-    // 3. 투표자 등록
-    window.registerVoter = async function() {
-      const nick = document.getElementById("voterNicknameInput").value.trim();
-      if (!nick) {
-        showToast("익명 닉네임을 입력해 주세요.");
-        return;
-      }
-      if (state.voters.some(v => v.nickname === nick)) {
-        showToast("이미 등록된 닉네임입니다.");
-        return;
-      }
-      state.voters.push({
-        id: `v_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-        nickname: nick,
-        votedMain: false,
-        votedRevote: false
-      });
-      if (!session.nickname) {
-        session.nickname = nick;
-        saveSession();
-      }
-      document.getElementById("voterNicknameInput").value = "";
-      await persistState();
-      renderHeaderAndControls();
-      renderVotersPage();
-      showToast(`${nick} 투표자가 등록되었습니다.`);
+    // ---------- 3. 투표자 등록 ----------
+    function renderVoters() {
+      $("voterBigCount").textContent = S.voters.length;
+      $("btnVoterQr").style.display = $("btnStartVoting").style.display = admin ? "" : "none";
+      $("btnStartVoting").disabled = !S.candidates.length;
+      $("voterNicknameChips").innerHTML = S.voters.length ? S.voters.map(v => `<span class="nick-chip">${escapeHtml(v.nick)}</span>`).join("") : '<span style="font-size:13px;color:var(--ink-muted)">아직 등록된 닉네임이 없어요.</span>';
+    }
+    const startVoting = mode => lead("start", { mode }, mode === "main" ? "투표를 시작했어요. 학생 화면도 투표로 옮겨 가요." : "재투표를 시작했어요.");
+
+    // ---------- 4와 6. 투표 ----------
+    const MODE = {
+      main: { list: "ballotCandidateList", btn: "btnCast", say: "voteSay", count: "voteTurnoutCount", next: "result" },
+      revote: { list: "revoteCandidateList", btn: "btnRecast", say: "revoteSay", count: "revoteTurnoutCount", next: "revote_result" }
     };
-
-    window.startVotingPage = async function() {
-      if (!session.isAdmin) {
-        handleCornerAdminClick();
-        showToast("투표하기 시작은 관리자만 누를 수 있습니다.");
-        return;
-      }
-      if (!getOrderedCandidates().length) {
-        showToast("투표할 후보자가 없습니다.");
-        return;
-      }
-      selectedBallotCandidateId = null;
-      await persistState("vote");
-      await goToPage("vote");
-    };
-
-    function renderVotersPage() {
-      document.getElementById("voterBigCount").textContent = String(state.voters.length);
-      document.getElementById("btnVoterQr").disabled = !session.isAdmin;
-      document.getElementById("btnStartVoting").disabled = !session.isAdmin;
-
-      const chipsEl = document.getElementById("voterNicknameChips");
-      if (!state.voters.length) {
-        chipsEl.innerHTML = `<span style="font-size:13px; color:var(--ink-muted);">아직 등록된 투표자 닉네임이 없습니다.</span>`;
-        return;
-      }
-      chipsEl.innerHTML = state.voters.map(v =>
-        `<span class="nick-chip">${escapeHtml(v.nickname)}</span>`
-      ).join("");
+    function choose(id, mode) { picked = id; renderBallot(mode); }
+    function renderBallot(mode) {
+      const m = MODE[mode], list = mode === "main" ? ordered() : tied(), open = S.open === mode, did = voted(mode), can = open && !did && !admin;
+      $(m.list).innerHTML = list.length ? list.map(c => `
+        <button type="button" class="ballot-line ${picked === c.id ? "selected" : ""}" aria-pressed="${picked === c.id}" ${can ? "" : "disabled"} onclick="choose('${c.id}','${mode}')">
+          <span style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="ballot-symbol">${c.symbolLabel}</span><span class="ballot-name">${escapeHtml(c.name)}</span></span>
+          ${can ? `<span class="badge ${picked === c.id ? "badge-primary" : "badge-gold"}">${picked === c.id ? "선택됨" : "선택"}</span>` : ""}
+        </button>`).join("") : empty(mode === "main" ? "표시할 후보자가 없어요." : "득표수가 같은 후보자가 있을 때 열려요.");
+      $(m.btn).disabled = !can;
+      $(m.say).textContent = did ? "투표를 마쳤어요. 발표를 기다려 주세요." : !open ? "지금은 투표 시간이 아니에요. 두부쌤이 시작하면 자동으로 열려요." : admin ? "학생들이 투표하고 있어요. 모두 마치면 결과 화면에서 발표해 주세요." : "한 사람이 한 번만 투표할 수 있어요.";
+      const n = mode === "main" ? S.count : S.recount, mine = S.me?.[mode === "main" ? "voted" : "revoted"];
+      $(m.count).textContent = `${n + (voted(mode) && !mine ? 1 : 0)}명`;
+    }
+    async function submitBallot(mode) {
+      if (!picked) return showToast("투표할 후보자를 먼저 선택해 주세요.");
+      const r = await act(() => Live.ask("vote/cast", { mode, id: picked }), "");
+      if (!r) return;
+      done[mode] = S.turn; picked = null;
+      showToast(r.already ? "이미 투표를 마쳤어요. 발표를 기다려 주세요." : "투표했어요. 발표를 기다려 주세요.");
+      show(MODE[mode].next);
     }
 
-    // 4 & 6. 투표하기 / 재투표하기
-    function renderBallotList(containerId, candidateList, isRevote) {
-      const container = document.getElementById(containerId);
-      if (!candidateList.length) {
-        container.innerHTML = `<div class="empty-box">표시할 후보자가 없습니다.</div>`;
-        return;
-      }
-      container.innerHTML = candidateList.map(c => {
-        const isSel = selectedBallotCandidateId === c.id;
-        return `
-          <button type="button" class="ballot-line ${isSel ? "selected" : ""}" onclick="selectBallotCandidate('${c.id}', ${isRevote})">
-            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-              <span class="ballot-symbol">${escapeHtml(c.symbolLabel)}</span>
-              <span class="ballot-name">${escapeHtml(c.name)}</span>
-            </div>
-            <span class="badge ${isSel ? "badge-primary" : "badge-gold"}">${isSel ? "선택됨" : "선택"}</span>
-          </button>
-        `;
-      }).join("");
+    // ---------- 5와 7. 결과 (표의 수는 보여 주지 않음) ----------
+    const announce = mode => { if (!S.open || confirm("발표하면 투표가 끝나요. 모두 투표했나요?")) lead("announce", { mode }); };
+    function renderResult(mode) {
+      const main = mode === "main", area = $(main ? "resultAnnouncementArea" : "revoteResultAnnouncementArea"), b = $(main ? "btnAnnounceWinner" : "btnAnnounceRevoteWinner");
+      const same = main ? S.tie : S.again, win = S.candidates.find(c => c.id === (main ? S.winner : S.rewinner));
+      b.style.display = admin && !same && !win ? "" : "none";
+      if (same) area.innerHTML = `<div style="margin-top:24px"><h2 style="margin:0 0 12px">득표수가 ${main ? "" : "또 "}같아요</h2>${admin ? '<button class="btn btn-accent btn-xl" type="button" onclick="startVoting(\'revote\')">재투표 시작하기</button>' : "<p>곧 재투표를 해요. 잠시 기다려 주세요.</p>"}</div>`;
+      else if (win) area.innerHTML = `<div class="winner-card"><div class="winner-photo" style="display:grid;place-items:center;overflow:hidden;background:var(--primary-soft)">${photos[win.id] ? `<img src="${escapeHtml(photos[win.id])}" alt="" style="width:100%;height:100%;object-fit:cover">` : avatar(win, true)}</div><div class="winner-name">${escapeHtml(win.name)}</div><div class="winner-pledge">${escapeHtml(win.pledge)}</div></div>`;
+      else area.innerHTML = admin ? "" : `<p>${voted(mode) ? "투표를 마쳤어요. " : ""}당선인 발표를 기다리고 있어요.</p>`;
     }
 
-    window.selectBallotCandidate = function(candId, isRevote) {
-      selectedBallotCandidateId = candId;
-      if (isRevote) {
-        const list = getOrderedCandidates(state.candidates.filter(c => state.revoteCandidateIds.includes(c.id)));
-        renderBallotList("revoteCandidateList", list, true);
-      } else {
-        renderBallotList("ballotCandidateList", getOrderedCandidates(), false);
-      }
-    };
+    // ---------- 8. 관리자 ----------
+    function renderAdmin() {
+      const box = $("adminParticipantsTbody");
+      if (box.contains(document.activeElement)) return; // 고치는 동안에는 새로 그리지 않음
+      box.innerHTML = S.voters.length ? S.voters.map(v => `
+        <tr><td><strong>${escapeHtml(v.nick)}</strong></td>
+          <td><input class="input" id="nick_${v.id}" value="${escapeHtml(v.nick)}" maxlength="20" aria-label="${escapeHtml(v.nick)}의 새 닉네임" style="max-width:180px;padding:7px 10px"></td>
+          <td style="white-space:nowrap"><button class="btn btn-primary btn-sm" type="button" onclick="changeNick('${v.id}')">수정</button> <button class="btn btn-outline btn-sm" type="button" onclick="changeNick('${v.id}', true)">초기화</button></td></tr>`).join("")
+        : '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted)">등록된 참여자가 없어요.</td></tr>';
+    }
+    function changeNick(id, clear) { const nick = clear ? "" : $(`nick_${id}`).value.trim(); document.activeElement?.blur(); lead("nick", { id, nick }, "닉네임을 고쳤어요."); }
+    function resetAll() { if (confirm("후보자, 투표자, 투표 결과를 모두 지우고 새 투표를 준비할까요? 되돌릴 수 없어요.")) lead("reset", {}, "모두 지웠어요. 새 투표를 준비할 수 있어요."); }
 
-    function renderVotePage() {
-      const activeNick = session.nickname || state.voters[0]?.nickname || "미등록";
-      document.getElementById("voteCurrentVoterLabel").textContent = `참여자: ${activeNick}`;
-      renderBallotList("ballotCandidateList", getOrderedCandidates(), false);
-      document.getElementById("voteTurnoutCount").textContent = `${state.mainVotersCount}명`;
+    const DRAW = { register: renderRegister, speech: renderSpeech, voters: renderVoters, vote: () => renderBallot("main"), result: () => renderResult("main"), revote: () => renderBallot("revote"), revote_result: () => renderResult("revote"), admin: renderAdmin };
+    function render() {
+      $("participantBadge").textContent = admin ? "선생님" : nickNow() || "미등록";
+      $("btnNick").style.display = admin ? "none" : "";
+      $("adminNavBtn").style.display = admin ? "inline-flex" : "none";
+      $("moveBar").style.display = admin && page !== "admin" && page !== S.page ? "" : "none";
+      $("cornerAdminTrigger").textContent = admin ? "관리자 ●" : "관리자";
+      DRAW[page]();
     }
 
-    function renderRevotePage() {
-      const tiedCandidates = getOrderedCandidates(
-        state.candidates.filter(c => state.revoteCandidateIds.includes(c.id))
-      );
-      renderBallotList("revoteCandidateList", tiedCandidates, true);
-      document.getElementById("revoteTurnoutCount").textContent = `${state.revoteVotersCount}명`;
-    }
-
-    window.submitBallot = async function(mode) {
-      if (!selectedBallotCandidateId) {
-        showToast("투표할 후보자를 먼저 선택해 주세요.");
-        return;
-      }
-
-      if (mode === "revote") {
-        state.revoteVotes[selectedBallotCandidateId] = (state.revoteVotes[selectedBallotCandidateId] || 0) + 1;
-        state.revoteVotersCount = (state.revoteVotersCount || 0) + 1;
-        state.announcedRevoteWinnerId = null;
-        selectedBallotCandidateId = null;
-        await persistState("revote_result");
-        await goToPage("revote_result");
-        showToast("재투표가 완료되어 재투표결과 페이지로 이동합니다.");
-      } else {
-        state.mainVotes[selectedBallotCandidateId] = (state.mainVotes[selectedBallotCandidateId] || 0) + 1;
-        state.mainVotersCount = (state.mainVotersCount || 0) + 1;
-        state.announcedMainWinnerId = null;
-        state.isMainTie = false;
-        selectedBallotCandidateId = null;
-        await persistState("result");
-        await goToPage("result");
-        showToast("투표가 완료되어 투표결과 페이지로 이동합니다.");
-      }
-    };
-
-    // 5 & 7. 투표결과 / 재투표결과 (득표수 절대 미노출, 최다득표자만 또는 동점 재투표 버튼)
-    window.announceWinner = async function(mode) {
-      if (!session.isAdmin) {
-        handleCornerAdminClick();
-        showToast("당선인 발표는 관리자만 누를 수 있습니다.");
-        return;
-      }
-
-      const ordered = getOrderedCandidates();
-      if (!ordered.length) {
-        showToast("후보자 데이터가 없습니다.");
-        return;
-      }
-
-      if (mode === "revote") {
-        const pool = ordered.filter(c => state.revoteCandidateIds.includes(c.id));
-        if (!pool.length) return;
-        const maxVotes = Math.max(...pool.map(c => state.revoteVotes[c.id] || 0));
-        const topList = pool.filter(c => (state.revoteVotes[c.id] || 0) === maxVotes);
-        state.announcedRevoteWinnerId = topList[0].id;
-        await persistState("revote_result");
-        renderRevoteResultPage();
-      } else {
-        const maxVotes = Math.max(...ordered.map(c => state.mainVotes[c.id] || 0));
-        const topList = ordered.filter(c => (state.mainVotes[c.id] || 0) === maxVotes);
-
-        if (topList.length > 1) {
-          state.isMainTie = true;
-          state.announcedMainWinnerId = null;
-          state.revoteCandidateIds = topList.map(c => c.id);
-          state.revoteVotes = {};
-          state.revoteVotersCount = 0;
-          state.announcedRevoteWinnerId = null;
-        } else {
-          state.isMainTie = false;
-          state.announcedMainWinnerId = topList[0].id;
-        }
-        await persistState("result");
-        renderResultPage();
-      }
-    };
-
-    window.goToRevotePage = async function() {
-      selectedBallotCandidateId = null;
-      await persistState("revote");
-      await goToPage("revote");
-    };
-
-    function renderWinnerCardHtml(cand) {
-      const photoHtml = cand.photo
-        ? `<img class="winner-photo" src="${escapeHtml(cand.photo)}" alt="${escapeHtml(cand.name)}" />`
-        : `<div class="winner-photo" style="display:grid; place-items:center; background:var(--primary-soft); font-size:64px; font-weight:900; color:var(--primary);">${escapeHtml((cand.name || "?").slice(0, 1))}</div>`;
-      return `
-        <div class="winner-card">
-          ${photoHtml}
-          <div class="winner-name">${escapeHtml(cand.name)}</div>
-          <div class="winner-pledge">${escapeHtml(cand.pledge)}</div>
-        </div>
-      `;
-    }
-
-    function renderResultPage() {
-      document.getElementById("btnAnnounceWinner").disabled = !session.isAdmin;
-      const area = document.getElementById("resultAnnouncementArea");
-
-      if (state.isMainTie) {
-        area.innerHTML = `
-          <div style="margin-top:24px;">
-            <button class="btn btn-accent btn-xl" type="button" onclick="goToRevotePage()">득표수가 같아 재투표합니다</button>
-          </div>
-        `;
-        return;
-      }
-
-      if (!state.announcedMainWinnerId) {
-        area.innerHTML = "";
-        return;
-      }
-
-      const winner = state.candidates.find(c => c.id === state.announcedMainWinnerId);
-      area.innerHTML = winner ? renderWinnerCardHtml(winner) : "";
-    }
-
-    function renderRevoteResultPage() {
-      document.getElementById("btnAnnounceRevoteWinner").disabled = !session.isAdmin;
-      const area = document.getElementById("revoteResultAnnouncementArea");
-
-      if (!state.announcedRevoteWinnerId) {
-        area.innerHTML = "";
-        return;
-      }
-      const winner = state.candidates.find(c => c.id === state.announcedRevoteWinnerId);
-      area.innerHTML = winner ? renderWinnerCardHtml(winner) : "";
-    }
-
-    // 8. 관리자 패널: 참여자 닉네임 수정 및 초기화
-    function renderAdminPage() {
-      const tbody = document.getElementById("adminParticipantsTbody");
-      const rows = [];
-
-      if (session.nickname) {
-        rows.push({
-          id: "session_user",
-          role: "접속 참여자",
-          nickname: session.nickname
-        });
-      }
-
-      state.voters.forEach(v => {
-        if (!rows.some(r => r.nickname === v.nickname)) {
-          rows.push({
-            id: v.id,
-            role: "투표자 등록",
-            nickname: v.nickname
-          });
-        }
-      });
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--ink-muted);">등록된 참여자가 없습니다.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(r => `
-        <tr>
-          <td>${escapeHtml(r.role)}</td>
-          <td><strong>${escapeHtml(r.nickname)}</strong></td>
-          <td>
-            <input class="input" id="editNickInput_${escapeHtml(r.id)}" type="text" value="${escapeHtml(r.nickname)}" style="max-width:180px; padding:7px 10px; font-size:13px;" />
-          </td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-primary btn-sm" type="button" onclick="updateParticipantNick('${escapeHtml(r.id)}', '${escapeHtml(r.nickname)}')">수정</button>
-            <button class="btn btn-outline btn-sm" type="button" onclick="resetParticipantNick('${escapeHtml(r.id)}', '${escapeHtml(r.nickname)}')">초기화</button>
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    window.updateParticipantNick = async function(rowId, oldNick) {
-      if (!session.isAdmin) return;
-      const input = document.getElementById(`editNickInput_${rowId}`);
-      const nextNick = input?.value.trim();
-      if (!nextNick) {
-        showToast("수정할 닉네임을 입력해 주세요.");
-        return;
-      }
-      if (session.nickname === oldNick) {
-        session.nickname = nextNick;
-        saveSession();
-      }
-      state.voters.forEach(v => {
-        if (v.nickname === oldNick) v.nickname = nextNick;
-      });
-      await persistState();
-      renderHeaderAndControls();
-      renderAdminPage();
-      renderVotersPage();
-      showToast(`닉네임이 '${nextNick}'(으)로 수정되었습니다.`);
-    };
-
-    window.resetParticipantNick = async function(rowId, oldNick) {
-      if (!session.isAdmin) return;
-      const defaultNick = "익명참여자";
-      if (session.nickname === oldNick) {
-        session.nickname = defaultNick;
-        saveSession();
-      }
-      state.voters.forEach(v => {
-        if (v.nickname === oldNick) v.nickname = defaultNick;
-      });
-      await persistState();
-      renderHeaderAndControls();
-      renderAdminPage();
-      renderVotersPage();
-      showToast(`'${oldNick}' 닉네임이 '${defaultNick}'으로 초기화되었습니다.`);
-    };
-
-    window.resetAllElectionData = async function() {
-      if (!session.isAdmin) return;
-      state = { ...createInitialState(), adminPinHash: state.adminPinHash };
-      selectedBallotCandidateId = null;
-      await persistState("register");
-      renderHeaderAndControls();
-      await goToPage("register");
-      showToast("모든 투표·등록 데이터가 초기화되었습니다.");
-    };
-
-    function renderHeaderAndControls() {
-      document.getElementById("participantBadge").textContent = session.nickname || "미등록";
-      document.getElementById("adminNavBtn").style.display = session.isAdmin ? "inline-flex" : "none";
-      document.getElementById("cornerAdminTrigger").textContent = session.isAdmin ? "관리자 ●" : "관리자";
-    }
-
-    function renderCurrentPage() {
-      renderHeaderAndControls();
-      switch (state.currentPage) {
-        case "register": renderRegisterPage(); break;
-        case "speech": renderSpeechPage(); break;
-        case "voters": renderVotersPage(); break;
-        case "vote": renderVotePage(); break;
-        case "result": renderResultPage(); break;
-        case "revote": renderRevotePage(); break;
-        case "revote_result": renderRevoteResultPage(); break;
-        case "admin": renderAdminPage(); break;
-        default: renderRegisterPage(); break;
-      }
-    }
-
-    // Boot
     (async function boot() {
-      const params = new URLSearchParams(window.location.search);
-      const requestedPage = params.get("page");
-      renderHeaderAndControls();
-      renderCurrentPage();
-      await syncFromSupabase();
-      if (requestedPage && document.getElementById(`page-${requestedPage}`)) {
-        state.currentPage = requestedPage;
-      }
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.page === state.currentPage);
-      });
-      document.querySelectorAll(".page-panel").forEach(panel => {
-        panel.style.display = panel.id === `page-${state.currentPage}` ? "block" : "none";
-      });
-      renderCurrentPage();
+      const want = new URLSearchParams(location.search).get("page");
+      render();
+      if (Teacher.saved) admin = await Teacher.check();
+      try { await sync(); } catch (e) { showToast(e.message); }
+      ready = true;
+      show(PAGES.includes(want) && want !== "admin" ? want : S.page || "register");
     })();
   </script>
 </body>

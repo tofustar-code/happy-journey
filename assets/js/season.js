@@ -31,7 +31,7 @@
     document.querySelectorAll(".hero.fest").forEach(el => {
       const box = document.createElement("div");
       box.className = "drift"; box.setAttribute("aria-hidden", "true");
-      box.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--x:${(i * 37 + 6) % 100}%;--t:${9 + (i * 5) % 8}s;--d:-${(i * 3.7) % 16}s;--z:${12 + (i * 7) % 12}px"></i>`).join("");
+      box.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="--x:${(i * 37 + 6) % 100}%;--t:${9 + (i * 5) % 8}s;--d:-${(i * 3.7) % 16}s;--z:${12 + (i * 7) % 12}px"></i>`).join("");
       el.prepend(box);
     });
     if (preview) {

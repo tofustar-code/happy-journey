@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>우리 모둠 고교 여행사</title>
   <link rel="stylesheet" href="assets/styles.css" />
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <style>
     .step-stage { min-height: 340px; }
     .candidate-row {
@@ -37,7 +36,7 @@
       .bottom-center-bar .btn { flex: 1 1 100%; }
     }
   </style>
-<link rel="icon" href="../../assets/img/face.png">
+<link rel="icon" href="../../assets/img/face.webp">
 <link rel="stylesheet" href="../../assets/css/stop.css">
 </head>
 <body data-stop="agency">
@@ -46,7 +45,7 @@
     <!-- 간결한 상단 헤더 -->
     <header class="top-nav">
       <div class="brand-group">
-        <img src="../../assets/img/mega.png" alt="서여진" class="dubu-avatar" />
+        <img src="../../assets/img/mega.webp" alt="서여진" class="dubu-avatar" />
         <div>
           <h1 class="brand-title">우리 모둠 고교 여행사</h1>
           <p class="brand-sub">
@@ -137,6 +136,7 @@
     </div>
   </div>
 
+  <script src="../../assets/js/live.js"></script>
   <script src="assets/js/shared.js"></script>
   <script>
     const STEPS_META = [
@@ -150,18 +150,17 @@
     ];
 
     let currentStep = 1;
-    let voteRound = 1;
     let roomState = null;
     let roomMembers = [];
     let roomOpinions = [];
     let roomVotes = [];
     let roomNotes = [];
     let expoReport = null;
-    let expoReportsAll = [];
-    let expoLikesAll = [];
-    let expoCommentsAll = [];
-    let posterState = null;
-    let pollTimer = null;
+    let expoCards = [];
+    let step2Cands = [];
+    let roomSeen = false; // 우리 모둠 자료를 한 번이라도 받았는지
+    let poll = null;
+    const voteRound = () => Number(roomState?.round) || 1;
 
     function formatNameOnly(raw) {
       const s = String(raw || "").trim();
@@ -182,35 +181,20 @@
       return getCurrentStudentSession();
     }
 
-    function ensureRoomKey() {
-      const s = getSession();
-      if (!s || !s.className || !s.groupName) return null;
-      return makeRoomKey(s.className, s.groupName, new Date().getFullYear());
+    // 지금 볼 모둠 : 1단계에서는 고르고 있는 모둠, 그다음부터는 등록한 모둠
+    function roomNow() {
+      const s = (currentStep === 1 && step1Draft) || getSession();
+      return s && s.className && s.groupName ? { cls: s.className, grp: s.groupName } : null;
     }
-
-    async function checkConnection() {
-      const dot = document.getElementById("dbDot");
-      const txt = document.getElementById("dbStatusText");
-      try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        const res = await fetch(`${sb.url}/rest/v1/group_rooms?select=room_key&limit=1`, {
-          method: "GET",
-          headers: sb.getHeaders(),
-          signal: controller.signal
-        });
-        clearTimeout(timer);
-        if (res.ok) {
-          if (dot) dot.classList.remove("warn");
-          if (txt) txt.textContent = "저장 공간에 연결됐어요";
-        } else {
-          if (dot) dot.classList.add("warn");
-          if (txt) txt.textContent = "저장이 잘 안 될 수 있어요. 선생님께 알려 주세요";
-        }
-      } catch (e) {
-        if (dot) dot.classList.add("warn");
-        if (txt) txt.textContent = "인터넷 연결을 확인해 주세요";
-      }
+    const roomTag = () => { const r = roomNow(); return r ? `${r.cls}_${r.grp}` : "default_room"; };
+    function isRegistered() {
+      const s = getSession();
+      if (!s || !s.studentNo || !s.studentName) return false;
+      return !roomSeen || roomMembers.some(m => `${m.student_no} ${m.student_name}` === s.displayLabel);
+    }
+    function setConnection(ok, text) {
+      document.getElementById("dbDot").classList.toggle("warn", !ok);
+      document.getElementById("dbStatusText").textContent = text;
     }
 
     function renderStepBar() {
@@ -234,7 +218,7 @@
       if (stepNum > currentStep && (currentStep === 4 || currentStep === 5)) {
         markStepVisited(currentStep);
       }
-      if (stepNum > 1 && (!s || !s.studentNo || !s.studentName)) {
+      if (stepNum > 1 && !isRegistered()) {
         showToast("먼저 1단계에서 학급·모둠·학번·이름을 등록해 주세요.");
         currentStep = 1;
       } else {
@@ -251,32 +235,56 @@
       renderCurrentStep();
     }
 
+    function takeRoom(d) {
+      roomState = d.room; roomMembers = d.members; roomOpinions = d.opinions; roomVotes = d.votes; roomNotes = d.notes; expoReport = d.report;
+      roomSeen = true;
+    }
+    // 화면에 필요한 것만 받음. 바뀐 것이 있으면 true
     async function refreshAllData() {
-      renderStepBar();
-      const rk = ensureRoomKey();
+      const here = roomNow();
+      let changed = false;
       try {
-        expoReportsAll = await sb.select("expo_reports", "order=created_at.desc");
-        expoLikesAll = await sb.select("expo_likes");
-        expoCommentsAll = await sb.select("expo_comments", "order=created_at.asc");
-        if (!rk) return;
-        const rooms = await sb.select("group_rooms", `room_key=eq.${encodeURIComponent(rk)}`);
-        roomState = rooms[0] || null;
-        roomMembers = await sb.select("group_members", `room_key=eq.${encodeURIComponent(rk)}&order=student_no.asc`);
-        roomOpinions = await sb.select("group_opinions", `room_key=eq.${encodeURIComponent(rk)}&order=created_at.asc`);
-        roomVotes = await sb.select("group_votes", `room_key=eq.${encodeURIComponent(rk)}&order=created_at.asc`);
-        roomNotes = await sb.select("group_research_notes", `room_key=eq.${encodeURIComponent(rk)}&order=created_at.asc`);
-        const posters = await sb.select("group_posters", `room_key=eq.${encodeURIComponent(rk)}`);
-        posterState = posters[0] || null;
-        expoReport = expoReportsAll.find(r => r.room_key === rk) || null;
+        if (here) { const r = await Agency.load({ scope: "room", ...here }); takeRoom(r.data); changed = r.changed; }
+        if (currentStep === 4) { const e = await Agency.load({ scope: "expo" }); expoCards = e.data.cards; changed = changed || e.changed; }
+        setConnection(true, "저장 공간에 연결됐어요");
       } catch (e) {
-        // 네트워크 또는 테이블 일시 지연 시에도 화면 출력 유지
+        setConnection(false, e.message);
       }
       renderStepBar();
+      return changed;
     }
 
+    // 저장하고 새 자료로 화면을 다시 그림. clear에 적은 칸은 저장한 뒤 비움
+    let saving = false;
+    async function save(op, body, msg, clear = []) {
+      if (saving) return false;
+      saving = true;
+      try {
+        const expo = currentStep === 4, d = await Agency.send(op, { ...roomNow(), ...body, scope: expo ? "expo" : "room" });
+        if (expo) expoCards = d.cards; else takeRoom(d);
+        clear.forEach(id => { const e = document.getElementById(id); if (e) e.value = ""; });
+        if (msg) showToast(msg);
+        renderStepBar();
+        renderCurrentStep();
+        poll?.wake();
+        return true;
+      } catch (e) {
+        alert(e.message);
+        return false;
+      } finally { saving = false; }
+    }
+
+    // 다른 모둠원이 저장해 화면을 새로 그려도, 쓰고 있던 글은 그대로 둠
+    let drawn = 0, waiting = false;
+    document.getElementById("stepStage").addEventListener("input", e => { if (e.target.id) e.target.dataset.typed = "1"; });
     function renderCurrentStep() {
       const stage = document.getElementById("stepStage");
-      if (!stage) return;
+      const typed = drawn === currentStep && currentStep !== 1 ? [...stage.querySelectorAll("[data-typed]")].filter(e => e.value).map(e => [e.id, e.value]) : [];
+      drawStep(stage);
+      drawn = currentStep; waiting = false;
+      typed.forEach(([id, v]) => { const e = document.getElementById(id); if (e) { e.value = v; e.dataset.typed = "1"; } });
+    }
+    function drawStep(stage) {
       if (currentStep === 1) stage.innerHTML = renderStep1();
       else if (currentStep === 2) stage.innerHTML = renderStep2();
       else if (currentStep === 3) stage.innerHTML = renderStep3();
@@ -287,61 +295,10 @@
       else stage.innerHTML = renderStep1();
     }
 
-function parseLeaderStepFromRoom(room) {
-      const raw = String(room?.selected_reason || "");
-      const m = raw.match(/\[LEADER_STEP:(\d+)\]/);
-      return m ? Number(m[1]) : 1;
-    }
-
-    function packLeaderStepIntoReason(existingReason, unlockedStep) {
-      const clean = String(existingReason || "").replace(/\s*\[LEADER_STEP:\d+\]\s*/g, "").trim();
-      return clean ? `${clean} [LEADER_STEP:${unlockedStep}]` : `[LEADER_STEP:${unlockedStep}]`;
-    }
-
-    function getLeaderUnlockedStep() {
-      const dbStep = parseLeaderStepFromRoom(roomState);
-      const rk = ensureRoomKey();
-      const localStep = rk ? Number(localStorage.getItem(`dubu_leader_step_${rk}`) || "1") : 1;
-      return Math.max(1, dbStep, localStep);
-    }
-
-    function canAdvanceToStep(targetStep) {
-      if (isCurrentUserLeader()) return true;
-      return getLeaderUnlockedStep() >= Number(targetStep);
-    }
-
+    // 모둠장이 누르면 우리 모둠이 어디까지 왔는지 저장함
     async function handleLeaderNextStep(targetStep) {
       const nextS = Number(targetStep);
-      const rk = ensureRoomKey();
-      const s = getSession();
-
-      if (isCurrentUserLeader() && currentStep === 1 && !roomMembers.length) {
-        alert("먼저 참여 등록을 완료해 주세요.");
-        return;
-      }
-
-      if (rk && s && isCurrentUserLeader()) {
-        const prevUnlocked = getLeaderUnlockedStep();
-        const newUnlocked = Math.max(prevUnlocked, nextS);
-        localStorage.setItem(`dubu_leader_step_${rk}`, String(newUnlocked));
-        try {
-          const packedReason = packLeaderStepIntoReason(roomState?.selected_reason || "", newUnlocked);
-          await sb.upsert("group_rooms", {
-            room_key: rk,
-            topic_id: "topic_highschool_promo",
-            year: new Date().getFullYear(),
-            class_name: s.className,
-            group_name: s.groupName,
-            selected_school_name: roomState?.selected_school_name || "",
-            selected_school_type: roomState?.selected_school_type || "일반고",
-            selected_reason: packedReason,
-            updated_at: new Date().toISOString()
-          }, "room_key");
-          await refreshAllData();
-        } catch (e) {
-          console.warn("leader step sync error:", e.message);
-        }
-      }
+      if (isRegistered() && isCurrentUserLeader() && nextS > (Number(roomState?.step) || 1) && !(await save("step", { step: nextS }))) return;
       await goStep(nextS);
     }
 
@@ -389,14 +346,9 @@ function parseLeaderStepFromRoom(room) {
       return step1Draft;
     }
 
-    function hasLeaderInRoom() {
-      return roomMembers.some(m => (m.role || "").includes("모둠장"));
-    }
-
     function isCurrentUserLeader() {
       const s = getSession();
       if (!s) return false;
-      if ((s.role || "").includes("모둠장")) return true;
       return roomMembers.some(m => `${m.student_no} ${m.student_name}` === s.displayLabel && (m.role || "").includes("모둠장"));
     }
 
@@ -525,13 +477,9 @@ function parseLeaderStepFromRoom(room) {
     }
 
     async function onStep1ClassOrGroupChange() {
-      const d = syncStep1DraftFromInputs();
-      const rk = makeRoomKey(d.className, d.groupName);
-      try {
-        const list = await sb.select("group_members", `room_key=eq.${encodeURIComponent(rk)}&order=student_no.asc`);
-        roomMembers = list;
-        renderCurrentStep();
-      } catch (e) {}
+      syncStep1DraftFromInputs();
+      await refreshAllData();
+      renderCurrentStep();
     }
 
     async function registerOnlyStep1() {
@@ -553,93 +501,19 @@ function parseLeaderStepFromRoom(room) {
         return;
       }
 
-      const rk = makeRoomKey(className, groupName);
-      try {
-        const existingMembers = await sb.select("group_members", `room_key=eq.${encodeURIComponent(rk)}&order=student_no.asc`);
-        const displayLabel = `${studentNo} ${studentName}`;
-        const isExistingMember = existingMembers.some(m => `${m.student_no} ${m.student_name}` === displayLabel);
-
-        if (!isExistingMember && existingMembers.length >= 6) {
-          alert("이 모둠은 최대 6명까지만 참여 등록할 수 있습니다.");
-          return;
-        }
-
-        const roleConflict = existingMembers.some(m => `${m.student_no} ${m.student_name}` !== displayLabel && m.role === role);
-        if (roleConflict) {
-          alert(`'${role}' 역할은 이미 다른 모둠원이 선택했습니다. 중복 선택할 수 없습니다.`);
-          return;
-        }
-
-        await sb.upsert("group_rooms", {
-          room_key: rk,
-          topic_id: "topic_highschool_promo",
-          year: new Date().getFullYear(),
-          class_name: className,
-          group_name: groupName,
-          updated_at: new Date().toISOString()
-        }, "room_key");
-
-        await sb.upsert("group_members", {
-          room_key: rk,
-          class_name: className,
-          group_name: groupName,
-          student_no: studentNo,
-          student_name: studentName,
-          role,
-          last_seen: new Date().toISOString()
-        }, "room_key,student_no,student_name");
-
-        step1Draft = { className, groupName, studentNo, studentName, role };
-        saveStudentSession({
-          className, groupName, studentNo, studentName, role,
-          displayLabel,
-          lastStep: 1
-        });
-        showToast(`${displayLabel} 님 (${role}) 참여 등록이 완료되었습니다!`);
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("등록 중 오류가 발생했습니다: " + e.message);
-      }
-    }
-
-    function isLeaderAdvancedToStep2() {
-      if (roomState && Number(roomState.current_step || 1) >= 2) return true;
-      const rk = ensureRoomKey();
-      if (!rk) return false;
-      return localStorage.getItem(`dubu_leader_step2_${rk}`) === "1";
-    }
-
-    async function nextStepFromStep1() {
-      if (!isCurrentUserLeader()) {
-        alert("1단계에서 2단계로 넘어가는 기능은 모둠장 학생에게만 부여되어 있습니다.");
-        return;
-      }
-      if (!roomMembers.length) {
-        alert("먼저 참여 등록을 완료해 주세요.");
-        return;
-      }
-      const rk = ensureRoomKey();
-      if (rk) {
-        localStorage.setItem(`dubu_leader_step2_${rk}`, "1");
-        try {
-          await sb.upsert("group_rooms", {
-            room_key: rk,
-            topic_id: "topic_highschool_promo",
-            year: new Date().getFullYear(),
-            class_name: getSession().className,
-            group_name: getSession().groupName,
-            updated_at: new Date().toISOString()
-          }, "room_key");
-        } catch (e) {}
-      }
-      await goStep(2);
+      const displayLabel = `${studentNo} ${studentName}`;
+      if (!(await save("join", { cls: className, grp: groupName, no: studentNo, name: studentName, role }))) return;
+      saveStudentSession({ className, groupName, studentNo, studentName, role, displayLabel, lastStep: 1 });
+      step1Draft = null;
+      showToast(`${displayLabel} 님 (${role}) 참여 등록이 완료되었습니다!`);
+      renderStepBar();
+      renderCurrentStep();
     }
 
     /* ---------------- 2단계: 희망 고등학교 선정하기 ---------------- */
     function renderStep2() {
       const s = getSession() || { displayLabel: "학생" };
-      const roundVotes = roomVotes.filter(v => Number(v.round_num) === Number(voteRound));
+      const roundVotes = roomVotes.filter(v => Number(v.round_num) === voteRound());
 
       const candMap = new Map();
       roomOpinions.forEach(op => {
@@ -654,7 +528,7 @@ function parseLeaderStepFromRoom(room) {
         candMap.get(v.school_name).votes += 1;
       });
 
-      const candidates = Array.from(candMap.values());
+      const candidates = step2Cands = Array.from(candMap.values());
       const maxVotes = candidates.reduce((m, c) => Math.max(m, c.votes), 0);
       const topCandidates = maxVotes > 0 ? candidates.filter(c => c.votes === maxVotes) : [];
       const isTie = topCandidates.length > 1;
@@ -668,7 +542,7 @@ function parseLeaderStepFromRoom(room) {
                 <div style="font-size:13px;color:var(--muted);margin-top:3px">${escapeHtml(op.reason)}</div>
               </div>
               <div style="display:flex;align-items:center;gap:6px">
-                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11.5px" onclick="editOpinionSchoolName('${op.id}', '${escapeAttr(op.school_name)}')">학교명 수정</button>
+                <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:11.5px" onclick="editOpinionSchoolName('${op.id}')">학교명 수정</button>
                 ${renderBlueMemberName(op.author_label)}
               </div>
             </div>
@@ -676,7 +550,7 @@ function parseLeaderStepFromRoom(room) {
         : `<p style="font-size:13px;color:var(--muted)">아직 모둠원 희망 고등학교가 없습니다. 아래에서 먼저 적어 주세요.</p>`;
 
       const voteListHtml = candidates.length
-        ? candidates.map(c => {
+        ? candidates.map((c, i) => {
             const isTiedItem = isTie && c.votes === maxVotes;
             const isWinItem = isClearWinner && c.school_name === topCandidates[0].school_name;
             const myVoted = roundVotes.some(v => v.voter_label === s.displayLabel && v.school_name === c.school_name);
@@ -687,10 +561,10 @@ function parseLeaderStepFromRoom(room) {
                   <div style="font-size:12.5px;margin-top:2px">득표: <b>${c.votes}표</b> ${isTiedItem ? '<span class="pill pill-amber">동률</span>' : ''} ${isWinItem ? '<span class="pill pill-mint">최다득표</span>' : ''}</div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
-                  <button type="button" class="btn ${myVoted ? "btn-primary" : "btn-outline"} btn-sm" onclick="castStep2Vote('${escapeAttr(c.school_name)}', '${escapeAttr(c.school_type)}')">
+                  <button type="button" class="btn ${myVoted ? "btn-primary" : "btn-outline"} btn-sm" onclick="castStep2Vote(${i})">
                     ${myVoted ? "✓ 투표함" : "투표하기"}
                   </button>
-                  <button type="button" class="btn btn-mint btn-sm" ${isCurrentUserLeader() ? "" : "disabled"} title="${isCurrentUserLeader() ? "모둠장 권한으로 선정" : "모둠장만 선정할 수 있습니다."}" onclick="selectSchoolForStep3('${escapeAttr(c.school_name)}', '${escapeAttr(c.school_type)}')">
+                  <button type="button" class="btn btn-mint btn-sm" ${isCurrentUserLeader() ? "" : "disabled"} title="${isCurrentUserLeader() ? "모둠장 권한으로 선정" : "모둠장만 선정할 수 있습니다."}" onclick="selectSchoolForStep3(${i})">
                     이 학교로 선정
                   </button>
                 </div>
@@ -705,7 +579,7 @@ function parseLeaderStepFromRoom(room) {
             <h2 style="margin:0;font-size:clamp(18px, 1.9vw, 22px)">2단계 · 희망 고등학교 선정하기</h2>
             <p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">탐구 희망 고등학교는 '00고'가 아닌 '00고등학교' 등 정식 명칭으로 적어 주세요. 고교 유형은 자동 입력되며 분류가 어려우면 '기타'로 설정됩니다.</p>
           </div>
-          <span class="pill">투표 ${voteRound}차</span>
+          <span class="pill">투표 ${voteRound()}차</span>
         </div>
 
         <div class="card-soft" style="margin-bottom:14px">
@@ -837,7 +711,8 @@ function parseLeaderStepFromRoom(room) {
       showToast(`정식 명칭 '${fixed}'(으)로 교정했습니다.`);
     }
 
-    async function editOpinionSchoolName(opinionId, currentSchoolName) {
+    async function editOpinionSchoolName(opinionId) {
+      const currentSchoolName = roomOpinions.find(o => o.id === opinionId)?.school_name || "";
       const input = prompt("정식 고등학교명으로 수정해 주세요 (예: OO고등학교):", currentSchoolName);
       if (input === null) return;
       const cleaned = formatOfficialSchoolName(input.trim());
@@ -846,17 +721,7 @@ function parseLeaderStepFromRoom(room) {
         return;
       }
       const newType = inferSchoolTypeFromName(cleaned);
-      try {
-        await sb.update("group_opinions", `id=eq.${encodeURIComponent(opinionId)}`, {
-          school_name: cleaned,
-          school_type: newType
-        });
-        showToast(`'${cleaned}' (${newType})으로 수정되었습니다!`);
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("학교명 수정 실패: " + e.message);
-      }
+      await save("opinion", { id: opinionId, school: cleaned, type: newType }, `'${cleaned}' (${newType})으로 수정되었습니다!`);
     }
 
     async function addHopefulSchool() {
@@ -881,79 +746,32 @@ function parseLeaderStepFromRoom(room) {
       const inferred = inferSchoolTypeFromName(school_name);
       const typeSelectVal = d.hopSchoolType;
       const school_type = SCHOOL_TYPES.includes(typeSelectVal) ? typeSelectVal : inferred;
-      const rk = ensureRoomKey();
-      try {
-        await sb.insert("group_opinions", {
-          room_key: rk,
-          author_label: formatNameOnly(s.studentName || s.displayLabel),
-          school_name,
-          school_type,
-          reason
-        });
-        step2Draft = { hopSchoolName: "", hopSchoolType: "기타", hopSchoolReason: "" };
-        showToast(`'${school_name}' 희망 고등학교가 등록되었습니다.`);
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("등록 실패: " + e.message);
-      }
+      const old = step2Draft;
+      step2Draft = { hopSchoolName: "", hopSchoolType: "기타", hopSchoolReason: "" };
+      const ok = await save("opinion", { who: formatNameOnly(s.studentName || s.displayLabel), school: school_name, type: school_type, reason }, `'${school_name}' 희망 고등학교가 등록되었습니다.`, ["hopSchoolName", "hopSchoolType", "hopSchoolReason"]);
+      if (!ok) step2Draft = old;
     }
 
-    async function castStep2Vote(school_name, school_type) {
-      const s = getSession() || { displayLabel: "학생" };
-      const rk = ensureRoomKey();
-      const existing = roomVotes.find(v => Number(v.round_num) === Number(voteRound) && v.voter_label === s.displayLabel && v.school_name === school_name);
-      try {
-        if (existing) {
-          await sb.delete("group_votes", `id=eq.${encodeURIComponent(existing.id)}`);
-          showToast(`'${school_name}' 투표를 취소했습니다.`);
-        } else {
-          await sb.upsert("group_votes", {
-            room_key: rk,
-            round_num: voteRound,
-            voter_label: s.displayLabel,
-            school_name,
-            school_type
-          }, "room_key,round_num,voter_label");
-          showToast(`'${school_name}'에 투표했습니다.`);
-        }
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("투표 처리 실패: " + e.message);
-      }
+    async function castStep2Vote(i) {
+      const c = step2Cands[i], who = getSession()?.displayLabel;
+      if (!c || !who) return;
+      const mine = roomVotes.some(v => Number(v.round_num) === voteRound() && v.voter_label === who && v.school_name === c.school_name);
+      await save("pick", { who, school: c.school_name, type: c.school_type }, mine ? `'${c.school_name}' 투표를 취소했습니다.` : `'${c.school_name}'에 투표했습니다.`);
     }
 
+    // 재투표는 모둠원 모두의 화면에서 함께 시작됨
     function startRevote() {
-      voteRound += 1;
-      showToast(`동률 재투표(${voteRound}차)가 시작되었습니다!`);
-      renderCurrentStep();
+      save("round", { from: voteRound() }, `동률 재투표(${voteRound() + 1}차)가 시작되었습니다!`);
     }
 
-    async function selectSchoolForStep3(school_name, school_type) {
+    async function selectSchoolForStep3(i) {
+      const c = step2Cands[i];
+      if (!c) return;
       if (!isCurrentUserLeader()) {
         alert("'이 학교로 선정'은 모둠장 학생만 누를 수 있습니다.");
         return;
       }
-      const rk = ensureRoomKey();
-      try {
-        await sb.upsert("group_rooms", {
-          room_key: rk,
-          topic_id: "topic_highschool_promo",
-          year: new Date().getFullYear(),
-          class_name: getSession().className,
-          group_name: getSession().groupName,
-          selected_school_name: school_name,
-          selected_school_type: school_type,
-          selected_reason: packLeaderStepIntoReason(roomState?.selected_reason || "", getLeaderUnlockedStep()),
-          updated_at: new Date().toISOString()
-        }, "room_key");
-        showToast(`'${school_name}' (${school_type})가 선정되어 3단계에 자동 입력되었습니다.`);
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("선정 저장 실패: " + e.message);
-      }
+      await save("school", { school: c.school_name, type: c.school_type }, `'${c.school_name}' (${c.school_type})가 선정되어 3단계에 자동 입력되었습니다.`);
     }
 
     /* ---------------- 3단계: 고등학교 탐구 보고서 작성 ---------------- */
@@ -1028,26 +846,7 @@ function parseLeaderStepFromRoom(room) {
         alert("매력 포인트 & 추천 이유를 입력해 주세요.");
         return;
       }
-      const rk = ensureRoomKey();
-      const dupExists = roomNotes.some(n => n.category === "매력 포인트 & 추천 이유" && n.author_label === s.displayLabel && n.content.trim() === txt);
-      if (dupExists) {
-        showToast("이미 동일한 내용이 모둠에 반영되어 있습니다.");
-        return;
-      }
-      try {
-        await sb.insert("group_research_notes", {
-          room_key: rk,
-          author_label: formatNameOnly(s.studentName || s.displayLabel),
-          category: "매력 포인트 & 추천 이유",
-          content: txt
-        });
-        document.getElementById("myCharmReason").value = "";
-        showToast("모둠 칸에 자동 반영되었습니다.");
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("반영 실패: " + e.message);
-      }
+      await save("note", { who: formatNameOnly(s.studentName || s.displayLabel), category: "매력 포인트 & 추천 이유", text: txt }, "모둠 칸에 자동 반영되었습니다.", ["myCharmReason"]);
     }
 
     async function completeAndUploadReport() {
@@ -1056,7 +855,6 @@ function parseLeaderStepFromRoom(room) {
         return;
       }
       const s = getSession();
-      const rk = ensureRoomKey();
       const school_name = document.getElementById("repSchoolName").value.trim();
       const school_type = document.getElementById("repSchoolType").value;
       const combinedText = document.getElementById("groupCharmCombined").value.trim();
@@ -1068,72 +866,18 @@ function parseLeaderStepFromRoom(room) {
         alert("매력 포인트 & 추천 이유를 먼저 입력해 주세요.");
         return;
       }
-      const authors = roomMembers.length
-        ? roomMembers.map(m => formatNameOnly(m.student_name || m.student_no)).join(", ")
-        : formatNameOnly(s.displayLabel || s.studentName);
-      try {
-        await sb.upsert("expo_reports", {
-          room_key: rk,
-          year: new Date().getFullYear(),
-          class_name: s.className,
-          group_name: s.groupName,
-          authors,
-          school_name,
-          school_type,
-          charm_points: combinedText,
-          recommend_reason: combinedText,
-          updated_at: new Date().toISOString()
-        }, "room_key");
-
-        await sb.upsert("group_rooms", {
-          room_key: rk,
-          topic_id: "topic_highschool_promo",
-          year: new Date().getFullYear(),
-          class_name: s.className,
-          group_name: s.groupName,
-          selected_school_name: school_name,
-          selected_school_type: school_type,
-          completed_by: s.displayLabel,
-          completed_at: new Date().toISOString(),
-          exhibition_published: true,
-          updated_at: new Date().toISOString()
-        }, "room_key");
-
-        showToast("고등학교 탐구관에 카드 형태로 업로드되었습니다! (중복 방지 잠금)");
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("저장 실패: " + e.message);
-      }
+      await save("report", { who: s.displayLabel, school: school_name, type: school_type, text: combinedText }, "고등학교 탐구관에 카드 형태로 업로드되었습니다!");
     }
 
     async function cancelCompletedReport() {
-      const rk = ensureRoomKey();
-      if (!confirm("탐구 완료를 취소하면 고등학교 탐구관 카드도 삭제됩니다. 진행할까요?")) return;
-      try {
-        await sb.delete("expo_reports", `room_key=eq.${encodeURIComponent(rk)}`);
-        await sb.update("group_rooms", `room_key=eq.${encodeURIComponent(rk)}`, {
-          completed_by: null,
-          completed_at: null,
-          exhibition_published: false,
-          updated_at: new Date().toISOString()
-        });
-        showToast("탐구 완료가 취소되고 고등학교 탐구관 카드가 삭제되었습니다.");
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("취소 실패: " + e.message);
-      }
+      if (!confirm("탐구 완료를 취소하면 고등학교 탐구관 카드와 댓글도 삭제됩니다. 진행할까요?")) return;
+      await save("unreport", {}, "탐구 완료가 취소되고 고등학교 탐구관 카드가 삭제되었습니다.");
     }
 
     /* ---------------- 4단계: 고등학교 탐구관 ---------------- */
     function renderStep4() {
-      const actor = getClientActorKey();
-      const cardsHtml = expoReportsAll.length
-        ? expoReportsAll.map(rep => {
-            const likes = expoLikesAll.filter(l => l.report_id === rep.id);
-            const iLiked = likes.some(l => l.liker_key === actor);
-            const comments = expoCommentsAll.filter(c => c.report_id === rep.id);
+      const cardsHtml = expoCards.length
+        ? expoCards.map(rep => {
             return `
               <div class="gallery-card">
                 <div>
@@ -1147,13 +891,13 @@ function parseLeaderStepFromRoom(room) {
                 </div>
                 <div>
                   <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-bottom:8px">
-                    <button type="button" class="btn ${iLiked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleExpoLikeStep4('${rep.id}')">
-                      ❤️ 좋아요 (${likes.length})
+                    <button type="button" class="btn ${rep.liked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleExpoLikeStep4('${rep.id}')">
+                      ❤️ 좋아요 (${rep.likes})
                     </button>
-                    <span style="font-size:12px;color:var(--muted)">댓글 ${comments.length}개</span>
+                    <span style="font-size:12px;color:var(--muted)">댓글 ${rep.notes.length}개</span>
                   </div>
                   <div style="max-height:110px;overflow-y:auto;margin-bottom:6px;font-size:12.5px">
-                    ${comments.map(c => `<div style="margin-bottom:3px">${renderBlueMemberName(c.author_label)}: ${escapeHtml(c.comment_text)}</div>`).join("")}
+                    ${rep.notes.map(c => `<div style="margin-bottom:3px">${renderBlueMemberName(c.who)}: ${escapeHtml(c.text)}</div>`).join("")}
                   </div>
                   <div style="display:flex;gap:6px">
                     <input type="text" id="cmtInput_${rep.id}" placeholder="이 학교는 이런 점이 좋아요." style="padding:6px 10px;font-size:12.5px" />
@@ -1185,38 +929,11 @@ function parseLeaderStepFromRoom(room) {
       `;
     }
 
-    async function toggleExpoLikeStep4(reportId) {
-      const actor = getClientActorKey();
-      const existing = expoLikesAll.find(l => l.report_id === reportId && l.liker_key === actor);
-      try {
-        if (existing) {
-          await sb.delete("expo_likes", `id=eq.${encodeURIComponent(existing.id)}`);
-        } else {
-          await sb.insert("expo_likes", { report_id: reportId, liker_key: actor });
-        }
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("좋아요 처리 실패: " + e.message);
-      }
-    }
+    function toggleExpoLikeStep4(id) { return save("like", { id }); }
 
-    async function addExpoCommentStep4(reportId) {
-      const s = getSession();
-      const inp = document.getElementById(`cmtInput_${reportId}`);
-      const txt = inp?.value.trim();
-      if (!txt) return;
-      try {
-        await sb.insert("expo_comments", {
-          report_id: reportId,
-          author_label: s ? s.displayLabel : "친구",
-          comment_text: txt
-        });
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("댓글 등록 실패: " + e.message);
-      }
+    function addExpoCommentStep4(id) {
+      const box = `cmtInput_${id}`, text = document.getElementById(box)?.value.trim();
+      if (text) return save("comment", { id, text, who: getSession()?.displayLabel || "친구" }, "댓글을 남겼어요.", [box]);
     }
 
     /* ---------------- 5단계: 고등학교 장점으로 인포그래픽 홍보 포스터 만들기 ---------------- */
@@ -1252,17 +969,14 @@ function parseLeaderStepFromRoom(room) {
       const sType = roomState?.selected_school_type || expoReport?.school_type || "일반고";
       const step3Reason = getStep3CombinedText();
       const groupAdvText = getStep5GroupAdvantagesText();
-      const rk = ensureRoomKey() || "default_room";
-      const titleStorageKey = `dubu_step5_title_${rk}`;
+      const titleStorageKey = `dubu_step5_title_${roomTag()}`;
       let savedTitle = "";
       try { savedTitle = localStorage.getItem(titleStorageKey) || ""; } catch (e) {}
-      const initialTitle = (posterState?.headline && posterState.headline.trim())
-        ? posterState.headline.trim()
-        : (savedTitle.trim() ? savedTitle.trim() : (() => {
-            const generated = generateRandomPosterTitle(school, step3Reason);
-            try { localStorage.setItem(titleStorageKey, generated); } catch (e) {}
-            return generated;
-          })());
+      let initialTitle = savedTitle.trim();
+      if (!initialTitle) {
+        initialTitle = generateRandomPosterTitle(school, step3Reason);
+        try { localStorage.setItem(titleStorageKey, initialTitle); } catch (e) {}
+      }
 
       return `
         <h2 style="margin:0 0 6px;font-size:clamp(18px, 1.9vw, 22px)">5단계 · 고등학교 장점으로 인포그래픽 홍보 포스터 만들기</h2>
@@ -1344,8 +1058,7 @@ function parseLeaderStepFromRoom(room) {
       if (nextTitle === currentVal) {
         nextTitle = `${school}의 특별한 매력을 찾아서!`;
       }
-      const rk = ensureRoomKey() || "default_room";
-      try { localStorage.setItem(`dubu_step5_title_${rk}`, nextTitle); } catch (e) {}
+      try { localStorage.setItem(`dubu_step5_title_${roomTag()}`, nextTitle); } catch (e) {}
       if (inp) {
         inp.value = nextTitle;
         livePosterUpdate();
@@ -1361,30 +1074,7 @@ function parseLeaderStepFromRoom(room) {
         inp?.focus();
         return;
       }
-      const rk = ensureRoomKey();
-      if (!rk) {
-        alert("1단계에서 학급과 모둠을 먼저 등록해 주세요.");
-        return;
-      }
-      const dup = roomNotes.some(n => n.category === "모둠이 찾은 장점" && n.author_label === s.displayLabel && n.content.trim() === txt);
-      if (dup) {
-        showToast("이미 동일한 장점이 모둠에 반영되어 있습니다.");
-        return;
-      }
-      try {
-        await sb.insert("group_research_notes", {
-          room_key: rk,
-          author_label: formatNameOnly(s.studentName || s.displayLabel),
-          category: "모둠이 찾은 장점",
-          content: txt
-        });
-        if (inp) inp.value = "";
-        showToast("'우리 모둠이 찾은 이 학교의 장점'에 자동 입력되었습니다!");
-        await refreshAllData();
-        renderCurrentStep();
-      } catch (e) {
-        alert("반영 실패: " + e.message);
-      }
+      await save("note", { who: formatNameOnly(s.studentName || s.displayLabel), category: "모둠이 찾은 장점", text: txt }, "'우리 모둠이 찾은 이 학교의 장점'에 자동 입력되었습니다!", ["myFoundAdvantage"]);
     }
 
     function getTargetSchoolForStep5() {
@@ -1457,9 +1147,8 @@ function parseLeaderStepFromRoom(room) {
       const school = roomState?.selected_school_name || expoReport?.school_name || "선정 고등학교";
       const headlineEl = document.getElementById("posHeadline");
       const h = headlineEl ? headlineEl.value : school;
-      const rk = ensureRoomKey() || "default_room";
       if (headlineEl) {
-        try { localStorage.setItem(`dubu_step5_title_${rk}`, headlineEl.value); } catch (e) {}
+        try { localStorage.setItem(`dubu_step5_title_${roomTag()}`, headlineEl.value); } catch (e) {}
       }
       const s1 = document.getElementById("posSec1")?.value || "-";
       const s2 = document.getElementById("groupFoundAdvantages")?.value || "-";
@@ -1551,7 +1240,6 @@ function parseLeaderStepFromRoom(room) {
 
     async function submitStep6AndGoDreamPage() {
       const s = getSession() || { className: "1반", groupName: "1모둠", displayLabel: "학생" };
-      const rk = ensureRoomKey() || makeRoomKey(s.className, s.groupName);
       const self_score = Number(document.getElementById("selfScore").value || 5);
       const group_score = Number(document.getElementById("groupScore").value || 5);
       const self_review = document.getElementById("selfReviewText").value.trim();
@@ -1568,51 +1256,17 @@ function parseLeaderStepFromRoom(room) {
         return;
       }
 
-      try {
-        try {
-          await sb.insert("group_evaluations", {
-            room_key: rk,
-            class_name: s.className,
-            group_name: s.groupName,
-            author_label: formatNameOnly(s.studentName || s.displayLabel),
-            self_score,
-            group_score,
-            self_review,
-            group_review
-          });
-        } catch (evalErr) {
-          console.warn("group_evaluations insert fallback:", evalErr.message);
-        }
-
-        await sb.insert("dream_school_cards", {
-          year: new Date().getFullYear(),
-          class_name: s.className,
-          group_name: s.groupName,
-          author_label: formatNameOnly(s.studentName || s.displayLabel),
-          dream_school,
-          reflection_text
-        });
-
-        showToast("평가 저장 및 '내가 꿈꾸는 고등학교' 카드가 등록되었습니다! 7단계로 이동합니다.");
-        await goStep(7);
-      } catch (e) {
-        alert("저장 실패: " + e.message);
-      }
-    }
-
-    async function nextStepFromStep6() {
-      if (!isCurrentUserLeader()) {
-        alert("다음 단계(7단계)로 가기 기능은 모둠장 학생만 할 수 있습니다.");
-        return;
-      }
-      await goStep(7);
+      const ok = await save("finish", {
+        who: formatNameOnly(s.studentName || s.displayLabel), self_score, group_score, self_review, group_review, dream: dream_school, text: reflection_text
+      }, "평가 저장 및 '내가 꿈꾸는 고등학교' 카드가 등록되었습니다! 7단계로 이동합니다.", ["selfReviewText", "groupReviewText", "dreamSchoolInput", "reflectionInput"]);
+      if (ok) await goStep(7);
     }
 
     /* ---------------- 7단계: 마무리 ---------------- */
     function renderStep7() {
       return `
         <div style="text-align:center;padding:clamp(16px, 3vw, 28px) 10px">
-          <img src="../../assets/img/cheer.png" alt="서여진" class="dubu-avatar-lg" style="margin:0 auto 14px;display:block" />
+          <img src="../../assets/img/cheer.webp" alt="서여진" class="dubu-avatar-lg" style="margin:0 auto 14px;display:block" />
           <span class="pill" style="margin-bottom:8px">7단계 · 마무리</span>
           <h2 style="margin:6px auto 12px;max-width:680px;font-size:clamp(19px, 2.2vw, 24px);line-height:1.45">
             여러분이 원하는 고등학교에 꼭 진학하기를 진심으로 응원합니다! 🌸
@@ -1650,38 +1304,19 @@ function parseLeaderStepFromRoom(room) {
         document.getElementById("modalDreamSchool").focus();
         return;
       }
-      try {
-        await sb.insert("dream_school_cards", {
-          year: new Date().getFullYear(),
-          class_name: s?.className || "1반",
-          group_name: s?.groupName || "1모둠",
-          author_label: formatNameOnly(s?.studentName || s?.displayLabel) || "학생",
-          dream_school,
-          reflection_text
-        });
-        window.Journey?.stamp("agency", `꿈꾸는 고등학교: ${dream_school}`);
-        closeDreamSchoolModal();
-        showToast("'내가 꿈꾸는 고등학교'에 카드로 자동 등록되었습니다!");
-        window.location.href = "pages/dream-schools.html";
-      } catch (e) {
-        alert("카드 등록 실패: " + e.message);
-      }
+      const ok = await save("dream", { who: formatNameOnly(s?.studentName || s?.displayLabel) || "학생", dream: dream_school, text: reflection_text });
+      if (!ok) return;
+      window.Journey?.stamp("agency", `꿈꾸는 고등학교: ${dream_school}`);
+      closeDreamSchoolModal();
+      showToast("'내가 꿈꾸는 고등학교'에 카드로 자동 등록되었습니다!");
+      window.location.href = "pages/dream-schools.html";
     }
 
     /* ---------------- 큐알코드 & 실시간 모둠 현황판 모달 ---------------- */
     function openStudentQrModal() {
       const url = SITE_CONFIG.githubUrl;
       document.getElementById("qrLinkInput").value = url;
-      const box = document.getElementById("qrCanvasBox");
-      box.innerHTML = "";
-      if (typeof qrcode !== "undefined") {
-        const qr = qrcode(0, "M");
-        qr.addData(url);
-        qr.make();
-        box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
-        const svg = box.querySelector("svg");
-        if (svg) { svg.style.width = "100%"; svg.style.height = "100%"; }
-      }
+      Live.qr(document.getElementById("qrCanvasBox"), url);
       document.getElementById("qrModal").classList.remove("hidden");
     }
 
@@ -1703,13 +1338,11 @@ function parseLeaderStepFromRoom(room) {
       const cls = document.getElementById("boardClassSelect").value;
       const box = document.getElementById("liveBoardContent");
       try {
-        const rooms = await sb.select("group_rooms", `class_name=eq.${encodeURIComponent(cls)}`);
-        const members = await sb.select("group_members", `class_name=eq.${encodeURIComponent(cls)}`);
+        const { groups } = (await Agency.load({ scope: "class", cls })).data;
         box.innerHTML = `
           <div class="grid-3">
             ${GROUPS.map(g => {
-              const r = rooms.find(x => x.group_name === g);
-              const mList = members.filter(m => m.group_name === g);
+              const r = groups.find(x => x.group_name === g);
               const doneBadge = r?.completed_by
                 ? `<span class="pill pill-mint">탐구완료 (${escapeHtml(r.completed_by)})</span>`
                 : `<span class="pill">진행중</span>`;
@@ -1721,7 +1354,7 @@ function parseLeaderStepFromRoom(room) {
                       ${doneBadge}
                     </div>
                     <div style="font-size:13px;margin-bottom:4px"><b>선정 고교:</b> ${r?.selected_school_name ? `${escapeHtml(r.selected_school_name)} (${escapeHtml(r.selected_school_type || "")})` : "미선정"}</div>
-                    <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px"><b>참여 학생:</b> ${mList.length}명</div>
+                    <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px"><b>참여 학생:</b> ${r?.count || 0}명</div>
                     ${r?.teacher_feedback ? `<div class="card-soft" style="padding:8px 10px;font-size:12px"><b>피드백:</b> ${escapeHtml(r.teacher_feedback)}</div>` : ""}
                   </div>
                 </div>
@@ -1734,7 +1367,6 @@ function parseLeaderStepFromRoom(room) {
       }
     }
 
-    let syncInFlight = false;
     let lastFormInteractionAt = 0;
 
     document.addEventListener("pointerdown", (e) => {
@@ -1756,18 +1388,14 @@ function parseLeaderStepFromRoom(room) {
       return formFocused || recentlyInteracted;
     }
 
-    async function fastSyncTick() {
-      if (syncInFlight) return;
-      syncInFlight = true;
-      try {
-        await refreshAllData();
-        const hasStep2DraftInput = currentStep === 2 && (
-          String(document.getElementById("hopSchoolName")?.value || "").trim().length > 0 ||
-          String(document.getElementById("hopSchoolReason")?.value || "").trim().length > 0
-        );
-        if (!isUserEditingForm() && !hasStep2DraftInput) {
-          renderCurrentStep();
-        } else {
+    // 바뀐 것이 있을 때만 다시 그림. 글을 쓰는 중이면 다 쓴 뒤에 그림
+    async function syncTick() {
+      if (saving) return true;
+      const changed = await refreshAllData();
+      waiting = waiting || changed;
+      if (!waiting) return false;
+      if (!isUserEditingForm()) renderCurrentStep();
+      else {
           renderStepBar();
           if (currentStep === 1) {
             const membersBadges = roomMembers.length
@@ -1779,15 +1407,9 @@ function parseLeaderStepFromRoom(room) {
             const listEl = document.getElementById("step1MemberList");
             if (listEl) listEl.innerHTML = membersBadges;
           }
-        }
-      } finally {
-        syncInFlight = false;
       }
+      return changed;
     }
-
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !isUserEditingForm()) fastSyncTick();
-    });
 
     try {
       currentStep = 1;
@@ -1799,12 +1421,9 @@ function parseLeaderStepFromRoom(room) {
     }
 
     (async function boot() {
-      try {
-        await checkConnection();
-        await refreshAllData();
-        if (!isUserEditingForm()) renderCurrentStep();
-      } catch (e) {}
-      pollTimer = setInterval(fastSyncTick, 2000);
+      await refreshAllData();
+      if (!isUserEditingForm()) renderCurrentStep();
+      poll = Live.watch(syncTick, 6000);
     })();
   </script>
 </body>
