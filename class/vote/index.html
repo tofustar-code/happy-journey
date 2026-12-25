@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
 <script src="../../assets/js/student.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>두근두근 투표소</title>
+  <title>두근두근 투표소 | 두부쌤 진로 플랫폼</title>
   <style>
     :root {
       --bg: #f5f7f6;
@@ -1238,8 +1238,14 @@
       const same = main ? S.tie : S.again, win = S.candidates.find(c => c.id === (main ? S.winner : S.rewinner));
       b.style.display = admin && !same && !win ? "" : "none";
       if (same) area.innerHTML = `<div style="margin-top:24px"><h2 style="margin:0 0 12px">득표수가 ${main ? "" : "또 "}같아요</h2>${admin ? '<button class="btn btn-accent btn-xl" type="button" onclick="startVoting(\'revote\')">재투표 시작하기</button>' : "<p>곧 재투표를 해요. 잠시 기다려 주세요.</p>"}</div>`;
-      else if (win) area.innerHTML = `<div class="winner-card"><div class="winner-photo" style="display:grid;place-items:center;overflow:hidden;background:var(--primary-soft)">${photos[win.id] ? `<img src="${escapeHtml(photos[win.id])}" alt="" style="width:100%;height:100%;object-fit:cover">` : avatar(win, true)}</div><div class="winner-name">${escapeHtml(win.name)}</div><div class="winner-pledge">${escapeHtml(win.pledge)}</div></div>`;
+      else if (win) area.innerHTML = `<div class="winner-card"><div class="winner-photo" style="display:grid;place-items:center;overflow:hidden;background:var(--primary-soft)">${photos[win.id] ? `<img src="${escapeHtml(photos[win.id])}" alt="" style="width:100%;height:100%;object-fit:cover">` : avatar(win, true)}</div><div class="winner-name">${escapeHtml(win.name)}</div><div class="winner-pledge">${escapeHtml(win.pledge)}</div></div><button class="btn btn-outline" type="button" onclick="saveWinner('${main ? "winner" : "rewinner"}')">이미지 저장</button>`;
       else area.innerHTML = admin ? "" : `<p>${voted(mode) ? "투표를 마쳤어요. " : ""}당선인 발표를 기다리고 있어요.</p>`;
+    }
+
+    // 당선 카드 : 얼굴 사진은 그림에 넣지 않음
+    function saveWinner(key) {
+      const win = S.candidates.find(c => c.id === S[key]);
+      if (win) Journey.image({ from: "두근두근 투표소", title: `당선을 축하해요, ${win.name}`, pose: "cheer", rows: [["우리 반과 한 약속", win.pledge || "멋진 활동을 기대해요."]] });
     }
 
     // ---------- 8. 관리자 ----------

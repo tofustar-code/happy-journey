@@ -1,4 +1,4 @@
-// 행복한 진로 여행 공통 기능 : 여행지 목록, 상단 메뉴, 여권 도장
+// 두부쌤 진로 플랫폼 공통 기능 : 여행지 목록, 상단 메뉴, 여권 도장
 // 주소나 이름을 바꿀 때는 아래 LINKS와 STOPS만 고치면 모든 페이지에 반영됩니다.
 (() => {
   "use strict";
@@ -108,11 +108,23 @@
 
   // 활동 카드 한 장 (tag를 넣으면 카드 위쪽 글자를 바꿈)
   const ZONE = { act: "진로 활동", game: "진로 게임", care: "진로 상담" };
-  const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic check"><img src="${BASE}assets/img/${s.pose}.webp" alt="" loading="lazy"></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
+  const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic"><img src="${BASE}assets/img/${s.pose}.webp" alt="" loading="lazy"></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
 
-  const miniSpot = m => `<a class="spot game" href="${m.href}" target="_blank" rel="noopener"><span class="pic check"><img src="${BASE}assets/img/${m.pose}.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">미니 게임 · 새 창</span><h3>${m.name}</h3><p>${m.desc}</p></span></a>`;
+  const miniSpot = m => `<a class="spot game" href="${m.href}" target="_blank" rel="noopener"><span class="pic"><img src="${BASE}assets/img/${m.pose}.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">미니 게임 · 새 창</span><h3>${m.name}</h3><p>${m.desc}</p></span></a>`;
 
-  window.Journey = { BASE, LINKS, BOARDS, TOOLS, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
+  // 활동 결과를 그림으로 저장 : 그리는 코드(shot.js)는 단추를 처음 누를 때만 내려받음
+  let shot;
+  async function image(d) {
+    const rows = (d.rows || []).map(([k, v]) => [k, String(v ?? "").trim()]).filter(r => r[1]);
+    if (!rows.length) return toast("아직 저장할 내용이 없어요. 활동을 먼저 해 주세요.");
+    toast("그림을 그리고 있어요.");
+    try {
+      await (shot ||= new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/shot.js", onload: ok, onerror: no }))));
+      await window.Shot.open({ ...d, rows });
+    } catch (e) { console.error(e); if (!window.Shot) shot = null; toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
+  }
+
+  window.Journey = { BASE, image, LINKS, BOARDS, TOOLS, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -129,11 +141,11 @@
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}index.html"><img src="${BASE}assets/img/${zone === "admin" ? "logo" : "face"}.webp" alt="">행복한 진로 여행</a><nav aria-label="주요 메뉴">${zone === "join" ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴">${zone === "join" ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
-    foot.innerHTML = `<div class="wrap"><img src="${BASE}assets/img/logo.webp" alt="천안서여자중학교 로고"><p>두부쌤과 함께하는 행복한 진로 여행<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
+    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
     // 휴대폰에서만 보이는 아래쪽 메뉴
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
@@ -166,7 +178,7 @@
     const s = stop(id), bar = document.createElement("div");
     bar.className = "travel-bar";
     const back = s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
-    bar.innerHTML = `<a href="${BASE}index.html"><img src="${BASE}assets/img/${s ? "face" : "logo"}.webp" alt="처음 화면" width="38" height="38"><span>행복한 진로 여행</span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
+    bar.innerHTML = `<a href="${BASE}index.html">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
     if (s) {
       const b = document.createElement("button");
       b.type = "button";
@@ -176,7 +188,7 @@
       paint();
       bar.append(b);
     }
-    const strip = Object.assign(document.createElement("div"), { className: "school-strip" });
+    const strip = Object.assign(document.createElement("div"), { className: "sketch-strip" });
     strip.setAttribute("aria-hidden", "true");
     document.body.prepend(bar, strip);
     if (!window.Season) document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/season.js" }));

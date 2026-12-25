@@ -5,22 +5,15 @@
 <script src="../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>진로 게임 | 행복한 진로 여행</title>
+<title>진로 게임 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
-<link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
 <style>
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;align-items:end;padding-top:clamp(68px,7vw,90px)}
-.hero .say{align-self:center;display:grid;gap:12px;padding-bottom:clamp(26px,4vw,60px)}
-.hero .bubble{max-width:21em;text-wrap:balance}
-.hero{--tall:clamp(150px,23vw,330px)}
-.hero .me{display:block;width:auto;height:clamp(200px,30vw,390px);margin-right:clamp(0px,4vw,60px)}
-.hero .flower{right:-10px;top:44px;width:clamp(70px,9vw,120px)}
-.floor{border-top:var(--edge);background:#fff}
+.floor{background:#fff}
 .board{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 20px;margin-bottom:clamp(26px,3.4vw,42px)}
 .board .stamps13{grid-template-columns:repeat(4,46px)}
-.games{list-style:none;margin:0;padding:0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(22px,2.8vw,34px)}
+.games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(22px,2.8vw,34px)}
 .games .booth{height:100%}
 .games .who{min-height:clamp(150px,17vw,190px)}
 .games .who img{height:clamp(140px,15vw,180px)}
@@ -28,21 +21,17 @@
 .games .tag.on{color:var(--red)}
 @media(min-width:640px) and (max-width:1100px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){
-  .hero .wrap{grid-template-columns:minmax(0,1fr);justify-items:center}
-  .hero .say{justify-items:center;text-align:center;padding-bottom:12px}.hero .say>*{justify-self:center}
-  .hero .me{height:200px;margin:0}
-  .hero .flower{display:none}
   .board{grid-template-columns:minmax(0,1fr)}
   .games .who{min-height:0}
 }
 </style>
 </head>
-<body data-zone="game" class="village">
+<body data-zone="game">
 <main id="main">
-  <section class="hero fest">
-    <img class="flower" src="../assets/img/flower-right.webp" alt="">
+  <section class="hero fest sub">
+    
     <div class="wrap">
-      <div class="say"><p class="sign">서여진과 함께하는</p><h1 class="lettering"><span class="y">진로</span> <span class="r">게임</span><br>한마당</h1><p class="bubble">부스 네 곳을 돌며 도장을 모아요. 놀다 보면 나를 조금 더 알게 돼요.</p></div>
+      <div class="say"><p class="sign">서여진과 함께하는</p><h1 class="lettering">진로 <span class="r">게임</span></h1><p class="bubble">게임 네 가지를 하며 도장을 모아요. 놀다 보면 나를 조금 더 알게 돼요.</p></div>
       <img class="me" src="../assets/img/wink.webp" alt="윙크하며 브이를 하는 서여진">
     </div>
   </section>
@@ -74,7 +63,7 @@
   document.getElementById("boardTitle").textContent = got === list.length ? "도장을 모두 모았어요!" : `게임 도장 ${got} / ${list.length}`;
   document.getElementById("stamps").innerHTML = list.map((s, i) => `<li><a href="${J.url(s.href)}" aria-label="${s.name}, ${J.stamped(s.id) ? "도장 받음" : "아직"}"${J.stamped(s.id) ? ' class="on">쾅!' : `>${i + 1}`}</a></li>`).join("");
   document.getElementById("mini").innerHTML = J.MINI.map(m => `<li>${J.miniSpot(m)}</li>`).join("");
-  document.getElementById("games").innerHTML = list.map(s => { const [c, me] = look[s.id], done = J.stamped(s.id); return `<li><a class="booth ${c}" href="${J.url(s.href)}"><span class="awn"></span><span class="who"><img src="../assets/img/${me}.webp" alt=""></span><span class="cap"><b>${s.name}</b><small>${s.desc}</small><span class="tag${done ? " on" : ""}">${done ? "도장 쾅! 또 해도 좋아요" : tags[s.id]}</span></span></a></li>`; }).join("");
+  document.getElementById("games").innerHTML = list.map(s => { const [c, me] = look[s.id], done = J.stamped(s.id); return `<li><a class="booth ${c}" href="${J.url(s.href)}"><span class="who"><img src="../assets/img/${me}.webp" alt=""></span><span class="cap"><b>${s.name}</b><small>${s.desc}</small><span class="tag${done ? " on" : ""}">${done ? "도장 쾅! 또 해도 좋아요" : tags[s.id]}</span></span></a></li>`; }).join("");
 }</script>
 </body>
 </html>

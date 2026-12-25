@@ -15,7 +15,7 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
   </style>
-<link rel="icon" href="../../../assets/img/logo.webp">
+<link rel="icon" href="../../../assets/img/face.webp">
 <link rel="stylesheet" href="../../../assets/css/stop.css">
 </head>
 <body data-stop="agency-teacher">
@@ -61,7 +61,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <div>
           <h2 style="margin:0;font-size:18px">📊 실시간 모둠 현황판 </h2>
-          <p style="margin:2px 0 0;font-size:13px;color:var(--muted)">모둠마다 어디까지 했는지 보고, 한 모둠 또는 반 전체에 피드백을 보내요.</p>
+          <p style="margin:2px 0 0;font-size:14.5px;color:var(--muted)">모둠마다 어디까지 했는지 보고, 한 모둠 또는 반 전체에 피드백을 보내요.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <select id="tClassSelect" style="width:110px;padding:7px 10px" onchange="refreshTeacherAll()">
@@ -91,7 +91,7 @@
     <!-- 학급별 / 모둠별 / 참여자 활동 초기화 -->
     <section class="card">
       <h2 style="margin:0 0 6px;font-size:18px">🧹 학급별 · 모둠별 · 참여자 활동 초기화</h2>
-      <p style="margin:0 0 14px;font-size:13px;color:var(--muted)">선택한 범위의 모둠 활동 데이터를 초기화합니다. (신중히 실행해 주세요.)</p>
+      <p style="margin:0 0 14px;font-size:14.5px;color:var(--muted)">선택한 범위의 모둠 활동 데이터를 초기화합니다. (신중히 실행해 주세요.)</p>
 
       <div class="grid-4" style="margin-bottom:12px">
         <div>
@@ -130,14 +130,14 @@
 
     <details class="card">
       <summary style="cursor:pointer;font-weight:800">예전 모둠 자료 가져오기 (한 번만)</summary>
-      <p style="margin:10px 0;font-size:13px;color:var(--muted)">내 컴퓨터에 있는 ‘예전 모둠자료(옮기기용).json’을 골라 주세요. 여러 번 넣어도 겹치지 않아요. 학생 이름이 들어 있으니 다 옮긴 뒤 파일은 지워 주세요.</p>
+      <p style="margin:10px 0;font-size:14.5px;color:var(--muted)">내 컴퓨터에 있는 ‘예전 모둠자료(옮기기용).json’을 골라 주세요. 여러 번 넣어도 겹치지 않아요. 학생 이름이 들어 있으니 다 옮긴 뒤 파일은 지워 주세요.</p>
       <input type="file" id="oldFile" accept=".json" aria-label="예전 모둠 자료 파일" onchange="importOld(this)" />
     </details>
 
     <!-- 자기 평가 & 모둠 평가  -->
     <section class="card">
       <h2 style="margin:0 0 6px;font-size:18px">자기 평가와 모둠 평가</h2>
-      <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">학생들이 6단계에서 쓴 평가예요. 위에서 고른 반의 올해 평가가 보여요.</p>
+      <p style="margin:0 0 12px;font-size:14.5px;color:var(--muted)">학생들이 6단계에서 쓴 평가예요. 위에서 고른 반의 올해 평가가 보여요.</p>
       <div id="evaluationsBox"></div>
     </section>
     </div>
@@ -148,7 +148,7 @@
     <div class="modal-box" style="max-width:420px;text-align:center">
       <h3 style="margin:0 0 8px">📱 학생 접속용 큐알코드</h3>
       <div id="tQrBox" style="width:190px;height:190px;margin:0 auto 10px"></div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:12px"></div>
+      <div style="font-size:13.5px;color:var(--muted);margin-bottom:12px"></div>
       <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('tQrModal').classList.add('hidden')">닫기</button>
     </div>
 
@@ -224,13 +224,13 @@
                   <strong>${cls} · ${g}</strong>
                   ${r?.completed_by ? `<span class="pill pill-mint">탐구완료 (${escapeHtml(r.completed_by)})</span>` : `<span class="pill">${r ? `${Number(r.step) || 1}단계` : "시작 전"}</span>`}
                 </div>
-                <div style="font-size:13px;margin-bottom:4px"><b>선정 고교:</b> ${r?.selected_school_name ? `${escapeHtml(r.selected_school_name)} (${escapeHtml(r.selected_school_type || "")})` : "미선정"}</div>
-                <div style="font-size:12.5px;color:var(--muted);margin-bottom:4px"><b>참여자 (${mList.length}명):</b> ${mList.length ? mList.map(m => `${escapeHtml(m.student_no)} ${escapeHtml(m.student_name)}`).join(", ") : "없음"}</div>
-                <div style="font-size:12px;color:var(--muted)">의견 ${r?.opinions || 0}건 · 탐구메모 ${r?.notes || 0}건</div>
-                ${r?.teacher_feedback ? `<div class="card-soft" style="padding:8px 10px;font-size:12px;margin-top:6px"><b>피드백:</b> ${escapeHtml(r.teacher_feedback)}</div>` : ""}
+                <div style="font-size:14.5px;margin-bottom:4px"><b>선정 고교:</b> ${r?.selected_school_name ? `${escapeHtml(r.selected_school_name)} (${escapeHtml(r.selected_school_type || "")})` : "미선정"}</div>
+                <div style="font-size:14px;color:var(--muted);margin-bottom:4px"><b>참여자 (${mList.length}명):</b> ${mList.length ? mList.map(m => `${escapeHtml(m.student_no)} ${escapeHtml(m.student_name)}`).join(", ") : "없음"}</div>
+                <div style="font-size:13.5px;color:var(--muted)">의견 ${r?.opinions || 0}건 · 탐구메모 ${r?.notes || 0}건</div>
+                ${r?.teacher_feedback ? `<div class="card-soft" style="padding:8px 10px;font-size:13.5px;margin-top:6px"><b>피드백:</b> ${escapeHtml(r.teacher_feedback)}</div>` : ""}
               </div>
               <div style="display:flex;gap:6px">
-                <input type="text" id="tfb_${g}" placeholder="모둠 피드백 입력" style="padding:6px 10px;font-size:12px" />
+                <input type="text" id="tfb_${g}" placeholder="모둠 피드백 입력" style="padding:6px 10px;font-size:13.5px" />
                 <button type="button" class="btn btn-primary btn-sm" onclick="sendTeacherGroupFeedback('${cls}', '${g}')">전송</button>
               </div>
             </div>
@@ -328,8 +328,8 @@
               <strong>${escapeHtml(ev.class_name)} · ${escapeHtml(ev.group_name)} · ${escapeHtml(ev.author_label)}</strong>
               <span class="pill">자기 ${Number(ev.self_score)}점 / 모둠 ${Number(ev.group_score)}점</span>
             </div>
-            <div style="font-size:13px"><b>자기평가:</b> ${escapeHtml(ev.self_review)}</div>
-            <div style="font-size:13px;margin-top:3px"><b>모둠평가:</b> ${escapeHtml(ev.group_review)}</div>
+            <div style="font-size:14.5px"><b>자기평가:</b> ${escapeHtml(ev.self_review)}</div>
+            <div style="font-size:14.5px;margin-top:3px"><b>모둠평가:</b> ${escapeHtml(ev.group_review)}</div>
           </div>
         `).join("")}</div>`;
     }

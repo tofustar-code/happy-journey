@@ -13,7 +13,7 @@
       display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
     }
     .cmt-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .comment-box { max-height: 120px; overflow-y: auto; background: var(--surface-soft); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; margin-bottom: 8px; }
+    .comment-box { max-height: 120px; overflow-y: auto; background: var(--surface-soft); border-radius: 10px; padding: 8px 10px; font-size:14px; margin-bottom: 8px; }
   </style>
 <link rel="icon" href="../../../assets/img/face.webp">
 <link rel="stylesheet" href="../../../assets/css/stop.css">
@@ -150,8 +150,8 @@
                 ${Teacher.on ? `<button type="button" class="btn btn-danger btn-sm" onclick="if (confirm('이 카드와 댓글을 삭제할까요?')) send('remove', { id: '${r.id}' })">교사 삭제</button>` : ""}
               </div>
               <h3 style="margin:4px 0;font-size:17.5px">${escapeHtml(r.school_name)}</h3>
-              <p style="margin:0 0 8px;font-size:13px;color:var(--muted);white-space:pre-line">${escapeHtml(r.charm_points)}</p>
-              <div style="font-size:12px;color:var(--muted)">작성 모둠원: ${escapeHtml(r.authors || "")}</div>
+              <p style="margin:0 0 8px;font-size:14.5px;color:var(--muted);white-space:pre-line">${escapeHtml(r.charm_points)}</p>
+              <div style="font-size:13.5px;color:var(--muted)">작성 모둠원: ${escapeHtml(r.authors || "")}</div>
             </div>
 
             <div>
@@ -159,13 +159,14 @@
                 <button type="button" class="btn ${r.liked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleLike('${r.id}')">
                   ❤️ 좋아요 (${r.likes})
                 </button>
-                <span style="font-size:12px;color:var(--muted)">댓글 ${r.notes.length}</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="saveExpoImage(reports.find(r => r.id === '${r.id}'))">이미지 저장</button>
+                <span style="font-size:13.5px;color:var(--muted)">댓글 ${r.notes.length}</span>
               </div>
               <div class="comment-box">
-                ${r.notes.length ? r.notes.map(c => `<div class="cmt-item"><span><b>${escapeHtml(c.who)}:</b> ${escapeHtml(c.text)}</span>${c.mine || Teacher.on ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:11px" onclick="send('uncomment', { id: '${c.id}' })">지우기</button>` : ""}</div>`).join("") : `<span style="color:var(--muted)">첫 댓글을 남겨 보세요!</span>`}
+                ${r.notes.length ? r.notes.map(c => `<div class="cmt-item"><span><b>${escapeHtml(c.who)}:</b> ${escapeHtml(c.text)}</span>${c.mine || Teacher.on ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:13px" onclick="send('uncomment', { id: '${c.id}' })">지우기</button>` : ""}</div>`).join("") : `<span style="color:var(--muted)">첫 댓글을 남겨 보세요!</span>`}
               </div>
               <div style="display:flex;gap:6px">
-                <input type="text" id="ec_${r.id}" placeholder="응원 댓글 입력" style="padding:6px 10px;font-size:12.5px" />
+                <input type="text" id="ec_${r.id}" placeholder="응원 댓글 입력" style="padding:6px 10px;font-size:14px" />
                 <button type="button" class="btn btn-primary btn-sm" onclick="addComment('${r.id}')">등록</button>
               </div>
             </div>

@@ -5,10 +5,9 @@
 <script src="../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>직업 탐정 사무소 | 행복한 진로 여행</title>
+<title>직업 탐정 사무소 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
-<link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
 <style>
 .board{background:#fff;border:var(--edge);border-radius:var(--r);padding:clamp(18px,3vw,30px);display:grid;gap:22px}
@@ -20,7 +19,7 @@
 .clues li.open{border:1.5px solid var(--line-strong);background:var(--gold-soft);color:var(--ink);font-weight:500;font-size:1.08rem}
 .answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .answers .btn{min-height:58px}
-.answers .no{background:#eee8ee;text-decoration:line-through}
+.answers .no{background:#eceff5;text-decoration:line-through}
 .answers .yes{background:var(--mint);opacity:1}
 @media(max-width:700px){.case.hi{grid-template-columns:minmax(0,1fr)!important}}
 .found{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0;list-style:none;margin:20px 0}
@@ -28,7 +27,7 @@
 @media(max-width:700px){.answers{grid-template-columns:repeat(2,minmax(0,1fr))}.case{grid-template-columns:auto minmax(0,1fr);gap:12px}.case>img{height:104px!important}.clues li{padding:9px 12px}}
 </style>
 </head>
-<body data-zone="game" class="village play-page" style="--tent:#2f6fd0">
+<body data-zone="game" class="play-page">
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js"></script>
 <script src="../assets/js/data.js"></script>
@@ -80,7 +79,8 @@
     J.stamp("detective", `사건 ${N}건 가운데 ${g.hit.length}건 해결, ${g.score}점`);
     const max = N * 40;
     app.innerHTML = `<div class="band-head"><h1>${g.score}점, ${g.score >= max * .75 ? "명탐정이네요!" : g.score >= max * .4 ? "훌륭한 수사였어요!" : "다음엔 더 잘할 수 있어요!"}</h1><p>${N}건 가운데 ${g.hit.length}건을 해결했어요. 이번에 만난 직업 중 더 알아보고 싶은 것이 있나요?</p></div>
-      <ul class="found">${g.jobs.map(j => `<li>${j.name}<br><small style="font-weight:400">${TYPES[j.type].name}</small></li>`).join("")}</ul><div class="btns"><a class="btn main" href="album.html">앨범에서 확인하기</a><button class="btn" id="again">한 판 더</button></div>`;
+      <ul class="found">${g.jobs.map(j => `<li>${j.name}<br><small style="font-weight:400">${TYPES[j.type].name}</small></li>`).join("")}</ul><div class="btns"><a class="btn main" href="album.html">앨범에서 확인하기</a><button class="btn" id="shot">이미지 저장</button><button class="btn" id="again">한 판 더</button></div>`;
+    $("shot").onclick = () => { const names = ok => g.jobs.filter(j => g.hit.includes(j.id) === ok).map(j => j.name).join(", "); J.image({ from: "직업 탐정 사무소", title: `수사 결과 ${g.score}점`, sub: `사건 ${N}건 가운데 ${g.hit.length}건 해결`, pose: "cheer", rows: [["내가 찾아낸 직업", names(true)], ["다음에 다시 만날 직업", names(false)]] }); };
     $("again").onclick = home;
   }
   home();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="../../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2075 미래행 열차 | 행복한 진로 여행</title>
+<title>2075 미래행 열차 | 두부쌤 진로 플랫폼</title>
 <style>
 :root{--blue:#6f8fc9;--blue2:#eaf1ff;--pink:#ef5b91;--pink2:#fff0f6;--ink:#392b35;--muted:#746773;--yellow:#ffcf58;--line:#d8e3fa;--white:#fff}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;background:linear-gradient(145deg,#f4f7ff 0%,#fff4f8 52%,#fff9e9 100%);line-height:1.65}
@@ -94,6 +94,7 @@ footer{text-align:center;padding:15px;color:#857987;font-size:13px}
   <textarea id="quiz2" placeholder="ChatGPT가 만든 객관식 퀴즈를 붙여넣어 보관할 수 있습니다."></textarea>
   <div class="note">✔ 문제는 객관식으로 구성하고, 각 문항의 정답은 하나만 있도록 확인하세요. 정답과 해설은 문제 뒤에 별도로 정리하면 좋습니다.</div>
   <a class="linkbtn finish" href="https://sites.google.com/view/tofu3/%ED%99%88" target="_blank" rel="noopener">🏆 활동 2 퀴즈 게시판 열기</a>
+  <button class="soft" id="shot" type="button">이미지 저장</button>
  </section>
  <footer>2075 미래행 열차 · 호기심을 가지고 미래를 상상해 봐요!</footer>
 </main>
@@ -146,6 +147,7 @@ el('to2').addEventListener('click',()=>{
  el('career2').value=career;promptTwo();el('step2').classList.add('on');el('step1').classList.remove('on');
  el('mission2').scrollIntoView({behavior:'smooth',block:'start'});
 });
+el('shot').onclick=()=>Journey.image({from:'2075 미래행 열차',title:el('career2').value.trim()||'2075년 미래 유망직업',pose:'thumb',rows:[['미래 유망직업 찾기',el('result1').value],['내가 만든 퀴즈',el('quiz2').value]]});
 updateAll();
 </script>
 </body></html>

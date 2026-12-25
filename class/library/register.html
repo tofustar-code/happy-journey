@@ -168,6 +168,7 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
       </div>
       <div class="actions">
         <button class="btn" id="submitBtn" type="submit">작품 제출하기 ↗</button>
+        <button class="btn" id="shotBtn" type="button">작품 소개 이미지 저장</button>
         <span class="status" id="submitStatus" aria-live="polite"></span>
       </div>
     </form>
@@ -177,7 +178,7 @@ footer{border-top:1px solid var(--line);background:#fff;text-align:center;paddin
   </div>
 </main>
 
-<footer>서로 다른 꿈, 함께 펼치는 우리들의 이야기 · <b>두부쌤과 함께하는 행복한 진로 여행</b></footer>
+<footer>서로 다른 꿈, 함께 펼치는 우리들의 이야기 · <b>두부쌤 진로 플랫폼</b></footer>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyCm6Bk-_kd2SKlDL_xcuBqEU7B-klcqjsEWz0CfurZp3e2LDCJApMVWLZ_7M7jJ51z/exec";
@@ -247,6 +248,12 @@ THEMES.forEach(t => {
   $("theme").appendChild(o);
 });
 
+let sent = null; // 방금 제출한 작품 (칸이 비워진 뒤에도 이미지로 저장할 수 있게 둠)
+$("shotBtn").onclick = () => {
+  const now = { title: $("title").value.trim(), theme: $("theme").value, description: $("description").value.trim() }, b = now.title ? now : sent;
+  if (!b) return Journey.toast("전자책 제목을 먼저 적어 주세요.");
+  Journey.image({ from: "꿈이야기 여행 도서관", title: b.title, sub: "나의 진로 전자책", pose: "read", rows: [["진로 분야", b.theme || "진로탐색 중"], ["작품 소개", b.description]] });
+};
 $("submitForm").onsubmit = async e => {
   e.preventDefault();
   const status = $("submitStatus"), btn = $("submitBtn");
@@ -275,6 +282,7 @@ $("submitForm").onsubmit = async e => {
     const result = await requestAPI(payload);
     if (!result.ok) throw new Error(result.message || "제출하지 못했습니다.");
     Journey.stamp("library", `전자책 등록: ${payload.title}`);
+    sent = payload;
     $("submitForm").reset();
     status.textContent = "✓ 제출 완료! 선생님 승인 후 전시관에 공개됩니다.";
   } catch (err) {

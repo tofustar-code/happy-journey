@@ -4,10 +4,10 @@
   "use strict";
   const BASIC = "auto"; // auto(날짜에 맞춰 자동), spring, summer, autumn, winter 가운데 하나
   const LIST = {
-    spring: { name: "봄", months: "3~5월", look: "벚꽃과 튤립", hi: "안녕, 나는 여진이야! 벚꽃 길 따라 어디로 가 볼까?" },
-    summer: { name: "여름", months: "6~8월", look: "푸른 나무와 수국", hi: "안녕, 나는 여진이야! 초록빛 여름 마을, 어디부터 갈까?" },
-    autumn: { name: "가을", months: "9~11월", look: "단풍과 국화", hi: "안녕, 나는 여진이야! 단풍 구경하며 어디로 가 볼까?" },
-    winter: { name: "겨울", months: "12~2월", look: "눈사람과 소나무", hi: "안녕, 나는 여진이야! 눈 오는 날, 어느 부스부터 갈까?" }
+    spring: { name: "봄", months: "3~5월", look: "벚꽃빛 분홍", hi: "안녕, 나는 여진이야! 벚꽃 길 따라 어디로 가 볼까?" },
+    summer: { name: "여름", months: "6~8월", look: "시원한 바다색", hi: "안녕, 나는 여진이야! 시원한 여름 여행, 어디부터 갈까?" },
+    autumn: { name: "가을", months: "9~11월", look: "단풍빛 노랑", hi: "안녕, 나는 여진이야! 단풍 구경하며 어디로 가 볼까?" },
+    winter: { name: "겨울", months: "12~2월", look: "맑은 겨울 하늘색", hi: "안녕, 나는 여진이야! 눈 오는 날, 어디부터 갈까?" }
   };
   const KEY = "happy_journey_season", FRESH = 10 * 60000; // 서버에는 기기마다 10분에 한 번만 물어봄
   const BASE = new URL("../../", document.currentScript.src).href, root = document.documentElement;
@@ -28,12 +28,6 @@
     document.querySelectorAll("[data-greet]").forEach(el => { el.textContent = LIST[s].hi; });
   }
   function decorate() {
-    document.querySelectorAll(".hero.fest").forEach(el => {
-      const box = document.createElement("div");
-      box.className = "drift"; box.setAttribute("aria-hidden", "true");
-      box.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="--x:${(i * 37 + 6) % 100}%;--t:${9 + (i * 5) % 8}s;--d:-${(i * 3.7) % 16}s;--z:${12 + (i * 7) % 12}px"></i>`).join("");
-      el.prepend(box);
-    });
     if (preview) {
       const tag = Object.assign(document.createElement("p"), { className: "preview-tag", textContent: `${LIST[preview].name} 디자인 미리 보기` });
       document.body.append(tag);

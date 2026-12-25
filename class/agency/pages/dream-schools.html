@@ -148,8 +148,8 @@
                 ${canTeacherDelete ? `<button type="button" class="btn btn-danger btn-sm" onclick="deleteDreamCard('${c.id}')">교사 삭제</button>` : ""}
               </div>
               <h3 style="margin:4px 0;font-size:17px">꿈꾸는 고교: ${escapeHtml(c.dream_school)}</h3>
-              <p style="margin:0 0 8px;font-size:13.5px;white-space:pre-line">${escapeHtml(c.reflection_text)}</p>
-              <div style="font-size:12px;color:var(--muted)">작성: ${escapeHtml(c.author_label)}</div>
+              <p style="margin:0 0 8px;font-size:15px;white-space:pre-line">${escapeHtml(c.reflection_text)}</p>
+              <div style="font-size:13.5px;color:var(--muted)">작성: ${escapeHtml(c.author_label)}</div>
             </div>
 
             <div>
@@ -157,20 +157,21 @@
                 <button type="button" class="btn ${c.liked ? "btn-accent" : "btn-outline"} btn-sm" onclick="toggleEmpathy('${c.id}')">
                   💜 공감 (${c.likes})
                 </button>
-                <span style="font-size:12px;color:var(--muted)">댓글 ${c.notes.length}</span>
+                <button type="button" class="btn btn-outline btn-sm" onclick="saveDreamImage(cards.find(c => c.id === '${c.id}'))">이미지 저장</button>
+                <span style="font-size:13.5px;color:var(--muted)">댓글 ${c.notes.length}</span>
               </div>
 
-              <div class="card-soft" style="padding:8px 10px;max-height:125px;overflow-y:auto;margin-bottom:8px;font-size:12.5px">
+              <div class="card-soft" style="padding:8px 10px;max-height:125px;overflow-y:auto;margin-bottom:8px;font-size:14px">
                 ${c.notes.length ? c.notes.map(cm => `
                   <div class="cmt-item">
                     <span><b>${escapeHtml(cm.who)}:</b> ${escapeHtml(cm.text)}</span>
-                    ${cm.mine || canTeacherDelete ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:11px" onclick="send('uncomment', { id: '${cm.id}' }, '댓글을 지웠어요.')">지우기</button>` : ""}
+                    ${cm.mine || canTeacherDelete ? `<button type="button" class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:13px" onclick="send('uncomment', { id: '${cm.id}' }, '댓글을 지웠어요.')">지우기</button>` : ""}
                   </div>
                 `).join("") : `<span style="color:var(--muted)">댓글이 없습니다.</span>`}
               </div>
 
               <div style="display:flex;gap:6px">
-                <input type="text" id="dc_${c.id}" placeholder="응원 댓글 입력" style="padding:6px 10px;font-size:12.5px" />
+                <input type="text" id="dc_${c.id}" placeholder="응원 댓글 입력" style="padding:6px 10px;font-size:14px" />
                 <button type="button" class="btn btn-primary btn-sm" onclick="addDreamComment('${c.id}')">등록</button>
               </div>
             </div>

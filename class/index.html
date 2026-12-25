@@ -5,10 +5,9 @@
 <script src="../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>진로 수업 | 행복한 진로 여행</title>
+<title>진로 수업 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css">
-<link rel="stylesheet" href="../assets/css/village.css">
 <script src="../assets/js/season.js"></script>
 <style>
 .doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.6vw,34px);padding-top:8px}
@@ -17,17 +16,15 @@
 @media(max-width:639px){
   .doors{grid-template-columns:minmax(0,1fr)}
   .booth{display:grid;grid-template-columns:112px minmax(0,1fr)}
-  .booth .awn{grid-column:1/-1}
-  .booth .who{border-radius:0 0 0 13px}
   .booth .who img{height:118px}
-  .booth .cap{border-top:0;border-left:var(--edge);border-radius:0 0 13px 0;padding:14px 12px;display:grid;align-content:center;justify-items:center}
+  .booth .cap{padding:14px 12px;display:grid;align-content:center;justify-items:center}
 }
 </style>
 </head>
-<body data-zone="class" class="village">
+<body data-zone="class">
 <main id="main">
-  <section class="hero fest sub"><img class="flower" src="../assets/img/flower-right.webp" alt=""><div class="wrap">
-    <div class="say"><p class="sign">수업 시간에 쓰는 도구</p><h1 class="lettering"><span class="y">진로</span> <span class="r">수업</span></h1><p class="bubble">선생님이 말씀하시는 곳을 눌러요. 새 창으로 열려요.</p></div>
+  <section class="hero fest sub"><div class="wrap">
+    <div class="say"><p class="sign">수업 시간에 쓰는 도구</p><h1 class="lettering">진로 <span class="r">수업</span></h1><p class="bubble">선생님이 말씀하시는 곳을 눌러요. 새 창으로 열려요.</p></div>
     <img class="me" src="../assets/img/read.webp" alt="책을 읽는 서여진">
   </div></section>
   <section class="band"><div class="wrap"><nav class="doors" id="tools" aria-label="수업 도구 바로가기"></nav></div></section>
@@ -35,7 +32,7 @@
 <script src="../assets/js/journey.js"></script>
 <script>
 // 이름과 주소는 assets/js/journey.js의 LINKS와 TOOLS에서 고칩니다.
-document.getElementById("tools").innerHTML = Journey.TOOLS.map(t => `<a class="booth ${t.color}" href="${t.href}" target="_blank" rel="noopener"><span class="awn"></span><span class="who"><img src="../assets/img/${t.pose}.webp" alt=""></span><span class="cap"><b>${t.name}</b><small>${t.desc}</small><span class="btn">바로가기</span></span></a>`).join("");
+document.getElementById("tools").innerHTML = Journey.TOOLS.map(t => `<a class="booth ${t.color}" href="${t.href}" target="_blank" rel="noopener"><span class="who"><img src="../assets/img/${t.pose}.webp" alt=""></span><span class="cap"><b>${t.name}</b><small>${t.desc}</small><span class="btn">바로가기</span></span></a>`).join("");
 </script>
 </body>
 </html>

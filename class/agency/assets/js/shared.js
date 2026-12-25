@@ -81,3 +81,16 @@ function markStepVisited(stepNum) {
   cur.add(Number(stepNum));
   localStorage.setItem("dubu_visited_steps_v1", JSON.stringify(Array.from(cur)));
 }
+
+// ---------- 이미지 저장 ----------
+// 모둠 칸의 글은 '별명: 내용'처럼 쌓이므로, 그림에는 모둠원 이름을 떼고 내용만 넣음
+function withoutNames(text, names) {
+  const known = String(names || "").split(",").map(n => n.replace(/^\s*\d+\s*번\s*/, "").trim()).filter(Boolean);
+  return String(text || "").split("\n").map(l => { const i = l.indexOf(":"); return i > 0 && known.includes(l.slice(0, i).trim()) ? l.slice(i + 1).trim() : l; }).join("\n");
+}
+function saveExpoImage(r) {
+  if (r) Journey.image({ from: "우리 모둠 고교 여행사", title: r.school_name, sub: [r.class_name, r.group_name].filter(Boolean).join(" "), pose: "wink", rows: [["고등학교 유형", r.school_type], ["매력 포인트와 추천 이유", withoutNames(r.charm_points, r.authors)]] });
+}
+function saveDreamImage(c) {
+  if (c) Journey.image({ from: "내가 꿈꾸는 고등학교", title: c.dream_school, sub: [c.class_name, c.group_name].filter(Boolean).join(" "), pose: "star", rows: [["나의 이야기", c.reflection_text]] });
+}
