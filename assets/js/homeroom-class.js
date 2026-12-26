@@ -64,6 +64,9 @@
     finally { lock(false); }
   };
   addEventListener("pageshow", e => { if (e.persisted && !get()) close(); });
+  // 안내장의 QR코드로 들어오면 학년과 반을 미리 채움 (#class-2-3, 처음이면 #class-2-3-new)
+  const seat = /^#class-([1-3])-(\d{1,2})(-new)?$/.exec(location.hash);
+  if (seat && !key) { $("cGrade").value = seat[1]; $("cNo").value = seat[2]; if (seat[3]) mode(true); $("class").scrollIntoView({ behavior: "instant" }); $(seat[3] ? "cCode" : "cPin").focus({ preventScroll: true }); }
   if (key) open();
 
   document.querySelectorAll("[data-plan]").forEach(b => { b.onclick = async () => {

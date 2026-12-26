@@ -1,5 +1,5 @@
 /* 보호자·교직원 입구, 보호자 화면, 담임 화면에서 함께 쓰는 모양 */
-.gates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:clamp(14px,2vw,24px)}
 .gates .pic{display:flex;justify-content:center;padding-top:18px;overflow:hidden}
 .gates img{display:block;height:clamp(110px,14vw,160px);width:auto}
 .gates .btn{margin-top:12px}

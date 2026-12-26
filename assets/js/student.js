@@ -31,7 +31,19 @@
   // 화면에 적는 소속. 새 학년이 되어 아직 반을 고치지 않았으면 학년만 적음
   const seatText = () => !me ? "" : +me.grade > 3 ? `${stage(me.grade)}${me.grad_year ? ` · ${me.grad_year}년 졸업` : ""}` : me.fresh === false ? stage(me.grade) : `${me.grade}학년 ${me.class_no}반 ${me.student_no}번`;
 
-  let me = signed();
+  // 두부쌤 수업 모드 : 공용 컴퓨터에서 학생 화면을 보여 주기만 하는 로그인. 이 창에만 남고 세 시간 뒤 끝남 (lesson/index.html)
+  const LESSON = "happy_journey_lesson";
+  const lesson = () => { try { const v = JSON.parse(sessionStorage.getItem(LESSON)); return v && v.until > Date.now() ? v.key : ""; } catch { return ""; } };
+  function setLesson(v) {
+    try {
+      if (v) return sessionStorage.setItem(LESSON, JSON.stringify(v));
+      Object.keys(sessionStorage).filter(k => k.startsWith(LESSON)).forEach(k => sessionStorage.removeItem(k));
+      ["dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); // 모둠 활동에서 고른 모둠
+    } catch { /* 저장소 차단 */ }
+  }
+  if (lesson()) document.documentElement.classList.add("lesson");
+
+  let me = lesson() && !JOIN ? null : signed(); // 수업 모드에서는 이 기기에 남은 학생 로그인을 쓰지 않음
   const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록과 사진
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
 
@@ -42,10 +54,10 @@
     if (why) q.set("why", why);
     location.replace(`${BASE}join/index.html?${q}`);
   }
-  const blocked = !JOIN && !OPEN && !me && !teacher();
+  const blocked = !JOIN && !OPEN && !me && !teacher() && !lesson();
   if (blocked) toJoin();
   // 로그아웃한 뒤 ‘뒤로’를 눌렀을 때 예전 화면이 보이지 않게 함
-  if (!JOIN && !OPEN) addEventListener("pageshow", e => { if (e.persisted && !signed() && !teacher()) toJoin(); });
+  if (!JOIN && !OPEN) addEventListener("pageshow", e => { if (e.persisted && !signed() && !teacher() && !lesson()) toJoin(); });
 
   // ---------- 서버 ----------
   const MSG = {
@@ -55,6 +67,11 @@
     NO_CONTACT: "전화번호와 이메일은 적을 수 없어요. 지우고 다시 보내 주세요.",
     TOO_MANY_POSTS: "하루에 열 개까지 쓸 수 있어요. 내일 또 만나요.",
     GONE: "지워졌거나 볼 수 없는 글이에요. 화면을 새로 열어 주세요.",
+    TEMP_OVER: "안내장의 임시 핀번호를 쓸 수 있는 날이 지났어요. 두부쌤께 새 번호를 받아 주세요.",
+    SAME_TEMP: "안내장의 임시 핀번호와 다른 번호로 정해 주세요.",
+    LESSON_OFF: "아직 수업용 번호를 정하지 않았어요. 관리자 페이지의 회원 관리 → 교직원에서 먼저 정해 주세요.",
+    STUDENT_ONLY: "학생으로 로그인한 기기에서 할 수 있어요.",
+    AUTH_REQUIRED: "로그인 시간이 지났어요. 다시 로그인해 주세요.",
     WRONG_PIN: "지금 쓰는 핀번호가 맞지 않아요.",
     WEAK_PIN: "핀번호는 0000이 아닌 숫자 네 자리로 정해 주세요.",
     TOO_MANY_ATTEMPTS: "여러 번 틀려서 잠시 막혔어요. 5분 뒤에 다시 해 주세요.",
@@ -81,7 +98,7 @@
     const began = Date.now();
     try {
       await server();
-      const text = JSON.stringify({ action, body, admin: me || action === "report" ? undefined : adminKey() });
+      const text = JSON.stringify({ action, body, admin: me || action === "report" ? undefined : adminKey(), lesson: me || action === "report" ? undefined : lesson() || undefined });
       const res = await fetch(window.APP_CONFIG.SERVER_URL, {
         method: "POST", body: text, keepalive: document.hidden && text.length < 20000, headers: { "Content-Type": "text/plain;charset=utf-8" },
         credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(60000)
@@ -160,6 +177,7 @@
   function enter(r, keep) {
     if (r.needPin) return { needPin: true, token: r.token, name: r.profile.name };
     const old = get(`${DATA}:${r.profile.id}`), waiting = get(SYNC);
+    setLesson(null);
     me = { ...r.profile, token: r.token };
     if (!keepMe(keep)) { me = null; throw new Error("이 기기는 로그인을 저장할 수 없어요. 시크릿 창이 아닌지 확인해 주세요."); }
     if (waiting?.once && waiting.id !== me.id && !waiting.dirty) { wipe(waiting.id); ["happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); }
@@ -186,7 +204,7 @@
   }
 
   window.Student = {
-    get me() { return me; }, get teacher() { return teacher(); }, get guest() { return !me && !teacher(); }, // guest : 보호자, 교직원처럼 로그인하지 않은 사람
+    get me() { return me; }, get teacher() { return teacher(); }, get guest() { return !me && !teacher() && !lesson(); }, get lesson() { return Boolean(!me && lesson()); }, setLesson, // guest : 보호자, 교직원처럼 로그인하지 않은 사람
     get dataKey() { return dataKey(); }, get waiting() { return state().dirty; },
     BASE, stage, who, schoolYear, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
     touch, push, pull, logout, early, takeEarly, setProfile,

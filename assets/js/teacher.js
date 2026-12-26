@@ -14,6 +14,7 @@
     AUTH_REQUIRED: "로그인 시간이 지났어요. 다시 로그인해 주세요.",
     INVALID_INPUT: "구글 서버에 이 기능이 아직 없어요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 한 번만 넣어 주세요.",
     CLASS_EXISTS: "이미 등록한 반이에요. 핀번호를 잊었다면 ‘새 등록 번호’를 눌러 주세요.",
+    WEAK_PIN: "111111이나 123456처럼 쉬운 번호는 쓸 수 없어요. 숫자 여섯 자리로 다시 정해 주세요.",
     CHECK_INPUT: "빠진 칸이나 잘못 적은 칸이 없는지 다시 확인해 주세요.",
     GONE: "이미 지워진 글이에요. 새 글 확인하기를 다시 눌러 주세요.",
     ALREADY_JOINED: "같은 학년, 반, 번호의 학생이 이미 있어요.",
@@ -24,7 +25,7 @@
     BUSY: "접속이 몰리고 있어요. 잠시 뒤 다시 해 주세요.",
     NETWORK: "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."
   };
-  const VERSION = "2026-12-26-3"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
+  const VERSION = "2026-12-26-4"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
   let ok = false, first = null, asking = null;
   const wait = ms => new Promise(r => setTimeout(r, ms));
 

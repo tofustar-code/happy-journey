@@ -175,3 +175,6 @@ body[data-stop]{background:radial-gradient(#f9d3df 0 1.6px,#0000 2px) 0 0/22px 2
 .journey-note{border-radius:26px}
 [data-stop] :is(.card,.panel,.filter-panel){border-radius:24px;box-shadow:0 16px 28px -24px #98275a80}
 @media print{body[data-stop]{background:#fff}}
+
+/* 수업 모드에서는 관리자 단추를 두지 않음 */
+.lesson #cornerAdminTrigger{display:none!important}

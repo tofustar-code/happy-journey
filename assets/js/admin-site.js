@@ -99,22 +99,6 @@ function startSite() {
   };
   addEventListener("beforeunload", e => { if (dirty.size) e.preventDefault(); });
 
-  // ---------- 지난 자료 정리 ----------
-  const cTell = t => { $("cleanTell").textContent = t; };
-  function counts(r, done = "") {
-    $("cleanAgency").hidden = !r.agency; $("cleanCounsel").hidden = !(r.slots || r.books);
-    $("cleanAgency").textContent = `모둠 활동 ${r.agency}건 지우기`; $("cleanCounsel").textContent = `상담 신청 ${r.books}건과 상담 시간 ${r.slots}개 지우기`;
-    cTell(done + (r.agency || r.slots || r.books ? `${r.from} 전의 자료예요.` : "지울 지난 자료가 없어요."));
-  }
-  async function clean(what, name) {
-    if (what && !confirm(`${name}를 할까요?\n구글 시트 사본을 먼저 남겨 주세요. 지운 자료는 되돌릴 수 없어요.`)) return;
-    const all = ["cleanLook", "cleanAgency", "cleanCounsel"].map($); all.forEach(b => { b.disabled = true; }); cTell(what ? "지우고 있어요." : "확인하고 있어요.");
-    try { counts(await Teacher.ask(what ? "admin/clean/do" : "admin/clean", { what }), what ? "지웠어요. " : ""); } catch (e) { cTell(e.message); } finally { all.forEach(b => { b.disabled = false; }); }
-  }
-  $("cleanLook").onclick = () => clean();
-  $("cleanAgency").onclick = e => clean("agency", e.target.textContent);
-  $("cleanCounsel").onclick = e => clean("counsel", e.target.textContent);
-
   // ---------- 화면 관리 : 고를 화면과 그 화면에 쓰이는 자료 ----------
   const VIEW = {
     home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로 활동, 진로 게임, 진로 상담 탭에서 고쳐요." },

@@ -186,11 +186,12 @@
   const me = window.Student?.me || null;
   const KEY = window.Student?.dataKey || "happy_journey_v1";
   let memory = {};
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return memory; } };
+  const box = () => window.Student?.lesson ? sessionStorage : localStorage, LKEY = window.Student?.lesson ? "happy_journey_lesson_data" : KEY; // 수업 모드에서 해 본 것은 이 창에만 남기고, 수업을 끝내면 지움
+  const load = () => { try { return JSON.parse(box().getItem(LKEY)) || {}; } catch { return memory; } };
   const save = patch => {
     const next = { ...load(), ...patch };
     memory = next;
-    try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* 저장이 막힌 기기 */ }
+    try { box().setItem(LKEY, JSON.stringify(next)); } catch { /* 저장이 막힌 기기 */ }
     window.Student?.touch();
     return next;
   };
@@ -232,14 +233,17 @@
     if (first) toast(`여권에 '${stop(id).name}' 도장을 찍었어요!`);
     return first;
   }
-  async function copy(text) {
+  // 창(dialog)이 열려 있으면 그 안에서 글을 골라야 복사가 됨
+  async function copyIn(box, text) {
     try { await navigator.clipboard.writeText(text); return true; } catch {
       const t = Object.assign(document.createElement("textarea"), { value: text });
-      document.body.append(t); t.select();
+      box.append(t); t.select();
       let ok = false; try { ok = document.execCommand("copy"); } catch { /* 무시 */ }
       t.remove(); return ok;
     }
   }
+
+  const copy = text => copyIn(document.body, text);
 
   // 활동 카드 한 장 (tag를 넣으면 카드 위쪽 글자를 바꿈)
   const ZONE = { act: "진로 활동", game: "진로 게임", care: "진로 상담" };
@@ -285,7 +289,7 @@
 
   const MENU = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
   let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
-  window.Journey = { gone, bits, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
+  window.Journey = { gone, bits, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -298,16 +302,17 @@
     pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
   };
   function siteFrame(zone) {
-    const plain = zone === "join" || zone === "guest"; // 메뉴가 없는 화면
-    const menu = () => MENU.map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
+    const plain = zone === "join" || zone === "guest" || zone === "lesson"; // 메뉴가 없는 화면
+    const lesson = Boolean(window.Student?.lesson), top1 = zone === "guest" ? "guest/" : zone === "lesson" || lesson ? "lesson/" : "";
+    const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${zone === "guest" ? "guest/" : ""}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav></div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${top1}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav></div>`;
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
-    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p><a href="${BASE}admin/index.html">선생님 관리자 페이지</a></div>`;
+    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : lesson ? "두부쌤 수업 모드로 보고 있어요." : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p>${lesson ? `<a href="${BASE}lesson/index.html">수업 화면으로</a>` : `<a href="${BASE}admin/index.html">선생님 관리자 페이지</a>`}</div>`;
     // 휴대폰에서만 보이는 아래쪽 메뉴
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
@@ -344,10 +349,10 @@
   function travelBar(id) {
     const s = stop(id), bar = document.createElement("div");
     bar.className = "travel-bar";
-    const guest = Boolean(window.Student?.guest), home = guest ? "guest/index.html" : "index.html";
-    const back = guest ? [home, "보호자·교직원 입구"] : s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
+    const guest = Boolean(window.Student?.guest), lesson = Boolean(window.Student?.lesson), home = guest ? "guest/index.html" : lesson ? "lesson/index.html" : "index.html";
+    const back = guest ? [home, "보호자·교직원 입구"] : lesson ? [home, "수업 화면"] : s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
     bar.innerHTML = `<a href="${BASE + home}">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
-    if (s && !guest) {
+    if (s && !guest && !lesson) {
       const b = document.createElement("button");
       b.type = "button";
       const paint = () => { b.textContent = stamped(id) ? "기록 더하기" : "도장 받기"; };
@@ -365,12 +370,13 @@
   const start = () => {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { fillRooms(); arrange(); }); else { fillRooms(); arrange(); }
     const { zone, stop: id } = document.body.dataset;
+    if (window.Student?.lesson && /^(town|pass)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식 마을과 여권은 학생 것이라 수업 모드에서 열지 않음
     if (id) travelBar(id); else if (zone) siteFrame(zone);
     // 카카오톡 안내와 화면 오류 신고
     if (zone !== "admin") document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/help.js" }));
     // 휴대폰 홈 화면에 추가할 때 쓰는 그림
     if (!document.querySelector('[rel="apple-touch-icon"]')) document.head.append(Object.assign(document.createElement("link"), { rel: "apple-touch-icon", href: BASE + "assets/img/icon-192.png" }));
-    if (zone && !/^(admin|guest)$/.test(zone) && !document.querySelector('[rel="manifest"]')) document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: BASE + "manifest.webmanifest" }));
+    if (zone && !/^(admin|guest|lesson)$/.test(zone) && !document.querySelector('[rel="manifest"]')) document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: BASE + "manifest.webmanifest" }));
   };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();
