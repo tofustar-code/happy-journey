@@ -1,5 +1,5 @@
 // 두부쌤 진로 플랫폼 공통 기능 : 여행지 목록, 상단 메뉴, 여권 도장
-// 링크, 반 게시판, 활동 이름은 관리자 페이지의 [사이트 내용]에서 바꿉니다. 아래 값은 아직 바꾸지 않았을 때 쓰는 처음 값입니다.
+// 링크, 반 게시판, 활동 이름은 관리자 페이지의 [화면 관리]에서 바꿉니다. 아래 값은 아직 바꾸지 않았을 때 쓰는 처음 값입니다.
 (() => {
   "use strict";
   AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; // 몇 해 지난 휴대폰
@@ -95,13 +95,13 @@
     site = v && typeof v === "object" ? v : {};
     Object.assign(LINKS, FIRST.LINKS, Object.fromEntries(Object.entries(site.links || {}).filter(x => x[1])));
     if (site.boards) ["tinker", "quiz"].forEach(k => { BOARDS[k] = Object.fromEntries(site.boards.filter(r => r[k]).map(r => [r.room, r[k]])); }); else Object.assign(BOARDS, copyOf(FIRST.BOARDS));
-    list(TOOLS, site.tools ? site.tools.map((t, i) => ({ name: safe(t.name), desc: safe(t.desc), pose: TINT[i % 4][0], color: TINT[i % 4][1], ...(t.href.startsWith("board:") ? { board: t.href.slice(6) } : { href: t.href }) })) : copyOf(FIRST.TOOLS).map(t => t.name === "클래스툴" ? { ...t, href: LINKS.ctool } : t.name === "패들렛" ? { ...t, href: LINKS.padlet } : t));
+    list(TOOLS, site.tools ? site.tools.map((t, i) => t.hide ? null : ({ name: safe(t.name), desc: safe(t.desc), pose: TINT[i % 4][0], color: TINT[i % 4][1], ...(t.href.startsWith("board:") ? { board: t.href.slice(6) } : { href: t.href }) })).filter(Boolean) : copyOf(FIRST.TOOLS).map(t => t.name === "클래스툴" ? { ...t, href: LINKS.ctool } : t.name === "패들렛" ? { ...t, href: LINKS.padlet } : t));
     Object.assign(META, FIRST.META, site.meta);
     EVERY.forEach(s => Object.assign(s, FIRST.STOPS.find(x => x.id === s.id), { hide: false }));
     if (site.stops) site.stops.forEach(v => { const s = EVERY.find(x => x.id === v.id); if (s) Object.assign(s, { name: safe(v.name), desc: safe(v.desc), hide: v.hide }); });
     const order = (site.stops || []).map(v => v.id), at = s => { const i = order.indexOf(s.id); return i < 0 ? 99 : i; };
     list(STOPS, EVERY.filter(s => !s.hide).sort((a, b) => at(a) - at(b)));
-    list(MINI, site.mini ? site.mini.map((m, i) => ({ name: safe(m.name), desc: safe(m.desc), href: m.href, pose: ["wink", "happy", "cheer", "star"][i % 4] })) : copyOf(FIRST.MINI));
+    list(MINI, site.mini ? site.mini.map((m, i) => m.hide ? null : ({ name: safe(m.name), desc: safe(m.desc), href: m.href, pose: ["wink", "happy", "cheer", "star"][i % 4] })).filter(Boolean) : copyOf(FIRST.MINI));
     list(CLASSES, site.classes || FIRST.CLASSES);
     list(GROUPS, site.groups ? Array.from({ length: site.groups }, (_, i) => `${i + 1}모둠`) : FIRST.GROUPS);
   }
@@ -113,6 +113,73 @@
       el.replaceChildren(...keep, ...names.map(n => new Option(n, n)));
       if ([...el.options].some(o => o.value === now)) el.value = now;
     }));
+  }
+
+  // ---------- 화면 관리 : 관리자가 탭과 대상별로 숨기고, 고치고, 새로 넣은 것을 화면에 입힘 ----------
+  // 화면(HTML)의 이름표 : body data-pg 화면, data-part 덩어리, data-list 목록, data-item 항목, data-kind 새로 넣을 때의 모양, data-stay 숨길 수 없음
+  // site.pages[화면] = { menu, parts, items, order, adds, secs }. s가 h면 숨김, x면 지움. t 제목, b 설명, m 위쪽 작은 글, h 주소
+  const own = k => (site.pages || {})[k] || {};
+  const gone = (k, id) => Boolean((own(k).items || {})[id]?.s);
+  const plain = el => el && !el.children.length ? el : null;
+  const webUrl = v => /^https?:\/\/[^\s"'<>]+$/.test(v || "") ? v : "";
+  // 고칠 수 있는 글자가 들어 있는 자리. 안에 단추나 전화번호가 있는 글은 건드리지 않음
+  function bits(el) {
+    if (el.dataset.part) {
+      if (el.dataset.part === "hero") return { m: plain(el.querySelector(".sign")), t: el.querySelector(".lettering"), b: plain(el.querySelector(".bubble")) };
+      const mine = q => [...el.querySelectorAll(q)].find(x => x.closest("[data-part]") === el);
+      return { t: plain(mine(".band-head h2, .sub-title")), b: plain(mine(".band-head p")) };
+    }
+    if (!el.children.length) return { t: el };
+    const a = el.querySelectorAll("a"), text = q => [...el.querySelectorAll(q)].find(plain);
+    return { t: plain(el.querySelector("h3,b")), b: text("p") || text("a>span") || text(".cap small"), h: a.length === 1 && a[0].id !== "support" && webUrl(a[0].getAttribute("href")) ? a[0] : null };
+  }
+  const first = new WeakMap(); // 화면에 처음 적혀 있던 글자
+  function word(el, v, link) {
+    if (!el || (!v && !first.has(el))) return;
+    if (!first.has(el)) first.set(el, link ? el.getAttribute("href") : el.innerHTML);
+    if (link) { el.setAttribute("href", v || first.get(el)); return; }
+    if (!v) { el.innerHTML = first.get(el); return; }
+    el.textContent = v;
+    if (el.classList.contains("lettering")) { // 큰 제목은 마지막 낱말에 색을 넣음
+      const at = v.lastIndexOf(" ") + 1; el.textContent = v.slice(0, at); el.append(Object.assign(document.createElement("span"), { className: "r", textContent: v.slice(at) }));
+    }
+  }
+  const make = (tag, cls, ...kids) => { const el = document.createElement(tag); if (cls) el.className = cls; el.append(...kids.filter(k => k !== null)); return el; };
+  function fresh(kind, v) {
+    const url = webUrl(v.h), go = (cls, ...kids) => { const a = make(url ? "a" : "div", cls, ...kids); if (url) Object.assign(a, { href: url, target: "_blank", rel: "noopener noreferrer" }); return a; };
+    let el;
+    if (kind === "talk") el = make("li", "", v.t);
+    else if (kind === "link") el = make("li", "", go("", make("b", "", v.t), make("span", "", v.b || "")));
+    else if (kind === "spot") { const img = Object.assign(document.createElement("img"), { src: BASE + "assets/img/happy.webp", alt: "", loading: "lazy" }); el = make("li", "", go("spot act", make("span", "pic", img), make("span", "txt", make("span", "tag", url ? "새 창으로 열려요" : "안내"), make("h3", "", v.t), make("p", "", v.b || "")))); }
+    else el = make("div", kind === "card" ? "card" : "extra-card", make("h3", "", v.t), v.b ? make("p", "", v.b) : null, url ? make("div", "btns", go("btn", "바로가기")) : null);
+    el.dataset.item = v.id; el.dataset.added = "";
+    return el;
+  }
+  function arrange() {
+    const k = document.body.dataset.pg, main = document.getElementById("main"); if (!k || !main) return;
+    const v = own(k), parts = v.parts || {}, items = v.items || {}, off = (el, on) => el.toggleAttribute("data-off", Boolean(on));
+    document.querySelectorAll("[data-added]").forEach(el => el.remove());
+    (v.secs || []).forEach(s => {
+      const box = make("div", "extra-list"); box.dataset.list = s.id; box.dataset.kind = "extra";
+      const el = make("section", "band", make("div", "wrap", make("div", "band-head", make("h2", "", s.t), s.b ? make("p", "", s.b) : null), box));
+      el.dataset.part = s.id; el.dataset.added = ""; main.append(el); off(el, s.s);
+    });
+    const byLink = k === "home" && new URLSearchParams(location.search).has("plan"); // 수업 링크로 들어오면 오늘의 일정은 늘 보임
+    document.querySelectorAll("[data-part]:not([data-added])").forEach(el => {
+      const p = parts[el.dataset.part] || {}, b = bits(el);
+      off(el, p.s && !("stay" in el.dataset) && !(byLink && el.dataset.part === "plan")); word(b.m, p.m); word(b.t, p.t); word(b.b, p.b);
+    });
+    document.querySelectorAll("[data-list]").forEach(box => {
+      const id = box.dataset.list;
+      (v.adds || []).filter(a => a.l === id).forEach(a => { const el = fresh(box.dataset.kind, a); off(el, a.s); box.append(el); });
+      const all = [...box.children].filter(el => el.dataset.item), was = first.get(box) || all.filter(el => !("added" in el.dataset)).map(el => el.dataset.item);
+      first.set(box, was);
+      const order = [...((v.order || {})[id] || []), ...was], at = el => { const i = order.indexOf(el.dataset.item); return i < 0 ? 999 : i; };
+      [...all].sort((a, b) => at(a) - at(b)).forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
+      all.forEach(el => { if ("added" in el.dataset) return; const p = items[el.dataset.item] || {}, b = bits(el); off(el, p.s); word(b.t, p.t); word(b.b, p.b); word(b.h, webUrl(p.h), true); });
+    });
+    document.querySelectorAll(".hop a[href^='#']").forEach(a => off(a, document.getElementById(a.hash.slice(1))?.hasAttribute("data-off")));
+    document.querySelectorAll("[data-tab]").forEach(li => { const m = own(li.dataset.tab).menu || {}; off(li, m.hide); word(plain(li.querySelector("b")), m.name); });
   }
 
   // ---------- 저장 (이 기기에 먼저 저장하고, 로그인한 학생이면 student.js가 서버에 쌓음) ----------
@@ -146,7 +213,7 @@
   }
 
   try { dress(JSON.parse(localStorage.getItem("happy_journey_season"))?.site); } catch { /* 처음 값 그대로 */ }
-  addEventListener("journey:site", e => { dress(e.detail); fillRooms(); dispatchEvent(new Event("journey:data")); });
+  addEventListener("journey:site", e => { dress(e.detail); fillRooms(); arrange(); paintMenu(); dispatchEvent(new Event("journey:data")); });
   const stop = id => EVERY.find(s => s.id === id);
   const stamped = id => Boolean((load().stamps || {})[id]);
   // 여권의 활동 기록 : { k: 고유 번호, s: 활동, d: 날짜, t: 한 줄 기록 }. 같은 날 같은 내용은 한 번만 남김
@@ -191,7 +258,7 @@
   const toolRoom = t => t.board && myBoard(t.board) ? roomName(myRoom()) : "";
   // 반을 모를 때 : 선생님은 반을 고르고, 학생에게는 까닭을 알려 줌
   function askRoom(kind) {
-    const tool = TOOLS.find(t => t.board === kind), room = myRoom(), m = window.Student?.me;
+    const tool = TOOLS.find(t => t.board === kind) || { name: "게시판" }, room = myRoom(), m = window.Student?.me;
     if (kind === "tinker" && m) return open(LINKS.tinker, "_blank", "noopener"); // 게시판이 없는 반은 띵커벨 첫 화면에서 고름
     const d = document.createElement("dialog");
     d.className = "rooms"; d.setAttribute("aria-labelledby", "roomsTitle");
@@ -216,7 +283,9 @@
     } catch (e) { console.error(e); if (!window.Shot) shot = null; toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
   }
 
-  window.Journey = { BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
+  const MENU = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
+  let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
+  window.Journey = { gone, bits, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -230,11 +299,11 @@
   };
   function siteFrame(zone) {
     const plain = zone === "join" || zone === "guest"; // 메뉴가 없는 화면
-    const menu = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
+    const menu = () => MENU.map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${zone === "guest" ? "guest/" : ""}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴">${plain ? "" : menu.slice(1).map(m => link(m, m[1])).join("")}</nav></div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${zone === "guest" ? "guest/" : ""}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav></div>`;
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
@@ -243,7 +312,12 @@
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
     tabs.setAttribute("aria-label", "아래쪽 메뉴");
-    tabs.innerHTML = menu.map(m => link(m, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[m[0]]}</svg>${m[1].split(" ").pop()}`)).join("");
+    paintMenu = () => {
+      if (plain) return;
+      top.querySelector("nav").innerHTML = menu().slice(1).map(m => link(m, m[1])).join("");
+      tabs.innerHTML = menu().map(m => link(m, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[m[0]]}</svg>${m[1].split(" ").pop()}`)).join("");
+    };
+    paintMenu();
     document.body.append(foot);
     if (!plain) document.body.append(tabs);
   }
@@ -289,7 +363,7 @@
   }
 
   const start = () => {
-    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => fillRooms()); else fillRooms();
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { fillRooms(); arrange(); }); else { fillRooms(); arrange(); }
     const { zone, stop: id } = document.body.dataset;
     if (id) travelBar(id); else if (zone) siteFrame(zone);
     // 카카오톡 안내와 화면 오류 신고

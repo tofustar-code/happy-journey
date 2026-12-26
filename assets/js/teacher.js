@@ -24,7 +24,7 @@
     BUSY: "접속이 몰리고 있어요. 잠시 뒤 다시 해 주세요.",
     NETWORK: "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."
   };
-  const VERSION = "2026-12-26-2"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
+  const VERSION = "2026-12-26-3"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
   let ok = false, first = null, asking = null;
   const wait = ms => new Promise(r => setTimeout(r, ms));
 

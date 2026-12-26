@@ -6,7 +6,9 @@ body{
   font-family:var(--j-display)!important;
   word-break:keep-all;
 }
-body h1,body h2,.card-title,.brand-title,.brand strong,.step-head h2{font-family:"Jua",var(--j-display)!important;font-weight:400!important;font-synthesis:none;letter-spacing:-.02em!important}
+/* 주아는 큰 제목에만. 작은 글씨에 쓰면 획이 뭉개짐 */
+body h1{font-family:"Jua",var(--j-display)!important;font-weight:400!important;font-synthesis:none;letter-spacing:0!important}
+body h2,.card-title,.brand-title,.brand strong,.step-head h2{font-family:var(--j-display)!important;font-weight:700!important;letter-spacing:-.015em!important}
 body :is(input,select,textarea,button){font-family:var(--j-display)}
 
 /* 계절 색 위에 펜 스케치 띠 : 메인과 같은 그림(journey.css의 계절 색과 짝) */
@@ -32,7 +34,7 @@ body :is(input,select,textarea,button){font-family:var(--j-display)}
 .travel-bar a:hover{background:#fff7f9}
 .travel-bar a i{width:9px;height:9px;border:solid #c2386f;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:4px}
 .travel-bar img{width:40px;height:40px;object-fit:contain}
-.travel-bar a:first-child span{display:grid;line-height:1.25}.travel-bar small{font-size:.76rem;font-weight:600;color:#5a606e}
+.travel-bar a:first-child span{display:grid;line-height:1.25}.travel-bar small{font-size:.8rem;font-weight:600;color:#5a606e}
 .travel-bar button{margin-left:auto;min-height:44px;padding:6px 20px;border:0;border-radius:13px;background:#d63f50;color:#fff;font:800 16px/1.3 var(--j-display);cursor:pointer;white-space:nowrap}
 .travel-bar button:disabled{background:#ffe9f0;color:#23262f;opacity:1;cursor:default}
 .travel-bar :focus-visible{outline:3px solid #7a5be0;outline-offset:2px}
@@ -168,8 +170,8 @@ body[data-stop] .toast:not(.journey-toast){border-radius:13px}
 
 /* ---------- 다이어리 꾸미기 ---------- */
 body[data-stop]{background:radial-gradient(#f9d3df 0 1.6px,#0000 2px) 0 0/22px 22px,#fff8fa}
-.travel-bar a:first-child{font:400 18px/1.25 "Jua",var(--j-display)}.travel-bar small{font-family:var(--j-display)}
-.travel-bar button,.journey-note button{border-radius:99px;font:400 17px/1.3 "Jua",var(--j-display)}.travel-bar button:not(:disabled){box-shadow:0 3px 0 #98275a}
+.travel-bar a:first-child{font:700 17px/1.25 var(--j-display)}.travel-bar small{font-family:var(--j-display)}
+.travel-bar button,.journey-note button{border-radius:99px;font:700 16px/1.3 var(--j-display)}.travel-bar button:not(:disabled){box-shadow:0 3px 0 #98275a}
 .journey-note{border-radius:26px}
 [data-stop] :is(.card,.panel,.filter-panel){border-radius:24px;box-shadow:0 16px 28px -24px #98275a80}
 @media print{body[data-stop]{background:#fff}}

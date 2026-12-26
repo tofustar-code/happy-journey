@@ -10,7 +10,7 @@
     return `<li${left <= 0 ? ' class="now"' : ""}><span class="day"><span>${day(p.from)}</span>${p.to !== p.from ? ` <span>~ ${day(p.to)}</span>` : ""}<small>${p.from.slice(0, 4)}년 · ${left > 0 ? `${left}일 남음` : p.to !== p.from ? "진행 중" : "오늘"}</small></span><span><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>${link(p)}</span></li>`;
   }
   const fill = (id, html) => { if ($(id)) $(id).innerHTML = html; };
-  // 충남 고입 일정표 : 관리자 페이지의 [사이트 내용]에서 해마다 바꿈. 날짜가 지난 줄은 흐리게, 모두 지나면 표를 접음
+  // 충남 고입 일정표 : 관리자 페이지의 [화면 관리]에서 해마다 바꿈. 날짜가 지난 줄은 흐리게, 모두 지나면 표를 접음
   function high() {
     const p = J.site.plan || J.PLAN, rows = p.rows.filter(r => r.end), left = rows.some(r => r.end >= J.today());
     if (!$("highPlan")) return;
