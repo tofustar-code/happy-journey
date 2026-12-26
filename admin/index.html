@@ -7,104 +7,9 @@
 <script>if (window.top !== window) { document.documentElement.replaceChildren(); throw new Error("허용되지 않는 화면입니다."); }</script>
 <title>관리자 페이지 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css">
-<script src="../assets/js/season.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous" defer></script>
-<style>
-.admin-top{padding-top:26px}.admin-top h1{font-size:clamp(1.7rem,4vw,2.3rem)}
-.jump{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px 0}.jump #leave{margin-left:auto}
-.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:18px}
-.todo a{display:grid;gap:2px;background:#fff;border:var(--edge);border-radius:18px;padding:16px 18px;color:inherit;text-decoration:none}
-.todo a.has{background:var(--gold)}
-.todo b{font:400 2.2rem/1.2 var(--display);font-variant-numeric:tabular-nums}.todo small{color:var(--sub)}
-.memo{display:grid;gap:8px;margin:12px 0 0;padding-left:1.2em}.memo .warn{color:var(--red);font-weight:700}
-#homeTell:empty{display:none}#homeTell{font-weight:700;margin-bottom:14px}
-.head-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.year{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:0}.year dt{font-weight:800}.year dd{margin:0}
-.jump [aria-current]{background:var(--navy);color:#fff}
-#main>.band.off{display:none}
-.jump .btn{flex:none}
-.maker{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:26px;align-items:start}
-.maker form{display:grid;gap:20px}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;border:0;padding:0;margin:0}
-.pick legend{font-weight:700;margin-bottom:8px;padding:0}
-.pick label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line-strong);border-radius:16px;padding:10px 12px;background:#fff;cursor:pointer}
-.pick label:has(:checked){background:var(--gold)}
-.pick input{width:20px;height:20px;flex:none}
-.pick output{margin-left:auto;font-weight:700}
-.linkbox{display:grid;gap:14px;justify-items:center;text-align:center}
-#qr{width:240px;height:240px;display:grid;place-items:center;border:var(--edge);border-radius:14px;background:#fff;padding:10px}
-#qr svg{width:100%;height:100%}
-.linkbox .input{font-size:.92rem}
-.desk{list-style:none;margin:0;padding:0;border-top:var(--edge)}
-.desk li{display:grid;grid-template-columns:15em minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:16px 4px;border-bottom:1.5px solid var(--line)}
-.desk b{font:700 1.05rem var(--body)}
-.tools{background:var(--gold-soft)}
-#townTell{font-weight:700;margin-bottom:14px}#townTell:empty{display:none}
-#townForm{display:grid;gap:14px;padding:4px clamp(18px,3vw,26px) 24px}
-.town-list{list-style:none;margin:16px 0;padding:0;display:grid;gap:14px}
-.town-list li{background:#fff;border:var(--edge);border-radius:18px;padding:16px 20px;display:grid;gap:8px}
-.town-list li.wait{background:var(--gold)}
-.town-list p{white-space:pre-wrap;overflow-wrap:anywhere}
-.guest-ok{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}.guest-ok input{width:22px;height:22px;flex:none}.gate-btns{display:flex;flex-wrap:wrap;gap:8px}
-.jin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.jin-row label{display:flex;gap:6px;align-items:center;min-height:44px;font-weight:700}.jin-row [type=radio]{width:20px;height:20px}
-.town-list form{display:grid;gap:10px}
-.stu-top{margin-bottom:14px}#stuTell{font-weight:700;margin-bottom:14px}#stuTell:empty{display:none}
-.stu-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;padding:4px clamp(18px,3vw,26px) 24px}
-.stu-add form,.stu-edit form{display:grid;gap:14px;align-content:start}
-.stu-seat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.stu-find{display:grid;grid-template-columns:repeat(2,minmax(0,8rem)) minmax(0,16rem);gap:10px;margin-bottom:14px}
-#stuCount{align-self:center;font-weight:700}
-.stu-scroll{overflow-x:auto;margin-top:14px;border:var(--edge);border-radius:16px;background:#fff}
-.stu{width:100%;border-collapse:collapse;white-space:nowrap}
-.stu :is(th,td){padding:8px 12px;text-align:left;border-bottom:1.5px solid var(--line)}
-.stu tbody tr:last-child td{border-bottom:0}
-.stu tbody tr:has(:checked){background:var(--gold)}
-.stu input{width:22px;height:22px}
-.stu .btn{min-height:40px;padding:4px 14px}
-.rows{display:grid;gap:10px;margin:0 0 12px;padding:0;list-style:none}
-.rows>li{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:12px;border:var(--edge);border-radius:14px}
-.rows label{flex:1 1 9rem;font-size:.9rem;color:var(--sub);display:grid;gap:4px}.rows label.w{flex-basis:18rem}.rows label.s{flex:0 1 7.5rem}
-.rows label.tick{flex:none;display:flex;align-items:center;gap:6px;min-height:44px}.rows label.tick input{width:22px;height:22px}
-.rows .btn{min-height:44px;min-width:44px;padding:4px 12px}
-#dataBox .fold>div{display:grid;gap:12px}
-#viewPick{display:grid;gap:16px;margin-bottom:22px}#viewPick h3{margin-bottom:8px}.data-head{margin:30px 0 14px}
-.page-top,.page-bar,.menu-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.page-top{justify-content:space-between}
-.page-bar{position:sticky;top:64px;z-index:5;background:#fff;padding:12px 0;border-bottom:1.5px solid var(--line)}#pageSay{font-weight:700}
-#pageBox{display:grid;gap:14px;margin-top:16px}.menu-row{align-items:end}.menu-row .field{flex:0 1 16rem}.menu-row .tick{display:flex;gap:8px;align-items:center;min-height:50px;font-weight:600}.menu-row .tick input{width:22px;height:22px}
-.piece{border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:10px}.piece.deep{margin-top:14px;background:var(--gold-soft)}
-.piece h4{margin:0;font-size:1.08rem;font-weight:700}.piece-top,.picks li,.lone{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
-.what{flex:1 1 14rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.what small{color:var(--sub);flex-basis:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.piece-top .what small{flex-basis:auto}
-.do{display:flex;flex-wrap:wrap;gap:6px}#pageBox .do .btn{min-height:44px;min-width:44px;padding:4px 13px;font-size:.94rem;box-shadow:none}
-.picks{list-style:none;margin:0 0 12px;padding:0}.picks li{padding:11px 0;border-top:1px solid var(--line)}
-.mark{font-size:.82rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--mint);color:#1b5c3b}.mark.off{background:#e6e7eb;color:#3d424e}
-.is-off>.what b,.is-off>.piece-top h4{color:var(--sub);text-decoration:line-through}.lone{border:1.5px dashed var(--line-strong);border-radius:18px;padding:12px 16px}
-.piece summary,.gone summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--navy)}.gone{margin-top:8px}
-.stu-edit{border:var(--edge);border-radius:20px;padding:22px;width:min(92vw,440px);margin:auto}
-#tools .wrap>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
-.tools .box{display:grid;gap:14px;align-content:start}
-.big{font:400 3.4rem/1.1 var(--display);text-align:center;font-variant-numeric:tabular-nums}
-.big.end{color:var(--red)}
-.groups{display:grid;gap:6px}
-.groups p{border-bottom:1.5px solid var(--line);padding-bottom:6px}
-.safe li{margin-bottom:8px}
-.seasons{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,205px),1fr));gap:14px}
-.seasons label{display:block;background:#fff;border:var(--edge);border-radius:18px;overflow:hidden;cursor:pointer;position:relative}
-.seasons label:has(:checked){outline:3px solid var(--navy);background:var(--lilac)}
-.seasons label:has(:focus-visible){outline:5px solid #7a5be0}
-.seasons input{position:absolute;opacity:0}
-.seasons .cap{display:block;padding:10px 14px 12px;border-top:var(--edge)}
-.seasons b{display:block;font:700 1.18rem/1.35 var(--body)}
-.seasons small{color:var(--sub);font-size:.9rem}
-.mini{display:block;height:104px;--tall:70px;--sx:50%}
-.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.four .mini::after{background-position:0 100%}
-.now{font-weight:800;margin-bottom:14px}
-#gate{max-width:30rem;margin:auto;display:grid;gap:16px}
-#tell{margin-top:14px;font-weight:700}#gateTell{font-weight:700}#gateTell:empty{display:none}
-@media(max-width:639px){.jump #leave{margin-left:0}.page-bar{top:54px}.todo{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){.maker{grid-template-columns:minmax(0,1fr)}.desk li{grid-template-columns:minmax(0,1fr) auto}.desk li span{grid-column:1/-1;grid-row:2}}
-</style>
+<link rel="stylesheet" href="../assets/css/journey.css?v=4">
+<link rel="stylesheet" href="../assets/css/admin.css?v=4">
+<script src="../assets/js/season.js?v=4"></script>
 </head>
 <body data-zone="admin">
 <main id="main">
@@ -118,11 +23,11 @@
     <noscript><p>자바스크립트를 켜야 로그인할 수 있어요.</p></noscript>
   </div></section>
 
-  <!-- 로그인하기 전에는 아래 내용이 화면에 만들어지지 않습니다 -->
-  <template id="desk">
-  <nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn" href="#home">오늘 할 일</a><a class="btn" href="#students">학생 관리</a><a class="btn" href="#town">소식 관리</a><a class="btn" href="#manage">상담과 활동</a><a class="btn" href="#lesson">수업 준비</a><a class="btn" href="#site">화면 관리</a><a class="btn" href="#setup">설정과 점검</a><button class="btn" id="leave" type="button">로그아웃</button></nav>
-
-  <section class="band" id="home" data-tab="home"><div class="wrap">
+  <!-- 로그인한 뒤 고른 메뉴만 화면에 만들고, 그 메뉴의 스크립트도 그때 받음 (admin.js) -->
+  <template id="menu"><nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn main talk" href="../counsel/booking/teacher.html">상담 관리 <b id="talkBadge" hidden></b></a><a class="btn" href="#home">오늘 할 일</a><a class="btn" href="#students">회원 관리</a><a class="btn" href="#town">소식 관리</a><a class="btn" href="#manage">활동 관리</a><a class="btn" href="../lesson/index.html">수업 모드</a><a class="btn" href="#site">화면 관리</a><a class="btn" href="#setup">설정과 점검</a><button class="btn" id="leave" type="button">로그아웃</button></nav></template>
+  <template id="t-home">
+  <section class="band" id="home"><div class="wrap">
+    <a class="talk-card" href="../counsel/booking/teacher.html"><span class="t"><h2>상담 관리</h2><span>상담 신청 확인, 상담 시간 열기, 상담 기록</span></span><span class="n"><b id="talkNew">-</b>새 신청</span><span class="n"><b id="talkDay">-</b>오늘 상담</span><span class="btn main">상담 관리 열기</span></a>
     <div class="head-row"><h2>오늘 확인할 일</h2><button class="btn" id="homeLoad" type="button">새로 고침</button></div>
     <p id="homeTell" role="status"></p>
     <div class="todo" id="todo"></div>
@@ -131,47 +36,56 @@
       <p>학생이 ‘화면이 이상해요’를 누른 기록이에요. 누가 보냈는지는 남지 않고, 90일이 지나면 목록에서 사라져요.</p>
       <ul class="town-list" id="reportRows"></ul></div>
   </div></section>
-
-  <section class="band" id="link" data-tab="lesson"><div class="wrap">
-    <div class="band-head"><h2>오늘의 수업 링크 만들기</h2><p>활동을 순서대로 고르면 링크와 QR코드가 바로 만들어져요. 학생이 접속하면 메인 화면에 오늘의 일정이 나타나요.</p></div>
-    <div class="maker">
-      <form id="form">
-        <label class="field" for="title">일정 제목<input id="title" maxlength="40" value="오늘의 여행 일정"></label>
-        <label class="field" for="msg">학생에게 전할 말<input id="msg" maxlength="200" placeholder="예: 첫 활동이 끝나면 도장을 받고 다음 역으로 가요."><small>링크에 그대로 담기니 학생 이름 같은 개인정보는 적지 마세요.</small></label>
-        <fieldset class="pick" id="pick"><legend>오늘 갈 곳 (누른 순서대로 번호가 붙어요)</legend></fieldset>
-      </form>
-      <div class="box linkbox"><div id="qr"></div><input class="input" id="url" readonly aria-label="수업 링크"><div class="btns"><button class="btn main" id="copy">링크 복사</button><a class="btn" id="open" target="_blank" rel="opener">미리 보기</a></div></div>
-    </div>
-  </div></section>
-
-  <section class="band tools" id="season" data-tab="setup"><div class="wrap">
-   <div class="solo">
-    <div class="band-head"><h2>계절 디자인</h2><p>고른 디자인이 메인, 수업, 활동, 게임, 상담, 여권 화면에 함께 반영돼요. 학생 기기는 다음 화면을 열 때 바뀌고, 길어도 10분쯤 걸려요.</p></div>
-    <p class="now" id="now">지금 반영된 디자인을 확인하고 있어요.</p>
-    <fieldset class="seasons" id="seasons"><legend class="skip">계절 고르기</legend></fieldset>
-    <div class="btns"><button class="btn main" id="applySeason" type="button">이 디자인 반영하기</button><a class="btn" id="seeSeason" target="_blank" rel="opener">미리 보기</a></div>
-    <p id="tell" role="status"></p>
-   </div>
-  </div></section>
-
-  <section class="band" id="students" data-tab="students"><div class="wrap">
-    <div class="band-head"><h2>학생 관리</h2><p>가입한 학생만 활동을 열 수 있어요. 여기에서 미리 등록하거나, 학생이 직접 가입하게 할 수 있어요. 학년은 해마다 3월 1일에 저절로 올라가요. 졸업생은 선생님이 등록해야 들어올 수 있어요.</p></div>
-    <div class="btns stu-top"><button class="btn main" id="stuLoad" type="button">새로 고침</button><button class="btn" id="stuJoin" type="button" hidden></button></div>
+  </template>
+  <template id="t-students">
+  <section class="band" id="students"><div class="wrap">
+    <div class="band-head"><h2>회원 관리</h2><p>누구의 일인지 고르면 명단과 안내장이 나와요. 안내장은 출력하거나 PDF로 내려받고, 글만 복사할 수도 있어요.</p></div>
+    <div class="chips kinds" id="kinds" role="group" aria-label="회원 종류"><button type="button" data-kind="stu">학생 <span></span></button><button type="button" data-kind="grad">졸업생 <span></span></button><button type="button" data-kind="par">보호자</button><button type="button" data-kind="stf">교직원 <span></span></button></div>
+    <div id="stuPane"><p id="stuAbout" class="note" style="margin-bottom:14px"></p>
+    <div class="btns stu-top"><button class="btn" id="stuLoad" type="button">새로 고침</button><button class="btn" id="stuJoin" type="button" hidden></button></div>
     <p id="stuTell" role="status"></p>
     <div id="stuBox" hidden>
-      <div class="stu-find"><label class="field" for="fGrade">학년<select class="input" id="fGrade"></select></label><label class="field" for="fClass">반<select class="input" id="fClass"></select></label><label class="field" for="fName">이름 찾기<input id="fName" autocomplete="off"></label></div>
-      <div class="btns"><button class="btn" id="stuReset" type="button">핀번호 0000으로 초기화</button><button class="btn" id="stuRemove" type="button">학생 삭제</button><span id="stuCount"></span></div>
-      <div class="stu-scroll"><table class="stu"><thead><tr><th><input type="checkbox" id="stuAll" aria-label="보이는 학생 모두 고르기"></th><th>학년</th><th>반</th><th>번호</th><th>이름</th><th>핀번호</th><th>도장</th><th>마지막 기록</th><th></th></tr></thead><tbody id="stuRows"></tbody></table></div>
-      <details class="fold" id="stuNew" style="margin-top:20px"><summary><h3>학생 등록하기</h3><p>한 명씩, 또는 엑셀 명단으로 한꺼번에</p></summary>
+      <div class="stu-find"><label class="field" for="fGrade">학년<select class="input" id="fGrade"></select></label><label class="field" for="fClass"><span id="fClassName">반</span><select class="input" id="fClass"></select></label><label class="field" for="fName">이름 찾기<input id="fName" autocomplete="off"></label></div>
+      <div class="btns"><button class="btn main" id="stuLetter" type="button">안내장 만들기</button><button class="btn" id="stuReset" type="button">핀번호 0000으로 초기화</button><button class="btn" id="stuRemove" type="button">삭제</button><span id="stuCount"></span></div>
+      <div class="stu-scroll"><table class="stu"><thead id="stuHead"></thead><tbody id="stuRows"></tbody></table></div>
+      <details class="fold" id="stuNew" style="margin-top:20px"><summary><h3 id="stuNewName">학생 등록하기</h3><p>한 명씩, 또는 엑셀 명단으로 한꺼번에</p></summary>
       <div class="stu-add">
         <form class="box" id="stuOne"><h3>한 명 등록하기</h3><label class="field" for="sGrade">학년<select class="input" id="sGrade" required></select></label><div class="stu-seat"><label class="field" for="sClass">반<input id="sClass" type="number" min="1" max="20"></label><label class="field" for="sNo">번호<input id="sNo" type="number" min="1" max="50"></label><label class="field" for="sGrad">졸업한 해<input id="sGrad" type="number" min="1950" max="2100"></label></div><label class="field" for="sName">이름<input id="sName" maxlength="20" autocomplete="off" required></label><div class="btns"><button class="btn main">등록</button></div></form>
-        <form class="box" id="stuMany"><h3>여러 명 한꺼번에 등록하기</h3><label class="field" for="sList">엑셀에서 학년, 반, 번호, 이름 네 칸을 복사해 붙여 넣으세요<small>3월에 새 명단을 넣으면 지난해 학생은 반과 번호만 바뀌고 여권은 그대로예요. 졸업생은 ‘졸업한 해, 이름’ 두 칸만 적어요. (예: 2025 정바다)</small><textarea id="sList" rows="5" placeholder="1	3	1	김하늘&#10;1	3	2	이바다" required></textarea></label><div class="btns"><button class="btn main">모두 등록</button></div></form>
+        <form class="box" id="stuMany"><h3>여러 명 한꺼번에 등록하기</h3><label class="field" for="sList"><span id="sHow"></span><small id="sTip"></small><textarea id="sList" rows="5" required></textarea></label><div class="btns"><button class="btn main">모두 등록</button></div></form>
       </div></details>
     </div>
+    </div>
+    <div id="parPane" class="pane" hidden>
+      <p class="note">보호자는 가입하지 않고 바로 볼 수 있어서 핀번호가 없어요. 안내장에는 보호자 화면으로 가는 QR코드와 주소, 상담 신청 방법이 들어가요.</p>
+      <form class="box" id="parForm"><h3>보호자 안내장</h3>
+        <fieldset class="opts"><legend>받는 사람을 어떻게 적을까요?</legend>
+          <label><input type="radio" name="how" value="all" checked><span>모두에게 같은 안내장<small>‘보호자님께’라고 적어요. 가정통신문이나 게시판에 써요.</small></span></label>
+          <label><input type="radio" name="how" value="one"><span>학생마다 한 장씩<small>‘2학년 3반 5번 ○○○ 학생 보호자님께’라고 적어요. 등록한 학생 명단을 써요.</small></span></label></fieldset>
+        <div class="row2"><label class="field" for="parCount" id="parCountBox">몇 장<input id="parCount" type="number" min="1" max="200" value="4"></label><label class="field" for="parRoom" id="parRoomBox" hidden>학급<select class="input" id="parRoom"></select></label></div>
+        <div class="btns"><button class="btn main">안내장 만들기</button><button class="btn" type="button" id="parCopy">주소 복사</button><a class="btn" href="../guest/parent.html">보호자 화면 보기</a></div>
+        <p id="parTell" role="status"></p></form>
+    </div>
+    <div id="stfPane" class="pane" hidden>
+      <p id="clsTell" role="status" style="font-weight:700"></p>
+      <div class="box"><h3>두부쌤 (수업 모드)</h3><p id="lesState"></p>
+        <p class="note">공용 컴퓨터에서는 관리자 비밀번호 대신 여섯 자리 수업용 번호로 들어가요. 관리 기능과 학생 명단은 나오지 않고, 세 시간이 지나거나 창을 닫으면 끝나요.</p>
+        <form id="lesForm" class="row2"><label class="field" for="lesPin">새 수업용 번호 (숫자 여섯 자리)<input id="lesPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label><label class="field" for="lesPin2">한 번 더<input id="lesPin2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label></form>
+        <div class="btns"><button class="btn main" form="lesForm">번호 저장</button><button class="btn" type="button" id="lesLetter">안내장 만들기</button><a class="btn" href="../lesson/index.html">수업 모드 열기</a><button class="btn" type="button" id="lesOff" hidden>수업용 번호 끄기</button></div></div>
+      <div class="box"><h3>담임교사</h3><p class="note">담임은 자기 반의 번호, 도장 수, 활동 시기만 볼 수 있어요. 새 학년(3월 1일)이 되면 모두 저절로 끊겨요. 등록하면 여덟 자리 등록 번호가 든 안내장이 바로 나와요. 단체방에는 올리지 말고 한 분씩 드리세요.</p>
+        <form id="clsForm" class="row2"><label class="field" for="clsGrade">학년<select class="input" id="clsGrade"><option>1</option><option>2</option><option>3</option></select></label><label class="field" for="clsNo">반 (여러 반은 1-6처럼)<input id="clsNo" pattern="\s*[0-9]{1,2}(\s*[~\-]\s*[0-9]{1,2})?\s*" maxlength="9" placeholder="예: 3 또는 1-6" required></label></form>
+        <div class="btns"><button class="btn main" form="clsForm">등록하고 안내장 만들기</button><button class="btn" type="button" id="clsLetters">모든 담임 안내장</button></div>
+        <ul class="town-list" id="clsRows"></ul></div>
+      <div class="box"><h3>그 밖의 교직원</h3><p class="note">로그인하지 않아도 되는 교직원 화면이에요. 고입 지도 자료와 협의 신청 방법을 안내해요.</p>
+        <form id="etcForm" class="row2"><label class="field" for="etcCount">몇 장<input id="etcCount" type="number" min="1" max="200" value="4"></label></form>
+        <div class="btns"><button class="btn main" form="etcForm">안내장 만들기</button><a class="btn" href="../guest/teacher.html">교직원 화면 보기</a><button class="btn" type="button" id="gateCopy">입구 주소 복사</button></div></div>
+      <details class="fold"><summary><h3>교직원 화면의 바깥 주소</h3><p>천안고입지원단</p></summary><div><form id="supForm" class="box"><label class="field" for="supUrl">천안고입지원단 주소<small>지금 주소는 이미 들어 있어요. 주소가 바뀌었을 때만 새 주소를 적어요. 비우면 처음 주소로 돌아가요.</small><input id="supUrl" type="url" maxlength="500" placeholder="https://"></label><div class="btns"><button class="btn main">주소 저장</button></div></form></div></details>
+    </div>
     <dialog class="stu-edit" id="stuEdit"><form id="stuEditForm"><h3>학생 정보 고치기</h3><label class="field" for="eGrade">학년<select class="input" id="eGrade" required></select></label><div class="stu-seat"><label class="field" for="eClass">반<input id="eClass" type="number" min="1" max="20"></label><label class="field" for="eNo">번호<input id="eNo" type="number" min="1" max="50"></label><label class="field" for="eGrad">졸업한 해<input id="eGrad" type="number" min="1950" max="2100"></label></div><label class="field" for="eName">이름<input id="eName" maxlength="20" autocomplete="off" required></label><div class="btns"><button class="btn main">저장</button><button class="btn" type="button" id="eClose">닫기</button></div></form></dialog>
+    <dialog class="stu-edit" id="pinAsk"><form style="display:grid;gap:12px"><h3>안내장에 넣을 핀번호</h3><p id="pinWho"></p><fieldset class="opts" id="pinOpts"></fieldset><div class="btns"><button class="btn main">안내장 만들기</button><button class="btn" type="button" id="pinClose">닫기</button></div></form></dialog>
   </div></section>
-
-  <section class="band" id="town" data-tab="town"><div class="wrap">
+  </template>
+  <template id="t-town">
+  <section class="band" id="town"><div class="wrap">
     <div class="band-head"><h2>소식 관리</h2><p>학생과 졸업생의 글은 선생님이 공개해야 다른 사람에게 보여요. 편지는 쓴 사람과 선생님만 볼 수 있어요.</p></div>
     <div class="btns stu-top"><button class="btn main" id="townLoad" type="button">새로 고침</button><a class="btn" href="../town/index.html">소식 마을 보기</a></div>
     <p id="townTell" role="status"></p>
@@ -182,23 +96,16 @@
       <button class="btn" id="townMore" type="button" hidden>지난 글 더 보기</button>
     </div>
   </div></section>
-
-  <section class="band" id="manage" data-tab="manage"><div class="wrap">
-    <div class="band-head"><h2>상담과 활동</h2><p>상담, 모둠, 투표 관리는 지금 로그인한 그대로 바로 열려요.</p></div>
+  </template>
+  <template id="t-manage">
+  <section class="band" id="manage"><div class="wrap">
+    <div class="band-head"><h2>활동 관리</h2><p>지금 로그인한 그대로 바로 열려요. 상담은 맨 위의 ‘상담 관리’에서, 담임 등록과 안내장은 ‘회원 관리’에서 해요.</p></div>
     <ul class="desk">
-      <li><b>상담 일정과 기록</b><span>상담 신청 확인, 시간 열기, 상담 기록</span><a class="btn main" href="../counsel/booking/teacher.html">상담 관리</a></li>
-      <li><b>보호자·교직원 입구</b><span>보호자 화면, 담임 화면, 상담 신청 (학생 정보는 나오지 않음)</span><div class="gate-btns"><a class="btn main" href="../guest/index.html">입구 보기</a><button class="btn" id="gateCopy" type="button">주소 복사</button><button class="btn" id="gateQr" type="button">QR코드</button></div></li>
       <li><b>담임 선생님 소통</b><span>담임교사용 확인 화면</span><a class="btn" href="../counsel/booking/homeroom.html">담임 화면</a></li>
       <li><b>우리 모둠 고교 여행사</b><span>모둠 현황, 피드백, 평가 보기, 초기화</span><a class="btn main" href="../class/agency/pages/teacher.html">모둠 관리</a></li>
       <li><b>두근두근 투표소</b><span>후보 확정, 투표 시작, 당선인 발표, 새 투표 준비</span><a class="btn main" href="../class/vote/index.html">투표 관리</a></li>
       <li><b>나의 꿈이야기 전시관</b><span>작품 승인은 연결된 구글 시트에서 해요</span><a class="btn" href="../class/library/index.html">전시관 보기</a></li>
     </ul>
-    <details class="fold" id="homeroom" style="margin-top:20px"><summary><h3>담임 등록과 입구 설정</h3><p>우리 반 화면을 열 담임, 천안고입지원단 주소</p></summary><div>
-      <p id="clsTell" role="status"></p><div class="box" id="clsCode" hidden></div>
-      <form id="clsForm" class="box" style="display:grid;gap:12px;margin:12px 0"><h3>담임 등록하기</h3><p class="note">담임은 자기 반의 번호, 도장 수, 활동 시기만 볼 수 있어요. 새 학년(3월 1일)이 되면 모두 저절로 끊겨요.</p><div class="stu-seat"><label class="field" for="clsGrade">학년<select class="input" id="clsGrade"><option>1</option><option>2</option><option>3</option></select></label><label class="field" for="clsNo">반<input id="clsNo" type="number" min="1" max="20" required></label></div><div class="btns"><button class="btn main">등록 번호 만들기</button></div></form>
-      <ul class="town-list" id="clsRows"></ul>
-      <form id="supForm" class="box" style="display:grid;gap:12px;margin-top:16px"><label class="field" for="supUrl">천안고입지원단 주소<small>지금 주소는 이미 들어 있어요. 주소가 바뀌었을 때만 새 주소를 적어요. 비우면 처음 주소로 돌아가요.</small><input id="supUrl" type="url" maxlength="500" placeholder="https://"></label><div class="btns"><button class="btn main">주소 저장</button></div></form>
-    </div></details>
     <details class="fold" id="jin" style="margin-top:20px"><summary><h3>진진가퀴즈방 관리</h3><p>문제 보기, 고치기, 지우기, 점수판 새로 시작</p></summary><div>
       <p id="jinTell" role="status"></p><p id="jinTop"></p>
       <div class="btns" style="margin:12px 0"><button class="btn main" id="jinLoad" type="button">새로 고침</button><a class="btn" href="../game/jinjinga.html">퀴즈방 보기</a><button class="btn" id="jinSample" type="button" hidden>예시 문제 넣기</button><button class="btn" id="jinReset" type="button">점수판 새로 시작</button></div>
@@ -211,25 +118,10 @@
       <label class="field" style="margin-top:16px">이름이나 낱말로 찾기<input id="jinFind" autocomplete="off"></label><p class="note" id="jinCount"></p>
       <ul class="town-list" id="jinRows"></ul><button class="btn" id="jinMore" type="button" hidden>더 보기</button>
     </div></details>
-    <details class="fold"><summary><h3>수업에 쓰는 바깥 사이트</h3><p>띵커벨, 퀴즈제작, 메타버스, 클래스툴, 패들렛</p></summary><div><ul class="desk">
-      <li><b>띵커벨</b><span>수업 활동 결과를 올리는 학급 게시판</span><a class="btn" href="#" data-board="tinker">반 고르기</a></li>
-      <li><b>퀴즈제작</b><span>퀴즈를 제작하고 같이 푸는 학급 방</span><a class="btn" href="#" data-board="quiz">반 고르기</a></li>
-      <li><b data-meta>천안서여중 메타버스</b><span>메인 화면의 ‘입장하기’와 같은 ZEP 공간</span><a class="btn" data-link="zep" target="_blank" rel="noopener">열기</a></li>
-      <li><b>클래스툴</b><span>학생 참여 화면</span><a class="btn" data-link="ctool" target="_blank" rel="noopener">열기</a></li>
-      <li><b>패들렛</b><span>꿈 갤러리 워크 게시판</span><a class="btn" data-link="padlet" target="_blank" rel="noopener">열기</a></li>
-    </ul></div></details>
   </div></section>
-
-  <section class="band tools" id="tools" data-tab="lesson"><div class="wrap">
-    <div class="band-head"><h2>수업 도구</h2></div>
-    <div>
-      <section class="box"><h3>활동 타이머</h3><div class="big" id="clock" role="timer">05:00</div><div class="btns"><button class="btn" data-min="3">3분</button><button class="btn" data-min="5">5분</button><button class="btn" data-min="10">10분</button><button class="btn" data-min="+1">+1분</button></div><div class="btns"><button class="btn main" id="run">시작</button><button class="btn" id="zero">처음으로</button></div></section>
-      <section class="box"><h3>발표자 뽑기</h3><div class="big" id="drawn" aria-live="polite">?</div><label class="field" for="max">우리 반 끝 번호<input id="max" type="number" min="1" max="60" value="28"></label><label class="field" for="skip">빼고 싶은 번호<input id="skip" placeholder="예: 5, 17"></label><div class="btns"><button class="btn main" id="draw">뽑기</button><button class="btn" id="clear">다시 처음부터</button></div><p class="note" id="history"></p></section>
-      <section class="box"><h3>모둠 나누기</h3><label class="field" for="count">모둠 수<input id="count" type="number" min="2" max="12" value="5"></label><p class="note">‘발표자 뽑기’에 적은 끝 번호와 빼고 싶은 번호를 함께 사용해요.</p><div><button class="btn main" id="split">모둠 만들기</button></div><div class="groups" id="groups" aria-live="polite"></div></section>
-    </div>
-  </div></section>
-
-  <section class="band" id="site" data-tab="site"><div class="wrap">
+  </template>
+  <template id="t-site">
+  <section class="band" id="site"><div class="wrap">
     <div class="band-head"><h2>화면 관리</h2><p>탭과 대상별로 무엇이 보이는지 확인하고, 항목을 넣거나 숨기거나 지워요. 누구나 볼 수 있는 화면이니 학생 이름 같은 개인정보는 적지 마세요. 숨긴 것은 화면에서만 빠지니 비밀 자료를 두는 곳으로 쓰지 마세요.</p></div>
     <p id="siteTell" role="status"></p>
     <div id="viewPick"></div>
@@ -241,167 +133,47 @@
     <h3 id="dataHead" class="data-head" hidden>이 화면에 쓰이는 자료</h3>
     <div id="dataBox"></div>
   </div></section>
-
-  <section class="band" id="clean" data-tab="setup"><div class="wrap">
+  </template>
+  <template id="t-setup">
+  <section class="band tools" id="season"><div class="wrap">
+   <div class="solo">
+    <div class="band-head"><h2>계절 디자인</h2><p>고른 디자인이 메인, 수업, 활동, 게임, 상담, 여권 화면에 함께 반영돼요. 학생 기기는 다음 화면을 열 때 바뀌고, 길어도 10분쯤 걸려요.</p></div>
+    <p class="now" id="now">지금 반영된 디자인을 확인하고 있어요.</p>
+    <fieldset class="seasons" id="seasons"><legend class="skip">계절 고르기</legend></fieldset>
+    <div class="btns"><button class="btn main" id="applySeason" type="button">이 디자인 반영하기</button><a class="btn" id="seeSeason" target="_blank" rel="opener">미리 보기</a></div>
+    <p id="tell" role="status"></p>
+   </div>
+  </div></section>
+  <section class="band" id="clean"><div class="wrap">
     <div class="band-head"><h2>지난 자료 정리</h2><p>올해 3월 1일 전의 자료를 지워 사이트를 가볍게 유지해요. 2월 말에 구글 시트 사본을 남긴 뒤에 하세요. 지운 자료는 되돌릴 수 없어요.</p></div>
     <div class="btns"><button class="btn main" id="cleanLook" type="button">지울 자료 확인하기</button><button class="btn" id="cleanAgency" type="button" hidden></button><button class="btn" id="cleanCounsel" type="button" hidden></button></div>
     <p id="cleanTell" role="status" style="margin-top:12px"></p>
   </div></section>
-
-  <section class="band" id="safe" data-tab="setup"><div class="wrap">
+  <section class="band" id="safe"><div class="wrap">
     <div class="band-head"><h2>한 해 동안 할 일</h2></div>
     <dl class="year">
       <dt>매주</dt><dd>‘오늘 할 일’에서 확인할 글, 편지, 상담 신청을 봐요.</dd>
       <dt>매달</dt><dd>소식 관리에서 ‘이달의 질문’을 하나 올려요.</dd>
       <dt>2월 말</dt><dd>구글 시트에서 ‘파일 → 사본 만들기’로 한 해 기록을 남겨 둬요. 사본도 다른 사람과 공유하지 않아요.</dd>
-      <dt>3월 초</dt><dd>학년은 3월 1일에 저절로 올라가요. 새 명단을 학생 관리에 붙여 넣으면 반과 번호가 바뀌고 신입생이 등록돼요.</dd>
-      <dt>모두 가입한 뒤</dt><dd>학생 관리에서 ‘학생이 직접 가입’을 멈춰 둬요.</dd>
+      <dt>3월 초</dt><dd>학년은 3월 1일에 저절로 올라가요. 새 명단을 회원 관리에 붙여 넣으면 반과 번호가 바뀌고 신입생이 등록돼요.</dd>
+      <dt>모두 가입한 뒤</dt><dd>회원 관리에서 ‘학생이 직접 가입’을 멈춰 둬요.</dd>
     </dl>
     <div class="band-head" style="margin-top:34px"><h2>안전 점검</h2></div>
     <ul class="safe">
-      <li>이 페이지는 비밀번호를 넣어야 열려요. 함께 쓰는 컴퓨터에서는 다 쓴 뒤 위쪽의 ‘로그아웃’을 눌러 주세요.</li>
+      <li>이 페이지는 비밀번호를 넣어야 열려요. 교실의 공용 컴퓨터에서는 여기에 로그인하지 말고 ‘수업 모드’를 써 주세요.</li>
       <li>투표소는 한 번에 투표 하나만 열 수 있어요. 다음 반이 쓰기 전에 투표소의 ‘관리자 패널’에서 모두 지우고 새로 시작해 주세요.</li>
       <li>학생 명단과 여권 기록은 상담 구글 시트의 ‘학생’, ‘학생여권’, ‘소식’ 시트에, 투표, 모둠 활동, 퀴즈방은 ‘후보’, ‘투표자’, ‘모둠활동’, ‘진진가’ 시트에 저장돼요. 시트를 다른 사람과 공유하지 마세요.</li>
       <li>함께 쓰는 태블릿은 수업 끝에 학생이 ‘나의 여권’에서 로그아웃하게 해 주세요.</li>
-      <li>초기 핀번호 0000은 누구나 알아요. 미리 등록한 학생은 첫 시간에 바로 로그인해서 핀번호를 바꾸게 해 주세요.</li>
+      <li>초기 핀번호 0000은 누구나 알아요. 회원 관리의 안내장으로 한 사람씩 다른 임시 핀번호를 나눠 주는 것이 안전해요.</li>
       <li>비밀번호와 상담 자료 파일은 깃허브에 올리지 마세요.</li>
     </ul>
   </div></section>
   </template>
 </main>
-<script src="../assets/js/student.js" data-page="join"></script>
-<script src="../assets/js/journey.js"></script>
+<script src="../assets/js/student.js?v=4" data-page="join"></script>
+<script src="../assets/js/journey.js?v=4"></script>
 <script src="../counsel/booking/js/config.js"></script>
-<script src="../assets/js/teacher.js"></script>
-<script src="../assets/js/admin-students.js"></script>
-<script src="../assets/js/admin-site.js"></script>
-<script>
-// ---------- 선생님 확인 : 비밀번호는 구글 서버가 확인하고, 맞을 때만 내용을 화면에 만듭니다 ----------
-addEventListener("DOMContentLoaded", async () => {
-  const $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; };
-  const open = () => {
-    $("lock").remove();
-    $("main").append($("desk").content);
-    startDesk();
-    const students = startStudents(), town = startTown(), home = startHome(town, startJin()); startGate(); startClass();
-    const site = startSite();
-    const load = { "#home": home.open, "#students": students.open, "#town": town.open, "#site": site.open }; // 메뉴를 열 때 필요한 자료만 받음
-    // 위쪽 메뉴에서 고른 구역만 보여 줌
-    const links = [...document.querySelectorAll(".jump a")], ids = links.map(a => a.hash);
-    const turn = () => {
-      const now = ids.includes(location.hash) ? location.hash : ids[0];
-      links.forEach(a => { a.hash === now ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
-      document.querySelectorAll("#main>[data-tab]").forEach(s => s.classList.toggle("off", "#" + s.dataset.tab !== now));
-      load[now]?.();
-    };
-    turn(); addEventListener("hashchange", () => { turn(); scrollTo({ top: 0, behavior: "instant" }); });
-  };
-  const busy = on => { $("enter").disabled = $("pw").disabled = on; };
-  $("gate").onsubmit = async e => {
-    e.preventDefault();
-    const pw = $("pw").value;
-    busy(true); say("비밀번호를 확인하고 있어요.");
-    try { await Teacher.login(pw, true); open(); }
-    catch (x) { busy(false); say(x.message); $("pw").value = ""; $("pw").focus(); }
-  };
-  // 상담 관리 등에서 이미 로그인했다면 비밀번호를 다시 묻지 않음
-  if (Teacher.saved) {
-    busy(true); say("로그인을 확인하고 있어요.");
-    if (await Teacher.check(true)) return open();
-    busy(false); say(Teacher.saved ? "서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요." : "로그인 시간이 지났어요. 다시 로그인해 주세요.");
-  }
-  $("pw").focus({ preventScroll: true });
-});
-// 다른 화면에서 로그아웃한 뒤 ‘뒤로’ 눌렀을 때 예전 화면이 그대로 보이지 않도록 다시 확인
-addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
-
-function startDesk() {
-  const J = Journey, $ = id => document.getElementById(id);  
-  const links = () => { document.querySelectorAll("[data-link]").forEach(a => { a.href = J.LINKS[a.dataset.link]; }); document.querySelector("[data-meta]").textContent = J.META.name; };
-  links(); addEventListener("journey:site", links);
-  // ---------- 수업 링크 ----------
-  let order = ["compass", "auction"];
-  $("pick").insertAdjacentHTML("beforeend", J.STOPS.map(s => `<label for="p_${s.id}"><input type="checkbox" id="p_${s.id}" value="${s.id}"${order.includes(s.id) ? " checked" : ""}>${s.name}<output id="n_${s.id}"></output></label>`).join(""));
-  function make() {
-    const q = new URLSearchParams({ plan: order.join(",") });
-    if ($("title").value.trim()) q.set("t", $("title").value.trim());
-    if ($("msg").value.trim()) q.set("m", $("msg").value.trim());
-    const url = J.BASE + "index.html" + (order.length ? "?" + q.toString().replace(/%2C/g, ",") : "");
-    $("url").value = url; $("open").href = url;
-    J.STOPS.forEach(s => { const n = order.indexOf(s.id); $("n_" + s.id).textContent = n < 0 ? "" : n + 1; });
-    if (typeof qrcode === "undefined") { $("qr").textContent = "인터넷에 연결하면 QR코드가 나타나요."; return; }
-    const qr = qrcode(0, "L"); qr.addData(url); qr.make();
-    $("qr").innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
-  }
-  $("pick").onchange = e => { const id = e.target.value; order = e.target.checked ? [...order, id] : order.filter(x => x !== id); make(); };
-  $("form").onsubmit = e => e.preventDefault();
-  $("title").oninput = $("msg").oninput = make;
-  $("copy").onclick = async () => J.toast(await J.copy($("url").value) ? "수업 링크를 복사했어요." : "복사하지 못했어요.");
-  make();
-
-  // ---------- 계절 디자인 ----------
-  const S = Season, label = v => v === "auto" ? `자동 (지금은 ${S.LIST[S.byDate()].name})` : S.LIST[v].name;
-  const mini = k => `<span class="mini fest" data-season="${k}"></span>`;
-  const card = (k, name, note, pic) => `<label for="s_${k}"><input type="radio" name="season" id="s_${k}" value="${k}">${pic}<span class="cap"><b>${name}</b><small>${note}</small></span></label>`;
-  $("seasons").insertAdjacentHTML("beforeend", card("auto", "자동", "날짜에 맞춰 저절로 바뀌어요", `<span class="four">${Object.keys(S.LIST).map(mini).join("")}</span>`) + Object.entries(S.LIST).map(([k, s]) => card(k, s.name, `${s.look} · 자동일 때 ${s.months}`, mini(k))).join(""));
-  const chosen = () => document.querySelector("[name=season]:checked").value;
-  const tell = text => { $("tell").textContent = text; };
-  const aim = () => { const v = chosen(); $("seeSeason").href = `${J.BASE}index.html?season=${v === "auto" ? S.byDate() : v}`; };
-  const showSeason = () => { $("s_" + S.value()).checked = true; $("now").textContent = `지금 반영된 디자인: ${label(S.value())}`; aim(); };
-  const OLD = "구글 서버에 계절 저장 기능이 아직 없어서 반영할 수 없어요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 한 번만 넣어 주세요. 그때까지는 날짜에 맞춰 자동으로 바뀌어요.";
-  let touched = false;
-  $("seasons").onchange = () => { touched = true; aim(); };
-  showSeason();
-  S.refresh().then(r => { if (r === "ok" && !touched) showSeason(); if (r === "ok") $("now").textContent = `지금 반영된 디자인: ${label(S.value())}`; if (r === "old") tell(OLD); if (r === "off") tell("서버에 연결하지 못해 이 기기에 남은 값을 보여 주고 있어요."); });
-  async function applySeason() {
-    const v = chosen(), b = $("applySeason");
-    b.disabled = true; tell("반영하고 있어요.");
-    try {
-      await Teacher.season(v);
-      S.keep(v); showSeason(); 
-      tell(`${label(v)} 디자인을 반영했어요.`);
-    } catch (e) {
-      tell(e.code === "INVALID_INPUT" ? OLD : e.message);
-    } finally { b.disabled = false; }
-  }
-  $("applySeason").onclick = applySeason;
-  $("leave").onclick = async () => { $("leave").disabled = true; await Teacher.logout(); location.reload(); };
-
-  // ---------- 타이머 ----------
-  let base = 300, left = 300, until = 0, tick = 0;
-  const show = () => { $("clock").textContent = [Math.floor(left / 60), left % 60].map(n => String(n).padStart(2, "0")).join(":"); $("clock").classList.toggle("end", left === 0); $("run").textContent = tick ? "멈춤" : "시작"; };
-  const halt = () => { clearInterval(tick); tick = 0; };
-  document.querySelectorAll("[data-min]").forEach(b => { b.onclick = () => {
-    if (b.dataset.min === "+1") { left += 60; until += 60000; } else { halt(); base = left = b.dataset.min * 60; }
-    show();
-  }; });
-  $("run").onclick = () => {
-    if (tick) halt(); else {
-      if (!left) left = base;
-      until = Date.now() + left * 1000;
-      tick = setInterval(() => { left = Math.max(0, Math.ceil((until - Date.now()) / 1000)); if (!left) { halt(); J.toast("시간이 다 됐어요!"); } show(); }, 250);
-    }
-    show();
-  };
-  $("zero").onclick = () => { halt(); left = base; show(); };
-
-  // ---------- 뽑기와 모둠 ----------
-  let used = [];
-  const pool = () => { const skip = new Set(($("skip").value.match(/\d+/g) || []).map(Number)); return Array.from({ length: Math.min(60, Math.max(1, +$("max").value || 1)) }, (_, i) => i + 1).filter(n => !skip.has(n)); };
-  $("draw").onclick = () => {
-    const rest = pool().filter(n => !used.includes(n));
-    if (!rest.length) return J.toast("모두 뽑았어요. 다시 처음부터 시작해 주세요.");
-    const n = rest[Math.floor(Math.random() * rest.length)];
-    used.push(n); $("drawn").textContent = n + "번"; $("history").textContent = "뽑은 번호: " + used.join(", ");
-  };
-  $("clear").onclick = () => { used = []; $("drawn").textContent = "?"; $("history").textContent = ""; };
-  $("split").onclick = () => {
-    const a = pool(), k = Math.min(12, Math.max(2, +$("count").value || 2));
-    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-    $("groups").innerHTML = Array.from({ length: k }, (_, i) => `<p><b>${i + 1}모둠</b> ${a.filter((_, x) => x % k === i).sort((x, y) => x - y).join(", ")}</p>`).join("");
-  };
-  show();
-}
-</script>
+<script src="../assets/js/teacher.js?v=4"></script>
+<script src="../assets/js/admin.js?v=4"></script>
 </body>
 </html>

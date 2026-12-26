@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js"></script>
+<script src="../assets/js/student.js?v=4"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진진가퀴즈방 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css">
-<script src="../assets/js/season.js"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=4">
+<script src="../assets/js/season.js?v=4"></script>
 <style>
 .top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:end;margin-bottom:26px}
 .top img{height:200px;width:auto}
@@ -49,7 +49,7 @@
 </head>
 <body data-zone="game" class="play-page">
 <main id="main" class="band"><div class="wrap" id="app"><p role="status">퀴즈방 문을 열고 있어요.</p></div></main>
-<script src="../assets/js/journey.js"></script>
+<script src="../assets/js/journey.js?v=4"></script>
 <script src="../assets/js/live.js"></script>
 <script>
 // 진진가퀴즈방 : 세 문장 가운데 가짜 하나 찾기. 정답과 점수는 구글 서버가 셈하고, 풀기 전에는 정답을 보내지 않습니다.
@@ -80,7 +80,7 @@
     show(top("진진가퀴즈방", "진짜 둘, 가짜 하나! 가짜를 찾으면 10점, 내 문제에 친구가 속으면 2점을 받아요.", play)
       + `<div class="two"><section class="box"><div class="head"><h2>최고 득점자</h2><button class="btn" id="again" type="button">새로 고침</button></div><div class="chips" id="tabs"></div><div id="rank" style="margin-top:14px"></div></section>`
       + (S.me ? `<section class="box"><div class="head"><h2>내가 낸 문제 ${d.mine.length}개</h2></div>${d.mine.length ? `<ul class="mine">${d.mine.map(q => `<li>${lines(q)}<small class="note">${q.tried ? `${q.tried}명이 풀고 ${q.fooled}명이 속았어요` : "아직 푼 친구가 없어요"}</small>${q.tried ? "" : `<div><button class="btn" type="button" data-del="${q.id}">지우기</button></div>`}</li>`).join("")}</ul>` : "<p>나에 대한 이야기나 직업 상식으로 첫 문제를 내 봐요.</p>"}</section>`
-        : `<section class="box"><h2>선생님 화면</h2><p>지금 문제가 ${d.total}개 있어요. 학생으로 로그인한 기기에서 풀 수 있어요. 문제를 고치거나 지우는 곳은 관리자 페이지의 ‘상담과 활동’이에요.</p></section>`) + "</div>");
+        : `<section class="box"><h2>선생님 화면</h2><p>지금 문제가 ${d.total}개 있어요. 학생으로 로그인한 기기에서 풀 수 있어요. 문제를 고치거나 지우는 곳은 관리자 페이지의 ‘활동 관리’예요.</p></section>`) + "</div>");
     drawRank();
     $("again").onclick = async e => { const r = await ask(e.target, "jin"); if (r) home(r); };
     if (!S.me) return;
