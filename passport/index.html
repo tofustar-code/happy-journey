@@ -46,7 +46,7 @@
 .road li{border:1px dashed var(--line-strong);border-radius:16px;background:#fff;padding:12px 8px;text-align:center;color:var(--sub);font-weight:700}
 .road li.past{margin:0;border-style:solid;background:var(--mint);color:var(--ink)}
 .road li.now{border:1px solid var(--navy);background:var(--navy);color:#fff}
-.road b{display:block;font:800 1.15rem/1.4 var(--body)}
+.road b{display:block;font:400 1.15rem/1.4 var(--display)}
 .cap form{display:grid;gap:14px}.cap .box+.box{margin-top:16px}
 .cap .letter{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
 .postcard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--gold-soft);border-radius:var(--r);overflow:hidden}
@@ -212,7 +212,7 @@
     const list = posts(), wrote = list.at(-1)?.date === J.today(), full = list.length >= D.POSTCARDS.length;
     const i = wrote ? list.length - 1 : list.length;
     $("cardBox").innerHTML = full && !wrote ? `<form><h3>서른 장을 모두 썼어요!</h3><p>아래에서 처음부터 읽어 보세요. 그동안 내가 얼마나 자랐는지 보일 거예요.</p></form><div class="right"><img src="../assets/img/cheer.webp" alt=""></div>`
-      : `<form id="postForm"><b>${i + 1}번째 엽서</b><label class="field" for="answer"><span style="font:800 1.25rem/1.45 var(--body)">${D.POSTCARDS[i]}</span><textarea id="answer" rows="5" maxlength="500" placeholder="한 줄이어도 좋아요." required></textarea></label><div><button class="btn main">${wrote ? "고쳐 쓰기" : "엽서 보내기"}</button>${wrote ? ` <button class="btn" type="button" data-shot="${i}">이미지 저장</button>` : ""}</div></form><div class="right"><img src="../assets/img/read.webp" alt=""><p><b>받는 사람: 미래의 나</b><br>${wrote ? "오늘 엽서를 썼어요. 내일 새 질문으로 만나요." : `${D.POSTCARDS.length - i}장 남았어요.`}</p></div>`;
+      : `<form id="postForm"><b>${i + 1}번째 엽서</b><label class="field" for="answer"><span style="font:400 1.25rem/1.45 var(--display)">${D.POSTCARDS[i]}</span><textarea id="answer" rows="5" maxlength="500" placeholder="한 줄이어도 좋아요." required></textarea></label><div><button class="btn main">${wrote ? "고쳐 쓰기" : "엽서 보내기"}</button>${wrote ? ` <button class="btn" type="button" data-shot="${i}">이미지 저장</button>` : ""}</div></form><div class="right"><img src="../assets/img/read.webp" alt=""><p><b>받는 사람: 미래의 나</b><br>${wrote ? "오늘 엽서를 썼어요. 내일 새 질문으로 만나요." : `${D.POSTCARDS.length - i}장 남았어요.`}</p></div>`;
     if ($("postForm")) {
       if (wrote) $("answer").value = list.at(-1).text;
       $("postForm").onsubmit = e => {
@@ -241,7 +241,7 @@
   function paint(c, pics, name) {
     const W = 1080, INK = "#23262f", s = J.load(), stops = J.STOPS.filter(x => !PRIVATE.includes(x.id));
     const font = (size, jua) => { c.font = `${jua ? 800 : 600} ${size}px "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`; };
-    const box = (x, y, w, h, r, fill, stroke = "#dde2ed") => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke(); } };
+    const box = (x, y, w, h, r, fill, stroke = "#f3dfe6") => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); if (stroke) { c.strokeStyle = stroke; c.lineWidth = 2; c.stroke(); } };
     const split = (text, max, lines) => { // 띄어쓰기에서 먼저 줄을 나누고, 긴 낱말은 글자에서 나눔
       const out = []; let now = "";
       for (const word of String(text).replace(/\s+/g, " ").split(/(?<= )/)) {
@@ -254,8 +254,8 @@
     };
     const write = (text, x, y, max, size, color, lines = 1, jua = false, gap = 1.4) => { font(size, jua); c.fillStyle = color; const l = split(text, max, lines); l.forEach((t, i) => c.fillText(t, x, y + i * size * gap)); return l.length * size * gap; };
     c.textBaseline = "top"; c.textAlign = "left";
-    c.fillStyle = "#f4f7fb"; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
-    c.fillStyle = "#2456c9"; c.fillRect(0, 0, W, 150);
+    c.fillStyle = "#fff7f9"; c.fillRect(0, 0, c.canvas.width, c.canvas.height);
+    c.fillStyle = "#c2386f"; c.fillRect(0, 0, W, 150);
     c.drawImage(pics.logo, 44, 30, 90, 90);
     write("나의 진로 여권", 158, 34, 700, 62, "#ffffff", 1, true, 1.1);
     c.textAlign = "right"; write("두부쌤 진로 플랫폼", W - 44, 40, 400, 30, "#ffffff"); write(J.today().replaceAll("-", "."), W - 44, 84, 400, 28, "#dfe6ff"); c.textAlign = "left";
@@ -279,7 +279,7 @@
     stops.forEach((x, i) => {
       const cx = 60 + cw * (i % per + .5), cy = y + 96 + 212 * Math.floor(i / per) + 98, on = J.stamped(x.id), color = on ? colors[x.zone] : "#a79fab";
       c.save(); c.translate(cx, cy); if (on) c.rotate([-9, 6, -4, 10][i % 4] * Math.PI / 180);
-      c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = on ? "#f7f8fb" : "#ffffff"; c.fill(); c.strokeStyle = color; c.lineWidth = on ? 6 : 3; if (!on) c.setLineDash([10, 9]); c.stroke();
+      c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = on ? "#fffafb" : "#ffffff"; c.fill(); c.strokeStyle = color; c.lineWidth = on ? 6 : 3; if (!on) c.setLineDash([10, 9]); c.stroke();
       if (on) { c.beginPath(); c.arc(0, 0, r - 11, 0, 7); c.lineWidth = 2.5; c.stroke(); }
       c.textAlign = "center"; font(26); const l = split(x.name, 142, 3); let sy = -(l.length * 32 + 30) / 2;
       c.fillStyle = color; l.forEach(t => { c.fillText(t, 0, sy); sy += 32; });
