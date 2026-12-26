@@ -161,6 +161,14 @@ a.frame:hover{border-color:var(--wall)}
 /* 작품 등록 */
 .reg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px 72px;padding-block:clamp(28px,4vw,52px) 80px}
 .reg-head{grid-column:1/-1}
+.mine{grid-column:1/-1}
+.mine h2{margin-bottom:10px;font-size:1.3rem}
+.mine ul{list-style:none;margin:0;padding:0;border-top:1px solid #ccd5d2}
+.mine li{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:12px 0;border-bottom:1px solid #ccd5d2}
+.mine li b{flex:1 1 12rem;overflow-wrap:anywhere}
+.mine li p{flex-basis:100%;order:3}
+.mine .good{color:#1a6b43;font-weight:700}
+.mine .bad{color:var(--heart);font-weight:700}
 .reg-head h1{font-size:clamp(2.1rem,4vw,3.1rem)}
 .reg-head p{margin-top:8px;color:var(--soft)}
 fieldset{margin:0 0 34px;padding:0;border:0}

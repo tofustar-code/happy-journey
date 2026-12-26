@@ -1,8 +1,8 @@
 /* 전시관 페이지 (index.html) */
 
 // 기존 전시관과 같은 저장 이름을 써서, 학생들이 눌러 둔 좋아요가 그대로 유지됩니다.
-const CACHE_KEY = "dream_books_cache_v8";
-const LIKED_SET_KEY = "dream_liked_once_v3" + (member && LIKE_ONCE_PER_MEMBER ? ":" + member.id : ""); // 함께 쓰는 기기에서 회원끼리 섞이지 않게 함
+const CACHE_KEY = "dream_books_cache_v9";
+const LIKED_SET_KEY = "dream_liked_once_v3"; // 예전 서버를 쓸 때만. 지금은 회원마다 서버에 남는다
 const VOTER_ID_KEY = "dream_voter_uid_v1";
 const HEART = "M12 20C2 13 3 5 8 5c2 0 4 2 4 3 0-1 2-3 4-3 5 0 6 8-4 15z";
 
@@ -144,20 +144,22 @@ async function toggleLike(key) {
     liked[key] = on;
     const b = find(); // 응답을 기다리는 동안 목록이 새로 바뀌었을 수 있음
     if (b) b.likes = Math.max(0, count);
-    save(LIKED_SET_KEY, liked);
     paintLike(key);
   };
   apply(!wasLiked, oldCount + (wasLiked ? -1 : 1));
   try {
-    const res = await requestAPI({ action: "like", url: before.url || key, voterId: voterId() });
+    const now = await askWorks();
+    const res = now ? { ok: true, ...await Student.ask("works/like", { id: before.id || now.books.find(b => bookKey(b) === key)?.id, on: !wasLiked }) }
+      : await requestAPI({ action: "like", url: before.url || key, voterId: voterId() });
     if (!res || !res.ok || typeof res.likes !== "number") throw new Error("서버 반영 실패");
     const on = typeof res.liked === "boolean" ? res.liked : !wasLiked;
     apply(on, res.likes);
+    if (!now) save(LIKED_SET_KEY, liked);
     save(CACHE_KEY, books);
     toast(on ? "좋아요를 보냈어요." : "좋아요를 취소했어요.");
-  } catch {
+  } catch (err) {
     apply(wasLiked, oldCount);
-    toast("연결이 원활하지 않아 좋아요가 반영되지 않았어요.");
+    toast(err.code && err.code !== "NETWORK" ? err.message : "연결이 원활하지 않아 좋아요가 반영되지 않았어요.");
   } finally {
     pendingLikes.delete(key);
   }
@@ -230,10 +232,11 @@ async function loadBooks() {
     if (Array.isArray(cached) && cached.length) { books = cached; renderThemes(); render(); }
   } catch {}
   try {
-    const data = await requestAPI({ action: "list" });
-    if (!data.ok) throw new Error(data.message || "작품 목록을 불러오지 못했습니다.");
+    const now = await askWorks(true), data = now || await requestAPI({ action: "list" });
+    if (!now && !data.ok) throw new Error(data.message || "작품 목록을 불러오지 못했습니다.");
     const fresh = data.books || [];
-    const changed = !books.length || JSON.stringify(fresh) !== JSON.stringify(books);
+    if (now) liked = Object.fromEntries(fresh.filter(b => b.liked).map(b => [bookKey(b), true]));
+    const changed = Boolean(now) || !books.length || JSON.stringify(fresh) !== JSON.stringify(books);
     books = fresh;
     save(CACHE_KEY, fresh);
     if (changed) { renderThemes(); render(); }
@@ -243,18 +246,6 @@ async function loadBooks() {
     $("books").innerHTML = `<div class="message">${esc(err.message)}<br><button type="button" class="button light" data-retry>다시 불러오기</button></div>`;
   }
 }
-// 다른 기기에서 누른 좋아요도 보이게, 회원의 좋아요 목록을 서버 기록에 맞춘다
-async function loadMyLikes() {
-  if (!member || !LIKE_ONCE_PER_MEMBER) return;
-  try {
-    const res = await requestAPI({ action: "myLikes" });
-    if (!res.ok) return;
-    liked = Object.fromEntries(res.urls.map(url => [url, true]));
-    save(LIKED_SET_KEY, liked);
-    books.forEach(b => paintLike(bookKey(b)));
-  } catch {}
-}
-
 // 표지가 사라졌으면 기억을 지우고 기본 표지를 보여 준다
 $("books").addEventListener("error", e => {
   const box = e.target.closest?.(".canvas"), url = box?.closest("a")?.href;
@@ -270,4 +261,3 @@ $("books").addEventListener("pointerover", e => {
 }, { once: true });
 
 loadBooks();
-loadMyLikes();

@@ -94,12 +94,15 @@ $("submitForm").addEventListener("submit", async e => {
   $("submitBtn").disabled = true;
   status("제출하고 있습니다. 잠시만 기다려 주세요.");
   try {
-    const res = await requestAPI({
-      action: "submit",
+    const work = {
       grade: gradeOf(), classNo: classOf(), student: val("student"),
       theme: val("theme"), title: val("title"), description: val("description"), url
-    });
-    if (!res.ok) throw new Error(res.message || "제출하지 못했습니다.");
+    };
+    if (await askWorks()) showMine((await Student.ask("works/add", work)).mine);
+    else {
+      const res = await requestAPI({ action: "submit", ...work });
+      if (!res.ok) throw new Error(res.message || "제출하지 못했습니다.");
+    }
     window.Journey?.stamp("library", "전자책 등록: " + val("title")); // 플랫폼의 여권 도장
     lastWork = currentWork();
     $("submitForm").reset();
@@ -113,3 +116,30 @@ $("submitForm").addEventListener("submit", async e => {
   }
 });
 preview();
+
+// 내가 낸 작품: 승인되었는지, 선생님이 돌려보낸 까닭이 무엇인지 보여 준다
+let mine = [];
+const STATE = { wait: "선생님 확인을 기다려요", ok: "전시 중이에요", hide: "전시하지 않아요" };
+function showMine(list) {
+  mine = (list || []).slice().reverse();
+  $("mine").hidden = !mine.length;
+  $("mineList").innerHTML = mine.map(w => `<li><b>${esc(w.title)}</b><span class="${w.status === "ok" ? "good" : w.status === "hide" ? "bad" : ""}">${STATE[w.status] || ""}</span>${w.note ? `<p>두부쌤: ${esc(w.note)}</p>` : ""}<div class="actions"><button type="button" class="button light" data-fix="${esc(w.id)}">고쳐서 다시 내기</button><button type="button" class="button light" data-drop="${esc(w.id)}">지우기</button></div></li>`).join("");
+}
+$("mineList").addEventListener("click", async e => {
+  const btn = e.target.closest("button"), work = btn && mine.find(w => w.id === (btn.dataset.fix || btn.dataset.drop));
+  if (!work) return;
+  if (btn.dataset.fix) {
+    if (!THEMES.includes(normalizeTheme(work.theme))) $("theme").append(new Option(work.theme, work.theme));
+    ["url", "title", "description", "student"].forEach(id => { $(id).value = work[id]; });
+    $("theme").value = THEMES.includes(normalizeTheme(work.theme)) ? normalizeTheme(work.theme) : work.theme;
+    checkLink(); preview();
+    status("내용을 고친 뒤 ‘작품 제출하기’를 누르세요. 다시 승인을 받을 때까지는 전시관에서 빠져요.");
+    $("title").focus();
+    return;
+  }
+  if (!confirm(`‘${work.title}’ 작품을 지울까요?\n되돌릴 수 없어요.`)) return;
+  btn.disabled = true;
+  try { showMine((await Student.ask("works/remove", { id: work.id })).mine); status("작품을 지웠어요."); }
+  catch (err) { btn.disabled = false; status(err.message, "bad"); }
+});
+if (member) askWorks().then(r => r && showMine(r.mine)).catch(() => {});

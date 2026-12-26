@@ -7,9 +7,9 @@
 <script>if (window.top !== window) { document.documentElement.replaceChildren(); throw new Error("허용되지 않는 화면입니다."); }</script>
 <title>관리자 페이지 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=4">
-<link rel="stylesheet" href="../assets/css/admin.css?v=4">
-<script src="../assets/js/season.js?v=4"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=5">
+<link rel="stylesheet" href="../assets/css/admin.css?v=5">
+<script src="../assets/js/season.js?v=5"></script>
 </head>
 <body data-zone="admin">
 <main id="main">
@@ -33,7 +33,7 @@
     <div class="todo" id="todo"></div>
     <div class="box"><h3>알아 두기</h3><ul class="memo" id="memo"></ul></div>
     <div id="reports" hidden><div class="head-row" style="margin:26px 0 0"><h3>화면 오류 신고</h3><button class="btn" id="reportClear" type="button">모두 지우기</button></div>
-      <p>학생이 ‘화면이 이상해요’를 누른 기록이에요. 누가 보냈는지는 남지 않고, 90일이 지나면 목록에서 사라져요.</p>
+      <p>예전에 학생이 보낸 기록이에요. 이제 새로 들어오지 않아요. 누가 보냈는지는 남지 않고, 90일이 지나면 목록에서 사라져요.</p>
       <ul class="town-list" id="reportRows"></ul></div>
   </div></section>
   </template>
@@ -104,9 +104,21 @@
       <li><b>담임 선생님 소통</b><span>담임교사용 확인 화면</span><a class="btn" href="../counsel/booking/homeroom.html">담임 화면</a></li>
       <li><b>우리 모둠 고교 여행사</b><span>모둠 현황, 피드백, 평가 보기, 초기화</span><a class="btn main" href="../class/agency/pages/teacher.html">모둠 관리</a></li>
       <li><b>두근두근 투표소</b><span>후보 확정, 투표 시작, 당선인 발표, 새 투표 준비</span><a class="btn main" href="../class/vote/index.html">투표 관리</a></li>
-      <li><b>나의 꿈이야기 전시관</b><span>작품 승인은 연결된 구글 시트에서 해요</span><a class="btn" href="../class/library/index.html">전시관 보기</a></li>
+      <li><b>나의 꿈이야기 전시관</b><span>작품 승인, 내용 고치기, 전시에서 내리기</span><button class="btn main" id="workOpen" type="button">작품 관리</button></li>
     </ul>
-    <details class="fold" id="jin" style="margin-top:20px"><summary><h3>진진가퀴즈방 관리</h3><p>문제 보기, 고치기, 지우기, 점수판 새로 시작</p></summary><div>
+    <details class="fold" id="works" style="margin-top:20px"><summary><h3>나의 꿈이야기 전시관 관리</h3><p>작품 승인, 고치기, 내리기, 지우기</p></summary><div>
+      <p id="workTell" role="status"></p>
+      <div class="box" id="workMove" hidden><h3>전시관 작품을 이곳으로 옮기기</h3><p>지금은 예전 구글 시트에서 승인하고 있어요. 한 번 옮기면 다음부터는 여기에서 승인하고 관리해요. 전시 중인 작품과 좋아요 수를 그대로 가져와요.</p><p>예전 시트에 승인하지 않은 작품이 있으면 먼저 승인해 주세요. 승인한 작품만 옮겨져요.</p><div class="btns"><button class="btn main" id="workGet" type="button">작품 옮기기</button></div></div>
+      <div id="workBox" hidden>
+        <div class="btns" style="margin:12px 0"><button class="btn main" id="workLoad" type="button">새로 고침</button><button class="btn" id="workNew" type="button">작품 직접 넣기</button><a class="btn" href="../class/library/index.html">전시관 보기</a></div>
+        <div class="chips" id="workTabs" role="group" aria-label="작품 상태"></div>
+        <label class="field" style="margin-top:16px">제목이나 이름으로 찾기<input id="workFind" autocomplete="off"></label>
+        <div class="btns" style="margin-top:12px"><button class="btn" id="workAll" type="button" hidden></button></div>
+        <ul class="town-list work-list" id="workRows"></ul><button class="btn" id="workMore" type="button" hidden>더 보기</button>
+        <p class="note">예전 구글 시트에 남은 작품이 있으면 그 시트에서 승인한 뒤 <button class="link" id="workAgain" type="button">다시 가져오세요</button>. 이미 옮긴 작품은 건너뛰어요.</p>
+      </div>
+    </div></details>
+    <details class="fold" id="jin"><summary><h3>진진가퀴즈방 관리</h3><p>문제 보기, 고치기, 지우기, 점수판 새로 시작</p></summary><div>
       <p id="jinTell" role="status"></p><p id="jinTop"></p>
       <div class="btns" style="margin:12px 0"><button class="btn main" id="jinLoad" type="button">새로 고침</button><a class="btn" href="../game/jinjinga.html">퀴즈방 보기</a><button class="btn" id="jinSample" type="button" hidden>예시 문제 넣기</button><button class="btn" id="jinReset" type="button">점수판 새로 시작</button></div>
       <form class="box" id="jinForm" style="display:grid;gap:12px"><h3 id="jinTitle">선생님 문제 내기</h3>
@@ -170,10 +182,10 @@
   </div></section>
   </template>
 </main>
-<script src="../assets/js/student.js?v=4" data-page="join"></script>
-<script src="../assets/js/journey.js?v=4"></script>
+<script src="../assets/js/student.js?v=5" data-page="join"></script>
+<script src="../assets/js/journey.js?v=5"></script>
 <script src="../counsel/booking/js/config.js"></script>
-<script src="../assets/js/teacher.js?v=4"></script>
-<script src="../assets/js/admin.js?v=4"></script>
+<script src="../assets/js/teacher.js?v=5"></script>
+<script src="../assets/js/admin.js?v=5"></script>
 </body>
 </html>
