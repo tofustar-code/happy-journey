@@ -2,295 +2,109 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<!-- 두부쌤 진로 플랫폼(class/library)에 넣으면 회원 로그인이 연결된다. 이 폴더만 따로 열면 비회원으로 동작한다. -->
 <script src="../../assets/js/student.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f9fb">
-<title>작품 등록 | 꿈이야기 여행 도서관</title>
+<meta name="theme-color" content="#2d4a45">
+<title>작품 등록 | 나의 꿈이야기</title>
+<meta name="description" content="내가 만든 진로 전자책을 나의 꿈이야기 전시관에 등록해 보세요.">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
-<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-<style>
-:root{
-  --bg:#f7f9fb;
-  --surface:#ffffff;
-  --ink:#182633;
-  --muted:#6e7f8f;
-  --line:#e4ecf2;
-  --navy:#16384c;
-  --highlight:#e3f3c7;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
-  line-height:1.55;-webkit-font-smoothing:antialiased;
-}
-a{color:inherit;text-decoration:none}
-.wrap{width:min(820px,calc(100% - 32px));margin:0 auto}
-
-.topbar{
-  position:sticky;top:0;z-index:20;
-  background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--line);
-}
-.topbar-inner{
-  height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;
-}
-.brand{display:flex;align-items:center;gap:10px;font-size:.95rem}
-.brand-mark{
-  width:28px;height:28px;border-radius:8px;background:var(--navy);color:#fff;
-  display:grid;place-items:center;font-weight:900;font-size:.78rem;
-}
-.brand strong{font-weight:800;color:var(--navy)}
-.back-btn{
-  padding:7px 12px;border-radius:8px;border:1px solid var(--line);
-  background:#fff;color:var(--navy);font-size:.82rem;font-weight:700;
-}
-.back-btn:hover{background:#f1f6fa}
-
-.hero{padding:26px 0 14px}
-.eyebrow{font-size:.82rem;font-weight:800;color:#4a6073;margin:0 0 4px}
-.hero h1{margin:0;font-size:clamp(1.55rem,3vw,2rem);font-weight:900;letter-spacing:-.04em}
-.hl{position:relative;display:inline-block;z-index:1}
-.hl::after{
-  content:"";position:absolute;left:-2px;right:-2px;bottom:2px;height:10px;
-  background:var(--highlight);z-index:-1;border-radius:3px;
-}
-.hero p{margin:6px 0 0;color:var(--muted);font-size:.88rem}
-
-.card{
-  margin:14px auto 48px;background:var(--surface);
-  border:1px solid var(--line);border-radius:16px;
-  padding:clamp(20px,4vw,30px);
-  box-shadow:0 6px 22px rgba(22,56,76,.05);
-}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.row{display:flex;flex-direction:column;gap:6px}
-.full{grid-column:1/-1}
-label{font-size:.84rem;font-weight:800;color:#2c3e50}
-.field{
-  width:100%;border:1px solid var(--line);border-radius:10px;
-  padding:11px 13px;background:#fafcfd;color:var(--ink);font:inherit;font-size:.9rem;outline:none;
-}
-.field:focus{border-color:var(--navy);background:#fff;box-shadow:0 0 0 3px rgba(22,56,76,.08)}
-.hint{font-size:.76rem;color:var(--muted)}
-.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:20px}
-.btn{
-  padding:12px 22px;border:0;border-radius:10px;
-  background:var(--navy);color:#fff;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;
-}
-.btn:hover{opacity:.92}
-.btn:disabled{opacity:.5;cursor:default}
-.status{font-size:.86rem;font-weight:700;color:var(--navy)}
-.note{
-  margin-top:20px;padding:14px 16px;border-radius:10px;
-  background:#f3f7fa;border:1px solid #e1ebf2;color:#4f6375;font-size:.82rem;line-height:1.6;
-}
-.honeypot{position:absolute;left:-9999px}
-footer{border-top:1px solid var(--line);background:#fff;text-align:center;padding:20px;color:var(--muted);font-size:.8rem}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
-</style>
-<link rel="icon" href="../../assets/img/face.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600&amp;display=swap">
 <link rel="stylesheet" href="../../assets/css/stop.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body data-stop="library">
 <script src="../../assets/js/journey.js"></script>
 
-<nav class="topbar">
-  <div class="wrap topbar-inner">
-    <a class="brand" href="index.html">
-      <span class="brand-mark">꿈</span>
-      <strong>꿈이야기 여행 도서관</strong>
-    </a>
-    <a class="back-btn" href="index.html">← 도서관으로 돌아가기</a>
-  </div>
-</nav>
+<nav class="top" aria-label="전시관 메뉴"><div class="wrap">
+  <a class="name" href="index.html">나의 꿈이야기</a>
+  <a href="index.html#works">전시실로 돌아가기</a>
+</div></nav>
 
-<header class="hero">
-  <div class="wrap">
-    <p class="eyebrow">꿈이야기 여행 도서관</p>
-    <h1>전자책 <span class="hl">작품 등록</span></h1>
-    <p>선생님 확인 후 승인된 작품이 여행 도서관에 공개됩니다.</p>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="card">
-    <form id="submitForm">
-      <div class="grid">
-        <div class="row">
-          <label for="grade">학년 *</label>
-          <select class="field" id="grade" required>
-            <option value="">학년 선택</option>
-            <option value="1">1학년</option>
-            <option value="2">2학년</option>
-            <option value="3">3학년</option>
-          </select>
+<main class="wrap reg">
+  <header class="reg-head">
+    <h1>내 작품 걸기</h1>
+    <p>선생님이 확인하고 승인하면 전시실에 공개됩니다.</p>
+  </header>
+  <form id="submitForm">
+    <fieldset>
+      <legend>내 전자책</legend>
+      <div class="fields">
+        <div class="full">
+          <label for="url">Heyzine 공유 링크</label>
+          <input class="field" id="url" type="url" required placeholder="https://heyzine.com/flip-book/..." aria-describedby="urlHint">
+          <p class="hint" id="urlHint" role="status">Heyzine에서 만든 공유 링크를 복사해 붙여 넣으세요.</p>
         </div>
-        <div class="row">
-          <label for="classNo">반 *</label>
-          <select class="field" id="classNo" required>
-            <option value="">반 선택</option>
-            <option value="1">1반</option>
-            <option value="2">2반</option>
-            <option value="3">3반</option>
-            <option value="4">4반</option>
-            <option value="5">5반</option>
-            <option value="6">6반</option>
-          </select>
-        </div>
-        <div class="row">
-          <label for="student">이름 또는 별칭 *</label>
-          <input class="field" id="student" maxlength="30" required placeholder="예: 김미나 또는 꿈꾸는 토끼">
-        </div>
-        <div class="row">
-          <label for="theme">진로 분야 *</label>
-          <select class="field" id="theme" required>
-            <option value="">분야 선택</option>
-          </select>
-        </div>
-        <div class="row full">
-          <label for="title">전자책 제목 *</label>
+        <div class="full">
+          <label for="title">전자책 제목</label>
           <input class="field" id="title" maxlength="80" required placeholder="예: 내일의 나에게 보내는 약속">
         </div>
-        <div class="row full">
-          <label for="description">작품 소개 (희망 진로 등)</label>
+        <div class="full">
+          <label for="theme">진로 분야</label>
+          <select class="field" id="theme" required><option value="">분야 선택</option></select>
+        </div>
+        <div class="full">
+          <label for="description">작품 소개 <small>(선택)</small></label>
           <textarea class="field" id="description" rows="3" maxlength="300" placeholder="전자책에 담은 나의 꿈과 희망 진로를 한두 문장으로 소개해 주세요."></textarea>
         </div>
-        <div class="row full">
-          <label for="url">Heyzine 전자책 공유 링크 *</label>
-          <input class="field" id="url" type="url" required placeholder="https://heyzine.com/flip-book/...">
-          <span class="hint">Heyzine에서 생성된 공유 링크(https://heyzine.com/...)를 복사해 붙여 넣으세요.</span>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>만든 사람</legend>
+      <p class="member" id="memberInfo" hidden></p>
+      <div class="fields">
+        <div data-seat>
+          <label for="grade">학년</label>
+          <select class="field" id="grade" required>
+            <option value="">학년 선택</option>
+            <option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option>
+          </select>
         </div>
-        <div class="honeypot">
-          <label for="website">Website</label>
-          <input id="website" tabindex="-1" autocomplete="off">
+        <div data-seat>
+          <label for="classNo">반</label>
+          <select class="field" id="classNo" required>
+            <option value="">반 선택</option>
+            <option value="1">1반</option><option value="2">2반</option><option value="3">3반</option>
+            <option value="4">4반</option><option value="5">5반</option><option value="6">6반</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="student">이름 또는 별칭</label>
+          <input class="field" id="student" maxlength="30" required placeholder="예: 꿈꾸는 토끼" aria-describedby="nameHint">
+          <p class="hint" id="nameHint">전시관에 그대로 보여요. 이름을 알리고 싶지 않다면 별칭을 쓰세요.</p>
         </div>
       </div>
-      <div class="actions">
-        <button class="btn" id="submitBtn" type="submit">작품 제출하기 ↗</button>
-        <button class="btn" id="shotBtn" type="button">작품 소개 이미지 저장</button>
-        <span class="status" id="submitStatus" aria-live="polite"></span>
-      </div>
-    </form>
-    <div class="note">
-      제출한 작품은 선생님이 링크와 내용을 확인한 뒤 승인하면 전시관에 게시됩니다. 개인정보 보호를 위해 필요 시 별칭을 사용할 수 있습니다.
+    </fieldset>
+    <div class="honeypot" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
+    <div class="actions">
+      <button class="button" id="submitBtn" type="submit">작품 제출하기</button>
+      <button class="button light" id="shotBtn" type="button" hidden>소개 이미지 저장</button>
     </div>
-  </div>
+    <p class="status" id="submitStatus" role="status"></p>
+  </form>
+
+
+  <aside class="preview room" id="pRoom" aria-label="전시 미리보기">
+    <h2>이렇게 걸려요</h2>
+    <div class="work">
+      <div class="frame"><div class="canvas" id="pCover"></div></div>
+      <div class="label">
+        <p class="field-name" id="pTheme"></p>
+        <h3 id="pTitle"></h3>
+        <p class="desc" id="pDesc"></p>
+        <p id="pAuthor"></p>
+      </div>
+    </div>
+  </aside>
 </main>
 
-<footer>서로 다른 꿈, 함께 펼치는 우리들의 이야기 · <b>두부쌤 진로 플랫폼</b></footer>
+<footer class="foot"><div class="wrap"><span>서로 다른 꿈, 함께 펼치는 우리들의 이야기</span><b>두부쌤과 함께하는 행복한 진로 여행스케치</b></div></footer>
 
-<script>
-const API_URL = "https://script.google.com/macros/s/AKfycbyCm6Bk-_kd2SKlDL_xcuBqEU7B-klcqjsEWz0CfurZp3e2LDCJApMVWLZ_7M7jJ51z/exec";
-const THEMES = [
-  "AI/로봇", "IT/SW", "건설/건축", "게임", "과학/수학", "교육", "금융/경제", "기계/자동차",
-  "동물", "디자인", "미용/패션", "방송/영화", "법/수사", "사회복지", "스포츠", "여행",
-  "우주/항공", "음식", "음악", "의료/바이오", "인문/철학", "전기/전자", "화학/소재", "환경/생태",
-  "진로탐색 중"
-];
-const $ = id => document.getElementById(id);
-
-function validURL(v) {
-  try {
-    const u = new URL(v);
-    return u.protocol === "https:" && /(^|\.)heyzine\.com$/i.test(u.hostname) ? u.href : null;
-  } catch {
-    return null;
-  }
-}
-
-// 모바일 호환 표준 fetch + JSONP 자동 백업 통신
-async function requestAPI(params) {
-  if (!API_URL.startsWith("https://script.google.com/")) {
-    throw new Error("Apps Script URL 설정이 필요합니다.");
-  }
-
-  try {
-    const cbName = "cb_" + Date.now();
-    const query = new URLSearchParams({ ...params, callback: cbName }).toString();
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-
-    const res = await fetch(API_URL + "?" + query, {
-      method: "GET",
-      mode: "cors",
-      credentials: "omit",
-      redirect: "follow",
-      cache: "no-store",
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const text = await res.text();
-    const cleaned = text.trim().replace(/^[a-zA-Z0-9_$]+\s*\(/, "").replace(/\);?\s*$/, "");
-    return JSON.parse(cleaned);
-  } catch (fetchErr) {
-    return new Promise((resolve, reject) => {
-      const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-      const s = document.createElement("script");
-      s.async = true;
-      s.referrerPolicy = "no-referrer";
-      const timer = setTimeout(() => { cleanup(); reject(new Error("서버 응답 시간이 초과되었습니다.")); }, 15000);
-      function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
-      window[cb] = data => { cleanup(); resolve(data); };
-      s.onerror = () => { cleanup(); reject(new Error("서버에 연결하지 못했습니다.")); };
-      s.src = API_URL + "?" + new URLSearchParams({ ...params, callback: cb }).toString();
-      document.head.appendChild(s);
-    });
-  }
-}
-
-THEMES.forEach(t => {
-  const o = document.createElement("option");
-  o.value = t;
-  o.textContent = t;
-  $("theme").appendChild(o);
-});
-
-let sent = null; // 방금 제출한 작품 (칸이 비워진 뒤에도 이미지로 저장할 수 있게 둠)
-$("shotBtn").onclick = () => {
-  const now = { title: $("title").value.trim(), theme: $("theme").value, description: $("description").value.trim() }, b = now.title ? now : sent;
-  if (!b) return Journey.toast("전자책 제목을 먼저 적어 주세요.");
-  Journey.image({ from: "꿈이야기 여행 도서관", title: b.title, sub: "나의 진로 전자책", pose: "read", rows: [["진로 분야", b.theme || "진로탐색 중"], ["작품 소개", b.description]] });
-};
-$("submitForm").onsubmit = async e => {
-  e.preventDefault();
-  const status = $("submitStatus"), btn = $("submitBtn");
-  if ($("website").value) return;
-
-  const url = validURL($("url").value.trim());
-  if (!url) {
-    status.textContent = "올바른 Heyzine 공유 링크(https://heyzine.com/...)를 입력해 주세요.";
-    return;
-  }
-
-  const payload = {
-    action: "submit",
-    grade: $("grade").value,
-    classNo: $("classNo").value,
-    student: $("student").value.trim(),
-    theme: $("theme").value,
-    title: $("title").value.trim(),
-    description: $("description").value.trim(),
-    url
-  };
-
-  btn.disabled = true;
-  status.textContent = "제출 중입니다…";
-  try {
-    const result = await requestAPI(payload);
-    if (!result.ok) throw new Error(result.message || "제출하지 못했습니다.");
-    Journey.stamp("library", `전자책 등록: ${payload.title}`);
-    sent = payload;
-    $("submitForm").reset();
-    status.textContent = "✓ 제출 완료! 선생님 승인 후 전시관에 공개됩니다.";
-  } catch (err) {
-    status.textContent = err.message;
-  } finally {
-    btn.disabled = false;
-  }
-};
-</script>
+<script src="js/common.js"></script>
+<script src="js/register.js"></script>
 </body>
 </html>

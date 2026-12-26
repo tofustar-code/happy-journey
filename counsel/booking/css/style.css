@@ -227,3 +227,9 @@ html.busy .btn{opacity:.6}
 @keyframes busy{to{left:60%}}
 @media (prefers-reduced-motion:reduce){html.busy::before{width:100%;animation:none}}
 dialog.small-dlg{width:min(420px,calc(100vw - 24px));height:auto;margin:auto}
+.person{margin:0;border-top:1px solid var(--line)}
+.person summary{padding:12px 4px;font-weight:400}
+.person summary small{display:block;color:var(--sub);font-size:.86rem}
+.person[open]{padding-bottom:16px}
+.toolbar.end{justify-content:flex-end;margin:10px 0 0}
+.search.grade{flex:0 1 140px}

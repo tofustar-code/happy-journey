@@ -41,7 +41,7 @@
 
   const STOPS = [
     { id: "compass", pose: "heart", goals: ["me"], zone: "act", name: "꿈 동사 나침반", href: "class/compass/index.html", desc: "가슴 뛰는 동사로 나에게 맞는 직업 찾기" },
-    { id: "library", pose: "read", goals: ["job"], zone: "act", name: "꿈이야기 여행 도서관", href: "class/library/index.html", desc: "친구들의 진로 전자책 읽고 내 책 등록하기" },
+    { id: "library", pose: "read", goals: ["job"], zone: "act", name: "나의 꿈이야기 전시관", href: "class/library/index.html", desc: "친구들의 진로 전자책 읽고 내 책 등록하기" },
     { id: "train", pose: "mega", goals: ["job", "with"], zone: "act", name: "2075 미래행 열차", href: "class/train/index.html", desc: "미래 유망직업을 찾아 퀴즈로 만들기" },
     { id: "navi", pose: "guide", goals: ["school"], zone: "act", name: "고교 길찾기 내비", href: "class/navi/index.html", desc: "나의 관심과 강점에 어울리는 고등학교 찾기" },
     { id: "agency", pose: "happy", goals: ["school", "with"], zone: "act", name: "우리 모둠 고교 여행사", href: "class/agency/index.html", desc: "모둠이 함께 조사하고 홍보 포스터 만들기" },
