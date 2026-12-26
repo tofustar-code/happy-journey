@@ -4,7 +4,7 @@
 (() => {
   "use strict";
   const J = window.Journey, W = 1080, PAD = 64, IN = 44, MAX = 9000; // MAX : 아이패드에서도 그릴 수 있는 높이
-  const INK = "#23262f", SUB = "#5a606e", NAVY = "#2456c9", LINE = "#e3e7f0";
+  const INK = "#23262f", SUB = "#5a606e", NAVY = "#c2386f", LINE = "#e3e7f0";
   const FACE = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
   const picture = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
@@ -31,7 +31,7 @@
       return lines.length * size * gap;
     };
     c.textBaseline = "top"; c.textAlign = "left";
-    c.fillStyle = "#e8f0fd"; c.fillRect(0, 0, W, c.canvas.height);
+    c.fillStyle = "#ffe9f0"; c.fillRect(0, 0, W, c.canvas.height);
 
     // 머리 : 활동 이름, 제목, 여진이
     const high = 250, wide = pics.me ? pics.me.width * high / pics.me.height : 0, left = W - PAD * 2 - (wide ? wide + 30 : 0);
@@ -73,7 +73,7 @@
 .shot-box::backdrop{background:rgba(29,36,64,.5)}.shot-box h2{margin:0;font-size:1.35rem;font-weight:800}.shot-box p{margin:4px 0 0;color:${SUB}}
 .shot-box img{display:block;width:100%;height:auto;margin:14px 0;border:1px solid ${LINE};border-radius:13px}
 .shot-box label{display:flex;gap:10px;align-items:center;min-height:44px;margin:8px 0 0;font-weight:700;cursor:pointer}.shot-box input{width:22px;height:22px;margin:0}
-.shot-box div{position:sticky;bottom:-22px;display:flex;gap:10px;margin:0 -22px -22px;padding:12px 22px 20px;background:#fff}.shot-box div>*{flex:1;display:grid;place-items:center;min-height:50px;border:1px solid #cbd2e1;border-radius:13px;background:#fff;color:${INK};font:700 16px/1.3 ${FACE};text-decoration:none;cursor:pointer}
+.shot-box div{position:sticky;bottom:-22px;display:flex;gap:10px;margin:0 -22px -22px;padding:12px 22px 20px;background:#fff}.shot-box div>*{flex:1;display:grid;place-items:center;min-height:50px;border:1px solid #e6c3d0;border-radius:13px;background:#fff;color:${INK};font:700 16px/1.3 ${FACE};text-decoration:none;cursor:pointer}
 .shot-box div>a{background:${NAVY};border-color:${NAVY};color:#fff}`;
 
   async function open(d) {

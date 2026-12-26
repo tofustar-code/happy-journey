@@ -45,12 +45,12 @@
   const os = /iPhone|iPod/.test(ua) ? "아이폰" : /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "아이패드" : /Android/.test(ua) ? "안드로이드" : /CrOS/.test(ua) ? "크롬북" : /Windows/.test(ua) ? "윈도우" : /Macintosh/.test(ua) ? "맥" : "기타 기기";
   const app = /KAKAOTALK/i.test(ua) ? "카카오톡" : /Instagram/i.test(ua) ? "인스타그램" : /FBA[NV]|FB_IAB/i.test(ua) ? "페이스북" : /NAVER\(inapp/i.test(ua) ? "네이버" : /Whale\//.test(ua) ? "웨일" : /Edg(A|iOS)?\//.test(ua) ? "엣지" : /SamsungBrowser/.test(ua) ? "삼성 인터넷" : /Firefox|FxiOS/.test(ua) ? "파이어폭스" : /Chrome|CriOS/.test(ua) ? "크롬" : /Safari/.test(ua) ? "사파리" : "기타 브라우저";
   document.head.append(Object.assign(document.createElement("style"), { textContent: `
-#screenHelp{min-height:44px;margin:0;padding:6px 14px;border:1px solid #cbd2e1;border-radius:13px;background:#fff;color:#23262f;font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer;width:auto;box-shadow:none}
+#screenHelp{min-height:44px;margin:0;padding:6px 14px;border:1px solid #e6c3d0;border-radius:13px;background:#fff;color:#23262f;font:600 15px/1.3 inherit;font-family:inherit;cursor:pointer;width:auto;box-shadow:none}
 .help-strip{box-sizing:border-box;width:100%;padding:16px 16px calc(16px + env(safe-area-inset-bottom));text-align:center;background:#fff;border-top:1px solid #e3e7f0;clear:both}
-.help-box{box-sizing:border-box;width:min(92vw,440px);margin:auto;padding:22px;border:1px solid #cbd2e1;border-radius:13px;background:#fff;color:#23262f;font-size:16px;line-height:1.6;text-align:left}
+.help-box{box-sizing:border-box;width:min(92vw,440px);margin:auto;padding:22px;border:1px solid #e6c3d0;border-radius:13px;background:#fff;color:#23262f;font-size:16px;line-height:1.6;text-align:left}
 .help-box::backdrop{background:rgba(29,36,64,.5)}.help-box h2{margin:0 0 8px;font-size:1.35rem;color:#23262f}.help-box p{margin:0 0 12px;color:#23262f}
 .help-box dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0 0 12px}.help-box dt{font-weight:700}.help-box dd{margin:0;overflow-wrap:anywhere}
-.help-box div{display:flex;gap:8px}.help-box button{flex:1;min-height:48px;margin:0;border:1px solid #cbd2e1;border-radius:13px;background:#fff;color:#23262f;font:700 16px/1.3 inherit;font-family:inherit;cursor:pointer}.help-box .yes{background:#2456c9;color:#fff}.help-box button:disabled{opacity:.6}
+.help-box div{display:flex;gap:8px}.help-box button{flex:1;min-height:48px;margin:0;border:1px solid #e6c3d0;border-radius:13px;background:#fff;color:#23262f;font:700 16px/1.3 inherit;font-family:inherit;cursor:pointer}.help-box .yes{background:#c2386f;color:#fff}.help-box button:disabled{opacity:.6}
 @media print{.help-strip,#screenHelp{display:none!important}}` }));
   const b = Object.assign(document.createElement("button"), { type: "button", id: "screenHelp", textContent: "화면이 이상해요" });
   const foot = document.querySelector(".site-foot .wrap");

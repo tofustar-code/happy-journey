@@ -6,6 +6,7 @@
   CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; // 2023년 이전 아이패드에서도 '이미지 저장'이 되도록
   // 글꼴은 화면을 먼저 보여 준 뒤에 받음
   document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
+  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/@fontsource/jua@5.1.1/index.min.css", media: "print", onload() { this.media = "all"; } }));
   const BASE = new URL("../../", document.currentScript.src).href;
 
   const LINKS = {
