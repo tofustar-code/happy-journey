@@ -64,7 +64,7 @@
   .meta{grid-template-columns:auto minmax(0,1fr);padding:0 14px 14px}.meta img{height:92px}.meta .btn{grid-column:1/-1}
 }
 </style></head>
-<body data-zone="home">
+<body data-zone="home" data-pg="home">
 <main id="main">
   <section class="hero fest"><div class="wrap">
     <div class="say">
@@ -78,36 +78,36 @@
 
   <section class="band start"><div class="wrap">
     <nav aria-label="가고 싶은 곳 고르기"><ul class="route">
-      <li><a href="class/index.html"><span class="round" style="--bg:#c5d9fc"><img src="assets/img/read.webp" alt=""></span><b>진로 수업</b><small>수업 도구 열기</small></a></li>
-      <li><a href="activity/index.html"><span class="round" style="--bg:#c3ebd1"><img src="assets/img/guide.webp" alt=""></span><b>진로 활동</b><small>나와 직업 찾기</small></a></li>
-      <li><a href="game/index.html"><span class="round" style="--bg:#ffe07a"><img src="assets/img/cheer.webp" alt=""></span><b>진로 게임</b><small>놀면서 알아가기</small></a></li>
-      <li><a href="counsel/index.html"><span class="round" style="--bg:#ffc9cd"><img src="assets/img/heart.webp" alt=""></span><b>진로 상담</b><small>두부쌤과 이야기</small></a></li>
-      <li><a href="town/index.html"><span class="round" style="--bg:#ffd3b0"><img src="assets/img/mega.webp" alt=""></span><b>소식 마을</b><small>선배와 나누기</small></a></li>
-      <li><a href="passport/index.html"><span class="round" style="--bg:#d9d3f7"><img src="assets/img/star.webp" alt=""></span><b>나의 여권</b><small>도장과 기록</small></a></li>
+      <li data-tab="class"><a href="class/index.html"><span class="round" style="--bg:#c5d9fc"><img src="assets/img/read.webp" alt=""></span><b>진로 수업</b><small>수업 도구 열기</small></a></li>
+      <li data-tab="act"><a href="activity/index.html"><span class="round" style="--bg:#c3ebd1"><img src="assets/img/guide.webp" alt=""></span><b>진로 활동</b><small>나와 직업 찾기</small></a></li>
+      <li data-tab="game"><a href="game/index.html"><span class="round" style="--bg:#ffe07a"><img src="assets/img/cheer.webp" alt=""></span><b>진로 게임</b><small>놀면서 알아가기</small></a></li>
+      <li data-tab="care"><a href="counsel/index.html"><span class="round" style="--bg:#ffc9cd"><img src="assets/img/heart.webp" alt=""></span><b>진로 상담</b><small>두부쌤과 이야기</small></a></li>
+      <li data-tab="town"><a href="town/index.html"><span class="round" style="--bg:#ffd3b0"><img src="assets/img/mega.webp" alt=""></span><b>소식 마을</b><small>선배와 나누기</small></a></li>
+      <li data-tab="pass"><a href="passport/index.html"><span class="round" style="--bg:#d9d3f7"><img src="assets/img/star.webp" alt=""></span><b>나의 여권</b><small>도장과 기록</small></a></li>
     </ul></nav>
     <div class="grew" id="grew" hidden><span id="grewText"></span><a class="btn" href="passport/index.html#mygrade">학년 확인하기</a></div>
     <div class="today">
-      <section class="rule" aria-labelledby="planTitle"><header><h2 id="planTitle">처음 왔다면 이 순서로</h2><p id="planNote">나를 알아보고, 소중한 가치를 고른 뒤, 두부쌤과 이야기해요.</p></header><ol id="planList"></ol></section>
-      <section class="rule" aria-labelledby="freshTitle"><header><h2 id="freshTitle">소식 마을</h2><p>재학생과 졸업생이 함께 나누는 이야기예요.</p></header><ul id="fresh"></ul></section>
+      <section class="rule" aria-labelledby="planTitle" data-part="plan" data-name="처음 왔다면 이 순서로"><header><h2 id="planTitle">처음 왔다면 이 순서로</h2><p id="planNote">나를 알아보고, 소중한 가치를 고른 뒤, 두부쌤과 이야기해요.</p></header><ol id="planList"></ol></section>
+      <section class="rule" aria-labelledby="freshTitle" data-part="fresh" data-name="소식 마을 새 글"><header><h2 id="freshTitle">소식 마을</h2><p>재학생과 졸업생이 함께 나누는 이야기예요.</p></header><ul id="fresh"></ul></section>
     </div>
   </div></section>
-  <section class="band find"><div class="wrap">
+  <section data-part="find" class="band find"><div class="wrap">
     <div class="band-head"><h2>지금 뭐가 궁금해?</h2><p>하나를 누르면 어울리는 활동만 보여 줄게요.</p></div>
     <div class="chips" id="goals"></div>
     <ul class="spots" id="spots"></ul>
   </div></section>
 
-  <section class="band tools"><div class="wrap">
+  <section data-part="tools" class="band tools"><div class="wrap">
     <div class="band-head"><h2>수업 시간에 쓰는 도구</h2><p>선생님이 말씀하시면 눌러요. 새 창으로 열려요.</p></div>
     <ul class="links" id="tools"></ul>
-    <a class="meta" id="metaverse" target="_blank" rel="noopener">
+    <a class="meta" id="metaverse" data-part="zep" data-name="메타버스" target="_blank" rel="noopener">
       <img src="assets/img/wink.webp" alt="" loading="lazy">
       <span><b id="metaName">천안서여중 메타버스</b><span id="metaDesc">우리 학교를 그대로 옮긴 가상 공간이에요. 새 창으로 열리고, 이름 칸에는 별명을 적어요.</span></span>
       <span class="btn gold">입장하기</span>
     </a>
   </div></section>
 
-  <section class="band"><div class="wrap">
+  <section class="band" data-part="pass" data-name="나의 도장판"><div class="wrap">
     <div class="mypass">
       <section class="rule" aria-labelledby="passTitle"><header><h2 id="passTitle">나의 도장판</h2><p id="passText"></p></header>
         <div><ul class="stamps13" id="stamps"></ul><a class="btn main" href="passport/index.html">여권 펼치기</a></div></section>
@@ -138,7 +138,7 @@
     $("planTitle").textContent = (q.get("t") || "오늘의 여행 일정").slice(0, 40);
     $("planNote").textContent = (q.get("m") || "아래 순서대로 여행해요.").slice(0, 200);
   }
-  $("planList").innerHTML = (picked.length ? picked : ["compass", "auction", "prep"].map(J.stop)).map(s => `<li><a href="${s.href}">${s.name}</a></li>`).join("");
+  $("planList").innerHTML = (picked.length ? picked : ["compass", "auction", "prep"].map(J.stop).filter(s => !s.hide)).map(s => `<li><a href="${s.href}">${s.name}</a></li>`).join("");
 
   // 새 학년이 되었는데 아직 확인하지 않은 회원에게 알림
   const grew = () => { const m = Student.me; $("grew").hidden = !m || m.fresh !== false; if (m) $("grewText").textContent = `${m.name}, 이제 ${Student.stage(m.grade)}! ${Student.grad ? "지금 학년이 맞는지 확인해 줘." : "새 반과 번호를 알려 줘."}`; };

@@ -10,13 +10,13 @@
 <link rel="stylesheet" href="../assets/css/journey.css">
 <script src="../assets/js/season.js"></script>
 </head>
-<body data-zone="act">
+<body data-zone="act" data-pg="act">
 <main id="main">
-  <section class="hero fest sub"><div class="wrap">
+  <section class="hero fest sub" data-part="hero" data-name="맨 위 인사" data-stay><div class="wrap">
     <div class="say"><p class="sign">나와 만나는 여섯 활동</p><h1 class="lettering">진로 <span class="r">활동</span></h1><p class="bubble">나를 알아보고, 직업을 만나고, 고등학교를 찾아가요. 카드를 누르면 바로 시작해요.</p></div>
     <img class="me" src="../assets/img/mega.webp" alt="확성기로 활동을 알려 주는 서여진">
   </div></section>
-  <section class="band"><div class="wrap"><ul class="spots" id="roads"></ul></div></section>
+  <section data-part="roads" data-name="활동 카드" class="band"><div class="wrap"><ul class="spots" id="roads"></ul><ul class="spots more" data-list="act-more" data-kind="spot"></ul></div></section>
 </main>
 <script src="../assets/js/journey.js"></script>
 <script>

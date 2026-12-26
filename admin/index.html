@@ -38,7 +38,7 @@
 .linkbox .input{font-size:.92rem}
 .desk{list-style:none;margin:0;padding:0;border-top:var(--edge)}
 .desk li{display:grid;grid-template-columns:15em minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:16px 4px;border-bottom:1.5px solid var(--line)}
-.desk b{font:400 1.08rem var(--display)}
+.desk b{font:700 1.05rem var(--body)}
 .tools{background:var(--gold-soft)}
 #townTell{font-weight:700;margin-bottom:14px}#townTell:empty{display:none}
 #townForm{display:grid;gap:14px;padding:4px clamp(18px,3vw,26px) 24px}
@@ -67,7 +67,19 @@
 .rows label{flex:1 1 9rem;font-size:.9rem;color:var(--sub);display:grid;gap:4px}.rows label.w{flex-basis:18rem}.rows label.s{flex:0 1 7.5rem}
 .rows label.tick{flex:none;display:flex;align-items:center;gap:6px;min-height:44px}.rows label.tick input{width:22px;height:22px}
 .rows .btn{min-height:44px;min-width:44px;padding:4px 12px}
-#siteBox .fold>div{display:grid;gap:12px}
+#dataBox .fold>div{display:grid;gap:12px}
+#viewPick{display:grid;gap:16px;margin-bottom:22px}#viewPick h3{margin-bottom:8px}.data-head{margin:30px 0 14px}
+.page-top,.page-bar,.menu-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.page-top{justify-content:space-between}
+.page-bar{position:sticky;top:64px;z-index:5;background:#fff;padding:12px 0;border-bottom:1.5px solid var(--line)}#pageSay{font-weight:700}
+#pageBox{display:grid;gap:14px;margin-top:16px}.menu-row{align-items:end}.menu-row .field{flex:0 1 16rem}.menu-row .tick{display:flex;gap:8px;align-items:center;min-height:50px;font-weight:600}.menu-row .tick input{width:22px;height:22px}
+.piece{border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:10px}.piece.deep{margin-top:14px;background:var(--gold-soft)}
+.piece h4{margin:0;font-size:1.08rem;font-weight:700}.piece-top,.picks li,.lone{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.what{flex:1 1 14rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.what small{color:var(--sub);flex-basis:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.piece-top .what small{flex-basis:auto}
+.do{display:flex;flex-wrap:wrap;gap:6px}#pageBox .do .btn{min-height:44px;min-width:44px;padding:4px 13px;font-size:.94rem;box-shadow:none}
+.picks{list-style:none;margin:0 0 12px;padding:0}.picks li{padding:11px 0;border-top:1px solid var(--line)}
+.mark{font-size:.82rem;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--mint);color:#1b5c3b}.mark.off{background:#e6e7eb;color:#3d424e}
+.is-off>.what b,.is-off>.piece-top h4{color:var(--sub);text-decoration:line-through}.lone{border:1.5px dashed var(--line-strong);border-radius:18px;padding:12px 16px}
+.piece summary,.gone summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--navy)}.gone{margin-top:8px}
 .stu-edit{border:var(--edge);border-radius:20px;padding:22px;width:min(92vw,440px);margin:auto}
 #tools .wrap>div:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
 .tools .box{display:grid;gap:14px;align-content:start}
@@ -82,7 +94,7 @@
 .seasons label:has(:focus-visible){outline:5px solid #7a5be0}
 .seasons input{position:absolute;opacity:0}
 .seasons .cap{display:block;padding:10px 14px 12px;border-top:var(--edge)}
-.seasons b{display:block;font:400 1.3rem/1.3 var(--display)}
+.seasons b{display:block;font:700 1.18rem/1.35 var(--body)}
 .seasons small{color:var(--sub);font-size:.9rem}
 .mini{display:block;height:104px;--tall:70px;--sx:50%}
 .four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -90,7 +102,7 @@
 .now{font-weight:800;margin-bottom:14px}
 #gate{max-width:30rem;margin:auto;display:grid;gap:16px}
 #tell{margin-top:14px;font-weight:700}#gateTell{font-weight:700}#gateTell:empty{display:none}
-@media(max-width:639px){.jump #leave{margin-left:0}.todo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.jump #leave{margin-left:0}.page-bar{top:54px}.todo{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){.maker{grid-template-columns:minmax(0,1fr)}.desk li{grid-template-columns:minmax(0,1fr) auto}.desk li span{grid-column:1/-1;grid-row:2}}
 </style>
 </head>
@@ -108,7 +120,7 @@
 
   <!-- 로그인하기 전에는 아래 내용이 화면에 만들어지지 않습니다 -->
   <template id="desk">
-  <nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn" href="#home">오늘 할 일</a><a class="btn" href="#students">학생 관리</a><a class="btn" href="#town">소식 관리</a><a class="btn" href="#manage">상담과 활동</a><a class="btn" href="#lesson">수업 준비</a><a class="btn" href="#site">사이트 내용</a><a class="btn" href="#setup">설정과 점검</a><button class="btn" id="leave" type="button">로그아웃</button></nav>
+  <nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn" href="#home">오늘 할 일</a><a class="btn" href="#students">학생 관리</a><a class="btn" href="#town">소식 관리</a><a class="btn" href="#manage">상담과 활동</a><a class="btn" href="#lesson">수업 준비</a><a class="btn" href="#site">화면 관리</a><a class="btn" href="#setup">설정과 점검</a><button class="btn" id="leave" type="button">로그아웃</button></nav>
 
   <section class="band" id="home" data-tab="home"><div class="wrap">
     <div class="head-row"><h2>오늘 확인할 일</h2><button class="btn" id="homeLoad" type="button">새로 고침</button></div>
@@ -218,9 +230,16 @@
   </div></section>
 
   <section class="band" id="site" data-tab="site"><div class="wrap">
-    <div class="band-head"><h2>사이트 내용</h2><p>링크, 반 게시판, 활동 이름, 상담 시간표, 고입 일정을 여기에서 바꿔요. 저장하면 학생 기기에는 다음 화면을 열 때, 길어도 10분 안에 나타나요. 누구나 볼 수 있는 내용이니 학생 이름 같은 개인정보는 적지 마세요.</p></div>
+    <div class="band-head"><h2>화면 관리</h2><p>탭과 대상별로 무엇이 보이는지 확인하고, 항목을 넣거나 숨기거나 지워요. 누구나 볼 수 있는 화면이니 학생 이름 같은 개인정보는 적지 마세요. 숨긴 것은 화면에서만 빠지니 비밀 자료를 두는 곳으로 쓰지 마세요.</p></div>
     <p id="siteTell" role="status"></p>
-    <div id="siteBox"></div>
+    <div id="viewPick"></div>
+    <div class="box" id="pagePart">
+      <div class="page-top"><h3 id="pageHead"></h3><a class="btn" id="pageSee" target="_blank" rel="opener">화면 열어 보기</a></div>
+      <div class="page-bar"><button class="btn main" id="pageSave" type="button" disabled>저장하기</button><button class="btn" id="pageUndo" type="button" disabled>고치던 것 취소</button><button class="btn" id="pageFirst" type="button" hidden>처음 모습으로</button><span id="pageSay" role="status"></span></div>
+      <div id="pageBox"></div>
+    </div>
+    <h3 id="dataHead" class="data-head" hidden>이 화면에 쓰이는 자료</h3>
+    <div id="dataBox"></div>
   </div></section>
 
   <section class="band" id="clean" data-tab="setup"><div class="wrap">

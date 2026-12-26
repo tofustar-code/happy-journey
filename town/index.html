@@ -28,7 +28,7 @@
 .map button:disabled{color:var(--sub);font-weight:400;cursor:default}
 @media(max-width:639px){.map section{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;padding:10px 12px}.map h3{grid-column:1/-1;margin:0}.map button{padding:4px 8px;font-size:.92rem}}
 .posts .meet{background:var(--gold-soft)}
-.when{font:400 1.25rem/1.4 var(--display);color:var(--red-dark)}
+.when{font:700 1.15rem/1.4 var(--body);color:var(--red-dark)}
 .badge{justify-self:start;background:var(--gold);border-radius:8px;padding:2px 10px;font-weight:800;font-size:.88rem}
 .notes{list-style:none;margin:0;padding:0}
 .notes li{border-top:1.5px solid var(--line);padding:12px 0;display:grid;gap:4px}
@@ -39,9 +39,9 @@
 .plain{border:0;background:none;padding:8px 0;min-height:44px;text-decoration:underline;color:var(--sub);justify-self:start}
 </style>
 </head>
-<body data-zone="town">
+<body data-zone="town" data-pg="town">
 <main id="main">
-  <section class="hero fest sub"><div class="wrap">
+  <section class="hero fest sub" data-part="hero" data-name="맨 위 인사" data-stay><div class="wrap">
     <div class="say"><p class="sign">재학생과 졸업생이 만나는 곳</p><h1 class="lettering">소식 <span class="r">마을</span></h1><p class="bubble">기쁜 일은 함께 기뻐하고, 궁금한 건 먼저 가 본 선배에게 물어봐요.</p></div>
     <img class="me" src="../assets/img/mega.webp" alt="확성기를 든 서여진">
   </div></section>
@@ -76,7 +76,8 @@
     letter: { name: "두부쌤께 편지", kinds: ["letter"], about: "나와 두부쌤만 볼 수 있어요. 졸업한 뒤의 안부도 기다릴게요.", go: "편지 쓰기", hint: "예: 선생님, 잘 지내시죠?" }
   };
   const LABEL = { news: "기쁜 소식", info: "진로·진학 정보" }, CHEER = { news: "축하해요", meet: "참여할래요", month: "좋은 질문" }, REPLY = { letter: "이어서 쓰기", ask: "답해 주기", month: "내 답 쓰기", meet: "미리 질문하기" };
-  const tabOf = hash => Object.keys(TABS).find(k => TABS[k].kinds.includes(hash.slice(1))) || "news";
+  Object.keys(TABS).forEach(k => { if (Journey.gone("town", "k-" + k) && Object.keys(TABS).length > 1) delete TABS[k]; }); // 관리자가 숨긴 종류
+  const tabOf = hash => Object.keys(TABS).find(k => TABS[k].kinds.includes(hash.slice(1))) || Object.keys(TABS)[0];
   let kind = tabOf(location.hash), tag = "", data = { posts: [], more: {}, roads: [] }, size = 30, busy = false, loaded = false;
   const tell = t => { $("tell").textContent = t; };
   const day = t => new Date(t).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });

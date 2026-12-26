@@ -46,7 +46,7 @@
 .road li{border:1px dashed var(--line-strong);border-radius:16px;background:#fff;padding:12px 8px;text-align:center;color:var(--sub);font-weight:700}
 .road li.past{margin:0;border-style:solid;background:var(--mint);color:var(--ink)}
 .road li.now{border:1px solid var(--navy);background:var(--navy);color:#fff}
-.road b{display:block;font:400 1.15rem/1.4 var(--display)}
+.road b{display:block;font:700 1.08rem/1.4 var(--body)}
 .cap form{display:grid;gap:14px}.cap .box+.box{margin-top:16px}
 .cap .letter{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
 .postcard{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--gold-soft);border-radius:var(--r);overflow:hidden}
@@ -63,9 +63,9 @@
 @media print{.postcard,.cap{display:none}.idcard{-webkit-print-color-adjust:exact;print-color-adjust:exact}.band{padding-block:10px}}
 </style>
 </head>
-<body data-zone="pass">
+<body data-zone="pass" data-pg="pass">
 <main id="main">
-  <section class="hero fest sub"><div class="wrap">
+  <section class="hero fest sub" data-part="hero" data-name="맨 위 인사" data-stay><div class="wrap">
     <div class="say"><p class="sign">기록이 쌓이는 곳</p><h1 class="lettering">나의 <span class="r">진로</span> 여권</h1><p class="bubble">활동을 마치고 받은 도장과 내가 발견한 것들이 차곡차곡 쌓여요.</p></div>
     <img class="me" src="../assets/img/star.webp" alt="별을 안고 웃는 서여진">
   </div></section>
@@ -86,19 +86,19 @@
       </div>
       <div class="pages"><ol class="road" id="road" aria-label="나의 성장 길"></ol><h2 id="count"></h2><ul class="stamps" id="stamps"></ul></div>
     </div>
-    <section class="diary" aria-labelledby="diaryTitle"><h2 id="diaryTitle">나의 활동 기록</h2><ol id="diary"></ol><button class="btn no-print" id="more" type="button" hidden>기록 더 보기</button></section>
+    <section class="diary" data-part="diary" data-name="나의 활동 기록" aria-labelledby="diaryTitle"><h2 id="diaryTitle">나의 활동 기록</h2><ol id="diary"></ol><button class="btn no-print" id="more" type="button" hidden>기록 더 보기</button></section>
     <p class="note no-print" id="syncNote" role="status" style="margin-top:18px"></p>
     <div class="btns no-print" style="margin-top:14px"><button class="btn" id="diaryShot" type="button">이미지 저장</button><button class="btn" id="print">PDF저장</button><button class="btn" id="copy">글로 복사하기</button><a class="btn" id="changePin" href="../join/index.html?pin=1">핀번호 바꾸기</a><button class="btn" id="leave">로그아웃</button></div>
   </div></section>
   <section class="band write"><div class="wrap">
-    <details class="fold post" id="postcard" open><summary><h2>하루 한 장 진로 엽서</h2><p>하루에 질문 하나씩, 서른 장이 모이면 나를 소개할 수 있어요.</p></summary><div>
+    <details class="fold post" data-part="postcard" data-name="하루 한 장 진로 엽서" id="postcard" open><summary><h2>하루 한 장 진로 엽서</h2><p>하루에 질문 하나씩, 서른 장이 모이면 나를 소개할 수 있어요.</p></summary><div>
     <div class="postcard" id="cardBox"></div>
     <details class="past" id="past" hidden><summary>내가 쓴 엽서 모아 보기</summary><ol id="pastList"></ol></details>
     </div></details>
-    <details class="fold cap no-print" id="capsule"><summary><h2>내년의 나에게 쓰는 편지</h2><p>한 학년에 한 통씩 써요. 다음 3월 1일, 한 학년 올라간 날에 열려요.</p></summary><div>
+    <details data-part="capsule" data-name="내년의 나에게 쓰는 편지" class="fold cap no-print" id="capsule"><summary><h2>내년의 나에게 쓰는 편지</h2><p>한 학년에 한 통씩 써요. 다음 3월 1일, 한 학년 올라간 날에 열려요.</p></summary><div>
     <div id="capBox"></div>
     </div></details>
-    <details class="fold share no-print" id="share"><summary><h2>띵커벨에 내 여권 올리기</h2><p>여권을 그림으로 저장한 다음, 우리 반 띵커벨 게시판의 내 번호 자리에 올려요.</p></summary><div>
+    <details data-part="share" data-name="띵커벨에 내 여권 올리기" class="fold share no-print" id="share"><summary><h2>띵커벨에 내 여권 올리기</h2><p>여권을 그림으로 저장한 다음, 우리 반 띵커벨 게시판의 내 번호 자리에 올려요.</p></summary><div>
     <ol class="steps">
       <li class="box"><h3>여권 이미지 저장</h3><p>도장과 활동 기록이 한 장의 그림이 돼요. 편지, 엽서와 상담 기록은 들어가지 않아요.</p><label class="tick" for="withName"><input type="checkbox" id="withName">그림에 내 이름 넣기</label><label class="tick" for="withFace" id="faceTick" hidden><input type="checkbox" id="withFace">그림에 내 사진 넣기</label><button class="btn main" id="image" type="button">이미지로 저장</button></li>
       <li class="box" data-school><h3 id="boardTitle">우리 반 게시판 열기</h3><p id="boardText"></p><a class="btn main" id="board" target="_blank" rel="noopener">띵커벨 열기</a></li>
@@ -212,7 +212,7 @@
     const list = posts(), wrote = list.at(-1)?.date === J.today(), full = list.length >= D.POSTCARDS.length;
     const i = wrote ? list.length - 1 : list.length;
     $("cardBox").innerHTML = full && !wrote ? `<form><h3>서른 장을 모두 썼어요!</h3><p>아래에서 처음부터 읽어 보세요. 그동안 내가 얼마나 자랐는지 보일 거예요.</p></form><div class="right"><img src="../assets/img/cheer.webp" alt=""></div>`
-      : `<form id="postForm"><b>${i + 1}번째 엽서</b><label class="field" for="answer"><span style="font:400 1.25rem/1.45 var(--display)">${D.POSTCARDS[i]}</span><textarea id="answer" rows="5" maxlength="500" placeholder="한 줄이어도 좋아요." required></textarea></label><div><button class="btn main">${wrote ? "고쳐 쓰기" : "엽서 보내기"}</button>${wrote ? ` <button class="btn" type="button" data-shot="${i}">이미지 저장</button>` : ""}</div></form><div class="right"><img src="../assets/img/read.webp" alt=""><p><b>받는 사람: 미래의 나</b><br>${wrote ? "오늘 엽서를 썼어요. 내일 새 질문으로 만나요." : `${D.POSTCARDS.length - i}장 남았어요.`}</p></div>`;
+      : `<form id="postForm"><b>${i + 1}번째 엽서</b><label class="field" for="answer"><span style="font:700 1.18rem/1.5 var(--body)">${D.POSTCARDS[i]}</span><textarea id="answer" rows="5" maxlength="500" placeholder="한 줄이어도 좋아요." required></textarea></label><div><button class="btn main">${wrote ? "고쳐 쓰기" : "엽서 보내기"}</button>${wrote ? ` <button class="btn" type="button" data-shot="${i}">이미지 저장</button>` : ""}</div></form><div class="right"><img src="../assets/img/read.webp" alt=""><p><b>받는 사람: 미래의 나</b><br>${wrote ? "오늘 엽서를 썼어요. 내일 새 질문으로 만나요." : `${D.POSTCARDS.length - i}장 남았어요.`}</p></div>`;
     if ($("postForm")) {
       if (wrote) $("answer").value = list.at(-1).text;
       $("postForm").onsubmit = e => {

@@ -4,7 +4,7 @@ const SITE_CONFIG = {
   chatgptUrl: "https://chatgpt.com/"
 };
 
-const { CLASSES, GROUPS } = Journey; // 관리자 페이지의 [사이트 내용]에서 바꿈
+const { CLASSES, GROUPS } = Journey; // 관리자 페이지의 [화면 관리]에서 바꿈
 const SCHOOL_TYPES = ["일반고", "특성화고", "마이스터고", "특목고", "자사고", "기타"];
 
 // 예전 버전이 남긴 로그인 기록 지우기
