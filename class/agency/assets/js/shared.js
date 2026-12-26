@@ -1,11 +1,10 @@
 const SITE_CONFIG = {
   githubUrl: new URL(location.pathname.includes("/pages/") ? "../" : "./", location.href).href,
-  thinkerbellUrl: "https://sites.google.com/view/tofu1/%ED%99%88",
+  get thinkerbellUrl() { return Journey.LINKS.tinker; },
   chatgptUrl: "https://chatgpt.com/"
 };
 
-const CLASSES = ["1반", "2반", "3반", "4반", "5반", "6반"];
-const GROUPS = ["1모둠", "2모둠", "3모둠", "4모둠", "5모둠"];
+const { CLASSES, GROUPS } = Journey; // 관리자 페이지의 [사이트 내용]에서 바꿈
 const SCHOOL_TYPES = ["일반고", "특성화고", "마이스터고", "특목고", "자사고", "기타"];
 
 // 예전 버전이 남긴 로그인 기록 지우기

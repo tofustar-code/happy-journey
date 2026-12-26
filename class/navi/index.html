@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>고교 길찾기 내비 (2027학년도) | 두부쌤 진로 플랫폼</title>
 <!-- 학생증 이미지, PDF 및 한글 완벽 지원 QR코드 라이브러리 -->
-<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
 <style>
 :root{
   --ink:#4b3f5c;
@@ -716,6 +716,32 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
   .school-item-actions{flex-direction:row;width:100%;justify-content:flex-end}
   .sid-photo-frame{width:80px;height:104px}
   .sid-chip-row{width:80px}
+}
+/* 휴대폰 : 학생증이 화면 밖으로 나가지 않게 함. 저장하는 그림은 늘 큰 화면 모양 */
+.id-maker-grid>*,.id-form-2col>*,.id-form-2col input{min-width:0}
+@media(max-width:480px){
+  .id-maker-section{padding:16px 12px}
+  .id-form-box{padding:14px 12px}
+  .sid-top-band,.sid-body,.sid-footer{padding-left:12px;padding-right:12px}
+  .sid-motto-strip{margin-left:12px;margin-right:12px}
+  .sid-eng{letter-spacing:.4px}
+  .sid-title{letter-spacing:3px}
+  .sid-title{white-space:nowrap}
+  .sid-body{gap:10px}
+  .sid-label{width:52px;font-size:10px;letter-spacing:-.5px}
+  .sid-val{font-size:12.5px}
+  .sid-val.name-highlight{font-size:15px;letter-spacing:0}
+  .sid-footer{flex-wrap:wrap}
+  .sid-school-sign{margin-left:auto}
+}
+.html2canvas-container{max-width:none!important}
+.saving::before{display:none!important}
+.sid-info-table,.sid-val{min-width:0}
+.photo-upload-box input[type=file]{width:100%}
+@media(max-width:379px){
+  .sid-eng{display:none}
+  .sid-photo-frame{width:64px;height:83px}
+  .sid-chip-row{width:64px}
 }
 </style>
 <link rel="icon" href="../../assets/img/face.webp">
@@ -1911,7 +1937,17 @@ function handlePhotoUpload(event) {
   }
   const reader = new FileReader();
   reader.onload = function(e) {
-    document.getElementById('sidPhotoImg').src = e.target.result;
+    // 사진 칸 비율(94:122)로 미리 잘라 두어, 저장한 그림에서도 얼굴이 눌리지 않게 함
+    const photo = new Image();
+    photo.onload = () => {
+      const c = document.createElement('canvas'); c.width = 376; c.height = 488;
+      const k = Math.max(c.width / photo.naturalWidth, c.height / photo.naturalHeight), x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high';
+      x.drawImage(photo, (c.width - photo.naturalWidth * k) / 2, 0, photo.naturalWidth * k, photo.naturalHeight * k);
+      document.getElementById('sidPhotoImg').src = c.toDataURL('image/jpeg', .9);
+    };
+    photo.onerror = () => { alert('열 수 없는 사진이에요. JPG나 PNG 사진을 골라 주세요.'); resetStudentPhoto(); };
+    photo.src = e.target.result;
   };
   reader.readAsDataURL(file);
 }
@@ -2072,6 +2108,13 @@ async function captureStudentCardCanvas() {
     try {
       const canvas = await html2canvas(cardEl, {
         scale: 3,
+        windowWidth: 1200, // 휴대폰에서 저장해도 컴퓨터와 같은 모양
+        onclone: (_, card) => { card.style.width = '460px'; card.style.maxWidth = 'none'; card.classList.add('saving');
+          // 그리는 프로그램이 못 그리는 겹친 무늬는 단순한 바탕과 실제 막대로 바꿈
+          card.style.background = 'linear-gradient(145deg, #ffffff 0%, #f8fafd 55%, #eef3fa 100%)';
+          const bars = card.querySelector('.sid-bars'); bars.style.background = 'none'; bars.style.position = 'relative';
+          for (let x = 0; x < 112; x += 13) for (const [at, w] of [[0, 2], [4, 1], [8, 3]]) if (x + at + w <= 112) { const b = bars.ownerDocument.createElement('i'); b.style.cssText = `position:absolute;top:0;height:20px;left:${x + at}px;width:${w}px;background:#0f172a`; bars.append(b); }
+        },
         useCORS: false,
         allowTaint: false,
         backgroundColor: '#ffffff'

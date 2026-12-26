@@ -148,6 +148,9 @@ async function requestAPI(params) {
   }
 }
 
+// 조금 오래된 브라우저(2022년 이전)에는 없는 기능을 채웁니다.
+if (!AbortSignal.timeout) AbortSignal.timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+
 // 회원 요청: 로그인 정보가 주소에 남지 않도록 본문(POST)에 담아 보낸다
 async function postAsMember(params) {
   try {

@@ -64,7 +64,7 @@
           <p style="margin:2px 0 0;font-size:14.5px;color:var(--muted)">모둠마다 어디까지 했는지 보고, 한 모둠 또는 반 전체에 피드백을 보내요.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <select id="tClassSelect" style="width:110px;padding:7px 10px" onchange="refreshTeacherAll()">
+          <select data-rooms id="tClassSelect" style="width:110px;padding:7px 10px" onchange="refreshTeacherAll()">
             <option value="1반">1반</option>
             <option value="2반">2반</option>
             <option value="3반">3반</option>
@@ -96,7 +96,7 @@
       <div class="grid-4" style="margin-bottom:12px">
         <div>
           <label class="lbl" for="initClass">대상 학급</label>
-          <select id="initClass" onchange="loadParticipantsForReset()">
+          <select data-rooms id="initClass" onchange="loadParticipantsForReset()">
             <option value="1반">1반</option>
             <option value="2반">2반</option>
             <option value="3반">3반</option>
@@ -107,7 +107,7 @@
         </div>
         <div>
           <label class="lbl" for="initGroup">대상 모둠</label>
-          <select id="initGroup" onchange="loadParticipantsForReset()">
+          <select data-groups id="initGroup" onchange="loadParticipantsForReset()">
             <option value="ALL">학급 전체 모둠</option>
             <option value="1모둠">1모둠</option>
             <option value="2모둠">2모둠</option>

@@ -98,10 +98,10 @@
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
         <div>
           <h2 style="margin:0;font-size:19px">📊 실시간 모둠 현황판</h2>
-          <p style="margin:2px 0 0;font-size:14px;color:var(--muted)">반별 1~5모둠 진행 상태와 선정 고등학교, 선생님 피드백을 한눈에 봐요.</p>
+          <p style="margin:2px 0 0;font-size:14px;color:var(--muted)">반별 모둠 진행 상태와 선정 고등학교, 선생님 피드백을 한눈에 봐요.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <select id="boardClassSelect" style="width:110px;padding:7px 10px" onchange="renderLiveBoard()">
+          <select data-rooms id="boardClassSelect" style="width:110px;padding:7px 10px" onchange="renderLiveBoard()">
             <option value="1반">1반</option>
             <option value="2반">2반</option>
             <option value="3반">3반</option>

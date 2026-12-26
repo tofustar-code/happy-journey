@@ -63,6 +63,7 @@
   $("#guestHint").hidden = !guest;
   $("#typeChoices").addEventListener("change", syncType);
   syncType();
+  addEventListener("journey:site", () => { if (!new FormData(form).get("topic")) syncType(); }); // 고른 주제가 있으면 그대로 둠
   $("#showPw").onclick = e => {
     const show = f.manage_password.type === "password";
     f.manage_password.type = show ? "text" : "password";

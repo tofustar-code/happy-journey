@@ -1,6 +1,7 @@
 // 모든 화면이 함께 쓰는 기능
 (() => {
   "use strict";
+  AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; // 몇 해 지난 휴대폰
   const cfg = window.APP_CONFIG;
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
