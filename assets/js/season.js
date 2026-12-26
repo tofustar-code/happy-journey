@@ -18,7 +18,12 @@
 
   let memory = {}, turn = 0; // turn : 선생님이 새로 고른 뒤 늦게 도착한 예전 응답을 버리기 위한 번호
   const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) || memory; } catch { return memory; } };
-  const store = v => { memory = { v, t: Date.now() }; try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* 저장이 막힌 기기 */ } };
+  // site : 관리자가 고친 사이트 내용. 새 값이 오면 기억하고, 달라졌으면 열려 있는 화면에도 바로 알림
+  const store = (v, site = saved().site) => {
+    const before = JSON.stringify(saved().site || {});
+    memory = { v, t: Date.now(), site }; try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch { /* 저장이 막힌 기기 */ }
+    if (site && JSON.stringify(site) !== before) dispatchEvent(new CustomEvent("journey:site", { detail: site }));
+  };
   const value = () => known(saved().v) ? saved().v : BASIC;
   const current = () => preview || (value() === "auto" ? byDate() : value());
 
@@ -48,18 +53,18 @@
       });
       const data = await res.json();
       if (mine !== turn) return "ok";
-      if (known(data.season)) { store(data.season); apply(); return "ok"; }
+      if (known(data.season)) { store(data.season, data.site); apply(); return "ok"; }
       store(saved().v);
       return data.error === "INVALID_INPUT" ? "old" : "off";
     } catch { if (mine !== turn) return "ok"; store(saved().v); return "off"; }
   }
 
-  window.Season = { LIST, byDate, value, refresh, keep: v => { turn++; store(v); apply(); } };
+  window.Season = { LIST, byDate, value, refresh, keep: v => { turn++; store(v); apply(); }, keepSite: site => { turn++; store(value(), site); } };
   apply();
   const start = () => {
     decorate();
     // 한 반이 동시에 접속해도 서버에 몰리지 않도록 조금씩 나누어 물어봄
-    if (!preview && document.body.dataset.zone !== "admin" && !(Date.now() - saved().t < FRESH)) setTimeout(refresh, 600 + Math.random() * 4000);
+    if (!preview && document.body.dataset.zone !== "admin" && !(Date.now() - saved().t < FRESH)) setTimeout(refresh, saved().site ? 600 + Math.random() * 4000 : Math.random() * 800);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

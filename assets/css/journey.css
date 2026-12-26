@@ -3,7 +3,6 @@
    색 : 흰 스케치북에 파랑, 초록, 노랑, 다홍 색연필. 첫머리 바탕색만 계절에 따라 바뀜
    그림 : 서여진 얼굴(img/*.webp)과 펜 스케치 한 장(img/sketch.svg)
    화면 크기 : 휴대폰(~639) 아래쪽 탭 메뉴 / 태블릿(640~1023) / 컴퓨터(1024~) */
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 :root{
   --ink:#23262f; --sub:#5a606e; --paper:#fff; --line:#e4e6eb; --line-strong:#c9cdd6;
@@ -20,7 +19,7 @@
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 clamp(16px,.4vw + 14.6px,18px)/1.65 var(--body);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
-img{max-width:100%;height:auto}
+img{max-width:100%;height:auto;object-fit:contain}
 h1,h2,h3{font-weight:800;line-height:1.35;letter-spacing:-.03em;margin:0;text-wrap:balance}
 h1{font-size:clamp(1.7rem,4vw,2.5rem)}
 h2{font-size:clamp(1.35rem,2.5vw,1.75rem)}

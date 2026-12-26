@@ -1,7 +1,11 @@
 // 두부쌤 진로 플랫폼 공통 기능 : 여행지 목록, 상단 메뉴, 여권 도장
-// 주소나 이름을 바꿀 때는 아래 LINKS와 STOPS만 고치면 모든 페이지에 반영됩니다.
+// 링크, 반 게시판, 활동 이름은 관리자 페이지의 [사이트 내용]에서 바꿉니다. 아래 값은 아직 바꾸지 않았을 때 쓰는 처음 값입니다.
 (() => {
   "use strict";
+  AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; // 몇 해 지난 휴대폰
+  CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; // 2023년 이전 아이패드에서도 '이미지 저장'이 되도록
+  // 글꼴은 화면을 먼저 보여 준 뒤에 받음
+  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
   const BASE = new URL("../../", document.currentScript.src).href;
 
   const LINKS = {
@@ -19,7 +23,7 @@
     { name: "패들렛", href: LINKS.padlet, desc: "꿈 갤러리에서 친구들의 꿈 구경하기", pose: "star", color: "b-pink" }
   ];
 
-  // 학급 게시판 (학년-반). 새 반이 생기면 두 목록에 한 줄씩 더하세요.
+  // 학급 게시판 (학년-반)
   const BOARDS = {
     tinker: {
       "1-1": "https://b.tkbell.co.kr/tkboard/woi/1306793/b1NE5TjP1n.do?pageSeq=1093318",
@@ -55,11 +59,60 @@
     { id: "postcard", pose: "power", goals: ["me", "talk"], zone: "care", name: "하루 한 장 진로 엽서", href: "passport/index.html#postcard", desc: "하루에 질문 하나, 30일 동안 나를 알아가기" }
   ];
 
-  // 미니 게임 (도장 없음, https로 시작하는 주소는 새 창으로 열림). 진로 게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다. 새 게임은 한 줄을 더하세요.
+  // 미니 게임 (도장 없음, https로 시작하는 주소는 새 창으로 열림). 진로 게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다.
   const MINI = [
     { name: "진진가퀴즈방", href: "game/jinjinga.html", desc: "진짜 둘, 가짜 하나! 문제를 내고 친구의 가짜를 찾아 최고 득점자 되기", pose: "wink" },
     { name: "여진이와 도장 팡팡", href: "https://muse.ai/s/yeoni-dojang-pangpang-ey6xexhxzxwxwkx0i/IV9AEku5H-zfzbZoSrWJR19ZClxWbyExiF5qcnbziEc", desc: "30초 동안 튀어나오는 여진이를 빠르게 찾아 도장 찍기", pose: "happy" }
   ];
+
+  // ---------- 관리자가 고친 사이트 내용 : 이 기기에 남은 값을 바로 입히고, 새 값이 오면 다시 입힘 ----------
+  const META = { name: "천안서여중 메타버스", desc: "우리 학교를 그대로 옮긴 가상 공간이에요. 새 창으로 열리고, 이름 칸에는 별명을 적어요." };
+  const CLASSES = ["1반", "2반", "3반", "4반", "5반", "6반"], GROUPS = ["1모둠", "2모둠", "3모둠", "4모둠", "5모둠"];
+  const PLAN = {
+    note: "2026년 10월 ~ 2027년 1월에 진행하는 2027학년도 고입 일정이에요. 흐린 줄은 지난 일정이에요. 과학고는 더 일찍 시작해요. 다음 해 날짜는 달라지니 새 공고를 꼭 확인하세요. (출처: 충남교육청 고입전형 누리집, 2026년 12월 25일 확인)",
+    rows: [
+      ["10월 19일 ~ 22일", "예술고, 체육고, 마이스터고, 고등기술학교, 각종학교", "원서 접수 (발표 11월 4일)", "2026-11-04"],
+      ["11월 30일", "특성화고, 자율형 사립고, 외국어고, 일반고", "내신 성적 산출 기준일", "2026-11-30"],
+      ["12월 2일 ~ 3일", "특성화고, 일반고 특성화학과", "원서 접수 (발표 12월 8일)", "2026-12-08"],
+      ["12월 8일 ~ 10일", "자율형 사립고, 외국어고", "원서 접수 (발표 12월 31일)", "2026-12-31"],
+      ["12월 9일 ~ 10일", "일반고(학교장전형), 자율형 공립고", "원서 접수 (발표 12월 15일)", "2026-12-15"],
+      ["12월 9일 ~ 10일", "일반고(교육감전형)", "원서 접수 (발표 1월 6일)", "2027-01-06"],
+      ["1월 15일", "일반고(교육감전형)", "학교 배정 발표 (17시)", "2027-01-15"],
+      ["1월 18일 ~ 20일", "특성화고, 자율형 사립고, 외국어고, 일반고(학교장전형) 등", "추가모집 접수와 전형", "2027-01-20"],
+      ["1월 21일", "일반고(교육감전형)", "예비소집 (14시)", "2027-01-21"]
+    ].map(([when, school, what, end]) => ({ when, school, what, end }))
+  };
+  const copyOf = v => JSON.parse(JSON.stringify(v));
+  const FIRST = copyOf({ LINKS, TOOLS, BOARDS, STOPS, MINI, META, CLASSES, GROUPS });
+  const EVERY = STOPS.slice(); // 숨긴 활동까지 모두 (도장과 주소를 찾을 때 씀)
+  const TINT = [["cheer", "b-yellow"], ["thumb", "b-green"], ["happy", "b-blue"], ["star", "b-pink"]];
+  // 화면을 깨뜨리는 글자는 비슷한 모양으로 바꿈 (글, 그림, 화면 어디에 써도 안전하게)
+  const safe = v => String(v ?? "").replace(/[<>&"']/g, c => ({ "<": "〈", ">": "〉", "&": "＆", '"': "”", "'": "’" }[c]));
+  const list = (to, from) => to.splice(0, to.length, ...from);
+  let site = {};
+  function dress(v) {
+    site = v && typeof v === "object" ? v : {};
+    Object.assign(LINKS, FIRST.LINKS, Object.fromEntries(Object.entries(site.links || {}).filter(x => x[1])));
+    if (site.boards) ["tinker", "quiz"].forEach(k => { BOARDS[k] = Object.fromEntries(site.boards.filter(r => r[k]).map(r => [r.room, r[k]])); }); else Object.assign(BOARDS, copyOf(FIRST.BOARDS));
+    list(TOOLS, site.tools ? site.tools.map((t, i) => ({ name: safe(t.name), desc: safe(t.desc), pose: TINT[i % 4][0], color: TINT[i % 4][1], ...(t.href.startsWith("board:") ? { board: t.href.slice(6) } : { href: t.href }) })) : copyOf(FIRST.TOOLS).map(t => t.name === "클래스툴" ? { ...t, href: LINKS.ctool } : t.name === "패들렛" ? { ...t, href: LINKS.padlet } : t));
+    Object.assign(META, FIRST.META, site.meta);
+    EVERY.forEach(s => Object.assign(s, FIRST.STOPS.find(x => x.id === s.id), { hide: false }));
+    if (site.stops) site.stops.forEach(v => { const s = EVERY.find(x => x.id === v.id); if (s) Object.assign(s, { name: safe(v.name), desc: safe(v.desc), hide: v.hide }); });
+    const order = (site.stops || []).map(v => v.id), at = s => { const i = order.indexOf(s.id); return i < 0 ? 99 : i; };
+    list(STOPS, EVERY.filter(s => !s.hide).sort((a, b) => at(a) - at(b)));
+    list(MINI, site.mini ? site.mini.map((m, i) => ({ name: safe(m.name), desc: safe(m.desc), href: m.href, pose: ["wink", "happy", "cheer", "star"][i % 4] })) : copyOf(FIRST.MINI));
+    list(CLASSES, site.classes || FIRST.CLASSES);
+    list(GROUPS, site.groups ? Array.from({ length: site.groups }, (_, i) => `${i + 1}모둠`) : FIRST.GROUPS);
+  }
+  // 모둠 활동과 전시관의 반, 모둠 고르기 칸 채우기 (data-rooms, data-groups)
+  function fillRooms(root = document) {
+    root.querySelectorAll("a[data-to]").forEach(a => { a.href = LINKS[a.dataset.to]; });
+    [["rooms", CLASSES], ["groups", GROUPS]].forEach(([k, names]) => root.querySelectorAll(`select[data-${k}]`).forEach(el => {
+      const now = el.value, keep = [...el.options].filter(o => !names.includes(o.value) && !/^([1-3]학년 )?\d+(반|모둠)$/.test(o.value));
+      el.replaceChildren(...keep, ...names.map(n => new Option(n, n)));
+      if ([...el.options].some(o => o.value === now)) el.value = now;
+    }));
+  }
 
   // ---------- 저장 (이 기기에 먼저 저장하고, 로그인한 학생이면 student.js가 서버에 쌓음) ----------
   const me = window.Student?.me || null;
@@ -91,7 +144,9 @@
     timer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
-  const stop = id => STOPS.find(s => s.id === id);
+  try { dress(JSON.parse(localStorage.getItem("happy_journey_season"))?.site); } catch { /* 처음 값 그대로 */ }
+  addEventListener("journey:site", e => { dress(e.detail); fillRooms(); dispatchEvent(new Event("journey:data")); });
+  const stop = id => EVERY.find(s => s.id === id);
   const stamped = id => Boolean((load().stamps || {})[id]);
   // 여권의 활동 기록 : { k: 고유 번호, s: 활동, d: 날짜, t: 한 줄 기록 }. 같은 날 같은 내용은 한 번만 남김
   function log(id, text = "") {
@@ -160,7 +215,7 @@
     } catch (e) { console.error(e); if (!window.Shot) shot = null; toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
   }
 
-  window.Journey = { BASE, image, LINKS, TOOLS, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
+  window.Journey = { BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -233,8 +288,14 @@
   }
 
   const start = () => {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => fillRooms()); else fillRooms();
     const { zone, stop: id } = document.body.dataset;
     if (id) travelBar(id); else if (zone) siteFrame(zone);
+    // 카카오톡 안내와 화면 오류 신고
+    if (zone !== "admin") document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/help.js" }));
+    // 휴대폰 홈 화면에 추가할 때 쓰는 그림
+    if (!document.querySelector('[rel="apple-touch-icon"]')) document.head.append(Object.assign(document.createElement("link"), { rel: "apple-touch-icon", href: BASE + "assets/img/icon-192.png" }));
+    if (zone && !/^(admin|guest)$/.test(zone) && !document.querySelector('[rel="manifest"]')) document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: BASE + "manifest.webmanifest" }));
   };
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();

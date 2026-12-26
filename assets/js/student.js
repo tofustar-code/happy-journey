@@ -3,6 +3,7 @@
 // 각 화면의 <head>에서 불러옵니다. 가입 화면(join)은 data-page="join", 로그인하지 않아도 되는 화면(보호자·교직원 입구, 상담 신청)은 data-page="open"을 붙입니다.
 (() => {
   "use strict";
+  AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; // 몇 해 지난 휴대폰
   const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join", OPEN = script.dataset.page === "open";
   const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo";
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -74,13 +75,13 @@
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
-  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest"]);
+  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "town/write", "season", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest"]);
   async function call(action, body, again = 3) {
     let data;
     const began = Date.now();
     try {
       await server();
-      const text = JSON.stringify({ action, body, admin: me ? undefined : adminKey() });
+      const text = JSON.stringify({ action, body, admin: me || action === "report" ? undefined : adminKey() });
       const res = await fetch(window.APP_CONFIG.SERVER_URL, {
         method: "POST", body: text, keepalive: document.hidden && text.length < 20000, headers: { "Content-Type": "text/plain;charset=utf-8" },
         credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(60000)
@@ -125,7 +126,13 @@
         if (r.conflict) { put(dataKey(), merge(JSON.parse(raw()), r.data || {})); mark({ rev: r.rev }); tellPage(); }
         else mark({ rev: r.rev, dirty: raw() !== sent, t: Date.now() });
       }
-    } catch (e) { if (e.code === "AUTH_REQUIRED") expire(); throw e; }
+    } catch (e) {
+      if (e.code === "AUTH_REQUIRED") expire();
+      // 기록이 한 사람의 저장 칸보다 길어지면 오래된 활동 기록부터 줄여 다시 저장 (도장, 글, 카드는 그대로)
+      const d = get(dataKey());
+      if (e.code === "TOO_BIG" && d?.log?.length > 20) { put(dataKey(), { ...d, log: d.log.slice(-Math.floor(d.log.length / 2)) }); tellPage(); }
+      throw e;
+    }
   }
   async function pull() {
     if (!me) return;
@@ -195,6 +202,8 @@
     login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
     // 투표소와 모둠 활동에서 씀 (live.js). 학생 로그인 없이 선생님으로 들어왔으면 선생님으로 보냄
     ask: (action, body = {}) => call(action, { ...body, token: me?.token }).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
+    // 화면 오류 신고 : 화면 이름, 기기 종류, 화면 크기만 보냄. 로그인 정보는 넣지 않음 (help.js)
+    report: body => call("report", body, 1),
     town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }),
     setPin: (token, pin, old, keep) => call("student/pin", { token, pin, old }).then(r => enter(r, keep))
   };

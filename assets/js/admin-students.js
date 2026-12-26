@@ -81,9 +81,19 @@ function startStudents() {
 
   $("stuOne").onsubmit = async e => {
     e.preventDefault();
-    const s = input("s");
-    if (await run("등록하고 있어요.", "add", { list: [s] }, r => r.added ? `${s.name} 학생을 등록했어요. 처음 핀번호는 0000이에요.` : r.moved ? `지난해부터 있던 ${s.name} 학생의 반과 번호를 고쳤어요.` : "이미 등록한 학생이거나, 이름이 같아 누구인지 가릴 수 없어요.")) { $("sName").value = ""; $("sNo").value = ""; $("sNo").focus(); }
+    const s = input("s"); let got = {};
+    if (await run("등록하고 있어요.", "add", { list: [s] }, r => (got = r).twins?.length ? "" : r.added ? `${s.name} 학생을 등록했어요. 처음 핀번호는 0000이에요.` : r.moved ? `지난해부터 있던 ${s.name} 학생의 반과 번호를 고쳤어요.` : "이미 등록한 학생이거나, 이름이 같아 누구인지 가릴 수 없어요.")) { await askTwins(got); $("sName").value = ""; $("sNo").value = ""; $("sNo").focus(); }
   };
+  // 같은 학년에 같은 이름이 이미 있을 때 : 반이 바뀐 학생인지 다른 학생인지 선생님께 물음
+  async function askTwins(r, tail = "") {
+    if (!r.twins?.length) return tail;
+    const lines = r.twins.slice(0, 12).map(t => `${t.name}: 지금 ${t.was} → 새 명단 ${t.class_no}반 ${t.student_no}번`).join("\n"), rest = r.twins.length > 12 ? `\n외 ${r.twins.length - 12}명` : "", list = r.twins.map(({ was, ...v }) => v);
+    if (confirm(`같은 학년에 같은 이름이 이미 있어요.\n${lines}${rest}\n\n반이나 번호가 바뀐 같은 학생이면 [확인]을 누르세요. 여권은 그대로 두고 자리만 고쳐요.`)) return run("자리를 고치고 있어요.", "add", { list, same: "move" }, x => `${tail} ${x.moved}명은 반과 번호를 고쳤어요.${unsure(x)}`);
+    if (confirm("그러면 이름만 같은 다른 학생으로 새로 등록할까요?\n[취소]를 누르면 이 학생들은 등록하지 않아요.")) return run("등록하고 있어요.", "add", { list, same: "new" }, x => `${tail} 이름이 같은 ${x.added}명을 새로 등록했어요.`);
+    tell(`${tail} 이름이 같은 ${r.twins.length}명은 등록하지 않았어요.`);
+  }
+  const unsure = r => r.unsure?.length ? ` 이름이 같은 학생이 여럿이라 넣지 않았어요: ${r.unsure.join(", ")}. 명단에서 직접 고쳐 주세요.` : "";
+  const early = list => { const m = new Date().getMonth(); return m > 1 || !list.some(s => +s.grade <= 3) || confirm("학년은 3월 1일에 저절로 한 학년 올라가요.\n지금(2월까지) 새 학년 명단을 넣으면 3월에 한 학년이 더 올라가요.\n\n올해 학년 그대로의 명단이면 [확인]을 누르세요."); };
   $("stuMany").onsubmit = async e => {
     e.preventDefault();
     const list = [], bad = [];
@@ -96,7 +106,9 @@ function startStudents() {
     });
     if (bad.length) return tell(`${bad.slice(0, 8).join(", ")}번째 줄을 확인해 주세요. ‘학년 반 번호 이름’ 순서로, 졸업생은 ‘졸업한 해 이름’ 순서로 적어요. 아직 아무도 등록하지 않았어요.`);
     if (!list.length) return tell("등록할 학생을 적어 주세요.");
-    if (await run(`${list.length}명을 등록하고 있어요.`, "add", { list }, r => `${r.added}명을 등록했어요.${r.moved ? ` ${r.moved}명은 반과 번호를 고쳤어요.` : ""}${r.skipped ? ` 이미 있거나 이름이 겹친 ${r.skipped}명은 건너뛰었어요.` : ""} 새로 등록한 학생의 처음 핀번호는 0000이에요.`)) $("sList").value = "";
+    if (!early(list)) return;
+    let got = {}, said = "";
+    if (await run(`${list.length}명을 등록하고 있어요.`, "add", { list }, r => (got = r, said = `${r.added}명을 등록했어요.${r.moved ? ` ${r.moved}명은 반과 번호를 고쳤어요.` : ""}${r.skipped ? ` 이미 있는 ${r.skipped}명은 건너뛰었어요.` : ""}${unsure(r)}${r.added ? " 새로 등록한 학생의 처음 핀번호는 0000이에요." : ""}`))) { $("sList").value = ""; await askTwins(got, said); }
   };
   $("stuReset").onclick = () => {
     const list = chosen();
@@ -311,7 +323,8 @@ function startHome(town, jin) {
     const card = (n, name, more, href, go = "") => `<a href="${href}" data-go="${go}"${n && go !== "all" ? ' class="has"' : ""}><span>${name}</span><b>${n}</b><small>${more}</small></a>`;
     const known = h.version !== undefined; // 예전 서버 코드는 개수를 알려 주지 않음
     $("todo").innerHTML = known ? card(h.wait, "확인할 글", "공개해야 모두에게 보여요", "#town", "wait") + card(h.letters, "답장 전 편지", "학생과 선생님만 봐요", "#town", "letter")
-      + card(h.requested, "새 상담 신청", "확정을 기다려요", talk) + card(h.today, "오늘 상담", "상담 관리에서 봐요", talk) + card(h.quiz || 0, "새 진진가 문제", "하루 사이 학생이 낸 문제", "#manage", "jin") + card(h.students, "등록한 학생", h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
+      + card(h.requested, "새 상담 신청", "확정을 기다려요", talk) + card(h.today, "오늘 상담", "상담 관리에서 봐요", talk) + card(h.quiz || 0, "새 진진가 문제", "하루 사이 학생이 낸 문제", "#manage", "jin") + card((h.reports || []).length, "화면 오류 신고", "어느 기기에서 이상한지 봐요", "#home", "report") + card(h.students, "등록한 학생", h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
+    showReports(h.reports || []);
     const memo = [];
     if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 소식 마을과 자동 진급은 쓸 수 없어요.', 1]);
     if (known) {
@@ -323,12 +336,30 @@ function startHome(town, jin) {
     }
     $("memo").innerHTML = memo.map(([t, warn]) => `<li${warn ? ' class="warn"' : ""}>${esc(t)}</li>`).join("");
   }
+  let reports = [];
+  function showReports(list) {
+    reports = list;
+    $("reports").hidden = !list.length;
+    $("reportRows").innerHTML = list.map(r => `<li><b>${esc(pageName(r.page))}</b><span>${esc(r.device)}, 화면 ${esc(r.screen)}</span><span>${r.count > 1 ? `${r.count}번 신고 · ` : ""}${new Date(r.last_at).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}</span><div class="btns"><a class="btn" href="../${esc(r.page)}">화면 열기</a><button class="btn" type="button" data-id="${esc(r.id)}">확인했어요</button></div></li>`).join("");
+  }
+  // 화면 주소를 알아보기 쉬운 이름으로
+  function pageName(page) {
+    const p = page || "index.html", s = Journey.EVERY.find(x => x.href === p || x.href.replace(/[^/]*$/, "") === p.replace(/(pages\/)?[^/]*$/, "") && !/^(game|counsel)\/$/.test(x.href.replace(/[^/]*$/, "")));
+    return { "index.html": "처음 화면", "join/index.html": "로그인과 가입", "passport/index.html": "나의 여권", "town/index.html": "소식 마을", "class/index.html": "진로 수업", "activity/index.html": "진로 활동", "game/index.html": "진로 게임", "counsel/index.html": "진로 상담", "guest/index.html": "보호자·교직원 입구" }[p] || (s ? s.name : p);
+  }
+  async function clearReports(ids, b) {
+    b.disabled = true;
+    try { const r = await Teacher.ask("admin/report/remove", { ids }); if (Teacher.first) Teacher.first.reports = r.reports; draw({ ...Teacher.first, reports: r.reports }); $("homeTell").textContent = "지웠어요."; }
+    catch (e) { $("homeTell").textContent = e.message; } finally { b.disabled = false; }
+  }
+  $("reportRows").onclick = e => { const b = e.target.closest("[data-id]"); if (b) clearReports([b.dataset.id], b); };
+  $("reportClear").onclick = e => { if (confirm(`신고 ${reports.length}건을 모두 지울까요?`)) clearReports(reports.map(r => r.id), e.currentTarget); };
   async function load() {
     $("homeLoad").disabled = true; $("homeTell").textContent = "새로 확인하고 있어요.";
     try { draw(await Teacher.home()); $("homeTell").textContent = ""; } catch (e) { $("homeTell").textContent = e.message; } finally { $("homeLoad").disabled = false; }
   }
   $("homeLoad").onclick = load;
-  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") town.open(go); if (go === "jin") jin.open(); };
+  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") town.open(go); if (go === "jin") jin.open(); if (go === "report") { e.preventDefault(); $("reports").scrollIntoView({ behavior: "smooth" }); } };
   // 로그인하며 받은 자료를 먼저 보여 주고, 다른 메뉴에 다녀오면 다시 확인
   return { open() { if (!at && Teacher.first) draw(Teacher.first); else load(); } };
 }

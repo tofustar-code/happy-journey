@@ -1,5 +1,4 @@
 /* 기존 활동 페이지에 새 디자인을 입히는 덧옷 : 각 페이지의 원래 스타일 뒤에 불러옵니다 */
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 
 body{
   --j-ink:#23262f; --j-line:1px solid #dde2ed;

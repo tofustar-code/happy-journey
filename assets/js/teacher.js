@@ -3,6 +3,7 @@
 // 서버 주소는 counsel/booking/js/config.js 의 SERVER_URL 을 함께 씁니다.
 (() => {
   "use strict";
+  AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
   const KEY = "counseling-admin"; // 상담 관리 화면과 같은 이름이라 한 번 로그인하면 함께 열림
   const get = () => { try { return sessionStorage.getItem(KEY) || ""; } catch { return ""; } };
   const set = v => { try { v ? sessionStorage.setItem(KEY, v) : sessionStorage.removeItem(KEY); } catch { /* 저장소 차단 */ } };
@@ -19,15 +20,16 @@
     STUDENTS_FULL: "학생은 3,000명까지 등록할 수 있어요. 지난 학생을 먼저 지워 주세요.",
     NO_CONTACT: "전화번호와 이메일은 적을 수 없어요.",
     JIN_FULL: "문제는 1,000개까지 넣을 수 있어요. 지난 문제를 먼저 지워 주세요.",
+    TOO_BIG: "내용이 너무 길어요. 조금 줄여 주세요.",
     BUSY: "접속이 몰리고 있어요. 잠시 뒤 다시 해 주세요.",
     NETWORK: "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."
   };
-  const VERSION = "2026-12-25-7"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
+  const VERSION = "2026-12-26-2"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
   let ok = false, first = null, asking = null;
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 한 번 더 보냄
-  const SAFE = /^admin\/(home|all|students|town|season|jin|class)$|^(vote|agency)$/;
+  const SAFE = /^admin\/(home|ping|site|site\/save|clean|all|students|town|season|jin|class)$|^(vote|agency)$/;
   async function call(action, body, { ask = true, again = 1 } = {}) {
     const fail = code => Object.assign(new Error(MSG[code] || "잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요."), { code });
     let data;
@@ -53,7 +55,7 @@
       const pw = d.querySelector("input"), [go, no] = d.querySelectorAll("button"), say = d.querySelector("[role=alert]");
       d.querySelector("form").onsubmit = async e => {
         e.preventDefault(); go.disabled = true; say.textContent = "확인하고 있어요.";
-        try { set((await call("admin/login", { password: pw.value }, { ask: false })).admin); good = true; d.close(); }
+        try { set((await call("admin/login", { password: pw.value, view: "none" }, { ask: false })).admin); good = true; d.close(); }
         catch (x) { say.textContent = x.message; pw.value = ""; pw.focus(); } finally { go.disabled = false; }
       };
       no.onclick = () => d.close();
@@ -72,7 +74,12 @@
   window.Teacher = {
     get on() { return ok; },
     get saved() { return Boolean(get()); }, // 이 창에 남아 있는 로그인이 있는지 (유효한지는 check로 확인)
-    async login(password) { set((await call("admin/login", { password }, { ask: false })).admin); ok = true; },
+    // full : 관리자 페이지처럼 첫 화면의 개수까지 함께 받을 때
+    async login(password, full) {
+      const r = await call("admin/login", { password, view: full ? "home" : "none" }, { ask: false });
+      set(r.admin); ok = true;
+      if (full) first = r.home ? { ...r.home, old: r.home.version !== VERSION } : { old: true };
+    },
     async logout() { ok = false; try { await call("admin/logout", {}, { ask: false, again: 0 }); } catch { /* 화면에서는 나감 */ } set(""); },
     // 계절 디자인 저장 : 로그인한 선생님만 서버에서 허락됨
     async season(season) { return (await call("admin/season", { season })).season; },
@@ -82,9 +89,13 @@
     town: (what = "", body = {}) => call("admin/town" + (what && "/" + what), body),
     home: () => home(true), get first() { return first; },
     // 저장된 로그인이 아직 유효한지 서버에 확인
-    async check() {
+    async check(full) {
       if (!get()) return false;
-      try { await home(false); ok = true; }
+      try {
+        if (full) await home(false);
+        else try { await call("admin/ping", {}, { ask: false }); } catch (e) { if (e.code !== "INVALID_INPUT") throw e; await home(false); }
+        ok = true;
+      }
       catch (e) { ok = false; if (e.code === "AUTH_REQUIRED") set(""); }
       return ok;
     }
