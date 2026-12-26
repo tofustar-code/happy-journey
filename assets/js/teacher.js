@@ -20,17 +20,19 @@
     ALREADY_JOINED: "같은 학년, 반, 번호의 학생이 이미 있어요.",
     STUDENTS_FULL: "학생은 3,000명까지 등록할 수 있어요. 지난 학생을 먼저 지워 주세요.",
     NO_CONTACT: "전화번호와 이메일은 적을 수 없어요.",
+    WORK_SAME: "같은 링크의 작품이 이미 있어요.",
+    WORKS_FULL: "작품은 1,000편까지 넣을 수 있어요. 지난 작품을 먼저 지워 주세요.",
     JIN_FULL: "문제는 1,000개까지 넣을 수 있어요. 지난 문제를 먼저 지워 주세요.",
     TOO_BIG: "내용이 너무 길어요. 조금 줄여 주세요.",
     BUSY: "접속이 몰리고 있어요. 잠시 뒤 다시 해 주세요.",
     NETWORK: "서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요."
   };
-  const VERSION = "2026-12-26-4"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
+  const VERSION = "2026-12-26-5"; // 이 웹페이지에 맞는 서버 코드의 SITE_VERSION
   let ok = false, first = null, asking = null;
   const wait = ms => new Promise(r => setTimeout(r, ms));
 
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 한 번 더 보냄
-  const SAFE = /^admin\/(home|ping|site|site\/save|clean|all|students|town|season|jin|class)$|^(vote|agency)$/;
+  const SAFE = /^admin\/(home|ping|site|site\/save|clean|all|students|town|season|jin|class|works|works\/import)$|^(vote|agency)$/;
   async function call(action, body, { ask = true, again = 1 } = {}) {
     const fail = code => Object.assign(new Error(MSG[code] || "잠시 문제가 생겼어요. 조금 뒤에 다시 해 주세요."), { code });
     let data;

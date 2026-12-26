@@ -7,12 +7,12 @@ function startHome(Admin) {
     at = Date.now();
     const card = (n, name, more, href, go = "") => `<a href="${href}" data-go="${go}"${n && go !== "all" ? ' class="has"' : ""}><span>${name}</span><b>${n}</b><small>${more}</small></a>`;
     const known = h.version !== undefined; // 예전 서버 코드는 개수를 알려 주지 않음
-    $("todo").innerHTML = known ? card(h.wait, "확인할 글", "공개해야 모두에게 보여요", "#town", "wait") + card(h.letters, "답장 전 편지", "학생과 선생님만 봐요", "#town", "letter")
-      + card(h.quiz || 0, "새 진진가 문제", "하루 사이 학생이 낸 문제", "#manage", "jin") + card((h.reports || []).length, "화면 오류 신고", "어느 기기에서 이상한지 봐요", "#home", "report") + card(h.students, "등록한 회원", h.grads ? `재학생 ${h.students - h.grads}명, 졸업생 ${h.grads}명` : h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
+    $("todo").innerHTML = known ? card(h.wait, "확인할 글", "공개해야 모두에게 보여요", "#town", "wait") + card(h.works || 0, "승인할 작품", "꿈이야기 전시관에 낸 작품", "#manage", "works") + card(h.letters, "답장 전 편지", "학생과 선생님만 봐요", "#town", "letter")
+      + card(h.quiz || 0, "새 진진가 문제", "하루 사이 학생이 낸 문제", "#manage", "jin") + ((h.reports || []).length ? card(h.reports.length, "화면 오류 신고", "예전에 받은 신고", "#home", "report") : "") + card(h.students, "등록한 회원", h.grads ? `재학생 ${h.students - h.grads}명, 졸업생 ${h.grads}명` : h.first ? `핀번호를 정하기 전 ${h.first}명` : "모두 핀번호를 정했어요", "#students", "all") : "";
     $("talkNew").textContent = h.requested ?? "-"; $("talkDay").textContent = h.today ?? "-"; Admin.talk(h.requested);
     showReports(h.reports || []);
     const memo = [];
-    if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 안내장의 임시 핀번호와 수업 모드는 쓸 수 없어요.', 1]);
+    if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 전시관 작품 관리는 쓸 수 없어요.', 1]);
     if (known) {
       memo.push([h.join ? "학생이 직접 가입할 수 있어요. 모두 가입했다면 회원 관리에서 멈춰 주세요." : "학생이 직접 가입하는 것을 멈춰 두었어요."]);
       if (h.meet) memo.push([`다음 선배와 만남: ${h.meet.at} ‘${h.meet.title}’, 참여 신청 ${h.meet.joined}명`]);
@@ -46,7 +46,7 @@ function startHome(Admin) {
     try { draw(await Teacher.home()); $("homeTell").textContent = ""; } catch (e) { $("homeTell").textContent = e.message; } finally { $("homeLoad").disabled = false; }
   }
   $("homeLoad").onclick = load;
-  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") { e.preventDefault(); history.pushState(null, "", "#town"); Admin.go("town", go); scrollTo({ top: 0, behavior: "instant" }); } if (go === "jin") { e.preventDefault(); history.pushState(null, "", "#manage"); Admin.go("manage", "jin"); } if (go === "report") { e.preventDefault(); $("reports").scrollIntoView({ behavior: "smooth" }); } };
+  $("todo").onclick = e => { const go = e.target.closest("a")?.dataset.go; if (go === "wait" || go === "letter") { e.preventDefault(); history.pushState(null, "", "#town"); Admin.go("town", go); scrollTo({ top: 0, behavior: "instant" }); } if (go === "jin" || go === "works") { e.preventDefault(); history.pushState(null, "", "#manage"); Admin.go("manage", go); } if (go === "report") { e.preventDefault(); $("reports").scrollIntoView({ behavior: "smooth" }); } };
   // 로그인하며 받은 자료를 먼저 보여 주고, 다른 메뉴에 다녀오면 다시 확인
   return { open() { if (!at && Teacher.first) draw(Teacher.first); else load(); } };
 }

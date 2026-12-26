@@ -120,7 +120,7 @@ function startMembers(Admin) {
   };
   $("stuRemove").onclick = () => {
     const list = chosen();
-    if (confirm(`${names(list)} 학생을 삭제할까요? (모두 ${list.length}명)\n여권 기록과 소식 마을에 쓴 글도 함께 지워지고, 되돌릴 수 없어요.`)) run("삭제하고 있어요.", "remove", { ids: list.map(s => s.id) }, r => `${r.removed}명을 삭제했어요.`);
+    if (confirm(`${names(list)} 학생을 삭제할까요? (모두 ${list.length}명)\n여권 기록, 소식 마을에 쓴 글, 전시관 작품도 함께 지워지고, 되돌릴 수 없어요.`)) run("삭제하고 있어요.", "remove", { ids: list.map(s => s.id) }, r => `${r.removed}명을 삭제했어요.`);
   };
 
   $("stuRows").onclick = e => {

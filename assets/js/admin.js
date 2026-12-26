@@ -2,7 +2,7 @@
 // 비밀번호는 구글 서버가 확인하고, 맞을 때만 내용을 화면에 만듭니다.
 (() => {
   "use strict";
-  const V = "4", $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; }; // V : 관리자 스크립트를 고치면 이 값과 admin/index.html의 ?v= 값을 함께 올림
+  const V = "5", $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; }; // V : 관리자 스크립트를 고치면 이 값과 admin/index.html의 ?v= 값을 함께 올림
   const TABS = { home: "startHome", students: "startMembers", town: "startTown", manage: "startManage", site: "startSite", setup: "startSetup" }, FILE = { students: "members" };
   const got = {}, made = {};
   // 스크립트는 한 번만 받음. 실패하면 다음에 다시 받을 수 있게 잊음

@@ -70,6 +70,9 @@
     TEMP_OVER: "안내장의 임시 핀번호를 쓸 수 있는 날이 지났어요. 두부쌤께 새 번호를 받아 주세요.",
     SAME_TEMP: "안내장의 임시 핀번호와 다른 번호로 정해 주세요.",
     LESSON_OFF: "아직 수업용 번호를 정하지 않았어요. 관리자 페이지의 회원 관리 → 교직원에서 먼저 정해 주세요.",
+    WORK_SAME: "이미 등록된 전자책 링크예요. 내 작품이 맞는지 링크를 다시 확인해 주세요.",
+    WORK_DAILY: "작품은 하루에 다섯 편까지 낼 수 있어요. 내일 또 내 주세요.",
+    WORKS_FULL: "전시관이 가득 찼어요. 두부쌤께 말씀드려 주세요.",
     STUDENT_ONLY: "학생으로 로그인한 기기에서 할 수 있어요.",
     AUTH_REQUIRED: "로그인 시간이 지났어요. 다시 로그인해 주세요.",
     WRONG_PIN: "지금 쓰는 핀번호가 맞지 않아요.",
@@ -92,13 +95,13 @@
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
-  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "town/write", "season", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest"]);
+  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "town/write", "season", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest", "works", "works/add", "works/like"]);
   async function call(action, body, again = 3) {
     let data;
     const began = Date.now();
     try {
       await server();
-      const text = JSON.stringify({ action, body, admin: me || action === "report" ? undefined : adminKey(), lesson: me || action === "report" ? undefined : lesson() || undefined });
+      const text = JSON.stringify({ action, body, admin: me ? undefined : adminKey(), lesson: me ? undefined : lesson() || undefined });
       const res = await fetch(window.APP_CONFIG.SERVER_URL, {
         method: "POST", body: text, keepalive: document.hidden && text.length < 20000, headers: { "Content-Type": "text/plain;charset=utf-8" },
         credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(60000)
@@ -220,8 +223,6 @@
     login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
     // 투표소와 모둠 활동에서 씀 (live.js). 학생 로그인 없이 선생님으로 들어왔으면 선생님으로 보냄
     ask: (action, body = {}) => call(action, { ...body, token: me?.token }).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
-    // 화면 오류 신고 : 화면 이름, 기기 종류, 화면 크기만 보냄. 로그인 정보는 넣지 않음 (help.js)
-    report: body => call("report", body, 1),
     town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }),
     setPin: (token, pin, old, keep) => call("student/pin", { token, pin, old }).then(r => enter(r, keep))
   };

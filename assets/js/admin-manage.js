@@ -1,5 +1,5 @@
-// 진진가퀴즈방 관리 : 문제를 보고 고치고 지우기, 점수판 새로 시작하기
-function startManage() {
+// 활동 관리 : 진진가퀴즈방 문제를 보고 고치고 지우기, 점수판 새로 시작하기. 전시관 작품 관리는 펼칠 때 admin-works.js를 받음
+function startManage(Admin) {
   "use strict";
   const $ = id => document.getElementById(id), esc = Journey.esc, box = $("jin"), form = $("jinForm"), f = form.elements;
   const SAMPLES = [
@@ -49,5 +49,19 @@ function startManage() {
     if (confirm(`${q.by}의 문제를 지울까요?${q.tried ? "\n이 문제로 얻은 점수도 함께 빠져요." : ""}\n되돌릴 수 없어요.`)) run("지우고 있어요.", "remove", { id: q.id }, "문제를 지웠어요.").then(ok => { if (ok && fixing === q.id) fix(null); });
   };
   box.ontoggle = () => { if (box.open && !loaded) $("jinLoad").onclick(); };
-  return { open(go) { if (go !== "jin") return; box.open = true; if (loaded) $("jinLoad").onclick(); setTimeout(() => box.scrollIntoView({ block: "start", behavior: "instant" }), 50); } };
+  const works = $("works");
+  let room = null;
+  const show = async () => {
+    if (room) return room.load();
+    $("workTell").textContent = "화면을 준비하고 있어요.";
+    try { await Admin.need("../../class/library/js/data"); await Admin.need("admin-works"); room ||= startWorks(); room.load(); } catch (e) { $("workTell").textContent = e.message; }
+  };
+  works.ontoggle = () => { if (works.open) show(); };
+  $("workOpen").onclick = () => { works.open = true; works.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  return { open(go) {
+    const part = { jin: box, works }[go];
+    if (!part) return;
+    if (part.open) go === "jin" ? $("jinLoad").onclick() : show(); else part.open = true;
+    setTimeout(() => part.scrollIntoView({ block: "start", behavior: "instant" }), 50);
+  } };
 }
