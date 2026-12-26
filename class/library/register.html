@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="../../assets/css/stop.css?v=4">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script defer src="js/data.js?v=5"></script>
 <script defer src="js/common.js?v=5"></script>
@@ -38,7 +38,10 @@
       <div class="fields">
         <div class="full">
           <label for="url">Heyzine 공유 링크</label>
-          <input class="field" id="url" type="url" required placeholder="https://heyzine.com/flip-book/..." aria-describedby="urlHint">
+          <div class="with-go">
+            <input class="field" id="url" type="url" required placeholder="https://heyzine.com/flip-book/..." aria-describedby="urlHint">
+            <a class="button light" href="https://heyzine.com" target="_blank" rel="noopener noreferrer" aria-label="Heyzine 바로가기 (새 창)">Heyzine 바로가기</a>
+          </div>
           <p class="hint" id="urlHint" role="status">Heyzine에서 만든 공유 링크를 복사해 붙여 넣으세요.</p>
         </div>
         <div class="full">
