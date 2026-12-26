@@ -120,6 +120,7 @@ function paintWall(room, theme) {
 function showCover(box, src) {
   const img = new Image();
   img.alt = "";
+  img.decoding = "async";
   img.onload = () => box.append(img);
   img.src = src;
 }

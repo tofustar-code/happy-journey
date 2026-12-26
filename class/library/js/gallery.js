@@ -63,7 +63,7 @@ function renderThemes() {
     : "";
   $("openThemes").hidden = !empty.length;
   $("openList").innerHTML = empty.map(t =>
-    `<li><a href="register.html?theme=${encodeURIComponent(t)}" style="--tint:${themeInfo(t).color}">${icon(themeInfo(t).path)}<span>${esc(t)}</span></a></li>`).join("");
+    `<li><a href="register.html?theme=${encodeURIComponent(t)}">${icon(themeInfo(t).path)}${esc(t)}</a></li>`).join("");
   $("heroCount").textContent = books.length ? `지금 ${used.length}개 분야, ${books.length}편의 꿈이 걸려 있어요.` : "";
 }
 
@@ -73,10 +73,11 @@ function bookHTML(b, i) {
   const url = heyzineURL(b.url);
   const link = url ? `href="${esc(url)}" target="_blank" rel="noopener" data-open="${esc(bookKey(b))}"` : "";
   const on = Boolean(liked[bookKey(b)]);
+  const saved = url && heyzineURL(coverCache[url]); // 전에 찾아 둔 표지는 다시 묻지 않고 바로 건다
   const desc = String(b.description || "").trim();
   const rank = tab === "best" && likeCount(b) ? `<span class="rank">${i + 1}위</span>` : "";
   return `<article class="work">
-    <a class="frame" ${link} tabindex="-1" aria-hidden="true"><span class="canvas" style="--tint:${themeInfo(t).color}" data-cover="${esc(url || "")}">${plainCover(title, t)}</span></a>
+    <a class="frame" ${link} tabindex="-1" aria-hidden="true"><span class="canvas" style="--tint:${themeInfo(t).color}" data-cover="${saved ? "" : esc(url || "")}">${plainCover(title, t)}${saved ? `<img src="${esc(saved)}" alt="" width="1400" height="1000" loading="lazy" decoding="async">` : ""}</span></a>
     <div class="label">
       <p class="field-name">${esc(t)}${rank}</p>
       <h3><a ${link}>${esc(title)}</a></h3>
@@ -116,7 +117,7 @@ function render() {
     : "그림을 누르면 전자책이 펼쳐집니다.";
 
   const registerLink = "register.html" + (theme && !best ? "?theme=" + encodeURIComponent(theme) : "");
-  const slot = `<a class="work slot" href="${registerLink}"><span class="frame"><span class="canvas"><svg viewBox="-8 -8 116 122" aria-hidden="true"><use href="#dubu"/></svg></span></span><span class="label"><b>다음 꿈의 자리</b><span>비어 있는 액자에 내 작품을 걸어 보세요.</span></span></a>`;
+  const slot = `<a class="work slot" href="${registerLink}"><span class="frame"><span class="canvas"><svg viewBox="-24 -8 148 128" aria-hidden="true"><use href="#dubu"/></svg></span></span><span class="label"><b>다음 꿈의 자리</b><span>비어 있는 액자에 내 작품을 걸어 보세요.</span></span></a>`;
   coverWatcher.disconnect();
   $("books").innerHTML = list.length
     ? list.map(bookHTML).join("") + (best || q ? "" : slot)
@@ -253,6 +254,20 @@ async function loadMyLikes() {
     books.forEach(b => paintLike(bookKey(b)));
   } catch {}
 }
+
+// 표지가 사라졌으면 기억을 지우고 기본 표지를 보여 준다
+$("books").addEventListener("error", e => {
+  const box = e.target.closest?.(".canvas"), url = box?.closest("a")?.href;
+  if (!box) return;
+  e.target.remove();
+  delete coverCache[url];
+  save(COVER_KEY, coverCache);
+}, true);
+// 전자책을 고르려는 순간 heyzine에 미리 연결해 더 빨리 펼친다
+$("books").addEventListener("pointerover", e => {
+  if (!e.target.closest("[data-open]")) return;
+  document.head.append(Object.assign(document.createElement("link"), { rel: "preconnect", href: "https://heyzine.com" }));
+}, { once: true });
 
 loadBooks();
 loadMyLikes();
