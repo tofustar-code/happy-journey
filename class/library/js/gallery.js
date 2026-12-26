@@ -2,7 +2,7 @@
 
 // 기존 전시관과 같은 저장 이름을 써서, 학생들이 눌러 둔 좋아요가 그대로 유지됩니다.
 const CACHE_KEY = "dream_books_cache_v8";
-const LIKED_SET_KEY = "dream_liked_once_v3" + (member && MEMBER_SERVER ? ":" + member.id : ""); // 함께 쓰는 기기에서 회원끼리 섞이지 않게 함
+const LIKED_SET_KEY = "dream_liked_once_v3" + (member && LIKE_ONCE_PER_MEMBER ? ":" + member.id : ""); // 함께 쓰는 기기에서 회원끼리 섞이지 않게 함
 const VOTER_ID_KEY = "dream_voter_uid_v1";
 const HEART = "M12 20C2 13 3 5 8 5c2 0 4 2 4 3 0-1 2-3 4-3 5 0 6 8-4 15z";
 
@@ -245,7 +245,7 @@ async function loadBooks() {
 }
 // 다른 기기에서 누른 좋아요도 보이게, 회원의 좋아요 목록을 서버 기록에 맞춘다
 async function loadMyLikes() {
-  if (!member || !MEMBER_SERVER) return;
+  if (!member || !LIKE_ONCE_PER_MEMBER) return;
   try {
     const res = await requestAPI({ action: "myLikes" });
     if (!res.ok) return;

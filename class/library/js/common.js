@@ -3,8 +3,10 @@
 // 구글 시트 서버(server/Code.gs)를 배포하고 받은 웹 앱 주소
 const API_URL = "https://script.google.com/macros/s/AKfycbyCm6Bk-_kd2SKlDL_xcuBqEU7B-klcqjsEWz0CfurZp3e2LDCJApMVWLZ_7M7jJ51z/exec";
 
-// 새 구글 시트 서버(server/Code.gs)로 바꾼 뒤 true로 고치면, 등록과 좋아요를 회원 계정으로 확인합니다.
-const MEMBER_SERVER = false;
+// 선택 기능: 좋아요를 회원마다 한 번만 세고 싶을 때만 true로 바꿉니다. 평소에는 false로 둡니다.
+// false: 지금 서버를 그대로 쓰고, 좋아요는 기기마다 한 번으로 셉니다.
+// true: 새 구글 시트 서버가 있어야 합니다. 작품 등록도 회원으로 확인합니다. (전시관 README의 '선택: 좋아요를 회원마다 한 번만 세기')
+const LIKE_ONCE_PER_MEMBER = false;
 
 // 두부쌤 진로 플랫폼에 로그인한 학생. 플랫폼 밖에서 열었거나 선생님으로 들어오면 null
 const member = window.Student?.me || null;
@@ -129,7 +131,7 @@ function showCover(box, src) {
 // 응답이 늦은 경우 좋아요·제출은 다시 보내지 않는다 (서버에서 두 번 처리되는 것을 방지).
 async function requestAPI(params) {
   const isRead = params.action === "list";
-  if (!isRead && member && MEMBER_SERVER) return postAsMember(params);
+  if (!isRead && member && LIKE_ONCE_PER_MEMBER) return postAsMember(params);
   const wait = isRead ? 12000 : 30000;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), wait);
