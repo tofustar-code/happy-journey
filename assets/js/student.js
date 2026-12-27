@@ -4,6 +4,9 @@
 (() => {
   "use strict";
   AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; // 몇 해 지난 휴대폰
+  // 글꼴 : 화면을 막지 않으면서 가장 먼저 받기 시작해, 글자가 나중에 바뀌는 일을 줄임
+  document.head.append(Object.assign(document.createElement("link"), { rel: "preconnect", href: "https://cdn.jsdelivr.net", crossOrigin: "" }),
+    Object.assign(document.createElement("link"), { id: "journeyFont", rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
   const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join", OPEN = script.dataset.page === "open";
   const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo";
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };

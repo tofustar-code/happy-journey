@@ -1,6 +1,6 @@
 /* 두부쌤 진로 플랫폼 : 행복한 진로 여행스케치 공통 디자인
-   글꼴 : 큰 제목은 주아, 나머지는 모두 프리텐다드. 주아는 획이 굵어 24px보다 작으면 글자가 뭉개지므로 큰 제목에만 씀
-   꾸밈 : 다이어리 꾸미기. 체크무늬 노트에 마스킹 테이프, 리본과 하트 스티커. 딸기 분홍을 중심으로 민트, 버터, 라벤더. 첫머리 바탕색만 계절에 따라 바뀜
+   글꼴 : 모두 프리텐다드 하나. 굵기는 본문 400, 단추 600, 제목 700, 큰 제목 800 (2026-12-27 주아를 뺌)
+   꾸밈 : 다이어리 꾸미기. 체크무늬 노트에 마스킹 테이프, 하트와 별 스티커. 딸기 분홍을 중심으로 민트, 버터, 라벤더. 첫머리 바탕색만 계절에 따라 바뀜
    그림 : 서여진 얼굴(img/*.webp)과 펜 스케치 한 장(img/sketch.svg)
    화면 크기 : 휴대폰(~639) 아래쪽 탭 메뉴 / 태블릿(640~1023) / 컴퓨터(1024~) */
 
@@ -11,8 +11,8 @@
   --sky:#ffe0ea; --sky-soft:#fff3f6; --grass:#dff3e6;
   --pink:#ffdfe0; --pink-soft:#fff3f3; --mint:#d8f1e2; --lilac:#ebe5ff; --lilac-soft:#f8f5ff;
   --act:#1c7a49; --game:#8a5a00; --care:#bf3145; --pass:#a82c5e;
-  --edge:1px solid var(--line); --r:26px; --lift:0 14px 26px -22px #c2386f99;
-  --body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; --display:"Jua",var(--body);
+  --edge:1px solid var(--line); --r:26px; --lift:0 12px 26px -20px #98275a66;
+  --body:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; --display:var(--body);
   --tape:repeating-linear-gradient(90deg,#ffffff59 0 6px,#fff0 6px 14px),#ffc6d6;
   --pad:clamp(16px,3.5vw,32px);
 }
@@ -25,7 +25,7 @@ h1,h2,h3{font-weight:800;line-height:1.35;letter-spacing:-.03em;margin:0;text-wr
 h1{font-size:clamp(1.7rem,4vw,2.5rem)}
 h2{font-size:clamp(1.35rem,2.5vw,1.75rem)}
 h3{font-size:1.18rem;font-weight:700}
-p{margin:0}
+p{margin:0;text-wrap:pretty}
 b,strong{font-weight:700}
 a{color:inherit}
 button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit}
@@ -83,7 +83,7 @@ button{cursor:pointer}
 .bubble{justify-self:start;font-weight:500;line-height:1.6;background:#fff;border-radius:16px;padding:9px 17px}
 .sub .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 24px;align-items:end;padding-top:clamp(22px,3vw,36px)}
 .sub .say{align-self:center;display:grid;gap:10px;padding-bottom:clamp(24px,3.4vw,44px)}
-.sub .bubble{max-width:24em}
+.sub .bubble{max-width:29em}
 .sub .me{display:block;height:clamp(170px,20vw,250px);width:auto;margin-right:clamp(0px,4vw,56px)}
 @media(max-width:639px){
   .sub .bubble{max-width:none}
@@ -151,6 +151,8 @@ button{cursor:pointer}
 .links a:hover{border-color:#e09ab4}
 .links b{font-size:1.08rem}
 .links span{color:var(--sub);font-size:.94rem;line-height:1.5}
+/* 새 글과 새 링크에 7일 동안 붙는 표시 */
+span.new,.links span.new{display:inline-block;vertical-align:middle;padding:0 8px;border-radius:99px;background:var(--red);color:#fff;font:700 .78rem/1.6 var(--body);letter-spacing:0}
 
 /* 게임 안쪽 화면 */
 .play-page{background:#fff7f9}
@@ -191,33 +193,33 @@ body :is(.duo,.case,.station,.help,.right)>img{width:clamp(104px,14vw,160px);hei
 @media print{.site-top,.site-foot,.tabbar,.no-print{display:none!important}body[data-zone]{padding:0}}
 
 /* ---------- 다이어리 꾸미기 ---------- */
-h1,.lettering,.band-head h2{font-family:var(--display);font-weight:400;letter-spacing:0;font-synthesis:none}
-h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-.015em}
+h1,.lettering{font-weight:800;letter-spacing:-.035em}
+h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-.02em}
 .btn,.site-top nav a,.chips button,.chips span{font-weight:600;letter-spacing:-.01em}
 [data-season=winter]{--wash:#d9dcfa}[data-season=spring]{--wash:#ffd3df}
-.fest{background:repeating-linear-gradient(90deg,#ffffff4d 0 22px,#fff0 22px 44px),repeating-linear-gradient(#ffffff4d 0 22px,#fff0 22px 44px),var(--wash,#d9dcfa)}
-.fest::before{content:"";position:absolute;z-index:1;inset:0;width:min(1180px,100%);margin:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' width='1200' height='420'%3E%3Cg transform='translate(610 72) rotate(-10) scale(1)' stroke='%23fff' stroke-width='5' stroke-linejoin='round' paint-order='stroke'%3E%3Cpath fill='%23f0709a' d='M-4 6L-20 38-8 34-2 42 4 8zM4 6L20 38 8 34 2 42-4 8z'/%3E%3Cpath fill='%23ff9dbb' d='M0 0C-14-22-42-26-44-10-46 10-24 18 0 4 24 18 46 10 44-10 42-26 14-22 0 0z'/%3E%3Ccircle fill='%23f0709a' r='9' cy='1'/%3E%3C/g%3E%3Cpath transform='translate(700 170) rotate(14) scale(1.15)' fill='%23ff86a8' stroke='%23fff' stroke-width='4.3' stroke-linejoin='round' paint-order='stroke' d='M0 16C-22 0-20-16-9-16-4-16 0-12 0-9 0-12 4-16 9-16 20-16 22 0 0 16z'/%3E%3Cpath transform='translate(545 196) scale(1.1)' fill='%23ffd451' stroke='%23fff' stroke-width='3.6' stroke-linejoin='round' paint-order='stroke' d='M0-18C2-6 6-2 18 0 6 2 2 6 0 18-2 6-6 2-18 0-6-2-2-6 0-18z'/%3E%3Cpath transform='translate(1130 70) scale(1.2)' fill='%23ffe27a' stroke='%23fff' stroke-width='3.3' stroke-linejoin='round' paint-order='stroke' d='M0-18C2-6 6-2 18 0 6 2 2 6 0 18-2 6-6 2-18 0-6-2-2-6 0-18z'/%3E%3Cpath transform='translate(1160 176) rotate(-14) scale(0.9)' fill='%23b9a5f3' stroke='%23fff' stroke-width='5.6' stroke-linejoin='round' paint-order='stroke' d='M0 16C-22 0-20-16-9-16-4-16 0-12 0-9 0-12 4-16 9-16 20-16 22 0 0 16z'/%3E%3Cg transform='translate(-90 -90) scale(1)' stroke='%23fff' stroke-width='4' paint-order='stroke'%3E%3Cpath fill='%23c9b8f7' d='M0-6C-10-24 10-24 0-6 14-20 22-4 6 2 24 8 10 24 0 8-10 24-24 8-6 2-22-4-14-20 0-6z'/%3E%3Ccircle r='5' fill='%23ffd451' cy='1' stroke='none'/%3E%3C/g%3E%3Cg transform='translate(1090 250) scale(1.1)' stroke='%23fff' stroke-width='4' paint-order='stroke'%3E%3Cpath fill='%23ffb9cd' d='M0-6C-10-24 10-24 0-6 14-20 22-4 6 2 24 8 10 24 0 8-10 24-24 8-6 2-22-4-14-20 0-6z'/%3E%3Ccircle r='5' fill='%23ffd451' cy='1' stroke='none'/%3E%3C/g%3E%3Cpath transform='translate(-90 -90) scale(0.8)' fill='%23fff' stroke='%23fff' stroke-width='5.0' stroke-linejoin='round' paint-order='stroke' d='M0-18C2-6 6-2 18 0 6 2 2 6 0 18-2 6-6 2-18 0-6-2-2-6 0-18z'/%3E%3Cpath transform='translate(560 300) rotate(-10) scale(0.7)' fill='%23fff' stroke='%23fff' stroke-width='7.1' stroke-linejoin='round' paint-order='stroke' d='M0 16C-22 0-20-16-9-16-4-16 0-12 0-9 0-12 4-16 9-16 20-16 22 0 0 16z'/%3E%3C/svg%3E") 50% 0/1200px auto no-repeat;pointer-events:none}
+.fest{background:repeating-linear-gradient(90deg,#ffffff38 0 22px,#fff0 22px 44px),repeating-linear-gradient(#ffffff38 0 22px,#fff0 22px 44px),var(--wash,#d9dcfa)}
+.fest::before{content:"";position:absolute;z-index:1;inset:0;width:min(1180px,100%);margin:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 420' width='1200' height='420'%3E%3Cpath transform='translate(588 66) scale(0.9)' fill='%23ffd451' stroke='%23fff' stroke-width='4.4' stroke-linejoin='round' paint-order='stroke' d='M0-18C2-6 6-2 18 0 6 2 2 6 0 18-2 6-6 2-18 0-6-2-2-6 0-18z'/%3E%3Cpath transform='translate(652 112) rotate(12) scale(1)' fill='%23ff86a8' stroke='%23fff' stroke-width='5.0' stroke-linejoin='round' paint-order='stroke' d='M0 16C-22 0-20-16-9-16-4-16 0-12 0-9 0-12 4-16 9-16 20-16 22 0 0 16z'/%3E%3Cpath transform='translate(1138 62) scale(1.05)' fill='%23ffe27a' stroke='%23fff' stroke-width='3.8' stroke-linejoin='round' paint-order='stroke' d='M0-18C2-6 6-2 18 0 6 2 2 6 0 18-2 6-6 2-18 0-6-2-2-6 0-18z'/%3E%3Cpath transform='translate(1160 160) rotate(-12) scale(0.8)' fill='%23b9a5f3' stroke='%23fff' stroke-width='6.3' stroke-linejoin='round' paint-order='stroke' d='M0 16C-22 0-20-16-9-16-4-16 0-12 0-9 0-12 4-16 9-16 20-16 22 0 0 16z'/%3E%3C/svg%3E") 50% 0/1200px auto no-repeat;pointer-events:none}
 /* 흰 테두리를 두른 스티커 글씨 */
-.lettering{font-size:clamp(2.4rem,6vw,4.3rem);line-height:1.25;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff}
+.lettering{font-size:clamp(2.2rem,5.6vw,4rem);line-height:1.25;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff}
 .lettering .r{background:none;color:var(--navy)}
-.bubble{border-radius:22px 22px 22px 6px;box-shadow:0 5px 0 #c2386f24;font-weight:600}
-.btn{border-radius:99px;border-width:2px;padding-inline:22px;font-size:1rem;box-shadow:0 4px 0 #c2386f26;transition:translate .12s,box-shadow .12s,background .12s}
-.btn.main{box-shadow:0 4px 0 #98275a}.btn.gold{box-shadow:0 4px 0 #d9a514}
-.btn:active:not(:disabled){translate:0 3px;box-shadow:0 1px 0 #98275a}
+.bubble{border-radius:22px 22px 22px 6px;box-shadow:0 4px 0 #c2386f1a;font-weight:500}
+.btn{border-radius:99px;border-width:2px;padding-inline:22px;font-size:1rem;box-shadow:0 3px 0 #c2386f21;transition:translate .12s,box-shadow .12s,background .12s}
+.btn.main{box-shadow:0 3px 0 #98275a}.btn.gold{box-shadow:0 3px 0 #d9a514}
+.btn:active:not(:disabled){translate:0 2px;box-shadow:0 1px 0 #98275a}
 .site-top nav a{border-radius:99px;font-size:1.02rem}.site-top nav a[aria-current]{background:var(--sky);color:#8b2350}
 .tabbar a[aria-current]{background:var(--sky);color:#8b2350}
 .brand{font-size:1.08rem}.brand small{font-family:var(--body)}
 .field input,.field select,.field textarea,.input{border:2px solid #d9a3b6;border-radius:16px}
 .chips span,.chips button{border-width:2px;border-radius:99px}
-.band-head h2{display:flex;align-items:center;gap:10px;font-size:clamp(1.55rem,3vw,2.1rem)}
-.band-head h2::before{content:"";flex:none;width:36px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 24' width='44' height='24'%3E%3Cpath fill='%23f7a3bd' d='M22 20C9 10 11 3 17 3 20 3 22 5 22 8 22 5 24 3 27 3 33 3 35 10 22 20z'/%3E%3C/svg%3E") 50%/contain no-repeat;scale:1.25}
+.band-head h2{display:flex;align-items:center;gap:9px;font-size:clamp(1.4rem,2.6vw,1.85rem);font-weight:800;letter-spacing:-.03em}
+.band-head h2::before{content:"";flex:none;width:26px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 24' width='44' height='24'%3E%3Cpath fill='%23f7a3bd' d='M22 20C9 10 11 3 17 3 20 3 22 5 22 8 22 5 24 3 27 3 33 3 35 10 22 20z'/%3E%3C/svg%3E") 50%/44px 24px no-repeat}
 /* 마스킹 테이프로 붙인 종이 */
 .box,.rule,.fold{border-color:#f7d7e1;box-shadow:var(--lift)}
 .rule{position:relative;overflow:visible}
-.rule::before{content:"";position:absolute;z-index:1;left:50%;top:-13px;width:104px;height:26px;margin-left:-52px;background:var(--tape);rotate:-2.5deg;opacity:.92}
+.rule::before{content:"";position:absolute;z-index:1;left:50%;top:-11px;width:92px;height:22px;margin-left:-46px;background:var(--tape);rotate:-2.5deg;opacity:.92}
 .rule:nth-child(even)::before{--tape:repeating-linear-gradient(90deg,#ffffff59 0 6px,#fff0 6px 14px),#cfc1fa;rotate:2deg}
 /* 폴라로이드 카드 */
-.booth{padding:10px 10px 0;background:#fff;box-shadow:0 0 0 1px #f7dbe4,0 18px 28px -24px #98275a;border-radius:18px}
+.booth{padding:10px 10px 0;background:#fff;box-shadow:0 0 0 1px #f7dbe4,0 16px 28px -22px #98275a80;border-radius:20px}
 .booth .who{border-radius:12px;background:radial-gradient(#ffffff8c 0 3px,#fff0 3.5px) 0 0/22px 22px,var(--in)}
 .booth .cap{margin:0;background:none}
 .b-blue{--in:#d5dcff}.b-red{--in:#ffd9c2}.b-yellow{--in:#ffe796}.b-green{--in:#c4edd4}.b-pink{--in:#ffc9d8}
@@ -230,7 +232,7 @@ h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-
 .stamps13 a.on{border:0;border-radius:0;font-weight:700;clip-path:none;background:radial-gradient(circle at 50% 50%,var(--red) 0 15px,#0000 15.5px),radial-gradient(circle at 50% 22%,var(--red) 0 10px,#0000 10.5px),radial-gradient(circle at 50% 78%,var(--red) 0 10px,#0000 10.5px),radial-gradient(circle at 23% 37%,var(--red) 0 10px,#0000 10.5px),radial-gradient(circle at 77% 37%,var(--red) 0 10px,#0000 10.5px),radial-gradient(circle at 23% 65%,var(--red) 0 10px,#0000 10.5px),radial-gradient(circle at 77% 65%,var(--red) 0 10px,#0000 10.5px)}
 .play-page{background:radial-gradient(#f9cfdc 0 1.6px,#0000 2px) 0 0/22px 22px,#fff8fa}
 .toast{border-radius:99px}
-@media(max-width:639px){.fest::before{background-size:900px auto;background-position:calc(100vw - 512px) 0}.lettering{text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px 1.5px #fff,1.5px -1.5px #fff,-1.5px -1.5px #fff}}
+@media(max-width:639px){.fest::before{background-size:900px auto;background-position:calc(100vw - 512px) 0}.fest.sub::before{background-position-y:-26px}.lettering{text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,1.5px 1.5px #fff,-1.5px 1.5px #fff,1.5px -1.5px #fff,-1.5px -1.5px #fff}}
 @media print{.fest::before,.rule::before{display:none}}
 
 /* ---------- 화면 관리 : 관리자가 숨긴 것과 새로 넣은 것 ---------- */

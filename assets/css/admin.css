@@ -3,7 +3,7 @@
 .todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:18px}
 .todo a{display:grid;gap:2px;background:#fff;border:var(--edge);border-radius:18px;padding:16px 18px;color:inherit;text-decoration:none}
 .todo a.has{background:var(--gold)}
-.todo b{font:400 2.2rem/1.2 var(--display);font-variant-numeric:tabular-nums}.todo small{color:var(--sub)}
+.todo b{font:800 2.2rem/1.2 var(--display);font-variant-numeric:tabular-nums}.todo small{color:var(--sub)}
 .memo{display:grid;gap:8px;margin:12px 0 0;padding-left:1.2em}.memo .warn{color:var(--red);font-weight:700}
 #homeTell:empty{display:none}#homeTell{font-weight:700;margin-bottom:14px}
 .head-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
@@ -76,8 +76,8 @@
 .jump .talk{font-size:1.12rem;padding-inline:26px}.jump .talk b{background:#fff;color:var(--navy);border-radius:99px;min-width:1.7em;padding:0 .45em;font-variant-numeric:tabular-nums}
 .talk-card{display:flex;flex-wrap:wrap;gap:16px 34px;align-items:center;padding:clamp(20px,3vw,30px);margin-bottom:26px;border-radius:26px;background:var(--sky);border:2px solid #f3b3c8;color:inherit;text-decoration:none}
 .talk-card:hover{background:#ffd4e2}
-.talk-card h2{font:400 clamp(1.7rem,3.4vw,2.3rem)/1.25 var(--display)}.talk-card .t{flex:1 1 15rem;display:grid;gap:4px}
-.talk-card .n{display:grid;justify-items:center;min-width:5.6em}.talk-card .n b{font:400 2.7rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.talk-card h2{font:800 clamp(1.7rem,3.4vw,2.3rem)/1.25 var(--display)}.talk-card .t{flex:1 1 15rem;display:grid;gap:4px}
+.talk-card .n{display:grid;justify-items:center;min-width:5.6em}.talk-card .n b{font:800 2.7rem/1.1 var(--display);font-variant-numeric:tabular-nums}
 .stu-find{display:grid;grid-template-columns:repeat(2,minmax(0,10rem)) minmax(0,16rem);gap:10px;margin-bottom:14px}
 .kinds{margin-bottom:22px}.kinds button{min-height:52px;font-size:1.06rem;gap:8px}
 .pane{display:grid;gap:18px}.pane>.box{display:grid;gap:14px}

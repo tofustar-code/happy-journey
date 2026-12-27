@@ -5,7 +5,7 @@
   "use strict";
   const J = Journey, W = 620, H = 877; // 카드 한 장(A6 비율). 두 배로 그리면 A4가 됨
   const PAPER = { 1: { cols: 1, rows: 1, wide: false }, 2: { cols: 2, rows: 1, wide: true }, 4: { cols: 2, rows: 2, wide: false } };
-  const BODY = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif', SHOW = `Jua,${BODY}`;
+  const BODY = '"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif', SHOW = BODY;
   const INK = "#23262f", SUB = "#5a606e", PINK = "#c2386f";
   const short = url => url.replace(/^https?:\/\//, "").replace(/index\.html/, "").replace(/[?#].*$/, "");
 
@@ -53,14 +53,14 @@
     heart(c, R - 26, 62, 17, "#f0709a"); heart(c, R - 58, 88, 10, "#f7a3bd");
     c.textBaseline = "alphabetic"; c.textAlign = "left";
     c.fillStyle = INK; c.font = `700 20px ${BODY}`; c.fillText("두부쌤 진로 플랫폼", L, 58);
-    c.fillStyle = PINK; c.font = `400 46px ${SHOW}`; c.fillText(v.kind, L, 112);
+    c.fillStyle = PINK; c.font = `800 46px ${SHOW}`; c.fillText(v.kind, L, 112);
     // 받는 사람
     let y = 180;
     if (v.seat) { c.fillStyle = SUB; c.font = `600 22px ${BODY}`; c.fillText(v.seat, L, y); y += 46; } else y += 24;
-    let size = 42; c.font = `400 ${size}px ${SHOW}`;
-    const tail = v.tail || "", width = () => { c.font = `400 ${size}px ${SHOW}`; const a = c.measureText(v.name).width; c.font = `600 ${size * .55}px ${BODY}`; return a + 10 + c.measureText(tail).width; };
+    let size = 42; c.font = `800 ${size}px ${SHOW}`;
+    const tail = v.tail || "", width = () => { c.font = `800 ${size}px ${SHOW}`; const a = c.measureText(v.name).width; c.font = `600 ${size * .55}px ${BODY}`; return a + 10 + c.measureText(tail).width; };
     while (width() > R - L && size > 24) size -= 2;
-    c.fillStyle = INK; c.font = `400 ${size}px ${SHOW}`; c.fillText(v.name, L, y);
+    c.fillStyle = INK; c.font = `800 ${size}px ${SHOW}`; c.fillText(v.name, L, y);
     const after = L + c.measureText(v.name).width + 10; c.font = `600 ${size * .55}px ${BODY}`; c.fillText(tail, after, y);
     // QR코드와 핀번호
     y = 250; const Q = 212;
@@ -70,7 +70,7 @@
     if (v.code) {
       c.textAlign = "center"; const mid = bx + bw / 2;
       c.fillStyle = INK; c.font = `700 22px ${BODY}`; c.fillText(v.code.label, mid, y + 44);
-      let s = 74; do { c.font = `400 ${s}px ${SHOW}`; s -= 2; } while (c.measureText(v.code.value).width > bw - 26);
+      let s = 74; do { c.font = `800 ${s}px ${SHOW}`; s -= 2; } while (c.measureText(v.code.value).width > bw - 26);
       c.fillText(v.code.value, mid, y + 122);
       c.fillStyle = SUB; c.font = `500 18px ${BODY}`; wrap(c, v.code.note, bw - 30).slice(0, 2).forEach((t, i) => c.fillText(t, mid, y + 160 + i * 25));
       c.textAlign = "left";
@@ -100,7 +100,7 @@
   }
   async function fonts(list) {
     const text = [...new Set(list.map(v => [v.kind, v.seat, v.name, v.tail, v.side, v.foot, ...v.steps, v.code && Object.values(v.code).join("")].join("") + "두부쌤진로플랫폼QR코드가안되면주소를적어요0123456789").join(""))].join("");
-    try { await Promise.race([Promise.all([document.fonts.load("40px Jua", text), ...[500, 600, 700].map(w => document.fonts.load(`${w} 20px "Pretendard Variable"`, text))]), new Promise(r => setTimeout(r, 8000))]); } catch { /* 기본 글꼴로 그림 */ }
+    try { await Promise.race([Promise.all([...[500, 600, 700, 800].map(w => document.fonts.load(`${w} 20px "Pretendard Variable"`, text))]), new Promise(r => setTimeout(r, 8000))]); } catch { /* 기본 글꼴로 그림 */ }
   }
   const sheets = (list, per) => Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, i * per + per));
   // 한 쪽 그리기. dense는 1mm에 몇 점인지 정하는 배율 (화면 1, 출력과 PDF 2)

@@ -23,7 +23,7 @@
   const KEEP = "happy_journey_guest";
   const show = r => {
     fill("plans", r.plans.filter(p => p.to >= J.today()).map(plan).join("") || "<li>지금 알려 드릴 일정이 없어요. 충남교육청 고입전형 누리집에서 전체 일정을 볼 수 있어요.</li>");
-    fill("infos", r.infos.map(p => `<li><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p>${link(p)}<small class="note">${new Date(p.at).toLocaleDateString("ko-KR")}</small></li>`).join("") || "<li>곧 새로운 정보를 올릴게요.</li>");
+    fill("infos", r.infos.map(p => `<li><h3>${esc(p.title)}${J.newTag?.(p.at) || ""}</h3><p>${esc(p.body)}</p>${link(p)}<small class="note">${new Date(p.at).toLocaleDateString("ko-KR")}</small></li>`).join("") || "<li>곧 새로운 정보를 올릴게요.</li>");
     if (r.support && /^https?:\/\//.test(r.support) && $("support")) $("support").href = r.support;
   };
   let old = null;

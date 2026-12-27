@@ -6,14 +6,13 @@ body{
   font-family:var(--j-display)!important;
   word-break:keep-all;
 }
-/* 주아는 큰 제목에만. 작은 글씨에 쓰면 획이 뭉개짐 */
-body h1{font-family:"Jua",var(--j-display)!important;font-weight:400!important;font-synthesis:none;letter-spacing:0!important}
-body h2,.card-title,.brand-title,.brand strong,.step-head h2{font-family:var(--j-display)!important;font-weight:700!important;letter-spacing:-.015em!important}
+body h1{font-family:var(--j-display)!important;font-weight:800!important;letter-spacing:-.035em!important}
+body h2,.card-title,.brand-title,.brand strong,.step-head h2{font-family:var(--j-display)!important;font-weight:700!important;letter-spacing:-.02em!important}
 body :is(input,select,textarea,button){font-family:var(--j-display)}
 
 /* 계절 색 위에 펜 스케치 띠 : 메인과 같은 그림(journey.css의 계절 색과 짝) */
-[data-season=spring]{--wash:#ffdbe2} [data-season=summer]{--wash:#bfe8ee} [data-season=autumn]{--wash:#ffdca6} [data-season=winter]{--wash:#d9dcfa}
-.sketch-strip{height:clamp(58px,6.5vw,84px);background:url(../img/sketch.svg) repeat-x 50% 100%/auto 100%,repeating-linear-gradient(90deg,#ffffff4d 0 22px,#fff0 22px 44px),repeating-linear-gradient(#ffffff4d 0 22px,#fff0 22px 44px),var(--wash,#d9dcfa)}
+[data-season=spring]{--wash:#ffd3df} [data-season=summer]{--wash:#bfe8ee} [data-season=autumn]{--wash:#ffdca6} [data-season=winter]{--wash:#d9dcfa}
+.sketch-strip{height:clamp(58px,6.5vw,84px);background:url(../img/sketch.svg) repeat-x 50% 100%/auto 100%,repeating-linear-gradient(90deg,#ffffff38 0 22px,#fff0 22px 44px),repeating-linear-gradient(#ffffff38 0 22px,#fff0 22px 44px),var(--wash,#d9dcfa)}
 .preview-tag{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);background:#c2386f;color:#fff;border:2px solid #fff;border-radius:20px;padding:6px 18px;font-weight:800;white-space:nowrap;margin:0}
 
 /* 한 줄 기록 창 */
@@ -35,7 +34,7 @@ body :is(input,select,textarea,button){font-family:var(--j-display)}
 .travel-bar a i{width:9px;height:9px;border:solid #c2386f;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:4px}
 .travel-bar img{width:40px;height:40px;object-fit:contain}
 .travel-bar a:first-child span{display:grid;line-height:1.25}.travel-bar small{font-size:.8rem;font-weight:600;color:#5a606e}
-.travel-bar button{margin-left:auto;min-height:44px;padding:6px 20px;border:0;border-radius:13px;background:#d63f50;color:#fff;font:800 16px/1.3 var(--j-display);cursor:pointer;white-space:nowrap}
+.travel-bar button{margin-left:auto;min-height:44px;padding:6px 20px;border:0;border-radius:13px;background:#c2386f;color:#fff;font:800 16px/1.3 var(--j-display);cursor:pointer;white-space:nowrap}
 .travel-bar button:disabled{background:#ffe9f0;color:#23262f;opacity:1;cursor:default}
 .travel-bar :focus-visible{outline:3px solid #7a5be0;outline-offset:2px}
 .journey-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#23262f;color:#fff;padding:13px 22px;border-radius:13px;font:700 16px var(--j-display);opacity:0;pointer-events:none;transition:.25s;z-index:9999;width:max-content;max-width:90vw}

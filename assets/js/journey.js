@@ -4,9 +4,8 @@
   "use strict";
   AbortSignal.timeout ??= ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; }; // 몇 해 지난 휴대폰
   CanvasRenderingContext2D.prototype.roundRect ??= function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); }; // 2023년 이전 아이패드에서도 '이미지 저장'이 되도록
-  // 글꼴은 화면을 먼저 보여 준 뒤에 받음
-  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
-  document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://cdn.jsdelivr.net/npm/@fontsource/jua@5.1.1/index.min.css", media: "print", onload() { this.media = "all"; } }));
+  // 글꼴은 student.js가 화면 맨 앞에서 받기 시작함. 그 파일이 없는 화면에서만 여기서 받음
+  if (!document.getElementById("journeyFont")) document.head.append(Object.assign(document.createElement("link"), { rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
   const BASE = new URL("../../", document.currentScript.src).href;
 
   const LINKS = {
@@ -154,6 +153,10 @@
       const at = v.lastIndexOf(" ") + 1; el.textContent = v.slice(0, at); el.append(Object.assign(document.createElement("span"), { className: "r", textContent: v.slice(at) }));
     }
   }
+  // 올린 지 7일이 안 된 글과 링크에 붙는 'new'. 관리자가 넣은 항목은 번호(a + 넣은 시각)에서 날짜를 읽음
+  const isNew = at => { const n = Date.now() - (typeof at === "number" ? at : Date.parse(at)); return n > -36e5 && n < 7 * 864e5; };
+  const newTag = at => isNew(at) ? ' <span class="new">new</span>' : "";
+  const bornAt = id => /^a[0-9a-z]{9,11}$/.test(id) ? parseInt(id.slice(1, 9), 36) : NaN;
   const make = (tag, cls, ...kids) => { const el = document.createElement(tag); if (cls) el.className = cls; el.append(...kids.filter(k => k !== null)); return el; };
   function fresh(kind, v) {
     const url = webUrl(v.h), go = (cls, ...kids) => { const a = make(url ? "a" : "div", cls, ...kids); if (url) Object.assign(a, { href: url, target: "_blank", rel: "noopener noreferrer" }); return a; };
@@ -163,6 +166,7 @@
     else if (kind === "spot") { const img = Object.assign(document.createElement("img"), { src: BASE + "assets/img/happy.webp", alt: "", loading: "lazy" }); el = make("li", "", go("spot act", make("span", "pic", img), make("span", "txt", make("span", "tag", url ? "새 창으로 열려요" : "안내"), make("h3", "", v.t), make("p", "", v.b || "")))); }
     else el = make("div", kind === "card" ? "card" : "extra-card", make("h3", "", v.t), v.b ? make("p", "", v.b) : null, url ? make("div", "btns", go("btn", "바로가기")) : null);
     el.dataset.item = v.id; el.dataset.added = "";
+    if (isNew(bornAt(v.id))) (el.querySelector("h3,b") || el).append(" ", make("span", "new", "new"));
     return el;
   }
   // 이웃 여행지 : 처음 목록은 위의 NEAR에서 채움. 관리자 페이지도 화면 파일을 읽을 때 같은 목록을 씀
@@ -311,7 +315,7 @@
 
   const MENU = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
   let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
-  window.Journey = { gone, bits, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
+  window.Journey = { gone, bits, newTag, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
