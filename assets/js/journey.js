@@ -401,6 +401,9 @@
   };
   const lesson = Boolean(window.Student?.lesson);
   const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
+  // 선생님이 쓰는 작은 문 : 화면 맨 아래 오른쪽 구석에 옅은 글씨로 둠. 숨긴 것이 아니라 눈에 덜 띄게 한 것이고, 들어가려면 수업용 번호나 관리자 비밀번호가 있어야 함
+  // 수업 모드로 보는 동안에는 큰 화면에 비치므로 두지 않음
+  const corner = () => { const p = document.createElement("p"); p.className = "corner"; p.innerHTML = `<a href="${BASE}lesson/index.html" title="수업 모드">수업</a><a href="${BASE}admin/index.html" title="관리자 페이지">관리</a>`; return p; };
   function siteFrame(zone) {
     const plain = zone === "join" || zone === "guest" || zone === "lesson"; // 메뉴가 없는 화면
     const top1 = zone === "guest" ? "guest/" : zone === "lesson" || lesson ? "lesson/" : "";
@@ -412,7 +415,8 @@
     const foot = document.createElement("footer");
     foot.className = "site-foot";
     foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">나의 여권 보기</a>` : lesson ? "두부쌤 수업 모드로 보고 있어요." : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p>${lesson ? `<a href="${BASE}lesson/index.html">수업 화면으로</a>` : zone !== "admin" && (window.Student?.teacher || (zone === "guest" && !me)) ? `<a href="${BASE}admin/index.html">선생님 관리자 페이지</a>` : ""}</div>`;
-    // 관리자 링크는 선생님으로 로그인한 창과 보호자·선생님 입구에만 나옴. 학생 화면의 아래쪽에는 이름과 반도 적지 않음 (화면을 함께 볼 때를 위해)
+    if (!lesson && !/^(admin|guest|lesson)$/.test(zone)) foot.append(corner());
+    // 잘 보이는 관리자 링크는 선생님으로 로그인한 창과 보호자·선생님 입구에만 나옴. 학생 화면의 아래쪽에는 이름과 반도 적지 않음 (화면을 함께 볼 때를 위해)
     // 휴대폰에서만 보이는 아래쪽 메뉴
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
@@ -513,7 +517,7 @@
     // 활동 화면이면 이 기기에 '마지막으로 연 활동'을 적어 두고(메인의 이어서 하기), 맨 아래에 다음으로 갈 곳을 붙임
     const play = document.body.classList.contains("play-page"), here = id ? stop(id) : play ? EVERY.find(s => location.pathname.endsWith("/" + s.href)) : null;
     if (here && here.zone !== "care") window.Student?.setLast?.(here.id);
-    if (here || play) { const add = () => { nextBar(here?.id, Boolean(id)); if (here && !id) document.getElementById("main").prepend(howLine(here.id)); paintHow(); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add(); }
+    if (here || play) { const add = () => { nextBar(here?.id, Boolean(id)); if (here && !id) document.getElementById("main").prepend(howLine(here.id)); if (here && id && !lesson) document.body.append(corner()); paintHow(); }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add(); }
     // 카카오톡 안내와 화면 오류 신고
     if (zone !== "admin") document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/help.js" }));
     // 휴대폰 홈 화면에 추가할 때 쓰는 그림

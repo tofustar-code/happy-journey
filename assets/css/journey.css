@@ -267,3 +267,9 @@ h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-
 main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 @media print{.how{display:none}}
 .tally{margin-bottom:16px;color:var(--sub)}.tally b{color:var(--ink);margin-right:6px}
+
+/* 맨 아래 오른쪽 구석의 선생님용 링크 : 눈에 덜 띄게 옅고 작게, 가리키거나 키보드로 옮겨 가면 또렷하게 */
+.corner{display:flex;justify-content:flex-end;clear:both;margin:0;padding:0 8px 4px}
+.corner a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;color:#d3cbd2;font-size:.75rem;font-weight:400;text-decoration:none}
+.corner a:is(:hover,:focus-visible){color:#5a606e;text-decoration:underline}
+@media print{.corner{display:none}}

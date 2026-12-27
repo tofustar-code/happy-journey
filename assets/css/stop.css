@@ -227,3 +227,9 @@ main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 [data-stop=booking] .soon{padding:10px 14px;background:#fff3c9;border-radius:14px}
 [data-stop=booking] .icon-btn:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:350px){.travel-bar{gap:4px;padding-inline:10px}.travel-bar a:nth-child(2){padding:0 2px;font-size:.95rem}.travel-bar .menu-btn,.travel-bar button,.travel-bar button.wait{padding:6px 10px;font-size:15px}}
+
+/* 맨 아래 오른쪽 구석의 선생님용 링크 : 눈에 덜 띄게 옅고 작게, 가리키거나 키보드로 옮겨 가면 또렷하게 */
+.corner{display:flex;justify-content:flex-end;clear:both;margin:0;padding:0 8px 4px}
+.corner a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;color:#d3cbd2;font-size:.75rem;font-weight:400;text-decoration:none}
+.corner a:is(:hover,:focus-visible){color:#5a606e;text-decoration:underline}
+@media print{.corner{display:none}}
