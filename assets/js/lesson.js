@@ -17,7 +17,7 @@
     try { Student.setLesson(await Student.ask("lesson/login", { pin: $("pin").value })); location.reload(); }
     catch (x) { tell({ WRONG_LOGIN: "수업용 번호가 맞지 않아요.", TOO_MANY_ATTEMPTS: "여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요.", INVALID_INPUT: "구글 서버에 수업 모드가 아직 없어요. 서버 코드를 먼저 새로 배포해 주세요." }[x.code] || x.message); all.forEach(b => { b.disabled = false; }); $("pin").value = ""; $("pin").focus(); }
   };
-  const admin = () => load(J.BASE + "counsel/booking/js/config.js").then(() => load(J.BASE + "assets/js/teacher.js?v=4"));
+  const admin = () => load(J.BASE + "counsel/booking/js/config.js").then(() => load(J.BASE + "assets/js/teacher.js?v=7"));
   // 관리자로 로그인한 창을 수업 모드로 바꿈 : 수업용 번호를 받은 뒤 관리자 로그인을 서버에서도 끝냄
   $("swap").onclick = async () => {
     $("swap").disabled = true;

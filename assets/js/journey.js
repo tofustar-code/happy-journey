@@ -66,6 +66,16 @@
     { name: "여진이와 도장 팡팡", href: "https://muse.ai/s/yeoni-dojang-pangpang-ey6xexhxzxwxwkx0i/IV9AEku5H-zfzbZoSrWJR19ZClxWbyExiF5qcnbziEc", desc: "30초 동안 튀어나오는 여진이를 빠르게 찾아 도장 찍기", pose: "happy" }
   ];
 
+  // 이웃 여행지 (다른 곳에서 만든 진로 사이트, 새 창으로 열림). 진로 게임 화면에 나오고, 관리자가 고른 것은 메인 화면에도 나옵니다.
+  // 새 사이트는 관리자 페이지의 [화면 관리 > 진로 게임 > 이웃 여행지]에서 넣습니다. 아래 번호(1부터)는 저장된 순서와 이어지니 바꾸지 않습니다.
+  const NEAR = [
+    ["진로 도감", "민정쌤과 함께 직업과 학과 도감 채우기", "https://claude.ai/code/artifact/932d9687-c6bf-405b-90db-8a06bb188be7"],
+    ["직업계고 대모험", "민정쌤과 함께 특성화고와 마이스터고 탐험하기", "https://claude.ai/code/artifact/12fb1db3-af1f-4177-af5f-dcedc41062d3"],
+    ["진로단서 30", "30일 동안 나에 대한 단서 모으기", "https://ddasik76-cmd.github.io/career-clue-30/"],
+    ["직업 가치관 경매", "선생님이 방을 만들고 각자 기기로 참여하는 경매", "https://career-auction.web.app/"],
+    ["진로진학 추천도서 찾기", "희망 학과와 교과에 맞는 책 찾기", "https://www.campusmentor.co.kr/web/library300/index.html"]
+  ].map(([t, b, h], i) => ({ id: "near-site-" + (i + 1), t, b, h }));
+
   // ---------- 관리자가 고친 사이트 내용 : 이 기기에 남은 값을 바로 입히고, 새 값이 오면 다시 입힘 ----------
   const META = { name: "천안서여중 메타버스", desc: "우리 학교를 그대로 옮긴 가상 공간이에요. 새 창으로 열리고, 이름 칸에는 별명을 적어요." };
   const CLASSES = ["1반", "2반", "3반", "4반", "5반", "6반"], GROUPS = ["1모둠", "2모둠", "3모둠", "4모둠", "5모둠"];
@@ -155,10 +165,22 @@
     el.dataset.item = v.id; el.dataset.added = "";
     return el;
   }
+  // 이웃 여행지 : 처음 목록은 위의 NEAR에서 채움. 관리자 페이지도 화면 파일을 읽을 때 같은 목록을 씀
+  const fillNear = doc => doc.querySelectorAll('[data-list="near-site"]').forEach(box => { if (!box.children.length) box.append(...NEAR.map(v => { const el = fresh("link", v); delete el.dataset.added; return el; })); });
+  // 메인 화면의 이웃 여행지 : 관리자가 고른 번호(pages.game.order["home-pick"])를 진로 게임 화면의 순서대로 보여 줌. 숨기거나 지운 곳은 빠짐
+  function nearHome() {
+    const box = document.getElementById("nearHome"); if (!box) return;
+    const v = own("game"), pick = (v.order || {})["home-pick"] || [], order = [...((v.order || {})["near-site"] || []), ...NEAR.map(x => x.id)], at = x => { const i = order.indexOf(x.id); return i < 0 ? 999 : i; };
+    const all = [...NEAR.map(x => { const e = (v.items || {})[x.id] || {}; return { id: x.id, t: e.t || x.t, b: e.b || x.b, h: webUrl(e.h) || x.h, s: e.s }; }), ...(v.adds || []).filter(x => x.l === "near-site")];
+    box.replaceChildren(...all.filter(x => pick.includes(x.id) && !x.s).sort((a, b) => at(a) - at(b)).map(x => fresh("link", x)));
+    box.closest("section").hidden = !box.children.length || Boolean(v.parts?.near?.s);
+  }
   function arrange() {
+    fillNear(document);
     const k = document.body.dataset.pg, main = document.getElementById("main"); if (!k || !main) return;
     const v = own(k), parts = v.parts || {}, items = v.items || {}, off = (el, on) => el.toggleAttribute("data-off", Boolean(on));
     document.querySelectorAll("[data-added]").forEach(el => el.remove());
+    nearHome();
     (v.secs || []).forEach(s => {
       const box = make("div", "extra-list"); box.dataset.list = s.id; box.dataset.kind = "extra";
       const el = make("section", "band", make("div", "wrap", make("div", "band-head", make("h2", "", s.t), s.b ? make("p", "", s.b) : null), box));
@@ -289,7 +311,7 @@
 
   const MENU = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
   let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
-  window.Journey = { gone, bits, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
+  window.Journey = { gone, bits, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {

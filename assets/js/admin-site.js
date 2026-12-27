@@ -101,10 +101,10 @@ function startSite() {
 
   // ---------- 화면 관리 : 고를 화면과 그 화면에 쓰이는 자료 ----------
   const VIEW = {
-    home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로 활동, 진로 게임, 진로 상담 탭에서 고쳐요." },
+    home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로 활동, 진로 게임, 진로 상담 탭에서 고쳐요. ‘이웃 여행지’에 나올 사이트는 진로 게임 탭에서 골라요. 고른 곳이 없으면 이 구역은 나오지 않아요." },
     class: { file: "class/index.html", who: "학생", data: ["tools", "boards", "links"] },
     act: { file: "activity/index.html", who: "학생", data: ["stops-act", "classes", "groups"] },
-    game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"] },
+    game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"], open: ["near"], tip: "다른 사이트를 넣으려면 아래 ‘이웃 여행지’에서 ‘+ 사이트 추가’를 눌러요. ‘메인에 보이기’를 누르면 처음 화면에도 나와요. 다 고친 뒤 ‘저장하기’를 눌러야 반영돼요." },
     care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"] },
     town: { file: "town/index.html", who: "학생", data: [], tip: "학생이 쓴 글과 이달의 질문은 위쪽 ‘소식 관리’에서 다뤄요. 여기에서는 소식 종류를 숨길 수 있어요.", more: [["kinds", "소식 종류", [["k-news", "소식"], ["k-month", "이달의 질문"], ["k-ask", "선배에게 묻기"], ["k-story", "선배의 길"], ["k-letter", "두부쌤께 편지"]]]] },
     pass: { file: "passport/index.html", who: "학생", data: [], tip: "도장판과 로그아웃은 꼭 필요해서 숨길 수 없어요." },
@@ -123,6 +123,7 @@ function startSite() {
     const res = await fetch(J.BASE + VIEW[k].file, { signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error("화면을 읽지 못했어요. 잠시 뒤 다시 열어 주세요.");
     const doc = new DOMParser().parseFromString(await res.text(), "text/html"), parts = [], by = {};
+    J.fillNear(doc);
     const node = el => { const v = read(J.bits(el)); return { id: el.dataset.part, name: el.dataset.name || v.t, ...v, stay: "stay" in el.dataset, lists: [], kids: [] }; };
     doc.querySelectorAll("[data-part]").forEach(el => { const n = by[el.dataset.part] = node(el), up = el.parentElement.closest("[data-part]"); (up ? by[up.dataset.part].kids : parts).push(n); });
     doc.querySelectorAll("[data-list]").forEach(el => {
@@ -140,13 +141,15 @@ function startSite() {
     const order = [...(d.order?.[l.id] || []), ...l.items.map(x => x.id)], at = x => { const i = order.indexOf(x.id); return i < 0 ? 999 : i; };
     return all.sort((a, b) => at(a) - at(b));
   }
+  // 이웃 여행지에서 메인 화면에도 보일 항목. 순서 자료의 한 줄(home-pick)에 번호만 남김
+  const NEAR = "near-site", picked = () => d.order?.["home-pick"] || [], pickOff = id => { if (d.order?.["home-pick"]) d.order["home-pick"] = picked().filter(x => x !== id); };
   const btn = (act, key, text, label) => `<button class="btn" type="button" data-do="${act}" data-key="${esc(key)}"${label ? ` aria-label="${esc(label)}"` : ""}>${text}</button>`;
-  const badge = v => (v.s ? `<span class="mark off">${SIGN[v.s]}</span>` : "") + (v.added ? '<span class="mark">새로 넣음</span>' : v.edited ? '<span class="mark">고침</span>' : "");
+  const badge = v => (v.main ? '<span class="mark">메인에 나옴</span>' : "") + (v.s ? `<span class="mark off">${SIGN[v.s]}</span>` : "") + (v.added ? '<span class="mark">새로 넣음</span>' : v.edited ? '<span class="mark">고침</span>' : "");
   const line = (v, key, tools) => `<li class="${v.s ? "is-off" : ""}"><div class="what"><b>${esc(v.t || v.name)}</b>${badge(v)}${v.b ? `<small>${esc(v.b)}</small>` : ""}</div><div class="do">${tools}</div></li>`;
   function listBox(l) {
     const all = itemsOf(l), live = all.filter(v => v.s !== "x"), dead = all.filter(v => v.s === "x"), fixed = l.kind === "fixed";
-    return `<ul class="picks">${live.map((v, i) => { const e = d.items?.[v.id], key = l.id + "/" + v.id; v.edited = !v.added && Boolean(e && (e.t || e.b || e.h)); return line(v, key, btn("eye", key, v.s ? "보이기" : "숨기기", `${v.t} ${v.s ? "보이기" : "숨기기"}`) + (fixed ? "" : (v.can.t || v.can.b ? btn("edit", key, "고치기", v.t + " 고치기") : "") + (i ? btn("up", key, "▲", v.t + " 위로") : "") + (i < live.length - 1 ? btn("down", key, "▼", v.t + " 아래로") : "") + btn("cut", key, "지우기", v.t + " 지우기"))); }).join("") || "<li>보여 줄 항목이 없어요.</li>"}</ul>`
-      + (fixed ? "" : `<div class="btns">${btn("add", l.id, "+ 항목 넣기")}</div>`)
+    return `<ul class="picks">${live.map((v, i) => { const e = d.items?.[v.id], key = l.id + "/" + v.id; v.edited = !v.added && Boolean(e && (e.t || e.b || e.h)); v.main = l.id === NEAR && !v.s && picked().includes(v.id); return line(v, key, (l.id === NEAR && !v.s ? btn("pick", key, picked().includes(v.id) ? "메인에서 빼기" : "메인에 보이기", `${v.t} ${picked().includes(v.id) ? "메인에서 빼기" : "메인에 보이기"}`) : "") + btn("eye", key, v.s ? "보이기" : "숨기기", `${v.t} ${v.s ? "보이기" : "숨기기"}`) + (fixed ? "" : (v.can.t || v.can.b ? btn("edit", key, "고치기", v.t + " 고치기") : "") + (i ? btn("up", key, "▲", v.t + " 위로") : "") + (i < live.length - 1 ? btn("down", key, "▼", v.t + " 아래로") : "") + btn("cut", key, "지우기", v.t + " 지우기"))); }).join("") || "<li>보여 줄 항목이 없어요.</li>"}</ul>`
+      + (fixed ? "" : `<div class="btns">${btn("add", l.id, l.id === NEAR ? "+ 사이트 추가" : "+ 항목 넣기")}</div>`)
       + (dead.length ? `<details class="gone"><summary>지운 항목 ${dead.length}개</summary><ul class="picks">${dead.map(v => line(v, "", btn("back", l.id + "/" + v.id, "되살리기", v.t + " 되살리기"))).join("")}</ul></details>` : "");
   }
   function partBox(p, deep) {
@@ -182,7 +185,7 @@ function startSite() {
   function data() { const list = PARTS.filter(p => VIEW[cur].data.includes(p.id || p.key)); $("dataHead").hidden = !list.length; $("dataBox").innerHTML = list.map(card).join(""); }
   async function choose(k) {
     if (dirty.size && !confirm("저장하지 않은 내용이 있어요. 저장하지 않고 다른 화면으로 갈까요?")) return;
-    const mine = ++turn; dirty.clear(); cur = k; openParts = new Set(); tree = null;
+    const mine = ++turn; dirty.clear(); cur = k; openParts = new Set(VIEW[k].open); tree = null;
     document.querySelectorAll("#viewPick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === k)));
     $("pageHead").textContent = `${nameOf(k)} 화면`; $("pageSee").href = J.BASE + VIEW[k].file; $("pageBox").innerHTML = "<p>화면을 읽고 있어요.</p>"; $("pageSay").textContent = ""; $("pageSave").disabled = $("pageUndo").disabled = true;
     data();
@@ -193,10 +196,10 @@ function startSite() {
   const newId = c => c + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 
   // 항목 하나를 넣거나 고치는 창
-  function form({ title, can, v, first, link }, done) {
+  function form({ title, can, v, first, link, tick }, done) {
     const w = document.createElement("dialog"); w.className = "stu-edit"; w.setAttribute("aria-label", title);
     const hint = first && (can.t || can.b) ? '<p class="note">비워 두면 처음 글로 돌아가요.</p>' : "";
-    w.innerHTML = `<form><h3>${esc(title)}</h3>${can.m ? `<label class="field">위쪽 작은 글<input class="input" name="m" maxlength="60" value="${esc(v.m)}"></label>` : ""}${can.t ? `<label class="field">제목<input class="input" name="t" maxlength="80" value="${esc(v.t)}"${first ? "" : " required"}></label>` : ""}${can.b ? `<label class="field">설명<textarea class="input" name="b" rows="4" maxlength="600">${esc(v.b)}</textarea></label>` : ""}${can.h ? `<label class="field">주소${link ? "" : " (없으면 비워 두세요)"}<input class="input" name="h" type="url" maxlength="500" placeholder="https://" value="${esc(v.h)}"${link && !first ? " required" : ""}></label>` : ""}${hint}<p role="alert"></p><div class="btns"><button class="btn main">확인</button><button class="btn" type="button">닫기</button></div></form>`;
+    w.innerHTML = `<form><h3>${esc(title)}</h3>${can.m ? `<label class="field">위쪽 작은 글<input class="input" name="m" maxlength="60" value="${esc(v.m)}"></label>` : ""}${can.t ? `<label class="field">제목<input class="input" name="t" maxlength="80" value="${esc(v.t)}"${first ? "" : " required"}></label>` : ""}${can.b ? `<label class="field">설명<textarea class="input" name="b" rows="4" maxlength="600">${esc(v.b)}</textarea></label>` : ""}${can.h ? `<label class="field">주소${link ? "" : " (없으면 비워 두세요)"}<input class="input" name="h" type="url" maxlength="500" placeholder="https://" value="${esc(v.h)}"${link && !first ? " required" : ""}></label>` : ""}${tick ? `<label class="tick"><input type="checkbox" name="main">${tick}</label>` : ""}${hint}<p role="alert"></p><div class="btns"><button class="btn main">확인</button><button class="btn" type="button">닫기</button></div></form>`;
     w.querySelector("form").onsubmit = e => {
       e.preventDefault();
       const o = Object.fromEntries([...new FormData(e.target)].map(([k, x]) => [k, x.trim()]));
@@ -213,7 +216,7 @@ function startSite() {
   const lists = () => [...flat(tree), ...added()].flatMap(p => p.lists);
   function act(what, key) {
     if (what === "sec") return form({ title: "새 구역 넣기", can: { t: true, b: true }, v: { t: "", b: "" } }, o => { const id = newId("s"); (d.secs ||= []).push({ id, ...o }); openParts.add(id); paint(["add", id]); });
-    if (what === "add") { const l = lists().find(x => x.id === key), link = l.kind === "link"; return form({ title: "항목 넣기", can: { t: true, b: l.kind !== "talk", h: l.kind !== "talk" }, v: { t: "", b: "", h: "" }, link }, o => { const id = newId("a"); (d.adds ||= []).push({ id, l: key, ...o }); paint(["edit", key + "/" + id]); }); }
+    if (what === "add") { const l = lists().find(x => x.id === key), link = l.kind === "link"; return form({ title: key === NEAR ? "사이트 추가" : "항목 넣기", tick: key === NEAR ? "메인 화면에도 보이기" : "", can: { t: true, b: l.kind !== "talk", h: l.kind !== "talk" }, v: { t: "", b: "", h: "" }, link }, ({ main, ...o }) => { const id = newId("a"); (d.adds ||= []).push({ id, l: key, ...o }); if (main) (d.order ||= {})["home-pick"] = [...picked(), id]; paint(["edit", key + "/" + id]); }); }
     if (key[0] === "#") { // 구역
       const id = key.slice(1), sec = (d.secs || []).find(x => x.id === id), p = flat(tree).find(x => x.id === id);
       if (what === "edit") return form({ title: "글 고치기", can: sec ? { t: true, b: true } : p.can, v: sec ? { t: sec.t, b: sec.b || "" } : seen(p, d.parts?.[id]), first: sec ? null : p }, o => { Object.assign(sec || bag("parts", id), o); paint(["edit", key]); });
@@ -222,6 +225,7 @@ function startSite() {
       return paint([what === "cut" ? "back" : "eye", key]);
     }
     const [lid, id] = key.split("/"), l = lists().find(x => x.id === lid), add = (d.adds || []).find(x => x.id === id), base = l.items.find(x => x.id === id);
+    if (what === "pick") { if (picked().includes(id)) pickOff(id); else (d.order ||= {})["home-pick"] = [...picked(), id]; return paint(["pick", key]); }
     if (what === "up" || what === "down") {
       const all = itemsOf(l), live = all.filter(v => v.s !== "x"), i = live.findIndex(v => v.id === id), j = i + (what === "up" ? -1 : 1);
       if (!live[j]) return;
@@ -231,7 +235,7 @@ function startSite() {
       return paint([what, key]);
     }
     if (what === "edit") return form({ title: "항목 고치기", can: add ? { t: true, b: l.kind !== "talk", h: l.kind !== "talk" } : base.can, v: add ? { t: add.t, b: add.b || "", h: add.h || "" } : seen(base, d.items?.[id]), first: add ? null : base, link: l.kind === "link" }, o => { Object.assign(add || bag("items", id), o); paint(["edit", key]); });
-    if (what === "cut" && add) { if (!confirm(`‘${add.t}’을 지울까요?`)) return; d.adds = d.adds.filter(x => x !== add); if (d.order?.[lid]) d.order[lid] = d.order[lid].filter(x => x !== id); return paint(["add", lid]); }
+    if (what === "cut" && add) { if (!confirm(`‘${add.t}’을 지울까요?`)) return; pickOff(id); d.adds = d.adds.filter(x => x !== add); if (d.order?.[lid]) d.order[lid] = d.order[lid].filter(x => x !== id); return paint(["add", lid]); }
     const t = add || bag("items", id); t.s = what === "cut" ? "x" : what === "back" ? "" : t.s ? "" : "h";
     paint([what === "cut" ? "add" : "eye", what === "cut" ? lid : key]);
   }
