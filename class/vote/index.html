@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-<script src="../../assets/js/student.js?v=8"></script>
+<script src="../../assets/js/student.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>두근두근 투표소 | 두부쌤 진로 플랫폼</title>
   <style>
@@ -647,10 +647,10 @@
     }
   </style>
 <link rel="icon" href="../../assets/img/face.webp">
-<link rel="stylesheet" href="../../assets/css/stop.css?v=8">
+<link rel="stylesheet" href="../../assets/css/stop.css?v=9">
 </head>
 <body data-stop="vote">
-<script src="../../assets/js/journey.js?v=8"></script>
+<script src="../../assets/js/journey.js?v=9"></script>
   <!-- Header -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -914,7 +914,7 @@
 
   <!-- Discreet Bottom-Right Admin Button -->
   <div class="corner-admin">
-    <button class="corner-admin-btn" id="cornerAdminTrigger" type="button" onclick="handleCornerAdminClick()">관리자</button>
+    <button class="corner-admin-btn" id="cornerAdminTrigger" data-teacher type="button" onclick="handleCornerAdminClick()">관리자</button>
   </div>
 
   <!-- 선생님 로그인 -->
@@ -1270,6 +1270,7 @@
       $("moveBar").style.display = admin && page !== "admin" && page !== S.page ? "" : "none";
       $("cornerAdminTrigger").textContent = admin ? "관리자 ●" : "관리자";
       DRAW[page]();
+      if (!admin && (voted("main") || voted("revote") || S.candidates.some(c => c.mine))) window.Journey?.ready("vote"); // 등록하거나 투표했으면 도장을 받을 수 있음
     }
 
     (async function boot() {

@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=8"></script>
+<script src="../assets/js/student.js?v=9"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진로 상담 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=8">
-<script src="../assets/js/season.js?v=8"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=9">
+<script src="../assets/js/season.js?v=9"></script>
 <style>
 .station{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .station img{width:clamp(84px,14vw,130px);mix-blend-mode:multiply}
@@ -39,8 +39,13 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     <div class="btns"><a class="btn main" href="booking/index.html">상담 신청하기</a><a class="btn" href="booking/check.html">내 예약 확인</a></div>
   </div></section>
 
+  <section class="band" data-part="rule" data-name="신청하기 전에 알아 둘 것" style="padding-top:0"><div class="wrap">
+    <div class="band-head"><h2>신청하기 전에 알아 두면 좋아요</h2></div>
+    <div class="extra-list" data-list="care-rule" data-kind="extra"></div>
+  </div></section>
+
   <section data-part="prep" class="band care-soft" id="prep"><div class="wrap">
-    <div class="band-head"><h2>상담 짐 꾸리기</h2><p>무슨 말을 해야 할지 막막하다면, 골라서 담기만 하면 돼요. 여기에 적은 내용은 저장하거나 보내지 않고, 여권에는 도장만 찍혀요.</p></div>
+    <div class="band-head"><h2>상담 짐 꾸리기</h2><p>무슨 말을 해야 할지 막막하다면, 골라서 담기만 하면 돼요. 이어서 상담을 신청하면 여권의 ‘상담 준비 메모’에 저절로 붙어요.</p></div>
     <div class="pack">
       <form id="packForm">
         <fieldset><legend>요즘 내 마음 날씨는?</legend><div class="chips" data-name="mood"></div></fieldset>
@@ -52,7 +57,7 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
         <h3>나의 상담 가방</h3>
         <dl id="caseList"></dl>
         <div class="btns"><button class="btn gold" id="copyCase" type="button">내용 복사하기</button><button class="btn" id="shotCase" type="button">이미지 저장</button><a class="btn main" href="booking/index.html">상담 신청하러 가기</a></div>
-        <p class="note" style="margin-top:12px">적은 내용은 이 기기 밖으로 나가지 않아요. 복사한 내용은 신청서의 ‘상담하고 싶은 내용’에 붙여 넣으면 돼요.</p>
+        <p class="note" style="margin-top:12px">신청하기 전에는 이 창에만 있고, 창을 닫으면 사라져요. 두부쌤께 미리 보여 드리고 싶으면 복사한 내용을 신청서의 ‘상담하고 싶은 내용’에 붙여 넣어요.</p>
       </aside>
     </div>
   </div></section>
@@ -69,7 +74,7 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     <div class="box help" data-part="help" data-name="마음이 많이 힘들 때는 (1388)"><img src="../assets/img/bunny.webp" alt="토끼 인형을 안은 서여진"><div><h3>마음이 많이 힘들 때는</h3><p>기다리지 말고 청소년상담전화 <a href="tel:1388"><b>1388</b></a>에 전화해요. 하루 24시간 열려 있어요. 가까운 선생님께 바로 말해도 좋아요.</p></div></div>
   </div></section>
 </main>
-<script src="../assets/js/journey.js?v=8"></script>
+<script src="../assets/js/journey.js?v=9"></script>
 <script>
 {
   const J = Journey, $ = id => document.getElementById(id);
@@ -94,6 +99,7 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     const rows = read();
     $("caseList").innerHTML = rows.length ? rows.map(([k, v]) => `<dt>${k}</dt><dd>${J.esc(v)}</dd>`).join("") : "<dd>아직 비어 있어요. 하나씩 골라 담아 보세요.</dd>";
     $("copyCase").disabled = $("shotCase").disabled = !rows.length;
+    if (Student.me) J.bag.set(rows);
   };
   $("packForm").addEventListener("input", draw);
   $("packForm").addEventListener("submit", e => e.preventDefault());

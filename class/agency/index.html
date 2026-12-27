@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-<script src="../../assets/js/student.js?v=8"></script>
+<script src="../../assets/js/student.js?v=9"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>우리 모둠 고교 여행사 | 두부쌤 진로 플랫폼</title>
   <link rel="stylesheet" href="assets/styles.css" />
@@ -37,10 +37,10 @@
     }
   </style>
 <link rel="icon" href="../../assets/img/face.webp">
-<link rel="stylesheet" href="../../assets/css/stop.css?v=8">
+<link rel="stylesheet" href="../../assets/css/stop.css?v=9">
 </head>
 <body data-stop="agency">
-<script src="../../assets/js/journey.js?v=8"></script>
+<script src="../../assets/js/journey.js?v=9"></script>
   <div class="container">
     <!-- 간결한 상단 헤더 -->
     <header class="top-nav">
@@ -74,7 +74,7 @@
 
     <!-- 메인 화면 하단 오른쪽: 학생 활동에 방해되지 않도록 배치한 교사 관리 페이지 진입 -->
     <div class="bottom-right-teacher">
-      <a href="pages/teacher.html" class="btn btn-outline btn-sm">선생님 관리 화면</a>
+      <a href="pages/teacher.html" class="btn btn-outline btn-sm" data-teacher>선생님 관리 화면</a>
     </div>
   </div>
 
@@ -140,12 +140,12 @@
   <script src="assets/js/shared.js"></script>
   <script>
     const STEPS_META = [
-      { step: 1, label: "1단계 참여등록" },
-      { step: 2, label: "2단계 희망고교선정" },
-      { step: 3, label: "3단계 탐구보고서" },
-      { step: 4, label: "4단계 고등학교탐구관" },
-      { step: 5, label: "5단계 홍보포스터" },
-      { step: 6, label: "6단계 평가및소감" },
+      { step: 1, label: "1단계 참여 등록" },
+      { step: 2, label: "2단계 희망 고교 선정" },
+      { step: 3, label: "3단계 탐구 보고서" },
+      { step: 4, label: "4단계 고등학교 탐구관" },
+      { step: 5, label: "5단계 홍보 포스터" },
+      { step: 6, label: "6단계 평가 및 소감" },
       { step: 7, label: "7단계 마무리" }
     ];
 
@@ -925,9 +925,9 @@
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
           <div>
             <h2 style="margin:0 0 4px;font-size:clamp(18px, 1.9vw, 22px)">4단계 · 고등학교 탐구관</h2>
-            <p style="margin:0;font-size:14px;font-weight:700;color:var(--primary)">선배들과 친구들이 추천하는 고등학교 탐구 카드를 살펴보고, 좋아요(❤️)와 댓글을 남겨보세요!</p>
+            <p style="margin:0;font-size:14px;font-weight:700;color:var(--primary)">선배들과 친구들이 추천하는 고등학교 탐구 카드를 살펴보고, 좋아요(❤️)와 댓글을 남겨 보세요!</p>
           </div>
-          <a href="pages/expo.html" class="btn btn-outline btn-sm">별도 탐구관 전체화면 보기 ↗</a>
+          <a href="pages/expo.html" class="btn btn-outline btn-sm">별도 탐구관 전체 화면 보기 ↗</a>
         </div>
 
         <div class="grid-3" style="margin-bottom:18px">${cardsHtml}</div>
@@ -1000,19 +1000,19 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="openSchoolInfoWithPrefill()">학교알리미</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="openNaverMapForSchool()">지도</button>
               <button type="button" class="btn btn-primary btn-sm" onclick="copySchoolResearchPrompt()">프롬프트 복사</button>
-              <a href="${SITE_CONFIG.chatgptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">ChatGPT로 이동 ↗</a>
+              <a href="${SITE_CONFIG.chatgptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint btn-sm">ChatGPT로 이동 <span class="tips"><i>새 창</i></span></a>
             </div>
 
             <div style="margin-bottom:10px">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-                <label class="lbl" for="posHeadline" style="margin:0">포스터 제목 (자동입력)</label>
+                <label class="lbl" for="posHeadline" style="margin:0">포스터 제목 (자동 입력)</label>
                 <button type="button" class="btn btn-outline btn-sm" style="padding:3px 8px;font-size:13px" onclick="rerollPosterTitle()">🎲 제목 다시 뽑기</button>
               </div>
               <input type="text" id="posHeadline" value="${escapeAttr(initialTitle)}" oninput="livePosterUpdate()" />
             </div>
 
             <div style="margin-bottom:10px">
-              <label class="lbl" for="posSec1">주요 장점 & 추천 이유 (자동입력)</label>
+              <label class="lbl" for="posSec1">주요 장점 & 추천 이유 (자동 입력)</label>
               <textarea id="posSec1" rows="3" oninput="livePosterUpdate()">${escapeHtml(step3Reason)}</textarea>
             </div>
 
@@ -1025,18 +1025,18 @@
             </div>
 
             <div style="margin-bottom:12px">
-              <label class="lbl" for="groupFoundAdvantages">우리 모둠이 찾은 이 학교의 장점 (자동입력)</label>
+              <label class="lbl" for="groupFoundAdvantages">우리 모둠이 찾은 이 학교의 장점 (자동 입력)</label>
               <textarea id="groupFoundAdvantages" rows="3" readonly style="background:#faf9fe" oninput="livePosterUpdate()">${escapeHtml(groupAdvText)}</textarea>
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="btn btn-primary" onclick="copyPosterPrompt()">프롬프트 복사</button>
               <button type="button" class="btn btn-outline" onclick="savePosterImage()">이미지 저장</button>
-              <a href="${SITE_CONFIG.chatgptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">ChatGPT로 이동 ↗</a>
-              <a href="${SITE_CONFIG.thinkerbellUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint">띵커벨 열기 ↗</a>
+              <a href="${SITE_CONFIG.chatgptUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline">ChatGPT로 이동 <span class="tips"><i>새 창</i><i>그림은 로그인 필요</i></span></a>
+              <a href="${SITE_CONFIG.thinkerbellUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint">띵커벨 열기 <span class="tips"><i>새 창</i><i>별명 사용</i></span></a>
             </div>
             <p style="margin:10px 0 0;font-size:14px;font-weight:700;color:var(--primary)">
-              ChatGPT로 만든 포스터 이미지를 띵커벨 본인 번호에 올려주세요. 모둠장은 모둠 게시판에도 올려주세요.
+              ChatGPT로 만든 포스터 이미지를 띵커벨 본인 번호에 올려 주세요. 모둠장은 모둠 게시판에도 올려 주세요.
             </p>
           </div>
 
@@ -1045,8 +1045,8 @@
               <div style="font-size:13.5px;color:#a5b4fc;font-weight:700">${escapeHtml(s.className)} ${escapeHtml(s.groupName)} · ${escapeHtml(sType)}</div>
               <h3 id="pvHead" style="margin:6px 0 10px;font-size:clamp(17px, 1.8vw, 20px);color:#fff">${escapeHtml(initialTitle)}</h3>
               <div class="poster-grid-2">
-                <div class="poster-cell"><small>주요 장점 & 추천 이유 (자동입력)</small><div id="pv1" style="font-size:14px;white-space:pre-line">${escapeHtml(step3Reason || "-")}</div></div>
-                <div class="poster-cell"><small>우리 모둠이 찾은 장점 (자동입력)</small><div id="pv2" style="font-size:14px;white-space:pre-line">${escapeHtml(groupAdvText || "-")}</div></div>
+                <div class="poster-cell"><small>주요 장점 & 추천 이유 (자동 입력)</small><div id="pv1" style="font-size:14px;white-space:pre-line">${escapeHtml(step3Reason || "-")}</div></div>
+                <div class="poster-cell"><small>우리 모둠이 찾은 장점 (자동 입력)</small><div id="pv2" style="font-size:14px;white-space:pre-line">${escapeHtml(groupAdvText || "-")}</div></div>
               </div>
               <div style="font-size:13.5px;color:#e0e7ff">🏫 대상 고등학교: <b>${escapeHtml(school)}</b></div>
             </div>
@@ -1272,7 +1272,7 @@
       const ok = await save("finish", {
         who: formatNameOnly(s.studentName || s.displayLabel), self_score, group_score, self_review, group_review, dream: dream_school, text: reflection_text
       }, "평가 저장 및 '내가 꿈꾸는 고등학교' 카드가 등록되었습니다! 7단계로 이동합니다.", ["selfReviewText", "groupReviewText", "dreamSchoolInput", "reflectionInput"]);
-      if (ok) await goStep(7);
+      if (ok) { window.Journey?.stamp("agency", `꿈꾸는 고등학교: ${dream_school}`); await goStep(7); }
     }
 
     /* ---------------- 7단계: 마무리 ---------------- */
@@ -1293,7 +1293,7 @@
             <a href="pages/expo.html" class="btn btn-outline">고등학교 탐구관</a>
             <a href="pages/hot-schools.html" class="btn btn-outline">요즘 뜨는 고등학교</a>
             <button type="button" class="btn btn-outline" onclick="openDreamSchoolModal()">내가 꿈꾸는 고등학교</button>
-            <a href="${SITE_CONFIG.thinkerbellUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint">홍보포스터 감상하기 ↗</a>
+            <a href="${SITE_CONFIG.thinkerbellUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-mint">홍보 포스터 감상하기 <span class="tips"><i>새 창</i><i>별명 사용</i></span></a>
           </div>
         </div>
       `;
@@ -1357,7 +1357,7 @@
             ${GROUPS.map(g => {
               const r = groups.find(x => x.group_name === g);
               const doneBadge = r?.completed_by
-                ? `<span class="pill pill-mint">탐구완료 (${escapeHtml(r.completed_by)})</span>`
+                ? `<span class="pill pill-mint">탐구 완료 (${escapeHtml(r.completed_by)})</span>`
                 : `<span class="pill">진행중</span>`;
               return `
                 <div class="gallery-card">

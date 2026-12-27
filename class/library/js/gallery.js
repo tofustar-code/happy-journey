@@ -180,6 +180,7 @@ function openBook(key) {
   $("vFrame").replaceChildren(frame);
   document.body.style.overflow = "hidden";
   $("viewer").showModal();
+  window.Journey?.ready("library"); // 한 편을 펼쳤으니 도장을 받을 수 있음
   history.pushState({ viewer: true }, "");
 }
 $("vClose").onclick = () => $("viewer").close();

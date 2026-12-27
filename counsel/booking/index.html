@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#fff7fa">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<script src="../../assets/js/student.js?v=8" data-page="open"></script>
+<script src="../../assets/js/student.js?v=9" data-page="open"></script>
 <meta name="description" content="두부쌤 상담 정류장 상담 신청">
 <title>두부쌤 상담 정류장 | 두부쌤 진로 플랫폼</title>
 
@@ -15,10 +15,10 @@
 <script src="js/common.js" defer></script>
 <script src="js/index.js" defer></script>
 <link rel="icon" href="../../assets/img/face.webp">
-<link rel="stylesheet" href="../../assets/css/stop.css?v=8">
+<link rel="stylesheet" href="../../assets/css/stop.css?v=9">
 </head>
-<body data-stop="booking">
-<script src="../../assets/js/journey.js?v=8"></script>
+<body data-stop="booking" data-pg="care">
+<script src="../../assets/js/journey.js?v=9"></script>
 <header class="top">
   <a class="brand" href="index.html"><img src="../../assets/img/face.webp" alt="" width="42" height="42">두부쌤 상담 정류장</a>
   <nav>
@@ -27,7 +27,7 @@
   </nav>
 </header>
 
-<main class="wrap narrow">
+<main class="wrap narrow" id="main">
   <section class="hero" id="hero">
     <div>
       <h1>두부쌤 상담 정류장</h1>
@@ -47,6 +47,7 @@
       <h2>가장 빠른 상담 시간</h2>
       <div class="fast-list" id="fastList"></div>
     </div>
+    <div class="wait" id="waitBox" hidden></div>
     <h2>날짜와 시간 고르기</h2>
     <div class="picker">
       <div id="cal"></div>
@@ -123,10 +124,12 @@
       <button type="button" class="btn ghost" id="saveImg">예약증 이미지 저장</button>
       <button type="button" class="btn ghost" id="share">카카오톡 등으로 공유</button>
     </div>
+    <p id="memoGo" hidden>여권에 ‘상담 준비 메모’를 붙였어요. <a href="../../passport/index.html#memo">메모 보러 가기</a></p>
     <p><a href="check.html">내 예약 확인하기</a></p>
   </section>
 
+  <section class="card" id="careRule" data-part="rule"><h2 class="sub-title">신청하기 전에 알아 두면 좋아요</h2><div class="extra-list" data-list="care-rule" data-kind="extra"></div><p class="hint">마음이 많이 힘들 때는 상담 시간을 기다리지 말고 청소년상담전화 <a href="tel:1388"><b>1388</b></a>에 전화해요. 하루 24시간 열려 있어요.</p></section>
 </main>
-<footer>두부쌤 상담 정류장 <a href="teacher.html">선생님 로그인</a></footer>
+<footer>두부쌤 상담 정류장 <a href="teacher.html" data-teacher>선생님 로그인</a></footer>
 </body>
 </html>

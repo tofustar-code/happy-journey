@@ -17,6 +17,10 @@
     }
     if (!data.length) { err.textContent = "일치하는 예약이 없어요. 이름과 비밀번호를 확인해 주세요."; return; }
     $("#results").replaceChildren(...data.map(card));
+    if (window.Student?.me) { // 이미 신청한 학생 : 도장을 받을 수 있게 하고, 여권의 상담 준비 메모를 지금 예약에 맞춤
+      window.Journey?.ready("booking");
+      data.forEach(b => window.Journey?.memo(b.booking_id.slice(0, 8), { d: b.slot_date, t: A.hm(b.start_time), topic: b.topic, s: b.status === "cancelled" ? "x" : "" }, b.status !== "cancelled" && b.slot_date >= window.Journey.today() && (b.student_name || b.applicant_name) === window.Student.me.name));
+    }
   }
 
   function card(b) {

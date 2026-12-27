@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<script src="../../assets/js/student.js?v=8"></script>
+<script src="../../assets/js/student.js?v=9"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2075 미래행 열차 | 두부쌤 진로 플랫폼</title>
 <style>
@@ -38,10 +38,10 @@ footer{text-align:center;padding:15px;color:#6b606d;font-size:13px}
 @media(max-width:700px){.hero{grid-template-columns:1fr;text-align:center;padding-top:12px}.hero-copy{padding:8px}.hero-art{max-height:220px;order:-1}.character-strip img{width:74px}.progress{gap:7px}.progress div{font-size:13px;padding:10px 5px}}
 </style>
 <link rel="icon" href="../../assets/img/face.webp">
-<link rel="stylesheet" href="../../assets/css/stop.css?v=8">
+<link rel="stylesheet" href="../../assets/css/stop.css?v=9">
 </head>
 <body data-stop="train">
-<script src="../../assets/js/journey.js?v=8"></script>
+<script src="../../assets/js/journey.js?v=9"></script>
 <header class="hero">
  <div class="hero-copy">
   <span class="eyebrow">진로 활동 · 미래 직업 탐험</span>
@@ -61,13 +61,13 @@ footer{text-align:center;padding:15px;color:#6b606d;font-size:13px}
 
  <section class="card pink" id="mission1">
   <div class="heading"><span class="num">1</span><h2>활동 1 · 2075년 미래 유망직업 찾기</h2></div>
-  <p class="lead">모둠 발표 대본 또는 포스터를 업로드하면, 자료에 맞는 ChatGPT 요청문을 자동으로 만들어 줍니다.</p>
+  <p class="lead">아래 요청문을 복사해 ChatGPT에 붙여 넣고, 우리 모둠의 발표 대본이나 포스터를 함께 올려요.</p>
   <img src="poster.webp" alt="활동 안내 포스터" style="width:100%;height:auto;border-radius:16px;border:1px solid #f2d2df;margin:4px 0 12px">
   <label for="prompt1">① 자동 작성된 ChatGPT 요청문</label>
   <div class="promptbox"><textarea id="prompt1" readonly></textarea></div>
   <div class="btnrow">
    <button class="primary" id="copy1" type="button">📋 요청문 복사</button>
-   <button class="blue" id="chat1" type="button">↗ ChatGPT로 이동</button>
+   <button class="blue" id="chat1" type="button">↗ ChatGPT로 이동 <span class="tips"><i>새 창</i><i>파일은 로그인 필요</i></span></button>
   </div>
   <label for="result1">② ChatGPT 결과 붙여넣기</label>
   <textarea id="result1" placeholder="ChatGPT가 정리한 미래 유망직업 5개와 선정 이유를 여기에 붙여넣으세요."></textarea>
@@ -75,7 +75,7 @@ footer{text-align:center;padding:15px;color:#6b606d;font-size:13px}
   <input id="career1" type="text" placeholder="예: 우주 농업 전문가">
   <div class="btnrow"><button class="soft" id="to2" type="button">활동 1 완료 · 활동 2로 이동 →</button></div>
   <div class="note">활동 1을 마친 뒤 아래 버튼을 눌러 모둠 활동 페이지로 이동하세요.</div>
-  <a class="linkbtn finish" href="https://sites.google.com/view/tofu1/%ED%99%88" target="_blank" rel="noopener">🌟 활동 1 띵커벨 페이지 열기</a>
+  <a class="linkbtn finish" href="https://sites.google.com/view/tofu1/%ED%99%88" target="_blank" rel="noopener">🌟 활동 1 띵커벨 페이지 열기 <span class="tips"><i>새 창</i><i>별명 사용</i></span></a>
  </section>
 
  <section class="card" id="mission2">
@@ -88,12 +88,12 @@ footer{text-align:center;padding:15px;color:#6b606d;font-size:13px}
   <div class="promptbox"><textarea id="prompt2" readonly></textarea></div>
   <div class="btnrow">
    <button class="primary" id="copy2" type="button">📋 요청문 복사</button>
-   <button class="blue" id="chat2" type="button">↗ ChatGPT로 이동</button>
+   <button class="blue" id="chat2" type="button">↗ ChatGPT로 이동 <span class="tips"><i>새 창</i></span></button>
   </div>
   <label for="quiz2">③ 완성한 퀴즈 붙여넣기 (선택)</label>
   <textarea id="quiz2" placeholder="ChatGPT가 만든 객관식 퀴즈를 붙여넣어 보관할 수 있습니다."></textarea>
   <div class="note">✔ 문제는 객관식으로 구성하고, 각 문항의 정답은 하나만 있도록 확인하세요. 정답과 해설은 문제 뒤에 별도로 정리하면 좋습니다.</div>
-  <a class="linkbtn finish" href="https://sites.google.com/view/tofu3/%ED%99%88" target="_blank" rel="noopener">🏆 활동 2 퀴즈 게시판 열기</a>
+  <a class="linkbtn finish" href="https://sites.google.com/view/tofu3/%ED%99%88" target="_blank" rel="noopener">🏆 활동 2 퀴즈 게시판 열기 <span class="tips"><i>새 창</i><i>별명 사용</i></span></a>
   <button class="soft" id="shot" type="button">이미지 저장</button>
  </section>
  <footer>2075 미래행 열차 · 호기심을 가지고 미래를 상상해 봐요!</footer>
@@ -148,6 +148,10 @@ el('to2').addEventListener('click',()=>{
  el('mission2').scrollIntoView({behavior:'smooth',block:'start'});
 });
 el('shot').onclick=()=>Journey.image({from:'2075 미래행 열차',title:el('career2').value.trim()||'2075년 미래 유망직업',pose:'thumb',rows:[['미래 유망직업 찾기',el('result1').value],['내가 만든 퀴즈',el('quiz2').value]]});
+// 도장 : 직업을 고르고, 퀴즈를 붙여 넣거나 퀴즈 게시판을 열면 받을 수 있음
+const done=()=>{const v=el('career2').value.trim();if(v)Journey.ready('train','고른 미래 직업: '+v)};
+el('quiz2').addEventListener('change',()=>{if(el('quiz2').value.trim().length>=20)done()});
+document.querySelector('#mission2 .finish').addEventListener('click',done);
 updateAll();
 </script>
 </body></html>

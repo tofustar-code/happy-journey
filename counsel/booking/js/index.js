@@ -10,6 +10,7 @@
     $("#done").hidden = n !== 4;
     $("#hero").hidden = n !== 1;
     $("#steps").hidden = n === 4;
+    $("#careRule").hidden = n === 2 || n === 3; // 적는 동안에는 접어 둠
     $$("#steps li").forEach((li, i) => {
       li.className = i + 1 === n ? "on" : i + 1 < n ? "past" : "";
       if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
@@ -25,9 +26,21 @@
     $("#formError").textContent = "";
     go(2);
   }
+  // 시간이 없거나 두 개 이하로 남았을 때 : 기다리는 방법을 알려 줌
+  function wait(all, open) {
+    const box = $("#waitBox"); box.hidden = open.length > 2;
+    if (box.hidden) return;
+    const town = Boolean(window.Student?.me) && !window.Journey?.gone("town", "k-letter");
+    box.replaceChildren(
+      h("h2", {}, open.length ? `지금 남은 시간은 ${open.length}개예요` : all.length ? "열린 시간이 모두 찼어요" : "지금은 열린 상담 시간이 없어요"),
+      h("p", {}, (open.length ? "맞는 시간이 없다면 " : "새 시간이 열리거나 누가 취소하면 아래 달력에 초록색으로 나와요. ")
+        + (town ? "원하는 요일과 시간을 두부쌤께 편지로 남겨 주세요." : "원하는 요일과 시간을 학교로 연락해 알려 주세요.")),
+      town ? h("p", {}, h("a", { class: "btn ghost", href: "../../town/index.html?ask=slot#letter" }, "기다리는 시간 편지로 남기기")) : null);
+  }
   async function loadSlots() {
     try {
-      const picker = A.slotPicker($("#cal"), $("#times"), await A.loadOpenSlots(), pick);
+      const all = await A.loadOpenSlots(), picker = A.slotPicker($("#cal"), $("#times"), all, pick);
+      wait(all, picker.open);
       const fast = picker.open.slice(0, 3);
       $("#fastBox").hidden = !fast.length;
       $("#fastList").replaceChildren(...fast.map(s => h("button", { type: "button", class: "fast", onclick: () => picker.choose(s) },
@@ -120,11 +133,12 @@
         student_no: v.student_no, applicant_name: v.applicant_name, student_name: v.student_name, phone: v.phone, topic: v.topic,
         message: v.message, pre_main: v.pre_main, pre_question: v.pre_question, password: v.manage_password, consent: true
       });
-      requestId = null;
+      const key = requestId.slice(0, 8); requestId = null;
       booking = { ...slot, name: v.student_name || v.applicant_name, topic: v.topic, status: "requested" };
       $("#receiptBox").replaceChildren(A.receiptNode(booking));
       form.reset(); syncType(); go(4); $("#done").focus();
       if (window.Student?.me) window.Journey?.stamp("booking", "상담을 신청했어요");
+      if (window.Student?.me) { window.Journey.memo(key, { d: slot.slot_date, t: A.hm(slot.start_time), topic: v.topic, q: v.pre_question, bag: window.Journey.bag.get(), s: "" }, true); window.Journey.bag.set([]); $("#memoGo").hidden = false; }
     } catch (err) {
       console.error(err);
       $("#sendError").textContent = err.message;

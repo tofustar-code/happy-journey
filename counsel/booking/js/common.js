@@ -139,7 +139,7 @@
         onMonth: v => { month = v; draw(); }
       });
       if (!open.length) {
-        timeBox.replaceChildren(h("p", { class: "empty" }, "지금은 신청할 수 있는 시간이 없어요. 새 시간이 열리면 다시 확인해 주세요."));
+        timeBox.replaceChildren(h("p", { class: "empty" }, "지금은 고를 수 있는 시간이 없어요."));
       } else if (!date) {
         timeBox.replaceChildren(h("p", { class: "empty" }, "달력에서 초록색 날짜를 눌러 주세요."));
       } else {

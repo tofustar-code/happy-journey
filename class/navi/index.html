@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<script src="../../assets/js/student.js?v=8"></script>
+<script src="../../assets/js/student.js?v=9"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>고교 길찾기 내비 (2027학년도) | 두부쌤 진로 플랫폼</title>
 <!-- 학생증 이미지, PDF 및 한글 완벽 지원 QR코드 라이브러리 -->
@@ -745,10 +745,10 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
 }
 </style>
 <link rel="icon" href="../../assets/img/face.webp">
-<link rel="stylesheet" href="../../assets/css/stop.css?v=8">
+<link rel="stylesheet" href="../../assets/css/stop.css?v=9">
 </head>
 <body data-stop="navi">
-<script src="../../assets/js/journey.js?v=8"></script>
+<script src="../../assets/js/journey.js?v=9"></script>
 <div class="wrap">
 <header>
   <img class="dubu-hero-img" src="../../assets/img/guide.webp" alt="길을 안내하는 서여진" onerror="this.onerror=null;this.src=DEFAULT_PHOTO_SRC">
@@ -1079,7 +1079,7 @@ input:focus,select:focus{border-color:var(--lav);box-shadow:0 0 0 4px rgba(165,1
               </div>
               <div class="sid-school-sign">
                 <div class="sid-school-meta">
-                  <span class="sid-issue-date" id="sidIssueDate">2027. 03. 02. 발급예정</span>
+                  <span class="sid-issue-date" id="sidIssueDate">2027. 03. 02. 발급 예정</span>
                   <span class="sid-school-name" id="sidCardSchool">천안고등학교</span>
                 </div>
                 <div class="sid-stamp">학교<br>장인</div>
@@ -1761,6 +1761,7 @@ function renderFinalSchoolCard(schoolObj) {
         <h2>${schoolObj.name}</h2>
         <p style="margin:0 0 6px;color:var(--muted);font-size:14px"><b>${nick}</b>님(${userState.learning || '이론'} 선호${mbtiText})의 2027 고등학교 탐험 카드</p>
         ${getMapLinksHtml(schoolObj.name, schoolObj.area)}
+        ${window.Student?.me && !Journey.gone("town", "k-story") ? `<p style="margin:10px 0 0"><a href="../../town/index.html?high=${encodeURIComponent(schoolObj.type)}#story">${schoolObj.type}를 다닌 선배의 후기 보기</a></p>` : ""}
       </div>
     </div>
 
@@ -1922,7 +1923,7 @@ function updateStudentCard() {
   document.getElementById('sidCardType').textContent = typeVal;
   document.getElementById('sidCardNumber').textContent = `${yearVal}-0101`;
   document.getElementById('sidCardSerial').textContent = `NO. ${yearVal}-HS-0101`;
-  document.getElementById('sidIssueDate').textContent = `${yearVal}. 03. 02. 발급예정`;
+  document.getElementById('sidIssueDate').textContent = `${yearVal}. 03. 02. 발급 예정`;
   document.getElementById('sidCardMotto').textContent = `✨ ${mottoVal}`;
 
   const qrPayload = `[고등학교 학생증] ${schoolVal} | ${nameVal} (${yearVal}학년도) | ${mottoVal}`;
