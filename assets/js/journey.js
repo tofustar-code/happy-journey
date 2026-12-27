@@ -15,7 +15,7 @@
     zep: "https://zep.us/play/8LpVMR"
   };
 
-  // 진로 수업 탭과 메인 화면에 나오는 수업 도구 (새 창으로 열림). board가 있으면 로그인한 학생의 반 게시판으로 바로 갑니다.
+  // 수업 도구 탭과 메인 화면에 나오는 수업 도구 (새 창으로 열림). board가 있으면 로그인한 학생의 반 게시판으로 바로 갑니다.
   const TOOLS = [
     { name: "띵커벨", board: "tinker", desc: "수업 활동 결과 올리기", pose: "cheer", color: "b-yellow" },
     { name: "퀴즈제작", board: "quiz", desc: "퀴즈 제작하고 같이 풀기", pose: "thumb", color: "b-green" },
@@ -74,6 +74,19 @@
     ["직업 가치관 경매", "선생님이 방을 만들고 각자 기기로 참여하는 경매", "https://career-auction.web.app/"],
     ["진로진학 추천도서 찾기", "희망 학과와 교과에 맞는 책 찾기", "https://www.campusmentor.co.kr/web/library300/index.html"]
   ].map(([t, b, h], i) => ({ id: "near-site-" + (i + 1), t, b, h }));
+
+  // 상담을 신청하기 전에 알아 둘 것. 진로 상담 화면과 신청 화면에 똑같이 나옵니다. 관리자 페이지의 [화면 관리 > 진로 상담]에서 고칩니다.
+  const CARE = [
+    ["비밀은 어디까지 지켜지나요?", "상담에서 나눈 이야기는 두부쌤이 비밀로 지켜요. 다만 지도에 필요할 때는 상담 일정과 결과를 담임선생님과 나눌 수 있어요. 나나 다른 사람이 다칠 수 있는 일은 안전을 위해 도와줄 어른에게 알려요."],
+    ["신청이 됐는지 어떻게 확인하나요?", "‘내 예약’에서 이름과 예약 비밀번호를 넣어요. ‘신청 접수’는 두부쌤이 확인하는 중이고, ‘일정 확정’이면 그 시간에 오면 돼요. 자동 알림은 가지 않으니 상담 전날 한 번 더 확인해요."],
+    ["바꾸거나 취소하고 싶어요", "‘내 예약’에서 ‘시간 바꾸기’나 ‘예약 취소’를 눌러요. 못 오게 되면 미리 취소해 주세요. 그 자리를 기다리는 친구가 쓸 수 있어요. 비밀번호를 잊었다면 두부쌤께 직접 말해요."],
+    ["신청할 시간이 없어요", "새 시간이 열리거나 누가 취소하면 신청 화면의 달력에 초록색으로 나와요. 기다리는 동안 ‘두부쌤께 편지’에 원하는 요일과 시간을 남겨 두면 좋아요."]
+  ].map(([t, b], i) => ({ id: "care-rule-" + (i + 1), t, b }));
+
+  // 바깥 사이트에 들어갈 때 알아 둘 것 (2026년 12월에 직접 열어 보고 적음). ‘새 창’은 바깥 링크에 저절로 붙습니다.
+  const HINTS = { "b.tkbell.co.kr": "별명 사용", "zep.us": "별명 사용", "ctool.co.kr": "번호·이름 입력", "padlet.com": "로그인 없이 보기", "career-auction.web.app": "방 번호 필요" };
+  const tips = url => { let h = ""; try { h = new URL(url).hostname; } catch { return ""; } return `<span class="tips"><i>새 창</i>${HINTS[h] ? `<i>${HINTS[h]}</i>` : ""}</span>`; };
+  const addTips = () => document.querySelectorAll(".links a[target=_blank]").forEach(a => { if (!a.querySelector(".tips")) a.insertAdjacentHTML("beforeend", tips(a.href)); });
 
   // ---------- 관리자가 고친 사이트 내용 : 이 기기에 남은 값을 바로 입히고, 새 값이 오면 다시 입힘 ----------
   const META = { name: "천안서여중 메타버스", desc: "우리 학교를 그대로 옮긴 가상 공간이에요. 새 창으로 열리고, 이름 칸에는 별명을 적어요." };
@@ -169,8 +182,8 @@
     if (isNew(bornAt(v.id))) (el.querySelector("h3,b") || el).append(" ", make("span", "new", "new"));
     return el;
   }
-  // 이웃 여행지 : 처음 목록은 위의 NEAR에서 채움. 관리자 페이지도 화면 파일을 읽을 때 같은 목록을 씀
-  const fillNear = doc => doc.querySelectorAll('[data-list="near-site"]').forEach(box => { if (!box.children.length) box.append(...NEAR.map(v => { const el = fresh("link", v); delete el.dataset.added; return el; })); });
+  // 이웃 여행지와 상담 안내 : 처음 목록은 위의 NEAR와 CARE에서 채움. 관리자 페이지도 화면 파일을 읽을 때 같은 목록을 씀
+  const fillNear = doc => [["near-site", NEAR], ["care-rule", CARE]].forEach(([id, list]) => doc.querySelectorAll(`[data-list="${id}"]`).forEach(box => { if (!box.children.length) box.append(...list.map(v => { const el = fresh(box.dataset.kind, v); delete el.dataset.added; return el; })); }));
   // 메인 화면의 이웃 여행지 : 관리자가 고른 번호(pages.game.order["home-pick"])를 진로 게임 화면의 순서대로 보여 줌. 숨기거나 지운 곳은 빠짐
   function nearHome() {
     const box = document.getElementById("nearHome"); if (!box) return;
@@ -185,7 +198,7 @@
     const v = own(k), parts = v.parts || {}, items = v.items || {}, off = (el, on) => el.toggleAttribute("data-off", Boolean(on));
     document.querySelectorAll("[data-added]").forEach(el => el.remove());
     nearHome();
-    (v.secs || []).forEach(s => {
+    if (!document.body.dataset.stop) (v.secs || []).forEach(s => { // 새 구역은 원래 화면에만 (상담 신청 화면은 안내 글만 함께 씀)
       const box = make("div", "extra-list"); box.dataset.list = s.id; box.dataset.kind = "extra";
       const el = make("section", "band", make("div", "wrap", make("div", "band-head", make("h2", "", s.t), s.b ? make("p", "", s.b) : null), box));
       el.dataset.part = s.id; el.dataset.added = ""; main.append(el); off(el, s.s);
@@ -206,6 +219,7 @@
     });
     document.querySelectorAll(".hop a[href^='#']").forEach(a => off(a, document.getElementById(a.hash.slice(1))?.hasAttribute("data-off")));
     document.querySelectorAll("[data-tab]").forEach(li => { const m = own(li.dataset.tab).menu || {}; off(li, m.hide); word(plain(li.querySelector("b")), m.name); });
+    addTips();
   }
 
   // ---------- 저장 (이 기기에 먼저 저장하고, 로그인한 학생이면 student.js가 서버에 쌓음) ----------
@@ -216,6 +230,8 @@
   const load = () => { try { return JSON.parse(box().getItem(LKEY)) || {}; } catch { return memory; } };
   const save = patch => {
     const next = { ...load(), ...patch };
+    // 서버는 한 사람의 여권을 45,000자까지 받음. 넘칠 것 같으면 가장 오래된 활동 기록부터 비움 (도장과 찾은 답은 그대로 둠)
+    while ((next.log || []).length > 20 && JSON.stringify(next).length > 44000) next.log = next.log.slice(5);
     memory = next;
     try { box().setItem(LKEY, JSON.stringify(next)); } catch { /* 저장이 막힌 기기 */ }
     window.Student?.touch();
@@ -250,13 +266,45 @@
     save({ log: [...list, { k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), s: id, d, t }].slice(-150) });
     return true;
   }
+  // 활동을 마친 것 : 이때부터 '도장 받기'를 누를 수 있음. text는 여권의 '내가 찾은 답'에 남길 결과 (활동마다 가장 최근 것 하나)
+  const isReady = id => stamped(id) || Boolean((load().ready || {})[id]);
+  function ready(id, text = "") {
+    if (!stop(id)) return;
+    const d = load(), patch = {}, t = String(text).trim().slice(0, 300);
+    if (!(d.ready || {})[id]) patch.ready = { ...d.ready, [id]: today() };
+    if (t && d.results?.[id]?.t !== t) patch.results = { ...d.results, [id]: { d: today(), t } };
+    if (Object.keys(patch).length) { save(patch); dispatchEvent(new Event("journey:stamp")); }
+  }
+  // 여권의 '내가 찾은 답' : 저장한 결과가 없으면(예전에 활동한 학생) 활동 기록의 글에서 찾음
+  const FIND = [["compass", "나의 꿈 동사", /^핵심 동사: (.+?) \/ 고른 직업: /], ["compass", "고른 직업", /고른 직업: (.+)$/], ["navi", "관심 고등학교", /^관심 고등학교: (.+)$/], ["agency", "꿈꾸는 고등학교", /^꿈꾸는 고등학교: (.+)$/], ["auction", "소중한 가치", /^소중한 가치: (.+)$/], ["album", "관심 직업", /^관심 직업: (.+)$/], ["train", "2075년 미래 직업", /^고른 미래 직업: (.+)$/], ["library", "등록한 전자책", /^전자책 등록: (.+)$/]];
+  const found = () => {
+    const s = load();
+    return FIND.map(([id, k, re]) => {
+      const all = [...(s.results?.[id] ? [s.results[id]] : []), ...(s.log || []).filter(l => l.s === id).reverse()].filter(x => re.test(x.t)).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+      return all.length ? { id, k, v: re.exec(all[0].t)[1], d: all[0].d } : null;
+    }).filter(Boolean);
+  };
+  // 여행 배지 : 도장 수에 따라 하나씩 열림. 마지막은 보이는 활동의 도장을 모두 모았을 때 (숨긴 활동은 빼고 셈). 완성한 날은 award에 남아 활동이 늘어도 상장은 그대로 있음
+  const badges = () => { const n = STOPS.filter(s => stamped(s.id)).length, all = STOPS.length; return [[Math.min(3, all), "새싹 여행자"], [Math.min(7, all), "탐험 여행자"], [all, "두부 배지"]].map(([need, name], i) => ({ need, name, left: Math.max(0, need - n), on: n >= need || (i === 2 && Boolean(load().award)) })); };
+  // 상담 준비 메모 : 상담을 신청하면 여권에 붙음 { k: 예약 번호 앞자리, d: 날짜, t: 시각, topic, q: 질문, bag: 상담 가방, note, after, s: 상태, u: 고친 때 }. 최근 다섯 장까지
+  function memo(k, v, add) {
+    const list = load().memos || [], old = list.find(m => m.k === k);
+    if (!old && !add) return;
+    if (old && Object.entries(v).every(([a, b]) => JSON.stringify(old[a]) === JSON.stringify(b))) return;
+    save({ memos: [...list.filter(m => m !== old), { ...old, ...v, k, u: Date.now() }].sort((a, b) => a.d < b.d ? -1 : 1).slice(-5) });
+  }
+  const BAG = "happy_journey_bag"; // 상담 짐 꾸리기에서 고른 것. 이 창에만 잠깐 두었다가 상담을 신청하면 메모로 옮김
+  const bag = { get: () => { try { return JSON.parse(sessionStorage.getItem(BAG)) || []; } catch { return []; } }, set: v => { try { v.length ? sessionStorage.setItem(BAG, JSON.stringify(v)) : sessionStorage.removeItem(BAG); } catch { /* 저장이 막힌 기기 */ } } };
   // 활동을 마쳤을 때 : 첫 번째면 도장을 찍고, 기록은 할 때마다 쌓음
-  function stamp(id, text = "") {
+  function stamp(id, text = "") { ready(id, text); return mark(id, text); }
+  function mark(id, text = "") {
     if (!stop(id)) return false;
     const first = !stamped(id);
     if (first) save({ stamps: { ...load().stamps, [id]: today() } });
     if (first || text) log(id, text);
-    if (first) toast(`여권에 '${stop(id).name}' 도장을 찍었어요!`);
+    if (first && !load().award && STOPS.every(s => stamped(s.id))) { save({ award: today() }); toast("도장을 모두 모았어요! 여권에서 두부 배지와 상장을 받아요."); }
+    else if (first) toast(`여권에 '${stop(id).name}' 도장을 찍었어요!${badges().some(b => b.on && !b.left && STOPS.filter(s => stamped(s.id)).length === b.need) ? " 새 배지도 열렸어요." : ""}`);
+    dispatchEvent(new Event("journey:stamp"));
     return first;
   }
   // 창(dialog)이 열려 있으면 그 안에서 글을 골라야 복사가 됨
@@ -313,9 +361,9 @@
     } catch (e) { console.error(e); if (!window.Shot) shot = null; toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
   }
 
-  const MENU = [["home", "처음", "index.html"], ["class", "진로 수업", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
+  const MENU = [["home", "처음", "index.html"], ["class", "수업 도구", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
   let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
-  window.Journey = { gone, bits, newTag, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
+  window.Journey = { tips, toolTips: t => tips(t.board ? "https://b.tkbell.co.kr" : t.href), ready, isReady, found, badges, memo, bag, gone, bits, newTag, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -327,18 +375,20 @@
     town: '<path d="M4 10v4a1 1 0 0 0 1 1h3l8 4.500V4.500L8 9H5a1 1 0 0 0-1 1z"/><path d="M19 9.500a4 4 0 0 1 0 5"/>',
     pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
   };
+  const lesson = Boolean(window.Student?.lesson);
+  const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
   function siteFrame(zone) {
     const plain = zone === "join" || zone === "guest" || zone === "lesson"; // 메뉴가 없는 화면
-    const lesson = Boolean(window.Student?.lesson), top1 = zone === "guest" ? "guest/" : zone === "lesson" || lesson ? "lesson/" : "";
-    const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
+    const top1 = zone === "guest" ? "guest/" : zone === "lesson" || lesson ? "lesson/" : "";
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${top1}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav></div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${top1}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼 <small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav></div>`;
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
-    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">${esc(window.Student.seatText())} ${esc(me.name)}</a>` : lesson ? "두부쌤 수업 모드로 보고 있어요." : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p>${lesson ? `<a href="${BASE}lesson/index.html">수업 화면으로</a>` : `<a href="${BASE}admin/index.html">선생님 관리자 페이지</a>`}</div>`;
+    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">나의 여권 보기</a>` : lesson ? "두부쌤 수업 모드로 보고 있어요." : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p>${lesson ? `<a href="${BASE}lesson/index.html">수업 화면으로</a>` : zone !== "admin" && (window.Student?.teacher || (zone === "guest" && !me)) ? `<a href="${BASE}admin/index.html">선생님 관리자 페이지</a>` : ""}</div>`;
+    // 관리자 링크는 선생님으로 로그인한 창과 보호자·선생님 입구에만 나옴. 학생 화면의 아래쪽에는 이름과 반도 적지 않음 (화면을 함께 볼 때를 위해)
     // 휴대폰에서만 보이는 아래쪽 메뉴
     const tabs = document.createElement("nav");
     tabs.className = "tabbar";
@@ -364,26 +414,46 @@
     d.querySelector(".yes").onclick = () => {
       const text = area.value.trim();
       if (stamped(id) && !text) return area.focus();
-      if (!stamp(id, text)) toast("여권에 기록했어요.");
+      if (!mark(id, text)) toast("여권에 기록했어요."); // 직접 쓴 한 줄은 '내가 찾은 답'을 바꾸지 않음
       d.close(); done();
     };
     d.onclose = () => d.remove();
     document.body.append(d); d.showModal();
   }
 
+  // 도장을 받으려면 마쳐야 하는 것
+  const HOW = {
+    compass: "직업을 고르고 활동 6까지 가면 도장을 받아요.", library: "작품을 한 편 펼쳐 읽거나 내 책을 등록하면 도장을 받을 수 있어요.",
+    train: "퀴즈로 만들 직업을 고르고, 완성한 퀴즈를 붙여 넣거나 퀴즈 게시판을 열면 도장을 받을 수 있어요.", navi: "마지막 단계에서 관심 고등학교를 고르면 도장을 받아요.",
+    agency: "6단계 평가를 저장하거나 ‘내가 꿈꾸는 고등학교’를 등록하면 도장을 받아요.", vote: "후보로 등록하거나 투표를 마치면 도장을 받을 수 있어요.", booking: "상담을 신청하면 도장을 받아요."
+  };
+  // 활동 화면 맨 아래 : 다음 활동, 여권으로 가기. 위쪽 메뉴가 없는 화면(bare)에는 전체 메뉴도 붙임
+  function nextBar(id, bare) {
+    if (window.Student?.guest) return;
+    const box = document.createElement("nav");
+    box.className = "next-stop"; box.setAttribute("aria-label", "다음으로 갈 곳");
+    const paint = () => {
+      const pool = STOPS.filter(s => s.zone !== "care"), at = pool.findIndex(s => s.id === id), after = [...pool.slice(at + 1), ...pool.slice(0, Math.max(at, 0))];
+      const next = (!lesson && after.find(s => !stamped(s.id))) || after[0];
+      box.innerHTML = `<div><h2>${!lesson && id && stamped(id) ? "도장을 받았어요! 다음은 어디로 갈까요?" : "다음은 어디로 갈까요?"}</h2><p>${next ? `<a class="go" href="${BASE + next.href}">다음 활동 : ${next.name}</a>` : ""}<a href="${BASE}${lesson ? "lesson" : "passport"}/index.html">${lesson ? "수업 화면으로" : "여권으로 가기"}</a></p>${bare ? `<ul>${menu().map(m => `<li><a href="${BASE + m[2]}">${m[1]}</a></li>`).join("")}</ul>` : ""}</div>`;
+    };
+    paint(); ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, paint));
+    bare ? document.body.append(box) : document.getElementById("main").append(box);
+  }
+
   // 기존 활동 페이지 위에 붙는 여행 표시줄
   function travelBar(id) {
     const s = stop(id), bar = document.createElement("div");
     bar.className = "travel-bar";
-    const guest = Boolean(window.Student?.guest), lesson = Boolean(window.Student?.lesson), home = guest ? "guest/index.html" : lesson ? "lesson/index.html" : "index.html";
+    const guest = Boolean(window.Student?.guest), home = guest ? "guest/index.html" : lesson ? "lesson/index.html" : "index.html";
     const back = guest ? [home, "보호자·교직원 입구"] : lesson ? [home, "수업 화면"] : s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
-    bar.innerHTML = `<a href="${BASE + home}">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼<small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
+    bar.innerHTML = `<a href="${BASE + home}">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼 <small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
     if (s && !guest && !lesson) {
       const b = document.createElement("button");
       b.type = "button";
-      const paint = () => { b.textContent = stamped(id) ? "기록 더하기" : "도장 받기"; };
-      b.onclick = () => note(id, paint);
-      addEventListener("journey:data", paint);
+      const paint = () => { const ok = isReady(id); b.textContent = stamped(id) ? "기록 더하기" : ok ? "도장 받기" : "마치면 도장"; b.classList.toggle("wait", !ok); b.setAttribute("aria-disabled", String(!ok)); };
+      b.onclick = () => isReady(id) ? note(id, paint) : toast(HOW[id] || "활동을 마치면 도장을 받을 수 있어요."); // 아직이면 까닭을 알려 줌
+      ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, paint));
       paint();
       bar.append(b);
     }
@@ -398,6 +468,10 @@
     const { zone, stop: id } = document.body.dataset;
     if (window.Student?.lesson && /^(town|pass)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식 마을과 여권은 학생 것이라 수업 모드에서 열지 않음
     if (id) travelBar(id); else if (zone) siteFrame(zone);
+    // 활동 화면이면 이 기기에 '마지막으로 연 활동'을 적어 두고(메인의 이어서 하기), 맨 아래에 다음으로 갈 곳을 붙임
+    const play = document.body.classList.contains("play-page"), here = id ? stop(id) : play ? EVERY.find(s => location.pathname.endsWith("/" + s.href)) : null;
+    if (here && here.zone !== "care") window.Student?.setLast?.(here.id);
+    if (here || play) { const add = () => nextBar(here?.id, Boolean(id)); if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add(); }
     // 카카오톡 안내와 화면 오류 신고
     if (zone !== "admin") document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/help.js" }));
     // 휴대폰 홈 화면에 추가할 때 쓰는 그림

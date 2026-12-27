@@ -177,3 +177,28 @@ body[data-stop]{background:radial-gradient(#f9d3df 0 1.6px,#0000 2px) 0 0/22px 2
 
 /* 수업 모드에서는 관리자 단추를 두지 않음 */
 .lesson #cornerAdminTrigger{display:none!important}
+
+/* ---------- 다음으로 갈 곳, 바깥 링크 표시, 선생님 단추 ---------- */
+.no-teacher [data-teacher]{display:none!important}
+.next-stop{clear:both;margin:36px auto 0;padding:22px 16px 30px;max-width:1120px;color:#23262f;font-family:var(--j-display)}
+.next-stop>div{padding:20px 22px;background:#fff;border:1px solid #f7d7e1;border-radius:24px;box-shadow:0 16px 28px -24px #98275a80}
+.next-stop h2{margin:0 0 12px;font-size:1.15rem;color:#23262f}
+.next-stop p{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.next-stop p a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:2px solid #e3b9c9;border-radius:99px;background:#fff;color:#23262f;font-weight:600;text-align:center;text-decoration:none}
+.next-stop p .go{background:#c2386f;border-color:#c2386f;color:#fff}
+.next-stop ul{display:flex;flex-wrap:wrap;gap:0 4px;margin:14px 0 0;padding:8px 0 0;list-style:none;border-top:1px solid #f5dfe7}
+.next-stop li a{display:flex;align-items:center;min-height:44px;padding:0 10px;color:#5a606e;font-size:.95rem;font-weight:600;text-decoration:none}
+.next-stop a:hover{text-decoration:underline}
+.tips{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}
+.tips i,.links .tips i{padding:1px 9px;border-radius:99px;background:#ebe5ff;color:#4b3a86;font:600 .8rem/1.6 var(--j-display);letter-spacing:0;white-space:nowrap}
+:is(.links,.booth,.meta) .tips{display:flex;margin:6px 0 0}
+@media(max-width:639px){.next-stop p a{flex:1 1 100%}}
+@media print{.next-stop{display:none}}
+[data-off]{display:none!important}
+.travel-bar button.wait{background:#ffe9f0;color:#6b4153;box-shadow:none!important}
+/* 상담 신청 : 알아 둘 것과 기다리는 방법 */
+.extra-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:12px 0 14px}
+.extra-card{padding:16px 18px;border-radius:16px;background:#fff7f9}
+.extra-card h3{margin:0 0 4px}.extra-card p{margin:0;font-size:.94rem}
+.wait{margin-bottom:22px;padding:18px 20px;border-radius:16px;background:#fff3d6}
+.wait p:last-child{margin:0}

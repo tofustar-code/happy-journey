@@ -8,7 +8,7 @@
   document.head.append(Object.assign(document.createElement("link"), { rel: "preconnect", href: "https://cdn.jsdelivr.net", crossOrigin: "" }),
     Object.assign(document.createElement("link"), { id: "journeyFont", rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
   const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join", OPEN = script.dataset.page === "open";
-  const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo";
+  const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo", LAST = "happy_journey_last";
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const drop = k => { try { localStorage.removeItem(k); } catch { /* 저장소 차단 */ } };
@@ -45,9 +45,10 @@
     } catch { /* 저장소 차단 */ }
   }
   if (lesson()) document.documentElement.classList.add("lesson");
+  if (!teacher()) document.documentElement.classList.add("no-teacher"); // 선생님으로 로그인하지 않은 창에서는 관리 단추를 감춤 (권한은 서버가 따로 확인함)
 
   let me = lesson() && !JOIN ? null : signed(); // 수업 모드에서는 이 기기에 남은 학생 로그인을 쓰지 않음
-  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록과 사진
+  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
 
   // ---------- 문 지키기 ----------
@@ -124,9 +125,15 @@
     for (const [k, d] of Object.entries(a.stamps || {})) if (!stamps[k] || d < stamps[k]) stamps[k] = d;
     const posts = new Map([...(b.posts || []), ...(a.posts || [])].map(p => [p.q, p]));
     const log = new Map([...(b.log || []), ...(a.log || [])].map(l => [l.k, l]));
+    const results = { ...b.results };
+    for (const [k, r] of Object.entries(a.results || {})) if (!results[k] || r.d >= results[k].d) results[k] = r;
+    const talks = new Map([...(b.talks || []), ...(a.talks || [])].map(t => [t.k, t])), memos = new Map((b.memos || []).map(m => [m.k, m]));
+    for (const m of a.memos || []) if (!memos.has(m.k) || (m.u || 0) >= (memos.get(m.k).u || 0)) memos.set(m.k, m);
+    const award = [a.award, b.award].filter(Boolean).sort()[0];
     const capsules = new Map([...(b.capsules || []), ...(a.capsules || [])].map(c => [c.y, c]));
     return {
-      ...b, ...a, stamps,
+      ...b, ...a, stamps, results, ready: { ...a.ready, ...b.ready }, ...(award ? { award } : {}),
+      talks: [...talks.values()].sort(byDate), memos: [...memos.values()].sort(byDate).slice(-5),
       cards: [...new Set([...(b.cards || []), ...(a.cards || [])])],
       capsules: [...capsules.values()].sort((x, y) => x.y - y.y),
       posts: [...posts.values()].sort((x, y) => x.q - y.q),
@@ -205,6 +212,7 @@
     // 함께 쓰는 태블릿에서 다음 학생에게 모둠 로그인이 넘어가지 않게 함께 지움
     [SYNC, ME, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
     tab.drop();
+    try { sessionStorage.removeItem("happy_journey_bag"); } catch { /* 저장이 막힌 기기 */ } // 상담 가방
     me = null;
     return true;
   }
@@ -217,6 +225,8 @@
     // 여권 사진 : 이 기기에만 저장. 로그아웃하면 함께 지움
     get photo() { return me && get(`${PHOTO}:${me.id}`) || ""; },
     setPhoto: v => { const k = `${PHOTO}:${me.id}`; return v ? put(k, v) : (drop(k), true); },
+    // 마지막으로 연 활동 : 이 기기에만 저장. 로그아웃하면 함께 지움
+    get last() { return me && get(`${LAST}:${me.id}`) || ""; }, setLast: id => me && put(`${LAST}:${me.id}`, id),
     // 가입 : 핀번호까지 정하고 끝냄. 로그인은 하지 않음. 핀번호를 저장하지 못했으면 false (처음 번호 0000으로 로그인하면 이어서 정함)
     async join(v, pin) {
       const r = await call("student/join", { ...v, pin, consent: true });

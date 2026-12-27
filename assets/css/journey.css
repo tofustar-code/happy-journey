@@ -243,3 +243,20 @@ h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-
 .extra-card{background:#fff;border:var(--edge);border-radius:var(--r);padding:18px 20px;display:grid;gap:6px;align-content:start}
 [data-added] p,[data-added] span{white-space:pre-line}[data-added] .btns{margin-top:6px}
 .spots.more{margin-top:clamp(12px,1.6vw,18px)}.spots.more:empty{display:none}
+
+/* ---------- 다음으로 갈 곳, 바깥 링크 표시, 선생님 단추 ---------- */
+.no-teacher [data-teacher]{display:none!important}
+.next-stop{clear:both;margin:36px auto 0;padding:22px 16px 30px;max-width:1120px;color:#23262f;font-family:var(--body)}
+.next-stop>div{padding:20px 22px;background:#fff;border:1px solid #f7d7e1;border-radius:24px;box-shadow:0 16px 28px -24px #98275a80}
+.next-stop h2{margin:0 0 12px;font-size:1.15rem;color:#23262f}
+.next-stop p{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.next-stop p a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:2px solid #e3b9c9;border-radius:99px;background:#fff;color:#23262f;font-weight:600;text-align:center;text-decoration:none}
+.next-stop p .go{background:#c2386f;border-color:#c2386f;color:#fff}
+.next-stop ul{display:flex;flex-wrap:wrap;gap:0 4px;margin:14px 0 0;padding:8px 0 0;list-style:none;border-top:1px solid #f5dfe7}
+.next-stop li a{display:flex;align-items:center;min-height:44px;padding:0 10px;color:#5a606e;font-size:.95rem;font-weight:600;text-decoration:none}
+.next-stop a:hover{text-decoration:underline}
+.tips{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}
+.tips i,.links .tips i{padding:1px 9px;border-radius:99px;background:#ebe5ff;color:#4b3a86;font:600 .8rem/1.6 var(--body);letter-spacing:0;white-space:nowrap}
+:is(.links,.booth,.meta) .tips{display:flex;margin:6px 0 0}
+@media(max-width:639px){.next-stop p a{flex:1 1 100%}}
+@media print{.next-stop{display:none}}
