@@ -1,4 +1,4 @@
-// 활동 관리 : 진진가퀴즈방 문제를 보고 고치고 지우기, 점수판 새로 시작하기. 전시관 작품 관리는 펼칠 때 admin-works.js를 받음
+// 활동 관리 : 진진가 퀴즈방 문제를 보고 고치고 지우기, 점수판 새로 시작하기. 전시관 작품 관리는 펼칠 때 admin-works.js를 받음
 function startManage(Admin) {
   "use strict";
   const $ = id => document.getElementById(id), esc = Journey.esc, box = $("jin"), form = $("jinForm"), f = form.elements;

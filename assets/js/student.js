@@ -48,7 +48,10 @@
   if (!teacher()) document.documentElement.classList.add("no-teacher"); // 선생님으로 로그인하지 않은 창에서는 관리 단추를 감춤 (권한은 서버가 따로 확인함)
 
   let me = lesson() && !JOIN ? null : signed(); // 수업 모드에서는 이 기기에 남은 학생 로그인을 쓰지 않음
-  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동
+  const NEWS = "happy_journey_town_list"; // 소식 마을에서 마지막으로 본 글 (편지는 넣지 않음)
+  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`, `${NEWS}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동, 소식 목록
+  // 활동을 하며 이 기기에 남은 것 : 모둠 로그인, 포스터 제목, 전시관에서 하트를 누른 표시
+  const sweep = () => { ["happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1", "dream_liked_once_v3", "dream_voter_uid_v1"].forEach(drop); try { Object.keys(localStorage).filter(k => k.startsWith("dubu_step5_title_")).forEach(drop); } catch { /* 저장소 차단 */ } };
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
 
   // ---------- 문 지키기 ----------
@@ -61,7 +64,9 @@
   const blocked = !JOIN && !OPEN && !me && !teacher() && !lesson();
   if (blocked) toJoin();
   // 로그아웃한 뒤 ‘뒤로’를 눌렀을 때 예전 화면이 보이지 않게 함
-  if (!JOIN && !OPEN) addEventListener("pageshow", e => { if (e.persisted && !signed() && !teacher() && !lesson()) toJoin(); });
+  if (!JOIN) addEventListener("pageshow", e => { if (!e.persisted) return; if (!OPEN && !signed() && !teacher() && !lesson()) toJoin(); else if (me && signed()?.id !== me.id) location.reload(); });
+  // 다른 탭에서 로그아웃하면 이 탭도 함께 닫음. 열어 둔 탭에 이전 학생의 기록이 남거나 다시 저장되지 않게 함
+  addEventListener("storage", e => { if (!me || !kept() || e.key !== ME || signed()?.id === me.id) return; me = null; if (JOIN || OPEN) location.reload(); else toJoin(); });
 
   // ---------- 서버 ----------
   const MSG = {
@@ -193,7 +198,7 @@
     setLesson(null);
     me = { ...r.profile, token: r.token };
     if (!keepMe(keep)) { me = null; throw new Error("이 기기는 로그인을 저장할 수 없어요. 시크릿 창이 아닌지 확인해 주세요."); }
-    if (waiting?.once && waiting.id !== me.id && !waiting.dirty) { wipe(waiting.id); ["happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); }
+    if (waiting?.once && waiting.id !== me.id && !waiting.dirty) { wipe(waiting.id); sweep(); }
     const unsent = old && waiting?.id === me.id && waiting.dirty; // 보내지 못하고 남은 기록이 있으면 합침
     put(dataKey(), unsent ? merge(old, r.data || {}) : r.data || {});
     put(SYNC, { id: me.id, rev: r.rev || 0, dirty: Boolean(unsent), t: Date.now(), once: !kept() });
@@ -210,7 +215,7 @@
     if (me && state().dirty && !force) { try { await push(); } catch { /* 아래에서 확인 */ } if (me && state().dirty) return false; }
     if (me) wipe(me.id);
     // 함께 쓰는 태블릿에서 다음 학생에게 모둠 로그인이 넘어가지 않게 함께 지움
-    [SYNC, ME, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop);
+    [SYNC, ME].forEach(drop); sweep();
     tab.drop();
     try { sessionStorage.removeItem("happy_journey_bag"); } catch { /* 저장이 막힌 기기 */ } // 상담 가방
     me = null;
@@ -225,6 +230,8 @@
     // 여권 사진 : 이 기기에만 저장. 로그아웃하면 함께 지움
     get photo() { return me && get(`${PHOTO}:${me.id}`) || ""; },
     setPhoto: v => { const k = `${PHOTO}:${me.id}`; return v ? put(k, v) : (drop(k), true); },
+    // 소식 마을에서 마지막으로 본 글 : 다음에 열 때 기다리지 않고 먼저 보여 줌. 로그아웃하면 함께 지움
+    get newsList() { return me && get(`${NEWS}:${me.id}`) || null; }, keepNews: v => me && put(`${NEWS}:${me.id}`, v),
     // 마지막으로 연 활동 : 이 기기에만 저장. 로그아웃하면 함께 지움
     get last() { return me && get(`${LAST}:${me.id}`) || ""; }, setLast: id => me && put(`${LAST}:${me.id}`, id),
     // 가입 : 핀번호까지 정하고 끝냄. 로그인은 하지 않음. 핀번호를 저장하지 못했으면 false (처음 번호 0000으로 로그인하면 이어서 정함)

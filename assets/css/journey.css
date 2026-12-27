@@ -260,3 +260,10 @@ h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-
 :is(.links,.booth,.meta) .tips{display:flex;margin:6px 0 0}
 @media(max-width:639px){.next-stop p a{flex:1 1 100%}}
 @media print{.next-stop{display:none}}
+
+/* 도장 조건 한 줄 (data-how) */
+.how{max-width:1120px;margin:12px auto 0;padding:10px 16px;background:#fff3c9;border-radius:16px;color:#23262f;font-size:1rem;line-height:1.5}
+.how b{color:#98275a;margin-right:4px}
+main>.how{width:calc(100% - 32px);margin:0 auto 18px}
+@media print{.how{display:none}}
+.tally{margin-bottom:16px;color:var(--sub)}.tally b{color:var(--ink);margin-right:6px}

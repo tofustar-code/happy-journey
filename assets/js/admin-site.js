@@ -16,7 +16,7 @@ function startSite() {
   const PARTS = [
     { key: "links", name: "수업 링크", about: "띵커벨, 클래스툴, 패들렛, 메타버스 주소", form: [["tinker", "띵커벨 첫 화면", "u"], ["ctool", "클래스툴", "u"], ["padlet", "패들렛", "u"], ["zep", "메타버스 (ZEP)", "u"]], read: () => ({ ...J.LINKS }) },
     { key: "meta", name: "메타버스 안내", about: "첫 화면에 나오는 이름과 설명", form: [["name", "이름", "t", 30], ["desc", "설명", "tw", 120]], read: () => ({ ...J.META }) },
-    { key: "boards", name: "반 게시판", about: "학생이 누르면 자기 반으로 바로 가요. 새 학년에는 주소만 바꿔 넣어요.", rows: [["room", "학년-반 (예: 1-3)", "ts", 5], ["tinker", "띵커벨 게시판", "uw"], ["quiz", "퀴즈제작 방", "uw"]], fresh: { room: "", tinker: "", quiz: "" },
+    { key: "boards", name: "반 게시판", about: "학생이 누르면 자기 반으로 바로 가요. 새 학년에는 주소만 바꿔 넣어요.", rows: [["room", "학년-반 (예: 1-3)", "ts", 5], ["tinker", "띵커벨 게시판", "uw"], ["quiz", "퀴즈 제작 방", "uw"]], fresh: { room: "", tinker: "", quiz: "" },
       read: () => [...new Set([...Object.keys(J.BOARDS.tinker), ...Object.keys(J.BOARDS.quiz)])].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map(room => ({ room, tinker: J.BOARDS.tinker[room] || "", quiz: J.BOARDS.quiz[room] || "" })) },
     { key: "tools", name: "수업 도구", about: "수업 도구 탭과 첫 화면에 나오는 도구", rows: [["name", "이름", "t", 20], ["desc", "설명", "tw", 60], ["href", "주소 (반 게시판은 board:tinker 또는 board:quiz)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.tools || J.TOOLS.map(t => ({ name: t.name, desc: t.desc, href: t.board ? "board:" + t.board : t.href })) },
     ...[["act", "활동 카드"], ["game", "게임 카드"], ["care", "상담 활동"]].map(([zone, name]) => ({ key: "stops", id: "stops-" + zone, zone, name, about: "이름과 설명, 순서를 바꾸거나 숨겨요. 숨기면 첫 화면에서도 빠지고, 받은 도장은 남아요.", fixed: true, rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["hide", "숨기기", "c"]], read: () => allStops().filter(v => zoneOf(v.id) === zone) })),
@@ -105,7 +105,7 @@ function startSite() {
     class: { file: "class/index.html", who: "학생", data: ["tools", "boards", "links"] },
     act: { file: "activity/index.html", who: "학생", data: ["stops-act", "classes", "groups"] },
     game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"], open: ["near"], tip: "다른 사이트를 넣으려면 아래 ‘이웃 여행지’에서 ‘+ 사이트 추가’를 눌러요. ‘메인에 보이기’를 누르면 처음 화면에도 나와요. 다 고친 뒤 ‘저장하기’를 눌러야 반영돼요." },
-    care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"] },
+    care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"], tip: "다음에 상담 시간을 열 날이 정해지면 ‘다음 상담 시간은 언제 열리나요?’의 설명에 적어요. 예: 1월 5일 월요일 아침 8시에 열어요. 적었을 때만 진로 상담과 상담 신청 화면에 나와요. 지난 안내는 지우거나 숨겨요." },
     town: { file: "town/index.html", who: "학생", data: [], tip: "학생이 쓴 글과 이달의 질문은 위쪽 ‘소식 관리’에서 다뤄요. 여기에서는 소식 종류를 숨길 수 있어요.", more: [["kinds", "소식 종류", [["k-news", "소식"], ["k-month", "이달의 질문"], ["k-ask", "선배에게 묻기"], ["k-story", "선배의 길"], ["k-letter", "두부쌤께 편지"]]]] },
     pass: { file: "passport/index.html", who: "학생", data: [], tip: "도장판과 로그아웃은 꼭 필요해서 숨길 수 없어요." },
     guest: { name: "입구", file: "guest/index.html", who: "보호자·교직원", data: [], tip: "진학 일정과 진로 정보의 글은 위쪽 ‘소식 관리’에서 올려요." },

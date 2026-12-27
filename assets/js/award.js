@@ -1,5 +1,5 @@
-// 응원 상장 : 도장을 모두 모은 학생의 상장을 A4 크기 그림 한 장으로 만듭니다. 여권의 '상장 받기'를 누를 때만 내려받습니다.
-// 그림은 이 기기 안에서만 만들고 서버로 보내지 않습니다. Award.open({ name, seat, date, count })
+// 수료 배지와 응원 상장 : 도장을 모두 모은 학생에게 그림을 만들어 줍니다. 여권의 '수료 배지 받기'나 '상장 받기'를 누를 때만 내려받습니다.
+// 그림은 이 기기 안에서만 만들고 서버로 보내지 않습니다. Award.open({ name, seat, date, count }, "medal" 배지 | "award" 상장)
 (() => {
   "use strict";
   const J = window.Journey, W = 1240, H = 1754, FACE = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif', INK = "#23262f", ROSE = "#c2386f";
@@ -29,12 +29,30 @@
     c.textAlign = "center"; line("마음을 담은 응원의 상장이에요. 학교에서 주는 상과는 달라요.", 1612, 25, 500, "#5a606e");
     return new Promise((ok, no) => el.toBlob(b => b ? ok(b) : no(new Error("그림을 만들지 못했어요.")), "image/png"));
   }
-  async function open(d) {
+  // 수료 배지 : 정사각형 그림. 배지 바깥은 투명해서 어디에 붙여도 어울림
+  async function drawMedal(d, named) {
+    const badge = await picture(J.BASE + "assets/img/badge.svg"), S = 1080, el = document.createElement("canvas"), c = el.getContext("2d"), [y, m, day] = d.date.split("-").map(Number);
+    if (!badge) throw new Error("배지 그림을 불러오지 못했어요.");
+    await Promise.race([Promise.allSettled([700, 800].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, "진로여행수료두부쌤플랫폼도장개를모두모았어요년월일0123456789 " + d.name))), new Promise(ok => setTimeout(ok, 5000))]);
+    el.width = el.height = S; c.textAlign = "center";
+    const line = (t, y, size, weight, color, max) => { do { c.font = `${weight} ${size}px ${FACE}`; size -= 2; } while (c.measureText(t).width > max && size > 20); c.fillStyle = color; c.fillText(t, S / 2, y); };
+    const disc = (r, color) => { c.beginPath(); c.arc(S / 2, S / 2, r, 0, 7); c.fillStyle = color; c.fill(); };
+    disc(530, "#e0a81e"); disc(508, "#fff3c9"); disc(478, "#ffc7d8"); disc(462, "#fffdf7");
+    c.drawImage(badge, S / 2 - 201, 128, 402, 469);
+    line("진로 여행 수료", 698, 84, 800, INK, 760);
+    line(named ? d.name : `도장 ${d.count}개를 모두 모았어요`, 782, 54, 800, ROSE, 660);
+    line(`${y}년 ${m}월 ${day}일`, 850, 36, 700, INK, 560);
+    line("두부쌤 진로 플랫폼", 910, 32, 700, "#5a606e", 460);
+    return new Promise((ok, no) => el.toBlob(b => b ? ok(b) : no(new Error("그림을 만들지 못했어요.")), "image/png"));
+  }
+  async function open(d, kind = "award") {
+    const medal = kind === "medal", name = medal ? "수료 배지" : "상장";
     const box = document.createElement("dialog"); let url = "", turn = 0;
     box.className = "shot"; box.setAttribute("aria-labelledby", "awardTitle");
-    box.innerHTML = '<h2 id="awardTitle">축하해요! 상장이 나왔어요</h2><p>‘내려받기’를 누르세요. 아이패드나 휴대폰에서는 그림을 길게 눌러 사진에 저장할 수 있어요.</p><label class="tick"><input type="checkbox" checked>상장에 내 이름 넣기</label><img alt="진로 여행 완주 응원 상장"><div class="btns"><a class="btn main">내려받기</a><button class="btn" type="button">닫기</button></div>';
+    box.innerHTML = '<h2 id="awardTitle"></h2><p>‘내려받기’를 누르세요. 아이패드나 휴대폰에서는 그림을 길게 눌러 사진에 저장할 수 있어요.</p><label class="tick"><input type="checkbox" checked><span></span></label><img alt=""><div class="btns"><a class="btn main">내려받기</a><button class="btn" type="button">닫기</button></div>';
+    box.querySelector("h2").textContent = medal ? "축하해요! 수료 배지가 나왔어요" : "축하해요! 상장이 나왔어요"; box.querySelector("label span").textContent = `${name}에 내 이름 넣기`; box.querySelector("img").alt = medal ? "진로 여행 수료 배지" : "진로 여행 완주 응원 상장";
     const img = box.querySelector("img"), link = box.querySelector("a"), tick = box.querySelector("input");
-    const show = async () => { const mine = ++turn, b = await draw(d, tick.checked); if (mine !== turn) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = link.href = url; link.download = `진로 여행 응원 상장_${J.today()}.png`; };
+    const show = async () => { const mine = ++turn, b = await (medal ? drawMedal : draw)(d, tick.checked); if (mine !== turn) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = link.href = url; link.download = `진로 여행 ${medal ? "수료 배지" : "응원 상장"}_${J.today()}.png`; };
     tick.onchange = show; box.querySelector("button").onclick = () => box.close();
     box.onclose = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
     await show(); document.body.append(box); box.showModal();
