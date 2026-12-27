@@ -180,7 +180,7 @@ function openBook(key) {
   $("vFrame").replaceChildren(frame);
   document.body.style.overflow = "hidden";
   $("viewer").showModal();
-  window.Journey?.ready("library"); // 한 편을 펼쳤으니 도장을 받을 수 있음
+  if (window.Journey) Journey.ready("library", Journey.load().results?.library ? "" : "읽은 작품: " + titleOf(b)); // 한 편을 펼쳤으니 도장을 받을 수 있음. 처음 읽은 작품은 여권의 '내가 찾은 답'에 담음
   history.pushState({ viewer: true }, "");
 }
 $("vClose").onclick = () => $("viewer").close();

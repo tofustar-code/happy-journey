@@ -27,20 +27,23 @@
     go(2);
   }
   // 시간이 없거나 두 개 이하로 남았을 때 : 기다리는 방법을 알려 줌
-  function wait(all, open) {
+  let last = null; addEventListener("journey:site", () => { if (last) wait(...last); }); // 관리자가 적은 안내가 늦게 오면 다시 그림
+  function wait(full, open) {
+    last = [full, open];
     const box = $("#waitBox"); box.hidden = open.length > 2;
     if (box.hidden) return;
-    const town = Boolean(window.Student?.me) && !window.Journey?.gone("town", "k-letter");
-    box.replaceChildren(
-      h("h2", {}, open.length ? `지금 남은 시간은 ${open.length}개예요` : all.length ? "열린 시간이 모두 찼어요" : "지금은 열린 상담 시간이 없어요"),
-      h("p", {}, (open.length ? "맞는 시간이 없다면 " : "새 시간이 열리거나 누가 취소하면 아래 달력에 초록색으로 나와요. ")
+    const soon = window.Journey?.soon?.() || "", town = Boolean(window.Student?.me) && !window.Journey?.gone("town", "k-letter");
+    box.replaceChildren(...[
+      h("h2", {}, open.length ? `지금 남은 시간은 ${open.length}개예요` : full ? "열린 상담 시간이 모두 찼어요" : "상담 시간이 아직 열리지 않았어요"),
+      !open.length && soon ? h("p", { class: "soon" }, h("b", {}, "다음 안내 "), soon) : null,
+      h("p", {}, (open.length ? "맞는 시간이 없다면 " : full ? "새 시간이 열리거나 누가 취소하면 아래 달력에 초록색으로 나와요. " : "두부쌤이 시간을 열면 아래 달력에 초록색으로 나와요. ")
         + (town ? "원하는 요일과 시간을 두부쌤께 편지로 남겨 주세요." : "원하는 요일과 시간을 학교로 연락해 알려 주세요.")),
-      town ? h("p", {}, h("a", { class: "btn ghost", href: "../../town/index.html?ask=slot#letter" }, "기다리는 시간 편지로 남기기")) : null);
+      town ? h("p", {}, h("a", { class: "btn ghost", href: "../../town/index.html?ask=slot#letter" }, "기다리는 시간 편지로 남기기")) : null].filter(Boolean));
   }
   async function loadSlots() {
     try {
       const all = await A.loadOpenSlots(), picker = A.slotPicker($("#cal"), $("#times"), all, pick);
-      wait(all, picker.open);
+      wait(picker.taken.length > 0, picker.open);
       const fast = picker.open.slice(0, 3);
       $("#fastBox").hidden = !fast.length;
       $("#fastList").replaceChildren(...fast.map(s => h("button", { type: "button", class: "fast", onclick: () => picker.choose(s) },

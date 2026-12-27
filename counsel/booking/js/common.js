@@ -124,7 +124,7 @@
 
   // 신청 화면과 일정 변경 화면이 함께 쓰는 날짜·시간 선택
   function slotPicker(calBox, timeBox, slots, onPick) {
-    const open = slots.filter(isBookable);
+    const open = slots.filter(isBookable), taken = slots.filter(s => s.is_open && s.booked_count >= s.capacity && slotStart(s) > new Date()); // taken : 열렸지만 자리가 모두 찬 시간
     const thisMonth = new Date(); thisMonth.setDate(1); thisMonth.setHours(0, 0, 0, 0);
     let month = open.length ? parseYmd(open[0].slot_date) : new Date(thisMonth), date = null, picked = null;
     month.setDate(1);
@@ -132,14 +132,22 @@
       calendar(calBox, {
         month, selected: date, minMonth: thisMonth,
         info: key => {
-          const n = open.filter(s => s.slot_date === key).length;
-          return { disabled: !n, cls: n ? "open" : "", label: n ? `신청 가능 ${n}개 시간` : "신청 불가", body: n ? h("small", {}, `${n}개`) : null };
+          const n = open.filter(s => s.slot_date === key).length, full = !n && taken.some(s => s.slot_date === key);
+          return { disabled: !n, cls: n ? "open" : full ? "full" : "", label: n ? `신청 가능 ${n}개 시간` : full ? "모두 찼어요" : key < todayKey() ? "지난 날" : "아직 열리지 않았어요", body: n ? h("small", {}, `${n}개`) : full ? h("small", {}, "마감") : null };
         },
         onSelect: k => { date = k; picked = null; onPick(null); draw(); },
-        onMonth: v => { month = v; draw(); }
+        onMonth: v => { month = v; if (date && !date.startsWith(ymd(v).slice(0, 7))) { date = null; picked = null; onPick(null); } draw(); }
       });
-      if (!open.length) {
-        timeBox.replaceChildren(h("p", { class: "empty" }, "지금은 고를 수 있는 시간이 없어요."));
+      // 보고 있는 달에 고를 시간이 없을 때 : 모두 찼는지, 아직 열리지 않았는지 나누어 알리고 다음에 갈 곳을 보여 줌
+      const key = ymd(month).slice(0, 7), here = s => s.slot_date.startsWith(key), soon = window.Journey?.soon?.() || "";
+      if (!date && !open.some(here)) {
+        const next = open.find(s => s.slot_date.slice(0, 7) > key) || open[0];
+        timeBox.replaceChildren(...[
+          h("h3", {}, taken.some(here) ? `${month.getMonth() + 1}월 상담 시간은 모두 찼어요` : `${month.getMonth() + 1}월 상담 시간은 아직 열리지 않았어요`),
+          h("p", {}, taken.some(here) ? "누가 취소하면 달력에 초록색으로 다시 나와요." : "시간이 열리면 달력에 초록색으로 나와요."),
+          soon && h("p", { class: "soon" }, h("b", {}, "다음 안내 "), soon),
+          next && h("button", { type: "button", class: "btn ghost", onclick: () => { month = parseYmd(next.slot_date); month.setDate(1); draw(); } }, `가장 가까운 빈 시간 ${fmtDate(next.slot_date)} 보기`)
+        ].filter(Boolean));
       } else if (!date) {
         timeBox.replaceChildren(h("p", { class: "empty" }, "달력에서 초록색 날짜를 눌러 주세요."));
       } else {
@@ -151,7 +159,8 @@
       }
     }
     draw();
-    return { open, choose(s) { picked = s; date = s.slot_date; month = parseYmd(date); month.setDate(1); draw(); onPick(s); } };
+    addEventListener("journey:site", () => { if (!date && timeBox.isConnected) draw(); });
+    return { open, taken, choose(s) { picked = s; date = s.slot_date; month = parseYmd(date); month.setDate(1); draw(); onPick(s); } };
   }
 
   // ---------- 알림말, 복사, 파일 저장 ----------
@@ -193,8 +202,8 @@
       `UID:${slot.slot_date}-${hm(slot.start_time).replace(":", "")}@career-counseling`,
       `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, "")}`,
       `DTSTART;TZID=Asia/Seoul:${f(slot.start_time)}`, `DTEND;TZID=Asia/Seoul:${f(slot.end_time)}`,
-      "SUMMARY:두부쌤 진로상담", `DESCRIPTION:${topic || ""}`,
-      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:두부쌤 진로상담", "TRIGGER:-P1D", "END:VALARM",
+      "SUMMARY:두부쌤 진로 상담", `DESCRIPTION:${topic || ""}`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:두부쌤 진로 상담", "TRIGGER:-P1D", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     saveBlob(new Blob([text], { type: "text/calendar;charset=utf-8" }), `진로상담_${slot.slot_date}.ics`);
   }
@@ -219,15 +228,15 @@
   async function shareBooking(b) {
     const text = `[두부쌤 상담 정류장 예약]\n학생: ${b.name}\n일시: ${fmtDate(b.slot_date, true)} ${slotRange(b)}\n주제: ${b.topic || "미기재"}\n\n예약 확인·변경: ${cfg.SITE_URL}check.html`;
     if (navigator.share) {
-      try { await navigator.share({ title: "진로상담 예약", text }); return; }
+      try { await navigator.share({ title: "진로 상담 예약", text }); return; }
       catch (e) { if (e.name === "AbortError") return; }
     }
     toast(await copyText(text) ? "예약 내용을 복사했어요. 카카오톡에 붙여 넣으세요." : "복사하지 못했어요.", false);
   }
 
-  // ---------- 진로진학보고서 : 샘플 양식 ----------
+  // ---------- 진로·진학 보고서 : 샘플 양식 ----------
   const REPORT_NOTICE = [
-    "선생님, 안녕하세요.\n진로진학상담 피드백 결과를 전달드립니다.",
+    "선생님, 안녕하세요.\n진로·진학 상담 피드백 결과를 전달드립니다.",
     "상담 결과를 학생들의 성장과 발전을 돕는 자료로 활용해 주시는 점에 깊이 감사드립니다. 상담 결과를 활용하실 때 다음의 두 가지 사항을 신중하게 고려해 주시기를 부탁드립니다.",
     "• 정보 관리의 신중성: 상담 과정에서 얻게 된 학생들의 사적인 정보(개인의 취약점, 가정 배경 등)는 철저히 비밀이 유지될 수 있도록 관리해 주십시오. 이는 학생과의 신뢰 관계 유지와 개인 정보 보호를 위해 매우 중요한 부분입니다.",
     "• 피드백 전달의 조심성: 학생과의 개별 상담 시, 상담 결과의 내용(특히 개선이 필요한 부분이나 민감한 내용)을 지나치게 직설적이거나 적나라한 표현으로 전달하는 것은 지양해 주십시오. 학생이 긍정적인 방향으로 성장할 수 있도록 공감적이고 격려하는 어조로 피드백을 구성하여 전달해 주시면 감사하겠습니다.",
@@ -242,7 +251,7 @@
   function reportNode({ student, date, body }) {
     const row = (k, v) => h("tr", {}, h("th", { style: `${cell}background:#faf3dc;font-weight:bold` }, k), h("td", { style: `${cell}min-width:180px` }, v));
     return h("article", { class: "report" },
-      h("h2", {}, "담임 선생님께 드리는 진로진학상담 피드백"),
+      h("h2", {}, "담임 선생님께 드리는 진로·진학 상담 피드백"),
       h("table", { style: "border-collapse:collapse" }, h("tbody", {}, row("상담학생", student), row("상 담 일", date))),
       cleanReport(body).split("\n").filter(Boolean).map(l =>
         /^\d+\.\s/.test(l) ? h("h3", {}, l)

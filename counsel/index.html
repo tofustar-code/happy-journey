@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=9"></script>
+<script src="../assets/js/student.js?v=10"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진로 상담 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=9">
-<script src="../assets/js/season.js?v=9"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=10">
+<script src="../assets/js/season.js?v=10"></script>
 <style>
 .station{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .station img{width:clamp(84px,14vw,130px);mix-blend-mode:multiply}
@@ -39,6 +39,10 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     <div class="btns"><a class="btn main" href="booking/index.html">상담 신청하기</a><a class="btn" href="booking/check.html">내 예약 확인</a></div>
   </div></section>
 
+  <section class="band" data-part="soon" data-name="다음 상담 시간이 열리는 때" id="soon" style="padding-top:0" hidden><div class="wrap">
+    <div class="band-head" style="margin:0"><h2>다음 상담 시간은 언제 열리나요?</h2><p>정해지면 이곳과 상담 신청 화면의 달력 옆에 알려 드려요.</p></div>
+  </div></section>
+
   <section class="band" data-part="rule" data-name="신청하기 전에 알아 둘 것" style="padding-top:0"><div class="wrap">
     <div class="band-head"><h2>신청하기 전에 알아 두면 좋아요</h2></div>
     <div class="extra-list" data-list="care-rule" data-kind="extra"></div>
@@ -56,7 +60,7 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
       <aside class="case" aria-live="polite">
         <h3>나의 상담 가방</h3>
         <dl id="caseList"></dl>
-        <div class="btns"><button class="btn gold" id="copyCase" type="button">내용 복사하기</button><button class="btn" id="shotCase" type="button">이미지 저장</button><a class="btn main" href="booking/index.html">상담 신청하러 가기</a></div>
+        <p class="how" data-how="prep" hidden></p><div class="btns"><button class="btn gold" id="copyCase" type="button">내용 복사하기</button><button class="btn" id="shotCase" type="button">이미지 저장</button><a class="btn main" href="booking/index.html">상담 신청하러 가기</a></div>
         <p class="note" style="margin-top:12px">신청하기 전에는 이 창에만 있고, 창을 닫으면 사라져요. 두부쌤께 미리 보여 드리고 싶으면 복사한 내용을 신청서의 ‘상담하고 싶은 내용’에 붙여 넣어요.</p>
       </aside>
     </div>
@@ -74,7 +78,7 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     <div class="box help" data-part="help" data-name="마음이 많이 힘들 때는 (1388)"><img src="../assets/img/bunny.webp" alt="토끼 인형을 안은 서여진"><div><h3>마음이 많이 힘들 때는</h3><p>기다리지 말고 청소년상담전화 <a href="tel:1388"><b>1388</b></a>에 전화해요. 하루 24시간 열려 있어요. 가까운 선생님께 바로 말해도 좋아요.</p></div></div>
   </div></section>
 </main>
-<script src="../assets/js/journey.js?v=9"></script>
+<script src="../assets/js/journey.js?v=10"></script>
 <script>
 {
   const J = Journey, $ = id => document.getElementById(id);
@@ -91,6 +95,8 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
   };
   for (const [name, list] of Object.entries(data)) document.querySelector(`[data-name=${name}]`).innerHTML = list.map((v, i) =>
     `<label><input type="${name === "topic" ? "checkbox" : "radio"}" name="${name}" id="${name}${i}" value="${v}"><span>${v}</span></label>`).join("");
+  // 다음에 열리는 때 : 관리자가 [화면 관리 > 진로 상담]에서 설명 글을 적었을 때만 보임
+  const soon = () => { $("soon").hidden = !J.soon(); }; soon(); addEventListener("journey:site", soon);
   const read = () => {
     const f = new FormData($("packForm")), topics = f.getAll("topic");
     return [["마음 날씨", f.get("mood")], ["나누고 싶은 이야기", topics.join(", ")], ["물어볼 질문", topics.map(t => ask[t]).join("\n")], ["바라는 것", f.get("goal")], ["더 하고 싶은 말", $("more").value.trim()]].filter(r => r[1]);

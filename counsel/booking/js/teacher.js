@@ -353,10 +353,10 @@
     drawMsgs();
     const msgText = h("textarea", { rows: 3, maxlength: 4000, placeholder: "담임 선생님께 보낼 메시지" });
     const TPL = {
-      "상담 전 의견 요청": "학생과 진로상담을 할 예정입니다. 상담에 참고할 학교생활이나 학습 관련 의견이 있으면 알려 주세요.",
+      "상담 전 의견 요청": "학생과 진로 상담을 할 예정입니다. 상담에 참고할 학교생활이나 학습 관련 의견이 있으면 알려 주세요.",
       "일정 안내 부탁": `상담 일정이 ${A.fmtDate(b.slot.slot_date)} ${A.slotRange(b.slot)}(으)로 확정됐습니다. 학생이 참여할 수 있도록 안내 부탁드립니다.`,
       "일정 변경": `상담 일정이 ${A.fmtDate(b.slot.slot_date)} ${A.slotRange(b.slot)}(으)로 바뀌었습니다. 학생에게 전달 부탁드립니다.`,
-      "보고서 전달": "진로진학보고서를 이 화면에 올렸습니다. 학생 지도에 참고해 주세요.",
+      "보고서 전달": "진로·진학 보고서를 이 화면에 올렸습니다. 학생 지도에 참고해 주세요.",
       "상담 후 협조": "상담을 마쳤습니다. 학생이 진로 탐색을 이어 갈 수 있도록 관심과 격려 부탁드립니다. 달라진 점이 있으면 알려 주세요."
     };
     let sending = null; // 연결이 끊겨 다시 보내도 같은 메시지가 두 번 남지 않음
@@ -390,7 +390,7 @@
           h("p", { class: "hint" }, "상담 기록은 담임 화면에 표시되지 않습니다."),
           h("div", { class: "toolbar" }, h("button", { type: "button", class: "btn ghost", onclick: () => save() }, "기록 저장"),
             b.status !== "completed" && h("button", { type: "button", class: `btn ${past ? "primary" : "ghost"}`, onclick: () => save({ done: true }) }, "저장하고 상담 완료"))),
-        b.status !== "cancelled" && h("section", { id: "dReport" }, h("h2", {}, "진로진학보고서"),
+        b.status !== "cancelled" && h("section", { id: "dReport" }, h("h2", {}, "진로·진학 보고서"),
           h("div", { class: "box" }, h("h3", {}, "1. 제미나이에 요청하기"),
             h("button", { type: "button", class: "btn ghost", onclick: makePrompt }, "이름을 가린 요청문 만들기"), promptBox),
           h("div", { class: "box" }, h("h3", {}, "2. 결과 붙여 넣고 고치기"), h("label", { class: "field" }, "보고서 내용", reportText),
@@ -442,7 +442,7 @@
   $("#printList").onclick = () => {
     const xs = currentList(); if (!xs.length) return;
     $("#printArea")?.remove();
-    document.body.append(h("div", { id: "printArea" }, h("h2", {}, `진로상담 목록 (${xs.length}건)`), h("table", { class: "list" },
+    document.body.append(h("div", { id: "printArea" }, h("h2", {}, `진로 상담 목록 (${xs.length}건)`), h("table", { class: "list" },
       h("thead", {}, h("tr", {}, ["일시", "학생", "주제", "상태", "상담 기록", "후속 조치"].map(t => h("th", {}, t)))),
       h("tbody", {}, xs.map(b => h("tr", {}, [`${b.slot.slot_date} ${A.hm(b.slot.start_time)}`, `${nameOf(b)} ${A.identity(b)}`, b.topic || "", A.STATUS[b.status], b.note.note || "", b.note.follow_up || ""].map(t => h("td", {}, t))))))));
     document.body.classList.add("printing");
