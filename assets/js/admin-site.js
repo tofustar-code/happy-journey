@@ -101,7 +101,7 @@ function startSite() {
 
   // ---------- 화면 관리 : 고를 화면과 그 화면에 쓰이는 자료 ----------
   const VIEW = {
-    home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로 활동, 진로 게임, 진로 상담 탭에서 고쳐요. ‘이웃 여행지’에 나올 사이트는 진로 게임 탭에서 골라요. 고른 곳이 없으면 이 구역은 나오지 않아요." },
+    home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로 활동, 진로 게임, 진로 상담 탭에서 고쳐요. ‘이웃 여행지’에 나올 사이트는 진로 게임 탭에서 골라요. 고른 곳이 없으면 이 구역은 나오지 않아요. ‘활동 돌아보기’ 설문 단추의 주소는 진로 활동 탭의 활동 카드에 넣어요. 주소를 넣은 설문만 나와요." },
     class: { file: "class/index.html", who: "학생", data: ["tools", "boards", "links"] },
     act: { file: "activity/index.html", who: "학생", data: ["stops-act", "classes", "groups"] },
     game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"], open: ["near"], tip: "다른 사이트를 넣으려면 아래 ‘이웃 여행지’에서 ‘+ 사이트 추가’를 눌러요. ‘메인에 보이기’를 누르면 처음 화면에도 나와요. 다 고친 뒤 ‘저장하기’를 눌러야 반영돼요." },

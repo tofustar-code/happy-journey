@@ -50,6 +50,15 @@
 #fresh a{display:block}#fresh a::before{display:none!important}
 .go-on{padding-block:clamp(28px,4vw,44px) 0}.go-on .btns{margin-bottom:18px}.go-on .btns .btn{white-space:normal}
 .meet{margin-bottom:16px;padding:12px 18px;background:var(--gold-soft);border-radius:16px}.go-on .rule>header{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}
+/* 활동 돌아보기 : 구글 설문 네 개로 가는 큰 단추 */
+.survey{background:var(--gold)}
+.survey ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:clamp(12px,1.6vw,18px)}
+.survey a{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px 14px;height:100%;padding:18px;background:var(--bg);border:3px solid #fff;border-radius:26px;box-shadow:var(--lift);text-decoration:none;transition:translate .15s}
+.survey a:hover{translate:0 -4px}
+.survey .round{width:76px;--bg:#fff}
+.survey b{display:block;font-size:1.28rem;font-weight:800;line-height:1.35;letter-spacing:-.03em}
+.survey small{display:block;font-size:.92rem;line-height:1.45}
+.survey .btn{grid-column:1/-1;margin-top:8px}
 @media(min-width:640px) and (max-width:959px){.meta{grid-template-columns:auto minmax(0,1fr);padding-bottom:18px}.meta .btn{grid-column:1/-1}}
 @media(max-height:480px) and (min-width:640px){.hero .me{width:300px}.hero .say{gap:8px;padding-bottom:24px}.hero h1{font-size:2.5rem}}
 @media(max-width:639px){
@@ -58,6 +67,7 @@
   .hero .say{padding-block:0 14px;gap:9px}
   .hero h1{font-size:clamp(2.4rem,13.4vw,3.4rem)}
   .hero .me{width:min(78%,300px);justify-self:center}
+  .survey ul{grid-template-columns:repeat(2,minmax(0,1fr))}.survey a{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:space-between;padding:14px 10px;text-align:center}.survey .round{width:64px}.survey b{font-size:1.14rem}.survey small{font-size:.86rem}.survey .btn{min-height:44px;padding-inline:16px}
   .route{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 6px}
   .route li+li::before{display:none}
   .route .round{outline:0;margin-bottom:10px}
@@ -78,9 +88,14 @@
       <p class="name">행복한 진로 여행스케치</p>
       <h1 class="lettering">두부쌤<br><span class="r">진로 플랫폼</span></h1>
       <p class="bubble" data-greet>안녕, 나는 여진이야! 어디부터 가 볼까?</p>
-      <div class="btns"><a class="btn main" href="activity/index.html">진로 활동 시작하기</a><a class="btn" href="counsel/booking/index.html">상담 신청하기</a><button type="button" class="btn" data-install hidden>앱 설치</button></div>
+      <div class="btns"><a class="btn gold" id="surveyGo" href="#survey" hidden>활동 돌아보기 쓰기</a><a class="btn main" href="activity/index.html">진로 활동 시작하기</a><a class="btn" href="counsel/booking/index.html">상담 신청하기</a><button type="button" class="btn" data-install hidden>앱 설치</button></div>
     </div>
     <img class="me" src="assets/img/main.webp" width="620" height="576" fetchpriority="high" alt="한쪽 눈을 찡긋하며 엄지를 든 서여진의 얼굴">
+  </div></section>
+
+  <section class="band survey" id="survey" data-part="survey" data-name="활동 돌아보기 설문 단추" hidden><div class="wrap">
+    <div class="band-head"><h2>활동 돌아보기</h2><p>활동을 마쳤다면 하나를 골라 써요. 구글 설문지가 새 창으로 열려요.</p></div>
+    <ul id="surveys"></ul>
   </div></section>
 
   <section class="band start"><div class="wrap">
@@ -125,6 +140,15 @@
   const J = Journey, $ = id => document.getElementById(id);
   const GOALS = [["pick", "추천"], ["me", "나를 알고 싶어"], ["job", "직업"], ["school", "고등학교"], ["with", "친구랑 함께"], ["talk", "고민 상담"], ["mini", "미니 게임"], ["all", "전체 보기"]];
   let goal = "pick";
+  // 활동 돌아보기 : 주소는 관리자 페이지의 화면 관리 > 진로 활동에 한 번만 넣으면 여기에도 나옴. 주소가 없거나 숨긴 설문은 빠짐
+  const SURVEY = [["test", "진로검사", "검사 결과지를 보며 써요", "read", "#c5d9fc"], ["career", "진로활동", "강연, 체험, 캠프를 마치고 써요", "guide", "#c3ebd1"], ["lesson", "수업활동", "수업 주제를 마치고 써요", "thumb", "#ffd3b0"], ["club", "동아리활동", "동아리 활동을 마치고 써요", "cheer", "#d9d3f7"]];
+  const survey = () => {
+    const act = J.site.pages?.act || {}, off = J.site.pages?.home?.parts?.survey?.s;
+    const list = act.parts?.roads?.s ? [] : SURVEY.map(([id, ...v]) => [act.items?.["record-" + id] || {}, ...v]).filter(([e]) => !e.s && /^https:\/\/[^\s"'<>]+$/.test(e.h || "") && e.h !== "https://docs.google.com/forms/");
+    $("surveys").innerHTML = list.map(([e, name, desc, img, bg]) => `<li><a href="${J.esc(e.h)}" target="_blank" rel="noopener noreferrer" style="--bg:${bg}"><span class="round"><img src="assets/img/${img}.webp" alt=""></span><span><b>${name}</b><small>${desc}</small></span><span class="btn">쓰러 가기</span></a></li>`).join("");
+    $("survey").hidden = !list.length; $("surveyGo").hidden = !list.length || Boolean(off);
+  };
+  survey(); addEventListener("journey:data", survey);
   // 다음에 가면 좋은 곳 : 처음 순서(나 → 가치 → 상담)를 먼저, 그다음은 화면 순서대로 아직 도장이 없는 곳
   const next = () => { const all = [...new Set(["compass", "auction", "prep"].map(J.stop).filter(s => !s.hide).concat(J.STOPS))], left = all.filter(s => !J.stamped(s.id)); return left.length ? left : all; };
   const planned = () => $("planTitle").closest("section").hidden ? [] : [...$("planList").querySelectorAll("a")].map(a => a.getAttribute("href")); // 바로 위 '처음 왔다면'에 나온 활동은 추천에서 뺌

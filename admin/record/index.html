@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- connect-src가 없으므로(기본값 none) 이 페이지는 어떤 자료도 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>학교생활기록부 자동출력 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="static/face.webp">
+<link rel="stylesheet" href="static/style.css?v=20261229d">
+<script type="module" src="static/app.js?v=20261229d"></script>
+</head>
+<body hidden>
+<header class="top"><div class="top-in">
+  <a class="logo" href="../index.html"><img src="static/face.webp" alt="" width="42" height="42"><span>두부쌤 진로 플랫폼<small>관리자 페이지로 가기</small></span></a>
+  <button id="again" class="btn small" type="button" hidden>처음부터 다시</button>
+</div></header>
+<div class="hero"><div class="hero-in">
+  <div><h1>학교생활기록부 자동출력</h1><p>학생이 낸 활동 자기평가서를 올리면 학생마다 다른 초안이 나와요. 관찰을 더해 완성하고, 더불어숲에 올려 담임선생님께 전해요.</p></div>
+  <img src="static/read.webp" alt="" width="190" height="190">
+</div></div>
+<main class="wrap">
+  <p class="safe"><b>이 페이지는 파일을 밖으로 보내지 않아요.</b> 브라우저 안에서만 읽고, 창을 닫으면 모두 사라져요. 생성형 AI도 쓰지 않아요.</p>
+  <details class="help"><summary>사용법 보기</summary>
+    <ol>
+      <li><b>설문 받기:</b> 수업 시간에 학생이 진로검사, 진로활동, 수업활동, 동아리활동 자기평가서(구글 설문)에 답해요. 활동마다 한 번씩 내요.</li>
+      <li><b>응답 내려받기:</b> 네 설문의 응답이 모인 스프레드시트를 열고 <b>파일 &gt; 다운로드 &gt; Microsoft Excel(.xlsx)</b>을 눌러요.</li>
+      <li><b>올리기:</b> 받은 파일을 이 페이지에 올리면 학생별 초안이 나와요.</li>
+      <li><b>관찰 더하기:</b> 학생마다 직접 본 모습을 고르거나 적어요. 고르기 전에는 '교사 확인 전'으로 남아요.</li>
+      <li><b>내려받기:</b> 영역마다 <b>복사</b>를 누르거나, 전체를 엑셀로 내려받아요. 엑셀에는 종합 시트와 활동별 시트가 함께 들어가요.</li>
+      <li><b>담임선생님께 전하기:</b> 내려받은 엑셀을 <b>더불어숲 관리자 화면 &gt; 생기부</b>에 올려요. 담임선생님은 더불어숲에서 우리 반 것만, 활동별로 나누어 봐요. 어떤 항목을 보여 줄지는 더불어숲 관리자 화면에서 정해요.</li>
+    </ol>
+    <h3>꼭 지켜 주세요</h3>
+    <ul>
+      <li>나온 글은 <b>초안</b>이에요. 교사가 직접 관찰하고 평가한 내용으로 고쳐서 써요(2025 기재요령 37쪽).</li>
+      <li>생기부에 적을 문장을 학생에게 써 내게 하지 않아요(2025 기재요령 28쪽). 이 설문은 자기평가서로만 써요.</li>
+      <li>표현은 달라도 같은 답을 고른 학생의 내용은 비슷해요. 학생다운 기록은 선생님의 관찰에서 나와요.</li>
+      <li>창을 닫으면 사라져요. 다 못 끝냈으면 맨 아래의 <b>하던 작업 저장</b>을 누르고, 다음에 <b>하던 작업 이어서 하기</b>로 열어요.</li>
+      <li>함께 쓰는 컴퓨터에서는 내려받은 파일을 지우고 휴지통도 비워 주세요.</li>
+    </ul>
+  </details>
+  <noscript><p class="error">이 페이지를 쓰려면 브라우저에서 자바스크립트를 켜야 해요.</p></noscript>
+  <p id="message" class="error" role="alert" hidden></p>
+
+  <details class="step fold" id="s0"><summary><h2>설문지가 아직 없다면</h2></summary><div id="survey"></div></details>
+  <section class="step" id="s1"><h2><span>1</span>응답 파일 올리기</h2>
+    <label class="drop" id="drop"><input type="file" id="file" multiple accept=".xlsx,.xlsm,.xls"><b>여기를 눌러 응답 엑셀 고르기</b><small>네 설문의 응답을 함께 읽어요. 파일이 여러 개면 한꺼번에 골라요(.xlsx)</small></label>
+    <div class="row"><button class="btn" type="button" id="try">연습용 응답으로 해 보기</button><button class="btn" type="button" id="sample">연습용 엑셀 내려받기</button><label class="btn" for="work">하던 작업 이어서 하기</label><input id="work" type="file" accept=".json,application/json"></div>
+  </section>
+  <section class="step" id="s2" hidden><h2><span>2</span>열 확인하기</h2><div id="columns"></div></section>
+  <section class="step" id="s3" hidden><h2 tabindex="-1"><span>3</span>학생별 초안 다듬기</h2><div id="summary"></div><div id="tools" class="tools"></div><div id="list"></div></section>
+  <section class="step" id="s4" hidden><h2><span>4</span>엑셀로 내려받기</h2><div id="save"></div></section>
+</main>
+<footer class="foot"><div class="foot-in"><span>두부쌤 진로 플랫폼</span><span id="basis"></span></div></footer>
+</body>
+</html>

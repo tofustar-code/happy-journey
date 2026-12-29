@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<!-- connect-src가 없으므로(기본값 none) 학생이 쓴 글을 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>자기소개서 미리 쓰기 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/icon-192.png">
+<link rel="stylesheet" href="static/style.css?v=20261229a">
+<script type="module" src="static/app.js?v=20261229a"></script>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <a class="logo" href="../activity/index.html"><img src="../assets/img/face.webp" alt="" width="42" height="42"><span>두부쌤 진로 플랫폼<small>진로 활동으로 가기</small></span></a>
+  <span id="saved" role="status"></span>
+</div></header>
+<div class="hero"><div class="hero-in">
+  <div><h1>자기소개서 미리 쓰기</h1><p>외국어고, 국제고, 자사고의 자기주도학습전형 자기소개서를 연습해요. 다섯 칸에 나누어 쓰면 한 편으로 모아 줘요.</p></div>
+  <img src="../assets/img/sit.webp" alt="" width="190" height="190">
+</div></div>
+<main class="wrap">
+  <p class="safe"><b>쓴 글은 어디로도 보내지 않아요.</b> 선생님도 볼 수 없으니, 상담할 때는 인쇄하거나 파일로 저장해 가져와요.</p>
+  <noscript><p class="error">이 페이지를 쓰려면 브라우저에서 자바스크립트를 켜야 해요.</p></noscript>
+  <p id="message" class="error" role="alert" hidden></p>
+
+  <section class="step" id="start" hidden><h2>지금 쓰는 기기는 누구 것인가요?</h2>
+    <div class="grid"><button class="pick" type="button" id="mine"><b>내 기기</b><small>이 브라우저에 저장해요. 다음에 열어도 이어서 써요.</small></button>
+      <button class="pick" type="button" id="shared"><b>함께 쓰는 기기(학교 태블릿, 도서관 PC)</b><small>새로 고쳐도 남지만, 창을 닫으면 사라져요. 끝날 때 파일로 저장해요.</small></button></div>
+    <p class="row"><label class="btn small">저장한 파일 불러오기<input class="load" type="file" accept=".json,application/json"></label></p>
+  </section>
+
+  <div id="work" hidden>
+    <section class="step"><h2>어떤 학교를 준비하나요?</h2><div class="grid" id="types"></div>
+      <p class="hint">학교마다 문항과 글자 수가 다를 수 있어요. 원서를 쓰기 전에 그 학교의 입학전형 요강을 꼭 확인해요.</p></section>
+    <div id="parts"></div>
+    <section class="step" id="end" hidden><h2>모아서 읽고 저장하기</h2>
+      <p class="hint" id="where"></p>
+      <div class="row"><button class="btn main" type="button" id="copy">전체 복사</button><button class="btn" type="button" id="print">인쇄하거나 PDF로 저장</button><button class="btn" type="button" id="save">파일로 저장</button><label class="btn">파일 불러오기<input class="load" type="file" accept=".json,application/json"></label></div>
+      <article id="paper"></article>
+      <h3 class="last">내기 전에 스스로 보기</h3><div id="checks"></div><p class="hint" id="checked" role="status"></p>
+      <ul class="know"><li>자기소개서는 반드시 내가 직접 써요. 다른 사람이나 생성형 AI가 대신 쓰거나 베끼면 합격한 뒤에도 입학이 취소될 수 있어요.</li><li>알림이 없다고 모두 괜찮은 것은 아니에요. 제출하기 전에 선생님과 함께 읽어요.</li></ul>
+      <p class="row"><button class="btn danger" type="button" id="erase">이 기기에서 내 글 지우기</button></p></section>
+  </div>
+</main>
+<div id="bar" hidden><div><b id="sum"></b><span class="track"><i id="fill"></i></span><span id="left"></span></div></div>
+<footer class="foot"><div class="foot-in"><span>두부쌤 진로 플랫폼</span><span id="basis"></span></div></footer>
+</body>
+</html>
