@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=11"></script>
+<script src="../assets/js/student.js?v=12"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>소식 마을 | 두부쌤 진로 플랫폼</title>
+<title>소식마을 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=11">
-<script src="../assets/js/season.js?v=11"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=12">
+<script src="../assets/js/season.js?v=12"></script>
 <style>
 .top{display:grid;gap:16px;margin-bottom:22px}
 .lead{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
@@ -49,7 +49,7 @@
 <body data-zone="town" data-pg="town">
 <main id="main">
   <section class="hero fest sub" data-part="hero" data-name="맨 위 인사" data-stay><div class="wrap">
-    <div class="say"><p class="sign">재학생과 졸업생이 만나는 곳</p><h1 class="lettering">소식 <span class="r">마을</span></h1><p class="bubble">기쁜 일은 함께 기뻐하고, 궁금한 건 먼저 가 본 선배에게 물어봐요.</p></div>
+    <div class="say"><p class="sign">재학생과 졸업생이 만나는 곳</p><h1 class="lettering">소식<span class="r">마을</span></h1><p class="bubble">기쁜 일은 함께 기뻐하고, 궁금한 건 먼저 가 본 선배에게 물어봐요.</p></div>
     <img class="me" src="../assets/img/mega.webp" alt="확성기를 든 서여진">
   </div></section>
   <section class="band"><div class="wrap">
@@ -86,7 +86,7 @@
     </ul>
   </div></section>
 </main>
-<script src="../assets/js/journey.js?v=11"></script>
+<script src="../assets/js/journey.js?v=12"></script>
 <script>
 {
   const J = Journey, S = Student, $ = id => document.getElementById(id), esc = J.esc;
@@ -119,7 +119,7 @@
   let high = kindOf(new URLSearchParams(location.search).get("high") || "");
   $("cardBox").innerHTML = LINES.map(([k, name, max, hint]) => k === "high" ? `<label class="field">${name}<select class="input" data-c="${k}">${HIGH.map(h => `<option>${h}</option>`).join("")}</select></label>` : `<label class="field">${name}${k === "now" ? `<input class="input" data-c="${k}" maxlength="${max}" placeholder="${hint}">` : `<textarea data-c="${k}" rows="2" maxlength="${max}" placeholder="${hint}"></textarea>`}</label>`).join("");
   const pack = () => LINES.map(([k, name]) => [name, $("cardBox").querySelector(`[data-c=${k}]`).value.trim()]).filter(r => r[1]).map(([k, v]) => `[${k}] ${v}`).join("\n");
-  // 이달의 질문에 쓴 내 답을 여권에 모음 (글 번호 앞자리로 견주어 한 번만). 소식 마을에서 지운 답은 여권에서도 지움
+  // 이달의 질문에 쓴 내 답을 여권에 모음 (글 번호 앞자리로 견주어 한 번만). 소식마을에서 지운 답은 여권에서도 지움
   function keepTalks() {
     if (!S.me) return;
     const old = J.load().talks || [], top = new Map(data.posts.filter(p => p.kind === "month" && !p.parent).map(p => [p.id, p])), my = data.posts.filter(p => p.parent && p.mine && top.has(p.parent)), id = x => x.slice(0, 8);
@@ -141,7 +141,7 @@
     try { const r = await work(); if (r.posts) { data = r; if (done) tag = ""; if (!S.me) data.posts = r.posts.filter(p => p.kind !== "letter" && p.status === "ok"); // 선생님이 교실 화면에 띄워도 편지와 공개 전 글은 나오지 않음
       loaded = true; stale = false; failed = ""; keepTalks(); keepList(r); draw(); } tell(done); return r; }
     catch (e) {
-      const t = navigator.onLine === false ? "인터넷에 연결되어 있지 않아요. 와이파이나 데이터를 확인해 주세요." : e.code === "INVALID_INPUT" || e.code === "SETUP_REQUIRED" ? "소식 마을을 준비하고 있어요. 조금만 기다려 주세요." : e.message;
+      const t = navigator.onLine === false ? "인터넷에 연결되어 있지 않아요. 와이파이나 데이터를 확인해 주세요." : e.code === "INVALID_INPUT" || e.code === "SETUP_REQUIRED" ? "소식마을을 준비하고 있어요. 조금만 기다려 주세요." : e.message;
       if (!loaded || stale) { tell(""); failed = t; draw(); } else tell(t);
       return false;
     } finally { busy = false; }

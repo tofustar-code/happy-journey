@@ -1,6 +1,6 @@
 // 응답을 문장으로 바꿉니다. 화면이나 파일은 다루지 않고, 생성형 AI도 쓰지 않습니다.
 // 같은 파일을 넣으면 늘 같은 결과가 나옵니다.
-import { AREAS, SEEN, SURVEYS } from './bank.js?v=20261229d';
+import { AREAS, SEEN, SURVEYS } from './bank.js?v=20261229e';
 
 const enc = new TextEncoder();
 export const bytes = (s) => enc.encode(s).length; // 한글 3, 영문·숫자·빈칸·줄바꿈 1

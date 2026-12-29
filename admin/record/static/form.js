@@ -1,5 +1,5 @@
 // 설문지 네 개를 만드는 구글 Apps Script 코드를 만듭니다. 문항은 bank.js에서 가져옵니다.
-import { SURVEYS } from './bank.js?v=20261229d';
+import { SURVEYS } from './bank.js?v=20261229e';
 export const optionsOf = (survey, q) => q.options || (survey.bank[q.id] ? Object.keys(survey.bank[q.id]) : null);
 export function script() {
   const list = Object.values(SURVEYS).map((s) => ({ title: s.title, about: s.about, items: s.items.map((q) => ({ title: q.title, kind: q.kind, need: !!q.need, help: q.help, options: optionsOf(s, q) || undefined, other: q.other, most: q.kind === 'many' ? q.most : undefined, pattern: q.pattern })) }));

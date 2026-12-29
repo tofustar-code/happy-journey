@@ -1,9 +1,9 @@
 // 화면: 올리기 → 열 확인 → 다듬기 → 내려받기. 학생 자료를 저장하거나 서버로 보내지 않습니다.
-import { colName, download, makeBook, open } from './excel.js?v=20261229d';
-import { AREAS, BASIS, CAREFUL, SEEN, SURVEYS } from './bank.js?v=20261229d';
-import { optionsOf, script } from './form.js?v=20261229d';
-import { absent, bytes, checked, depthOf, gather, shownOf, tabsOf, textOf, write } from './write.js?v=20261229d';
-import { SAMPLE } from './sample.js?v=20261229d';
+import { colName, download, makeBook, open } from './excel.js?v=20261229e';
+import { AREAS, BASIS, CAREFUL, SEEN, SURVEYS } from './bank.js?v=20261229e';
+import { optionsOf, script } from './form.js?v=20261229e';
+import { absent, bytes, checked, depthOf, gather, shownOf, tabsOf, textOf, write } from './write.js?v=20261229e';
+import { SAMPLE } from './sample.js?v=20261229e';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...kids) {
@@ -39,7 +39,7 @@ $('#survey').append(
     el('li', {}, '적혀 있는 내용을 모두 지우고, 복사한 코드를 붙여 넣고 저장해요.'), el('li', {}, '위쪽의 실행을 한 번만 누르고 권한을 허용해요. 실행 기록에 설문지마다 학생에게 줄 주소와 고치는 주소가 나와요.'),
     el('li', {}, '설문지를 열어 검사, 프로그램, 수업 주제, 동아리 이름을 우리 학교에 맞게 고쳐요. 같은 프로그램을 여러 번 하면 직업인 체험 1차, 직업인 체험 2차처럼 이름을 나눠요. 다른 문항의 선택지는 바꾸면 문장이 만들어지지 않으니 그대로 두어요.'),
     el('li', {}, '설문지 오른쪽 위의 게시 설정에서 링크가 있는 모든 사용자가 답할 수 있는지 봐요.'),
-    el('li', {}, '학생에게 줄 주소 네 개를 관리자 페이지의 화면 관리 > 진로 활동에 하나씩 넣어요. 메인화면의 큰 단추에도 함께 나와요. 넣기 전에는 학생에게 보이지 않아요.')),
+    el('li', {}, '학생에게 줄 주소 네 개를 관리자 페이지의 화면 관리 > 설문조사에 하나씩 넣어요. 설문조사 메뉴와 메인화면의 큰 단추에 함께 나와요. 넣기 전에는 학생에게 보이지 않아요.')),
   el('div', { class: 'row' }, btn('설문지 네 개 만드는 코드 복사', (e) => copy(script(), e.target), 'btn main')),
   ...Object.values(SURVEYS).map((s) => el('details', { class: 'notes' }, el('summary', {}, `${s.name} 설문 문항 보기`), el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['번호', '문항', '형식', '선택지나 안내'].map((t) => el('th', {}, t)))),
     el('tbody', {}, s.items.map((q, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, q.title), el('td', {}, kinds[q.kind]), el('td', { class: 'peek' }, [...(optionsOf(s, q) || []), q.other && '기타'].filter(Boolean).join(' / ') || q.help || '')))))))));

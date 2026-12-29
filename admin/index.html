@@ -7,9 +7,9 @@
 <script>if (window.top !== window) { document.documentElement.replaceChildren(); throw new Error("허용되지 않는 화면입니다."); }</script>
 <title>관리자 페이지 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=11">
-<link rel="stylesheet" href="../assets/css/admin.css?v=11">
-<script src="../assets/js/season.js?v=11"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=12">
+<link rel="stylesheet" href="../assets/css/admin.css?v=12">
+<script src="../assets/js/season.js?v=12"></script>
 </head>
 <body data-zone="admin">
 <main id="main">
@@ -87,7 +87,7 @@
   <template id="t-town">
   <section class="band" id="town"><div class="wrap">
     <div class="band-head"><h2>소식 관리</h2><p>학생과 졸업생의 글은 선생님이 공개해야 다른 사람에게 보여요. 편지는 쓴 사람과 선생님만 볼 수 있어요.</p></div>
-    <div class="btns stu-top"><button class="btn main" id="townLoad" type="button">새로 고침</button><a class="btn" href="../town/index.html">소식 마을 보기</a></div>
+    <div class="btns stu-top"><button class="btn main" id="townLoad" type="button">새로 고침</button><a class="btn" href="../town/index.html">소식마을 보기</a></div>
     <p id="townTell" role="status"></p>
     <div id="townBox" hidden>
       <details class="fold"><summary><h3>선생님 글 올리기</h3><p>진로·진학 정보, 진학 일정, 이달의 질문, 선배와 만남</p></summary><form id="townForm"><label class="field" for="tKind">종류<select class="input" id="tKind"><option value="info">진로·진학 정보</option><option value="plan">진학 일정 (보호자·교직원 입구)</option><option value="month">이달의 질문</option><option value="meet">선배와 만남</option><option value="news">기쁜 소식</option></select></label><p class="note" id="tEdit" hidden></p><label class="field" for="tWhen" hidden>만나는 날과 시간<input id="tWhen" type="datetime-local"></label><div class="stu-seat" id="tDays" hidden><label class="field" for="tFrom">시작하는 날<input id="tFrom" type="date"></label><label class="field" for="tTo">끝나는 날 (하루면 비워 두세요)<input id="tTo" type="date"></label></div><label class="field" for="tTitle">제목<input id="tTitle" maxlength="60" required></label><label class="field" for="tBody">내용<textarea id="tBody" rows="4" maxlength="1500" required></textarea></label><label class="field" for="tLink"><span id="tLinkText"></span><input id="tLink" type="url" pattern="https://.+" maxlength="500" placeholder="https://"></label><label class="guest-ok" id="tGuestBox"><input type="checkbox" id="tGuest"> 보호자·교직원 입구에도 보이기 (로그인하지 않은 누구나 볼 수 있어요)</label><div class="btns"><button class="btn main" id="tGo">올리기</button><button class="btn" type="button" id="tStop" hidden>고치기 그만두기</button></div></form></details>
@@ -175,17 +175,17 @@
       <li>이 페이지는 비밀번호를 넣어야 열려요. 교실의 공용 컴퓨터에서는 여기에 로그인하지 말고 ‘수업 모드’를 써 주세요.</li>
       <li>투표소는 한 번에 투표 하나만 열 수 있어요. 다음 반이 쓰기 전에 투표소의 ‘관리자 패널’에서 모두 지우고 새로 시작해 주세요.</li>
       <li>학생 명단과 여권 기록은 상담 구글 시트의 ‘학생’, ‘학생여권’, ‘소식’ 시트에, 투표, 모둠 활동, 퀴즈방은 ‘후보’, ‘투표자’, ‘모둠활동’, ‘진진가’ 시트에 저장돼요. 시트를 다른 사람과 공유하지 마세요.</li>
-      <li>함께 쓰는 태블릿은 수업 끝에 학생이 ‘나의 여권’에서 로그아웃하게 해 주세요.</li>
+      <li>함께 쓰는 태블릿은 수업 끝에 학생이 ‘나의여권’에서 로그아웃하게 해 주세요.</li>
       <li>초기 핀번호 0000은 누구나 알아요. 회원 관리의 안내장으로 한 사람씩 다른 임시 핀번호를 나눠 주는 것이 안전해요.</li>
       <li>비밀번호와 상담 자료 파일은 깃허브에 올리지 마세요.</li>
     </ul>
   </div></section>
   </template>
 </main>
-<script src="../assets/js/student.js?v=11" data-page="join"></script>
-<script src="../assets/js/journey.js?v=11"></script>
+<script src="../assets/js/student.js?v=12" data-page="join"></script>
+<script src="../assets/js/journey.js?v=12"></script>
 <script src="../counsel/booking/js/config.js"></script>
-<script src="../assets/js/teacher.js?v=11"></script>
-<script src="../assets/js/admin.js?v=11"></script>
+<script src="../assets/js/teacher.js?v=12"></script>
+<script src="../assets/js/admin.js?v=12"></script>
 </body>
 </html>

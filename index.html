@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="assets/js/student.js?v=11"></script>
+<script src="assets/js/student.js?v=12"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="행복한 진로 여행스케치. 서여진과 함께 나를 알아보고 직업과 고등학교를 찾아가는 수업 도구, 진로 활동, 게임, 상담 공간">
+<meta name="description" content="행복한 진로 여행스케치. 서여진과 함께 나를 알아보고 직업과 고등학교를 찾아가는 수업도구, 진로활동, 게임, 상담 공간">
 <title>두부쌤 진로 플랫폼 | 행복한 진로 여행스케치</title>
 <meta property="og:title" content="두부쌤 진로 플랫폼">
 <meta property="og:description" content="행복한 진로 여행스케치">
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="진로 여행">
 <link rel="manifest" href="manifest.webmanifest">
 <script defer src="assets/js/install.js" data-root="../../"></script>
-<link rel="stylesheet" href="assets/css/journey.css?v=11">
-<script src="assets/js/season.js?v=11"></script>
+<link rel="stylesheet" href="assets/css/journey.css?v=12">
+<script src="assets/js/season.js?v=12"></script>
 <style>
 /* 첫 화면 : 얼굴이 종이 아래에서 올라오는 큰 그림 한 장 */
 .hero{--tall:clamp(110px,11.5vw,150px);--sx:200px}
@@ -24,11 +24,11 @@
 .hero h1{font-size:clamp(2.9rem,7vw,5.4rem);line-height:1.16;letter-spacing:-.04em}
 .hero .name{font-size:clamp(1.25rem,2.5vw,1.9rem);font-weight:700;letter-spacing:-.035em;line-height:1.3}
 .hero .me{display:block;width:min(100%,540px);height:auto;justify-self:end}
-/* 여행길 : 여섯 정거장 사이마다 하트 하나 */
-.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+/* 여행길 : 정거장 사이마다 하트 하나 */
+.route{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
 .route li{position:relative}.route li+li::before{content:"";position:absolute;left:-13px;top:clamp(32px,4.9vw,58px);width:26px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 24' width='44' height='24'%3E%3Cpath fill='%23f7a3bd' d='M22 20C9 10 11 3 17 3 20 3 22 5 22 8 22 5 24 3 27 3 33 3 35 10 22 20z'/%3E%3C/svg%3E") 50%/33px 18px no-repeat}
 .route a{position:relative;display:grid;justify-items:center;text-align:center;text-decoration:none;line-height:1.4}
-.route .round{width:clamp(84px,11vw,134px);margin-bottom:14px;border-width:7px;outline:8px solid var(--paper);transition:transform .15s}
+.route .round{width:clamp(72px,10vw,124px);margin-bottom:14px;border-width:7px;outline:8px solid var(--paper);transition:transform .15s}
 .route a:hover .round{transform:translateY(-5px)}
 .route b{font-size:clamp(1.08rem,1.8vw,1.32rem);font-weight:800;letter-spacing:-.03em}
 .route small{color:var(--sub);font-size:.92rem}
@@ -68,10 +68,10 @@
   .hero h1{font-size:clamp(2.4rem,13.4vw,3.4rem)}
   .hero .me{width:min(78%,300px);justify-self:center}
   .survey ul{grid-template-columns:repeat(2,minmax(0,1fr))}.survey a{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:space-between;padding:14px 10px;text-align:center}.survey .round{width:64px}.survey b{font-size:1.14rem}.survey small{font-size:.86rem}.survey .btn{min-height:44px;padding-inline:16px}
-  .route{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 6px}
+  .route{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 4px}
   .route li+li::before{display:none}
-  .route .round{outline:0;margin-bottom:10px}
-  .route small{font-size:.86rem}
+  .route .round{width:min(72px,100%);border-width:5px;outline:0;margin-bottom:8px}.route b{font-size:1rem}
+  .route small{font-size:.8rem}
   .today{grid-template-columns:minmax(0,1fr)}
   .meta{grid-template-columns:auto minmax(0,1fr);padding:0 14px 14px}.meta img{height:92px}.meta .btn{grid-column:1/-1}
 }
@@ -88,7 +88,7 @@
       <p class="name">행복한 진로 여행스케치</p>
       <h1 class="lettering">두부쌤<br><span class="r">진로 플랫폼</span></h1>
       <p class="bubble" data-greet>안녕, 나는 여진이야! 어디부터 가 볼까?</p>
-      <div class="btns"><a class="btn gold" id="surveyGo" href="#survey" hidden>활동 돌아보기 쓰기</a><a class="btn main" href="activity/index.html">진로 활동 시작하기</a><a class="btn" href="counsel/booking/index.html">상담 신청하기</a><button type="button" class="btn" data-install hidden>앱 설치</button></div>
+      <div class="btns"><a class="btn gold" id="surveyGo" href="#survey" hidden>활동 돌아보기 쓰기</a><a class="btn main" href="activity/index.html">진로활동 시작하기</a><a class="btn" href="counsel/booking/index.html">상담 신청하기</a><button type="button" class="btn" data-install hidden>앱 설치</button></div>
     </div>
     <img class="me" src="assets/img/main.webp" width="620" height="576" fetchpriority="high" alt="한쪽 눈을 찡긋하며 엄지를 든 서여진의 얼굴">
   </div></section>
@@ -100,17 +100,18 @@
 
   <section class="band start"><div class="wrap">
     <nav aria-label="가고 싶은 곳 고르기"><ul class="route">
-      <li data-tab="class"><a href="class/index.html"><span class="round" style="--bg:#c5d9fc"><img src="assets/img/read.webp" alt=""></span><b>수업 도구</b><small>수업 시간에 열기</small></a></li>
-      <li data-tab="act"><a href="activity/index.html"><span class="round" style="--bg:#c3ebd1"><img src="assets/img/guide.webp" alt=""></span><b>진로 활동</b><small>나와 직업 찾기</small></a></li>
-      <li data-tab="game"><a href="game/index.html"><span class="round" style="--bg:#ffe07a"><img src="assets/img/cheer.webp" alt=""></span><b>진로 게임</b><small>놀면서 알아가기</small></a></li>
-      <li data-tab="care"><a href="counsel/index.html"><span class="round" style="--bg:#ffc9cd"><img src="assets/img/heart.webp" alt=""></span><b>진로 상담</b><small>두부쌤과 이야기</small></a></li>
-      <li data-tab="town"><a href="town/index.html"><span class="round" style="--bg:#ffd3b0"><img src="assets/img/mega.webp" alt=""></span><b>소식 마을</b><small>선배와 나누기</small></a></li>
-      <li data-tab="pass"><a href="passport/index.html"><span class="round" style="--bg:#d9d3f7"><img src="assets/img/star.webp" alt=""></span><b>나의 여권</b><small>도장과 기록</small></a></li>
+      <li data-tab="class"><a href="class/index.html"><span class="round" style="--bg:#c5d9fc"><img src="assets/img/read.webp" alt=""></span><b>수업도구</b><small>수업 시간에 열기</small></a></li>
+      <li data-tab="act"><a href="activity/index.html"><span class="round" style="--bg:#c3ebd1"><img src="assets/img/guide.webp" alt=""></span><b>진로활동</b><small>나와 직업 찾기</small></a></li>
+      <li data-tab="game"><a href="game/index.html"><span class="round" style="--bg:#ffe07a"><img src="assets/img/cheer.webp" alt=""></span><b>진로게임</b><small>놀면서 알아가기</small></a></li>
+      <li data-tab="care"><a href="counsel/index.html"><span class="round" style="--bg:#ffc9cd"><img src="assets/img/heart.webp" alt=""></span><b>진로상담</b><small>두부쌤과 이야기</small></a></li>
+      <li data-tab="town"><a href="town/index.html"><span class="round" style="--bg:#ffd3b0"><img src="assets/img/mega.webp" alt=""></span><b>소식마을</b><small>선배와 나누기</small></a></li>
+      <li data-tab="survey"><a href="survey/index.html"><span class="round" style="--bg:#f6d3ea"><img src="assets/img/thumb.webp" alt=""></span><b>설문조사</b><small>활동 돌아보기</small></a></li>
+      <li data-tab="pass"><a href="passport/index.html"><span class="round" style="--bg:#d9d3f7"><img src="assets/img/star.webp" alt=""></span><b>나의여권</b><small>도장과 기록</small></a></li>
     </ul></nav>
     <div class="grew" id="grew" hidden><span id="grewText"></span><a class="btn" href="passport/index.html#mygrade">학년 확인하기</a></div>
     <div class="today">
       <section class="rule" aria-labelledby="planTitle" data-part="plan" data-name="처음 왔다면 이 순서로"><header><h2 id="planTitle">처음 왔다면 이 순서로</h2><p id="planNote">나를 알아보고, 소중한 가치를 고른 뒤, 두부쌤과 이야기해요.</p></header><ol id="planList"></ol></section>
-      <section class="rule" aria-labelledby="freshTitle" data-part="fresh" data-name="소식 마을 새 글"><header><h2 id="freshTitle">소식 마을</h2><p>재학생과 졸업생이 함께 나누는 이야기예요.</p></header><ul id="fresh"></ul></section>
+      <section class="rule" aria-labelledby="freshTitle" data-part="fresh" data-name="소식마을 새 글"><header><h2 id="freshTitle">소식마을</h2><p>재학생과 졸업생이 함께 나누는 이야기예요.</p></header><ul id="fresh"></ul></section>
     </div>
   </div></section>
   <section data-part="find" class="band find"><div class="wrap">
@@ -125,7 +126,7 @@
   </div></section>
 
   <section data-part="tools" class="band tools"><div class="wrap">
-    <div class="band-head"><h2>수업 도구</h2><p>수업 시간에 선생님이 말씀하시면 눌러요. 새 창으로 열려요.</p></div>
+    <div class="band-head"><h2>수업도구</h2><p>수업 시간에 선생님이 말씀하시면 눌러요. 새 창으로 열려요.</p></div>
     <ul class="links" id="tools"></ul>
     <a class="meta" id="metaverse" data-part="zep" data-name="메타버스" target="_blank" rel="noopener">
       <img src="assets/img/wink.webp" alt="" loading="lazy">
@@ -134,18 +135,17 @@
     </a>
   </div></section>
 </main>
-<script src="assets/js/journey.js?v=11"></script>
+<script src="assets/js/journey.js?v=12"></script>
 <script>
 {
   const J = Journey, $ = id => document.getElementById(id);
   const GOALS = [["pick", "추천"], ["me", "나를 알고 싶어"], ["job", "직업"], ["school", "고등학교"], ["with", "친구랑 함께"], ["talk", "고민 상담"], ["mini", "미니 게임"], ["all", "전체 보기"]];
   let goal = "pick";
-  // 활동 돌아보기 : 주소는 관리자 페이지의 화면 관리 > 진로 활동에 한 번만 넣으면 여기에도 나옴. 주소가 없거나 숨긴 설문은 빠짐
-  const SURVEY = [["test", "진로검사", "검사 결과지를 보며 써요", "read", "#c5d9fc"], ["career", "진로활동", "강연, 체험, 캠프를 마치고 써요", "guide", "#c3ebd1"], ["lesson", "수업활동", "수업 주제를 마치고 써요", "thumb", "#ffd3b0"], ["club", "동아리활동", "동아리 활동을 마치고 써요", "cheer", "#d9d3f7"]];
+  // 활동 돌아보기 : 주소는 관리자 페이지의 화면 관리 > 설문조사에 한 번만 넣으면 여기에도 나옴. 주소가 없거나 숨긴 설문은 빠짐
+  const SURVEY = { test: ["진로검사", "검사 결과지를 보며 써요", "read", "#c5d9fc"], career: ["진로활동", "강연, 체험, 캠프를 마치고 써요", "guide", "#c3ebd1"], lesson: ["수업활동", "수업 주제를 마치고 써요", "thumb", "#ffd3b0"], club: ["동아리활동", "동아리 활동을 마치고 써요", "cheer", "#d9d3f7"] };
   const survey = () => {
-    const act = J.site.pages?.act || {}, off = J.site.pages?.home?.parts?.survey?.s;
-    const list = act.parts?.roads?.s ? [] : SURVEY.map(([id, ...v]) => [act.items?.["record-" + id] || {}, ...v]).filter(([e]) => !e.s && /^https:\/\/[^\s"'<>]+$/.test(e.h || "") && e.h !== "https://docs.google.com/forms/");
-    $("surveys").innerHTML = list.map(([e, name, desc, img, bg]) => `<li><a href="${J.esc(e.h)}" target="_blank" rel="noopener noreferrer" style="--bg:${bg}"><span class="round"><img src="assets/img/${img}.webp" alt=""></span><span><b>${name}</b><small>${desc}</small></span><span class="btn">쓰러 가기</span></a></li>`).join("");
+    const list = J.surveys(), off = J.site.pages?.home?.parts?.survey?.s;
+    $("surveys").innerHTML = list.map(({ id, url }) => [url, ...SURVEY[id]]).map(([url, name, desc, img, bg]) => `<li><a href="${J.esc(url)}" target="_blank" rel="noopener noreferrer" style="--bg:${bg}"><span class="round"><img src="assets/img/${img}.webp" alt=""></span><span><b>${name}</b><small>${desc}</small></span><span class="btn">쓰러 가기</span></a></li>`).join("");
     $("survey").hidden = !list.length; $("surveyGo").hidden = !list.length || Boolean(off);
   };
   survey(); addEventListener("journey:data", survey);
@@ -177,10 +177,10 @@
   const grew = () => { const m = Student.me; $("grew").hidden = !m || m.fresh !== false; if (m) $("grewText").textContent = `${m.name}, 이제 ${Student.stage(m.grade)}! ${Student.grad ? "지금 학년이 맞는지 확인해 줘." : "새 반과 번호를 알려 줘."}`; };
   grew(); addEventListener("journey:data", grew);
 
-  // 소식 마을의 새 글 (서버에는 기기마다 30분에 한 번만 물어봄)
+  // 소식마을의 새 글 (서버에는 기기마다 30분에 한 번만 물어봄)
   const LABEL = { month: "이달의 질문", meet: "선배와 만남", news: "기쁜 소식", info: "진로·진학 정보" };
-  const news = list => { $("fresh").innerHTML = list.map(p => `<li><a href="town/index.html#${p.kind}"><small>${LABEL[p.kind]} · ${J.esc(p.kind === "meet" ? J.meetDay(p.meet_at) : `${J.day(p.at)} 올림`)}</small>${J.esc(p.title)}${J.newTag?.(p.at) || ""}</a></li>`).join("") + (list.length < 3 ? '<li><a href="town/index.html"><small>소식 마을 가기</small>기쁜 소식을 나누고 선배에게 물어봐요</a></li>' : ""); };
-  // 고르는 방법과 날짜 적는 방법은 journey.js 한 곳에 있어 소식 마을과 늘 같음
+  const news = list => { $("fresh").innerHTML = list.map(p => `<li><a href="town/index.html#${p.kind}"><small>${LABEL[p.kind]} · ${J.esc(p.kind === "meet" ? J.meetDay(p.meet_at) : `${J.day(p.at)} 올림`)}</small>${J.esc(p.title)}${J.newTag?.(p.at) || ""}</a></li>`).join("") + (list.length < 3 ? '<li><a href="town/index.html"><small>소식마을 가기</small>기쁜 소식을 나누고 선배에게 물어봐요</a></li>' : ""); };
+  // 고르는 방법과 날짜 적는 방법은 journey.js 한 곳에 있어 소식마을과 늘 같음
   const kept = J.news.get();
   news(kept.list);
   if (Student.me && Date.now() - kept.t > 30 * 60000) setTimeout(async () => {
