@@ -28,7 +28,7 @@
   // ---------- 학년 단계 : 1~3 중학교, 4~6 고등학교, 7~10 대학교, 11부터 직업인 1년차 (해마다 3월 1일에 서버가 올려 줌) ----------
   // 고등학교를 졸업하고 바로 직업인이 되는 사람은 여권 기록에 way: "work"를 남기고, 대학교 단계(7~10)가 되면 직업인 단계로 옮김
   const stage = n => (n = +n) <= 3 ? `중학교 ${n}학년` : n <= 6 ? `고등학교 ${n - 3}학년` : n <= 10 ? `대학교 ${n - 6}학년` : `직업인 ${n - 10}년차`;
-  const who = t => String(t ?? "").replace(/^성인 (?=\d+년차)/, "직업인 "); // 소식 마을의 예전 글에 남은 이름
+  const who = t => String(t ?? "").replace(/^성인 (?=\d+년차)/, "직업인 "); // 소식마을의 예전 글에 남은 이름
   const schoolYear = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); };
   const now = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(); return `${d.slice(0, 10)} ${d.slice(11, 16)}`; }; // 예: 2027-04-01 19:00
   // 화면에 적는 소속. 새 학년이 되어 아직 반을 고치지 않았으면 학년만 적음
@@ -48,7 +48,7 @@
   if (!teacher()) document.documentElement.classList.add("no-teacher"); // 선생님으로 로그인하지 않은 창에서는 관리 단추를 감춤 (권한은 서버가 따로 확인함)
 
   let me = lesson() && !JOIN ? null : signed(); // 수업 모드에서는 이 기기에 남은 학생 로그인을 쓰지 않음
-  const NEWS = "happy_journey_town_list"; // 소식 마을에서 마지막으로 본 글 (편지는 넣지 않음)
+  const NEWS = "happy_journey_town_list"; // 소식마을에서 마지막으로 본 글 (편지는 넣지 않음)
   const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`, `${NEWS}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동, 소식 목록
   // 활동을 하며 이 기기에 남은 것 : 모둠 로그인, 포스터 제목, 전시관에서 하트를 누른 표시
   const sweep = () => { ["happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1", "dream_liked_once_v3", "dream_voter_uid_v1"].forEach(drop); try { Object.keys(localStorage).filter(k => k.startsWith("dubu_step5_title_")).forEach(drop); } catch { /* 저장소 차단 */ } };
@@ -230,7 +230,7 @@
     // 여권 사진 : 이 기기에만 저장. 로그아웃하면 함께 지움
     get photo() { return me && get(`${PHOTO}:${me.id}`) || ""; },
     setPhoto: v => { const k = `${PHOTO}:${me.id}`; return v ? put(k, v) : (drop(k), true); },
-    // 소식 마을에서 마지막으로 본 글 : 다음에 열 때 기다리지 않고 먼저 보여 줌. 로그아웃하면 함께 지움
+    // 소식마을에서 마지막으로 본 글 : 다음에 열 때 기다리지 않고 먼저 보여 줌. 로그아웃하면 함께 지움
     get newsList() { return me && get(`${NEWS}:${me.id}`) || null; }, keepNews: v => me && put(`${NEWS}:${me.id}`, v),
     // 마지막으로 연 활동 : 이 기기에만 저장. 로그아웃하면 함께 지움
     get last() { return me && get(`${LAST}:${me.id}`) || ""; }, setLast: id => me && put(`${LAST}:${me.id}`, id),

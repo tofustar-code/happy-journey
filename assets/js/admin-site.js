@@ -18,9 +18,9 @@ function startSite() {
     { key: "meta", name: "메타버스 안내", about: "첫 화면에 나오는 이름과 설명", form: [["name", "이름", "t", 30], ["desc", "설명", "tw", 120]], read: () => ({ ...J.META }) },
     { key: "boards", name: "반 게시판", about: "학생이 누르면 자기 반으로 바로 가요. 새 학년에는 주소만 바꿔 넣어요.", rows: [["room", "학년-반 (예: 1-3)", "ts", 5], ["tinker", "띵커벨 게시판", "uw"], ["quiz", "퀴즈 제작 방", "uw"]], fresh: { room: "", tinker: "", quiz: "" },
       read: () => [...new Set([...Object.keys(J.BOARDS.tinker), ...Object.keys(J.BOARDS.quiz)])].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map(room => ({ room, tinker: J.BOARDS.tinker[room] || "", quiz: J.BOARDS.quiz[room] || "" })) },
-    { key: "tools", name: "수업 도구", about: "수업 도구 탭과 첫 화면에 나오는 도구", rows: [["name", "이름", "t", 20], ["desc", "설명", "tw", 60], ["href", "주소 (반 게시판은 board:tinker 또는 board:quiz)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.tools || J.TOOLS.map(t => ({ name: t.name, desc: t.desc, href: t.board ? "board:" + t.board : t.href })) },
+    { key: "tools", name: "수업도구", about: "수업도구 탭과 첫 화면에 나오는 도구", rows: [["name", "이름", "t", 20], ["desc", "설명", "tw", 60], ["href", "주소 (반 게시판은 board:tinker 또는 board:quiz)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.tools || J.TOOLS.map(t => ({ name: t.name, desc: t.desc, href: t.board ? "board:" + t.board : t.href })) },
     ...[["act", "활동 카드"], ["game", "게임 카드"], ["care", "상담 활동"]].map(([zone, name]) => ({ key: "stops", id: "stops-" + zone, zone, name, about: "이름과 설명, 순서를 바꾸거나 숨겨요. 숨기면 첫 화면에서도 빠지고, 받은 도장은 남아요.", fixed: true, rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["hide", "숨기기", "c"]], read: () => allStops().filter(v => zoneOf(v.id) === zone) })),
-    { key: "mini", name: "미니 게임", about: "진로 게임 화면 아래쪽의 게임 링크", rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["href", "주소 (https://… 또는 game/파일.html)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.mini || J.MINI.map(m => ({ name: m.name, desc: m.desc, href: m.href })) },
+    { key: "mini", name: "미니 게임", about: "진로게임 화면 아래쪽의 게임 링크", rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["href", "주소 (https://… 또는 game/파일.html)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.mini || J.MINI.map(m => ({ name: m.name, desc: m.desc, href: m.href })) },
     { key: "classes", name: "모둠 활동의 반 목록", about: "한 줄에 하나씩 적어요. 여러 학년이 쓰면 ‘2학년 1반’처럼 적어요.", lines: true, read: () => J.CLASSES.slice() },
     { key: "groups", name: "모둠 수", about: "우리 모둠 고교 여행사에서 고르는 모둠의 수 (1~10)", form: [["n", "모둠 수", "n"]], read: () => ({ n: J.GROUPS.length }), pack: v => +v.n },
     { key: "plan", name: "충남 고입 일정표", about: "보호자 화면과 교직원 화면에 나와요. 해마다 새 공고가 나오면 바꿔요.", rows: [["when", "보이는 날짜", "t", 40], ["school", "학교", "tw", 80], ["what", "할 일", "tw", 80], ["end", "끝나는 날", "ds"]], fresh: { when: "", school: "", what: "", end: "" }, note: "표 아래 안내와 출처", read: () => { const p = J.site.plan || J.PLAN; return p; } },
@@ -101,12 +101,13 @@ function startSite() {
 
   // ---------- 화면 관리 : 고를 화면과 그 화면에 쓰이는 자료 ----------
   const VIEW = {
-    home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로 활동, 진로 게임, 진로 상담 탭에서 고쳐요. ‘이웃 여행지’에 나올 사이트는 진로 게임 탭에서 골라요. 고른 곳이 없으면 이 구역은 나오지 않아요. ‘활동 돌아보기’ 설문 단추의 주소는 진로 활동 탭의 활동 카드에 넣어요. 주소를 넣은 설문만 나와요." },
+    home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로활동, 진로게임, 진로상담 탭에서 고쳐요. ‘이웃 여행지’에 나올 사이트는 진로게임 탭에서 골라요. 고른 곳이 없으면 이 구역은 나오지 않아요. ‘활동 돌아보기’ 설문 단추의 주소는 설문조사 탭의 설문 카드에 넣어요. 주소를 넣은 설문만 나와요." },
     class: { file: "class/index.html", who: "학생", data: ["tools", "boards", "links"] },
     act: { file: "activity/index.html", who: "학생", data: ["stops-act", "classes", "groups"] },
     game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"], open: ["near"], tip: "다른 사이트를 넣으려면 아래 ‘이웃 여행지’에서 ‘+ 사이트 추가’를 눌러요. ‘메인에 보이기’를 누르면 처음 화면에도 나와요. 다 고친 뒤 ‘저장하기’를 눌러야 반영돼요." },
-    care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"], tip: "다음에 상담 시간을 열 날이 정해지면 ‘다음 상담 시간은 언제 열리나요?’의 설명에 적어요. 예: 1월 5일 월요일 아침 8시에 열어요. 적었을 때만 진로 상담과 상담 신청 화면에 나와요. 지난 안내는 지우거나 숨겨요." },
+    care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"], tip: "다음에 상담 시간을 열 날이 정해지면 ‘다음 상담 시간은 언제 열리나요?’의 설명에 적어요. 예: 1월 5일 월요일 아침 8시에 열어요. 적었을 때만 진로상담과 상담 신청 화면에 나와요. 지난 안내는 지우거나 숨겨요." },
     town: { file: "town/index.html", who: "학생", data: [], tip: "학생이 쓴 글과 이달의 질문은 위쪽 ‘소식 관리’에서 다뤄요. 여기에서는 소식 종류를 숨길 수 있어요.", more: [["kinds", "소식 종류", [["k-news", "소식"], ["k-month", "이달의 질문"], ["k-ask", "선배에게 묻기"], ["k-story", "선배의 길"], ["k-letter", "두부쌤께 편지"]]]] },
+    survey: { file: "survey/index.html", who: "학생", data: [], open: ["surveys"], tip: "설문 카드의 ‘고치기’를 눌러 구글 설문지 주소를 넣어요. 주소를 넣은 설문만 학생에게 보이고, 처음 화면의 ‘활동 돌아보기’에도 함께 나와요. 새 설문은 ‘+ 항목 넣기’로 더하고, 끝난 설문은 숨겨요." },
     pass: { file: "passport/index.html", who: "학생", data: [], tip: "도장판과 로그아웃은 꼭 필요해서 숨길 수 없어요." },
     guest: { name: "입구", file: "guest/index.html", who: "보호자·교직원", data: [], tip: "진학 일정과 진로 정보의 글은 위쪽 ‘소식 관리’에서 올려요." },
     parent: { name: "보호자", file: "guest/parent.html", who: "보호자·교직원", data: ["plan", "topics"], tip: "‘두부쌤이 알려 드리는 일정’과 ‘두부쌤이 고른 정보’의 글은 위쪽 ‘소식 관리’에서 올려요." },
@@ -242,7 +243,10 @@ function startSite() {
   async function store(v) {
     const mine = cur, all = [$("pageSave"), $("pageUndo"), $("pageFirst")]; all.forEach(b => { b.disabled = true; }); $("pageSay").textContent = "저장하고 있어요."; $("pageBox").inert = true;
     try {
-      const r = await Teacher.ask("admin/site/save", { patch: { pages: { [mine]: v } } });
+      const pages = { [mine]: v }, act = J.site.pages?.act;
+      // 예전에 진로활동 탭에 넣어 둔 설문 주소는 설문조사 탭으로 옮겨 저장하고 그 자리에서 지움. 두 곳에 남으면 고쳐도 되살아남
+      if (mine === "survey" && act?.items) { const rest = Object.fromEntries(Object.entries(act.items).filter(([id]) => !id.startsWith("record-"))); if (Object.keys(rest).length < Object.keys(act.items).length) { const next = tidy({ ...act, items: rest }); pages.act = Object.keys(next).length ? next : null; } }
+      const r = await Teacher.ask("admin/site/save", { patch: { pages } });
       Season.keepSite(r.site); if (mine === cur) { take(); paint(null, v ? "저장했어요. 학생과 보호자 기기에는 길어도 10분 안에 나타나요." : "처음 화면으로 되돌렸어요."); }
     } catch (e) { bar(e.code === "CHECK_INPUT" ? "저장하지 못했어요. 서버 코드가 최신인지 ‘오늘 할 일’의 알아 두기에서 확인해 주세요." : e.message); }
     finally { $("pageFirst").disabled = false; $("pageBox").inert = false; }

@@ -15,7 +15,7 @@
     zep: "https://zep.us/play/8LpVMR"
   };
 
-  // 수업 도구 탭과 메인 화면에 나오는 수업 도구 (새 창으로 열림). board가 있으면 로그인한 학생의 반 게시판으로 바로 갑니다.
+  // 수업도구 탭과 메인 화면에 나오는 수업도구 (새 창으로 열림). board가 있으면 로그인한 학생의 반 게시판으로 바로 갑니다.
   const TOOLS = [
     { name: "띵커벨", board: "tinker", desc: "수업 활동 결과 올리기", pose: "cheer", color: "b-yellow" },
     { name: "퀴즈 제작", board: "quiz", desc: "퀴즈 제작하고 같이 풀기", pose: "thumb", color: "b-green" },
@@ -59,14 +59,14 @@
     { id: "postcard", pose: "power", goals: ["me", "talk"], zone: "care", name: "하루 한 장 진로 엽서", href: "passport/index.html#postcard", desc: "하루에 질문 하나, 30일 동안 나를 알아가기" }
   ];
 
-  // 미니 게임 (도장 없음, https로 시작하는 주소는 새 창으로 열림). 진로 게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다.
+  // 미니 게임 (도장 없음, https로 시작하는 주소는 새 창으로 열림). 진로게임 페이지와 메인 화면 전체 보기의 맨 뒤에 나옵니다.
   const MINI = [
     { name: "진진가 퀴즈방", href: "game/jinjinga.html", desc: "진짜 둘, 가짜 하나! 문제를 내고 친구의 가짜를 찾아 최고 득점자 되기", pose: "wink" },
     { name: "여진이와 도장 팡팡", href: "https://muse.ai/s/yeoni-dojang-pangpang-ey6xexhxzxwxwkx0i/IV9AEku5H-zfzbZoSrWJR19ZClxWbyExiF5qcnbziEc", desc: "30초 동안 튀어나오는 여진이를 빠르게 찾아 도장 찍기", pose: "happy" }
   ];
 
-  // 이웃 여행지 (다른 곳에서 만든 진로 사이트, 새 창으로 열림). 진로 게임 화면에 나오고, 관리자가 고른 것은 메인 화면에도 나옵니다.
-  // 새 사이트는 관리자 페이지의 [화면 관리 > 진로 게임 > 이웃 여행지]에서 넣습니다. 아래 번호(1부터)는 저장된 순서와 이어지니 바꾸지 않습니다.
+  // 이웃 여행지 (다른 곳에서 만든 진로 사이트, 새 창으로 열림). 진로게임 화면에 나오고, 관리자가 고른 것은 메인 화면에도 나옵니다.
+  // 새 사이트는 관리자 페이지의 [화면 관리 > 진로게임 > 이웃 여행지]에서 넣습니다. 아래 번호(1부터)는 저장된 순서와 이어지니 바꾸지 않습니다.
   const NEAR = [
     ["진로 도감", "민정쌤과 함께 직업과 학과 도감 채우기", "https://claude.ai/code/artifact/932d9687-c6bf-405b-90db-8a06bb188be7"],
     ["직업계고 대모험", "민정쌤과 함께 특성화고와 마이스터고 탐험하기", "https://claude.ai/code/artifact/12fb1db3-af1f-4177-af5f-dcedc41062d3"],
@@ -75,7 +75,7 @@
     ["진로·진학 추천 도서 찾기", "희망 학과와 교과에 맞는 책 찾기", "https://www.campusmentor.co.kr/web/library300/index.html"]
   ].map(([t, b, h], i) => ({ id: "near-site-" + (i + 1), t, b, h }));
 
-  // 상담을 신청하기 전에 알아 둘 것. 진로 상담 화면과 신청 화면에 똑같이 나옵니다. 관리자 페이지의 [화면 관리 > 진로 상담]에서 고칩니다.
+  // 상담을 신청하기 전에 알아 둘 것. 진로상담 화면과 신청 화면에 똑같이 나옵니다. 관리자 페이지의 [화면 관리 > 진로상담]에서 고칩니다.
   const CARE = [
     ["비밀은 어디까지 지켜지나요?", "상담에서 나눈 이야기는 두부쌤이 비밀로 지켜요. 다만 지도에 필요할 때는 상담 일정과 결과를 담임선생님과 나눌 수 있어요. 나나 다른 사람이 다칠 수 있는 일은 안전을 위해 도와줄 어른에게 알려요."],
     ["신청이 됐는지 어떻게 확인하나요?", "‘내 예약’에서 이름과 예약 비밀번호를 넣어요. ‘신청 접수’는 두부쌤이 확인하는 중이고, ‘일정 확정’이면 그 시간에 오면 돼요. 자동 알림은 가지 않으니 상담 전날 한 번 더 확인해요."],
@@ -115,6 +115,9 @@
   let site = {};
   function dress(v) {
     site = v && typeof v === "object" ? v : {};
+    // 설문조사 탭을 만들기 전에 진로활동 탭에 넣어 둔 설문 주소. 설문조사 탭을 한 번 저장할 때까지 그대로 이어 씀
+    const early = Object.entries(site.pages?.act?.items || {}).filter(([id]) => id.startsWith("record-"));
+    if (early.length && !site.pages.survey) site = { ...site, pages: { ...site.pages, survey: { items: Object.fromEntries(early) } } };
     Object.assign(LINKS, FIRST.LINKS, Object.fromEntries(Object.entries(site.links || {}).filter(x => x[1])));
     if (site.boards) ["tinker", "quiz"].forEach(k => { BOARDS[k] = Object.fromEntries(site.boards.filter(r => r[k]).map(r => [r.room, r[k]])); }); else Object.assign(BOARDS, copyOf(FIRST.BOARDS));
     list(TOOLS, site.tools ? site.tools.map((t, i) => t.hide ? null : ({ name: safe(t.name), desc: safe(t.desc), pose: TINT[i % 4][0], color: TINT[i % 4][1], ...(t.href.startsWith("board:") ? { board: t.href.slice(6) } : { href: t.href }) })).filter(Boolean) : copyOf(FIRST.TOOLS).map(t => t.name === "클래스툴" ? { ...t, href: LINKS.ctool } : t.name === "패들렛" ? { ...t, href: LINKS.padlet } : t));
@@ -169,10 +172,10 @@
   // 올린 지 7일이 안 된 글과 링크에 붙는 'new'. 관리자가 넣은 항목은 번호(a + 넣은 시각)에서 날짜를 읽음
   const isNew = at => { const n = Date.now() - (typeof at === "number" ? at : Date.parse(at)); return n > -36e5 && n < 7 * 864e5; };
   const newTag = at => isNew(at) ? ' <span class="new">new</span>' : "";
-  // 날짜 : 처음 화면, 소식 마을, 보호자 화면, 관리자 화면이 모두 이 함수로 적음. day는 글을 올린 날, meetDay는 만나는 날(예: 2027-01-05 19:00)
+  // 날짜 : 처음 화면, 소식마을, 보호자 화면, 관리자 화면이 모두 이 함수로 적음. day는 글을 올린 날, meetDay는 만나는 날(예: 2027-01-05 19:00)
   const day = at => { const d = new Date(at); return isNaN(d) ? "" : d.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" }); };
   const meetDay = v => { const [d, time = ""] = String(v || "").split(" "), x = new Date(d + "T00:00"); return isNaN(x) ? "" : `${x.toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" })} ${time}`.trim(); };
-  // 처음 화면에 보일 소식 : 이달의 질문, 다가오는 만남, 새 소식을 하나씩 골라 세 개까지. 소식 마을에서 새 글을 받아도 함께 바꿔 두 화면이 같은 내용을 보여 줌
+  // 처음 화면에 보일 소식 : 이달의 질문, 다가오는 만남, 새 소식을 하나씩 골라 세 개까지. 소식마을에서 새 글을 받아도 함께 바꿔 두 화면이 같은 내용을 보여 줌
   const TOWN = "happy_journey_town", HOME = ["month", "meet", "news", "info"];
   const news = {
     get: () => { try { const v = JSON.parse(localStorage.getItem(TOWN)); return v?.v === 2 ? v : { t: 0, list: [] }; } catch { return { t: 0, list: [] }; } },
@@ -196,9 +199,12 @@
     if (isNew(bornAt(v.id))) (el.querySelector("h3,b") || el).append(" ", make("span", "new", "new"));
     return el;
   }
+  // 학생이 쓸 수 있는 설문 : 관리자가 주소를 넣고 숨기지 않은 것만. 처음 화면과 설문조사 화면이 같은 기준을 씀
+  const FORM = "https://docs.google.com/forms/"; // 주소를 넣기 전의 빈자리
+  const surveys = () => { const v = own("survey"); return v.parts?.surveys?.s ? [] : ["test", "career", "lesson", "club"].map(id => ({ id, ...(v.items || {})["record-" + id] })).filter(x => !x.s && webUrl(x.h) && x.h !== FORM).map(x => ({ id: x.id, url: x.h })); };
   // 이웃 여행지와 상담 안내 : 처음 목록은 위의 NEAR와 CARE에서 채움. 관리자 페이지도 화면 파일을 읽을 때 같은 목록을 씀
   const fillNear = doc => [["near-site", NEAR], ["care-rule", CARE]].forEach(([id, list]) => doc.querySelectorAll(`[data-list="${id}"]`).forEach(box => { if (!box.children.length) box.append(...list.map(v => { const el = fresh(box.dataset.kind, v); delete el.dataset.added; return el; })); }));
-  // 메인 화면의 이웃 여행지 : 관리자가 고른 번호(pages.game.order["home-pick"])를 진로 게임 화면의 순서대로 보여 줌. 숨기거나 지운 곳은 빠짐
+  // 메인 화면의 이웃 여행지 : 관리자가 고른 번호(pages.game.order["home-pick"])를 진로게임 화면의 순서대로 보여 줌. 숨기거나 지운 곳은 빠짐
   function nearHome() {
     const box = document.getElementById("nearHome"); if (!box) return;
     const v = own("game"), pick = (v.order || {})["home-pick"] || [], order = [...((v.order || {})["near-site"] || []), ...NEAR.map(x => x.id)], at = x => { const i = order.indexOf(x.id); return i < 0 ? 999 : i; };
@@ -334,7 +340,7 @@
   const copy = text => copyIn(document.body, text);
 
   // 활동 카드 한 장 (tag를 넣으면 카드 위쪽 글자를 바꿈)
-  const ZONE = { act: "진로 활동", game: "진로 게임", care: "진로 상담" };
+  const ZONE = { act: "진로활동", game: "진로게임", care: "진로상담" };
   const spot = (s, tag = ZONE[s.zone], more = "") => `<a class="spot ${s.zone}" href="${BASE + s.href}"><span class="pic"><img src="${BASE}assets/img/${s.pose}.webp" alt="" loading="lazy"></span><span class="txt">${stamped(s.id) ? '<span class="tag done">도장 받았어요</span>' : `<span class="tag">${tag}</span>`}<h3>${s.name}</h3><p>${s.desc}</p>${more}</span></a>`;
 
   const NEW = 'target="_blank" rel="noopener"', out = m => /^https:/.test(m.href);
@@ -345,7 +351,7 @@
   const myRoom = () => { const m = window.Student?.me; return m && +m.grade <= 3 && m.fresh !== false ? `${m.grade}-${+m.class_no}` : ""; };
   const roomName = k => k.replace("-", "학년 ") + "반";
   const myBoard = kind => BOARDS[kind][myRoom()] || "";
-  // 수업 도구의 링크 속성과, 어느 반으로 가는지 알리는 글자
+  // 수업도구의 링크 속성과, 어느 반으로 가는지 알리는 글자
   const toolLink = t => { const url = t.board ? myBoard(t.board) : t.href; return url ? `href="${url}" ${NEW}` : `href="#" data-board="${t.board}"`; };
   const toolRoom = t => t.board && myBoard(t.board) ? roomName(myRoom()) : "";
   // 반을 모를 때 : 선생님은 반을 고르고, 학생에게는 까닭을 알려 줌
@@ -375,7 +381,8 @@
     } catch (e) { console.error(e); if (!window.Shot) shot = null; toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
   }
 
-  const MENU = [["home", "처음", "index.html"], ["class", "수업 도구", "class/index.html"], ["act", "진로 활동", "activity/index.html"], ["game", "진로 게임", "game/index.html"], ["care", "진로 상담", "counsel/index.html"], ["town", "소식 마을", "town/index.html"], ["pass", "나의 여권", "passport/index.html"]];
+  // 상단 메뉴의 순서와 이름. 이름은 모두 붙여 쓰고, 맨 뒤 칸은 휴대폰 아래쪽 메뉴에 나오는 짧은 이름
+  const MENU = [["home", "처음", "index.html", "처음"], ["class", "수업도구", "class/index.html", "도구"], ["act", "진로활동", "activity/index.html", "활동"], ["game", "진로게임", "game/index.html", "게임"], ["care", "진로상담", "counsel/index.html", "상담"], ["town", "소식마을", "town/index.html", "마을"], ["survey", "설문조사", "survey/index.html", "설문"], ["pass", "나의여권", "passport/index.html", "여권"]];
   let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
   // 도장 수 : 화면마다 따로 세지 않고 STOPS 하나로 셈. zone을 넣으면 그 갈래만
   const tally = zone => { const all = STOPS.filter(s => !zone || s.zone === zone); return { n: all.filter(s => stamped(s.id)).length, all: all.length }; };
@@ -387,7 +394,7 @@
     return Boolean(out);
   }
   const soon = () => { const p = (own("care").parts || {}).soon || {}; return p.b && !p.s ? p.b : ""; }; // 관리자가 적은 '다음 상담 시간이 열리는 때'
-  window.Journey = { soon, day, meetDay, news, tally, leave, ZONE, paintHow: () => paintHow(), get HOW() { return HOW; }, tips, toolTips: t => tips(t.board ? "https://b.tkbell.co.kr" : t.href), ready, isReady, found, badges, memo, bag, gone, bits, newTag, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
+  window.Journey = { surveys, FORM, soon, day, meetDay, news, tally, leave, ZONE, paintHow: () => paintHow(), get HOW() { return HOW; }, tips, toolTips: t => tips(t.board ? "https://b.tkbell.co.kr" : t.href), ready, isReady, found, badges, memo, bag, gone, bits, newTag, fillNear, MENU, BASE, image, LINKS, TOOLS, BOARDS, META, CLASSES, GROUPS, PLAN, EVERY, FIRST, fillRooms, get site() { return site; }, myRoom, myBoard, toolLink, toolRoom, STOPS, MINI, me, load, save, log, today, esc, toast, stop, stamp, stamped, spot, miniSpot, copy, copyIn, url: h => BASE + h };
 
   // ---------- 화면 틀 ----------
   const ICON = {
@@ -396,11 +403,12 @@
     act: '<circle cx="12" cy="12" r="8.500"/><path d="M15.500 8.500l-2.200 4.800-4.800 2.200 2.200-4.800z"/>',
     game: '<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/>',
     care: '<path d="M12 4.500c-5 0-8.500 3-8.500 6.800 0 2.300 1.200 4.200 3.200 5.400L6 20.500l4.300-2.600c.6.1 1.100.1 1.700.1 5 0 8.500-3 8.500-6.700S17 4.500 12 4.500z"/>',
+    survey: '<rect x="5" y="4.500" width="14" height="16" rx="2.500"/><path d="M9 3v3M15 3v3M8.500 13.500l2.300 2.300 4.700-5"/>',
     town: '<path d="M4 10v4a1 1 0 0 0 1 1h3l8 4.500V4.500L8 9H5a1 1 0 0 0-1 1z"/><path d="M19 9.500a4 4 0 0 1 0 5"/>',
     pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
   };
   const lesson = Boolean(window.Student?.lesson);
-  const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).map(([k, name, to]) => [k, esc(own(k).menu?.name || name), to, own(k).menu?.hide]).filter(m => !m[3]);
+  const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).filter(m => !own(m[0]).menu?.hide).map(([k, name, to, short]) => { const mine = own(k).menu?.name; return [k, esc(mine || name), to, mine ? esc(mine.split(" ").pop()) : short]; });
   // 선생님이 쓰는 작은 문 : 화면 맨 아래 오른쪽 구석에 옅은 글씨로 둠. 숨긴 것이 아니라 눈에 덜 띄게 한 것이고, 들어가려면 수업용 번호나 관리자 비밀번호가 있어야 함
   // 수업 모드로 보는 동안에는 큰 화면에 비치므로 두지 않음
   const corner = () => { const p = document.createElement("p"); p.className = "corner"; p.innerHTML = `<a href="${BASE}lesson/index.html" title="수업 모드">수업</a><a href="${BASE}admin/index.html" title="관리자 페이지">관리</a>`; return p; };
@@ -414,7 +422,7 @@
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
-    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">나의 여권 보기</a>` : lesson ? "두부쌤 수업 모드로 보고 있어요." : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p>${lesson ? `<a href="${BASE}lesson/index.html">수업 화면으로</a>` : zone !== "admin" && (window.Student?.teacher || (zone === "guest" && !me)) ? `<a href="${BASE}admin/index.html">선생님 관리자 페이지</a>` : ""}</div>`;
+    foot.innerHTML = `<div class="wrap">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<p><b>두부쌤 진로 플랫폼</b> 행복한 진로 여행스케치<br>${me ? `<a href="${BASE}passport/index.html">나의여권 보기</a>` : lesson ? "두부쌤 수업 모드로 보고 있어요." : zone === "guest" ? "보호자와 교직원을 위한 화면이에요." : "가입한 학생만 사용할 수 있어요."}</p>${lesson ? `<a href="${BASE}lesson/index.html">수업 화면으로</a>` : zone !== "admin" && (window.Student?.teacher || (zone === "guest" && !me)) ? `<a href="${BASE}admin/index.html">선생님 관리자 페이지</a>` : ""}</div>`;
     if (!lesson && !/^(admin|guest|lesson)$/.test(zone)) foot.append(corner());
     // 잘 보이는 관리자 링크는 선생님으로 로그인한 창과 보호자·선생님 입구에만 나옴. 학생 화면의 아래쪽에는 이름과 반도 적지 않음 (화면을 함께 볼 때를 위해)
     // 휴대폰에서만 보이는 아래쪽 메뉴
@@ -424,7 +432,7 @@
     paintMenu = () => {
       if (plain) return;
       top.querySelector("nav").innerHTML = menu().slice(1).map(m => link(m, m[1])).join("");
-      tabs.innerHTML = menu().map(m => link(m, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[m[0]]}</svg>${m[1].split(" ").pop()}`)).join("");
+      tabs.innerHTML = menu().map(m => link(m, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[m[0]]}</svg>${m[3]}`)).join("");
     };
     paintMenu();
     document.body.append(foot);
@@ -484,7 +492,7 @@
     const s = stop(id), bar = document.createElement("div");
     bar.className = "travel-bar";
     const guest = Boolean(window.Student?.guest), home = guest ? "guest/index.html" : lesson ? "lesson/index.html" : "index.html";
-    const back = guest ? [home, "보호자·교직원 입구"] : lesson ? [home, "수업 화면"] : s ? { act: ["activity/index.html", "진로 활동"], game: ["game/index.html", "진로 게임"], care: ["counsel/index.html", "진로 상담"] }[s.zone] : ["admin/index.html", "관리자 페이지"];
+    const back = guest ? [home, "보호자·교직원 입구"] : lesson ? [home, "수업 화면"] : s ? { act: ["activity/index.html", ZONE.act], game: ["game/index.html", ZONE.game], care: ["counsel/index.html", ZONE.care] }[s.zone] : ["admin/index.html", "관리자 페이지"];
     bar.innerHTML = `<a href="${BASE + home}">${s ? `<img src="${BASE}assets/img/face.webp" alt="처음 화면" width="40" height="40">` : ""}<span>두부쌤 진로 플랫폼 <small>행복한 진로 여행스케치</small></span></a><a href="${BASE + back[0]}"><i aria-hidden="true"></i>${back[1]}</a>`;
     if (s && !guest && !lesson) {
       const b = document.createElement("button");
@@ -512,7 +520,7 @@
   const start = () => {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { fillRooms(); arrange(); paintHow(); }); else { fillRooms(); arrange(); paintHow(); }
     const { zone, stop: id } = document.body.dataset;
-    if (window.Student?.lesson && /^(town|pass)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식 마을과 여권은 학생 것이라 수업 모드에서 열지 않음
+    if (window.Student?.lesson && /^(town|pass)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식마을과 여권은 학생 것이라 수업 모드에서 열지 않음
     if (id) travelBar(id); else if (zone) siteFrame(zone);
     // 활동 화면이면 이 기기에 '마지막으로 연 활동'을 적어 두고(메인의 이어서 하기), 맨 아래에 다음으로 갈 곳을 붙임
     const play = document.body.classList.contains("play-page"), here = id ? stop(id) : play ? EVERY.find(s => location.pathname.endsWith("/" + s.href)) : null;

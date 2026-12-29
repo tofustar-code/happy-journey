@@ -12,7 +12,7 @@ function startHome(Admin) {
     $("talkNew").textContent = h.requested ?? "-"; $("talkDay").textContent = h.today ?? "-"; Admin.talk(h.requested);
     showReports(h.reports || []);
     const memo = [];
-    if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 전시관 작품 관리는 쓸 수 없어요.', 1]);
+    if (h.old) memo.push(['구글 서버 코드가 예전 것이에요. ‘01_구글 서버 바꾸는 순서.txt’를 따라 새 코드를 넣어 주세요. 그때까지 설문조사 화면은 고칠 수 없어요.', 1]);
     if (known) {
       memo.push([h.join ? "학생이 직접 가입할 수 있어요. 모두 가입했다면 회원 관리에서 멈춰 주세요." : "학생이 직접 가입하는 것을 멈춰 두었어요."]);
       if (h.meet) memo.push([`다음 선배와 만남: ${h.meet.at} ‘${h.meet.title}’, 참여 신청 ${h.meet.joined}명`]);
@@ -32,7 +32,7 @@ function startHome(Admin) {
   // 화면 주소를 알아보기 쉬운 이름으로
   function pageName(page) {
     const p = page || "index.html", s = Journey.EVERY.find(x => x.href === p || x.href.replace(/[^/]*$/, "") === p.replace(/(pages\/)?[^/]*$/, "") && !/^(game|counsel)\/$/.test(x.href.replace(/[^/]*$/, "")));
-    return { "index.html": "처음 화면", "join/index.html": "로그인과 가입", "passport/index.html": "나의 여권", "town/index.html": "소식 마을", "class/index.html": "수업 도구", "activity/index.html": "진로 활동", "game/index.html": "진로 게임", "counsel/index.html": "진로 상담", "guest/index.html": "보호자·교직원 입구" }[p] || (s ? s.name : p);
+    return { "index.html": "처음 화면", "join/index.html": "로그인과 가입", "passport/index.html": "나의여권", "town/index.html": "소식마을", "survey/index.html": "설문조사", "class/index.html": "수업도구", "activity/index.html": "진로활동", "game/index.html": "진로게임", "counsel/index.html": "진로상담", "guest/index.html": "보호자·교직원 입구" }[p] || (s ? s.name : p);
   }
   async function clearReports(ids, b) {
     b.disabled = true;

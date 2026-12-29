@@ -17,7 +17,7 @@
     try { Student.setLesson(await Student.ask("lesson/login", { pin: $("pin").value })); location.reload(); }
     catch (x) { tell({ WRONG_LOGIN: "수업용 번호가 맞지 않아요.", TOO_MANY_ATTEMPTS: "여러 번 틀려서 잠시 막혔어요. 10분 뒤에 다시 해 주세요.", INVALID_INPUT: "구글 서버에 수업 모드가 아직 없어요. 서버 코드를 먼저 새로 배포해 주세요." }[x.code] || x.message); all.forEach(b => { b.disabled = false; }); $("pin").value = ""; $("pin").focus(); }
   };
-  const admin = () => load(J.BASE + "counsel/booking/js/config.js").then(() => load(J.BASE + "assets/js/teacher.js?v=11"));
+  const admin = () => load(J.BASE + "counsel/booking/js/config.js").then(() => load(J.BASE + "assets/js/teacher.js?v=12"));
   // 관리자로 로그인한 창을 수업 모드로 바꿈 : 수업용 번호를 받은 뒤 관리자 로그인을 서버에서도 끝냄
   $("swap").onclick = async () => {
     $("swap").disabled = true;
@@ -77,7 +77,7 @@
   $("copy").onclick = async () => J.toast(await J.copy(url) ? "수업 링크를 복사했어요." : "복사하지 못했어요.");
   $("qrBig").onclick = () => big($("title").value.trim() || "QR코드로 들어와요", `<div class="qr">${$("qr").innerHTML}</div>`);
 
-  // ---------- 활동 열기와 수업 도구 ----------
+  // ---------- 활동 열기와 수업도구 ----------
   const TOGETHER = [["우리 모둠 고교 여행사", "모둠 활동 화면", "class/agency/index.html"], ["두근두근 투표소", "후보와 투표 진행 화면", "class/vote/index.html"], ["나의 꿈이야기 전시관", "작품 함께 보기", "class/library/index.html"]];
   const OUT = 'target="_blank" rel="noopener"';
   function paint() {

@@ -120,7 +120,7 @@ function startMembers(Admin) {
   };
   $("stuRemove").onclick = () => {
     const list = chosen();
-    if (confirm(`${names(list)} 학생을 삭제할까요? (모두 ${list.length}명)\n여권 기록, 소식 마을에 쓴 글, 전시관 작품도 함께 지워지고, 되돌릴 수 없어요.`)) run("삭제하고 있어요.", "remove", { ids: list.map(s => s.id) }, r => `${r.removed}명을 삭제했어요.`);
+    if (confirm(`${names(list)} 학생을 삭제할까요? (모두 ${list.length}명)\n여권 기록, 소식마을에 쓴 글, 전시관 작품도 함께 지워지고, 되돌릴 수 없어요.`)) run("삭제하고 있어요.", "remove", { ids: list.map(s => s.id) }, r => `${r.removed}명을 삭제했어요.`);
   };
 
   $("stuRows").onclick = e => {
@@ -151,7 +151,7 @@ function startMembers(Admin) {
       kind: old ? "졸업생 안내장" : "학생 안내장", seat: seat(s), name: s.name, tail: old ? "선배님께" : "학생에게", once: Boolean(pin), code,
       url: `${BASE}join/index.html${old ? `?mode=grad#${s.grad_year}` : s.fresh === false ? "" : `#${s.grade}-${s.class_no}-${s.student_no}`}`,
       side: s.temp === "ok" ? "전에 받은 임시 핀번호로 들어와요. 잃어버렸다면 두부쌤께 말씀해 주세요." : "내가 정한 핀번호로 들어와요. 잊었다면 두부쌤께 말씀해 주세요.",
-      steps: old ? ["QR코드를 찍고 ‘졸업생’에서 졸업한 해를 골라요.", `이름과 ${code ? "위의 핀번호" : "내 핀번호"}를 적고 들어가요. 반과 번호는 비워 둬요.`, code ? "나만 아는 네 자리 번호로 바꿔요." : "소식 마을에서 후배의 질문에 답해 줘요."]
+      steps: old ? ["QR코드를 찍고 ‘졸업생’에서 졸업한 해를 골라요.", `이름과 ${code ? "위의 핀번호" : "내 핀번호"}를 적고 들어가요. 반과 번호는 비워 둬요.`, code ? "나만 아는 네 자리 번호로 바꿔요." : "소식마을에서 후배의 질문에 답해 줘요."]
         : ["QR코드를 찍고 학년, 반, 번호가 맞는지 봐요.", `이름과 ${code ? "위의 핀번호" : "내 핀번호"}를 적고 들어가요.`, code ? "나만 아는 네 자리 번호로 바꾸면 여행 시작!" : "하던 활동을 이어서 해요."],
       foot: "핀번호는 친구에게도 알려 주지 않아요. 학교 태블릿에서는 다 쓰고 로그아웃해요."
     };
