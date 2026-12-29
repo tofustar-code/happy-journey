@@ -412,28 +412,15 @@
   // 선생님이 쓰는 작은 문 : 화면 맨 아래 오른쪽 구석에 옅은 글씨로 둠. 숨긴 것이 아니라 눈에 덜 띄게 한 것이고, 들어가려면 수업용 번호나 관리자 비밀번호가 있어야 함
   // 수업 모드로 보는 동안에는 큰 화면에 비치므로 두지 않음
   const corner = () => { const p = document.createElement("p"); p.className = "corner"; p.innerHTML = `<a href="${BASE}lesson/index.html" title="수업 모드">수업</a><a href="${BASE}admin/index.html" title="관리자 페이지">관리</a>`; return p; };
-  // 지금 접속한 학생 수 : 상단 메뉴 오른쪽 끝에 인원만 보여 줌 (이름은 서버도 보내지 않음). 활동 화면처럼 표시할 자리가 없는 곳에서는 접속만 알림
-  // 화면을 옮길 때마다 묻지 않도록 이 창에 적어 두고 2~4분에 한 번만 물음. 보고 있지 않은 화면은 쉬고, 서버가 예전 것이거나 응답이 없으면 숫자를 감춤
-  function online() {
-    const S = window.Student, KEY = "happy_journey_online", box = document.querySelector(".site-top .online");
-    const admin = document.body.dataset.zone === "admin"; // 관리자 페이지는 화면을 연 뒤에 로그인하므로 기다렸다가 물음
-    if (!S?.online || (S.guest && !admin)) return;
-    let timer = 0, busy = false, s = { t: 0, every: 0 };
-    try { s = { ...s, ...JSON.parse(sessionStorage.getItem(KEY)) }; } catch { /* 저장이 막힌 기기 */ }
-    const paint = () => { if (!box) return; const on = s.n >= 0 && Date.now() - s.t < 6 * 60000; box.classList.toggle("ok", on); if (on) box.querySelector("b").textContent = s.n; };
-    const plan = () => { clearTimeout(timer); if (!document.hidden) timer = setTimeout(ask, Math.max(1500 + Math.random() * 2500, s.t + s.every * (900 + Math.random() * 200) - Date.now())); };
-    async function ask() {
-      if (busy || document.hidden) return;
-      if (S.guest) { if (admin) timer = setTimeout(ask, 15000); return; }
-      busy = true;
-      try { const r = await S.online(); s = { n: +r.n, every: Math.max(60, +r.every || 120), t: Date.now() }; }
-      catch (e) { s = { every: e.code === "NETWORK" ? 300 : 1800, t: Date.now() }; }
-      busy = false;
-      try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* 저장이 막힌 기기 */ }
-      paint(); plan();
-    }
-    document.addEventListener("visibilitychange", () => { paint(); plan(); });
-    paint(); plan();
+  // 지금 로그인한 사람 : 상단 메뉴 오른쪽 끝에 본인 이름만 보여 줌. 다른 사람의 이름은 나오지 않고, 서버에 따로 묻지 않음
+  function nameTag(top, zone) {
+    const S = window.Student, box = top.querySelector(".signed");
+    const teacher = S?.teacher && (zone === "admin" || !S.me), name = teacher ? "선생님" : zone === "admin" ? "" : S?.me ? S.me.name : lesson ? "수업 모드" : "";
+    box.hidden = !name;
+    if (!name) return;
+    box.href = BASE + (teacher ? "admin/index.html" : lesson ? "lesson/index.html" : "passport/index.html");
+    box.title = teacher ? "관리자 페이지" : lesson ? "수업 화면" : `${name}님의 나의여권`;
+    box.innerHTML = `<span class="sr">지금 로그인한 사람: </span><b>${esc(name)}</b>${teacher || lesson ? "" : "<i>님</i>"}`;
   }
   function siteFrame(zone) {
     const plain = zone === "join" || zone === "guest" || zone === "lesson"; // 메뉴가 없는 화면
@@ -441,7 +428,8 @@
     const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
-    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${top1}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼 <small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav>${plain ? "" : `<p class="online" title="최근 5분 안에 접속한 학생 수"><i aria-hidden="true"></i><span>접속 </span><b></b>명</p>`}</div>`;
+    top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${top1}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼 <small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav>${plain ? "" : `<a class="signed" hidden></a>`}</div>`;
+    if (!plain) { const tag = () => nameTag(top, zone); tag(); ["journey:data", "journey:login"].forEach(e => addEventListener(e, tag)); }
     document.body.prepend(top);
     const foot = document.createElement("footer");
     foot.className = "site-foot";
@@ -545,7 +533,6 @@
     const { zone, stop: id } = document.body.dataset;
     if (window.Student?.lesson && /^(town|pass)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식마을과 여권은 학생 것이라 수업 모드에서 열지 않음
     if (id) travelBar(id); else if (zone) siteFrame(zone);
-    online();
     // 활동 화면이면 이 기기에 '마지막으로 연 활동'을 적어 두고(메인의 이어서 하기), 맨 아래에 다음으로 갈 곳을 붙임
     const play = document.body.classList.contains("play-page"), here = id ? stop(id) : play ? EVERY.find(s => location.pathname.endsWith("/" + s.href)) : null;
     if (here && here.zone !== "care") window.Student?.setLast?.(here.id);

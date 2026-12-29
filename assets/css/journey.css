@@ -52,10 +52,11 @@ button{cursor:pointer}
 .site-top nav a:hover{background:var(--sky-soft);color:var(--ink)}
 .site-top nav a[aria-current]{color:var(--ink);font-weight:800;background:var(--gold)}
 .tabbar{display:none}
-/* 지금 접속한 학생 수 : 자리를 미리 비워 두어 숫자가 늦게 와도 메뉴가 밀리지 않음 */
-.online{flex:none;display:flex;align-items:center;justify-content:center;gap:4px;min-width:92px;padding:3px 10px;border-radius:99px;background:#eaf7ef;color:#1d6440;font-size:.85rem;font-weight:600;line-height:1.5;white-space:nowrap;font-variant-numeric:tabular-nums;visibility:hidden}
-.online.ok{visibility:visible}.online b{margin-right:-3px}
-.online i{width:8px;height:8px;border-radius:50%;background:#2fa866}
+/* 지금 로그인한 사람의 이름. 긴 이름은 끝을 줄임 */
+.signed{flex:none;display:flex;align-items:center;max-width:9.5em;min-height:44px;padding:0 4px;color:#8b2350;font-size:.92rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.signed b{overflow:hidden;text-overflow:ellipsis}.signed i{flex:none;font-style:normal;color:var(--sub);margin-left:1px}
+.signed:hover b{text-decoration:underline}
+.signed .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
 /* 버튼 */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:9px 20px;border:1px solid var(--line-strong);border-radius:13px;background:#fff;font-weight:700;text-align:center;text-decoration:none;transition:background .12s,border-color .12s}
@@ -193,8 +194,8 @@ body :is(.duo,.case,.station,.help,.right)>img{width:clamp(104px,14vw,160px);hei
 }
 /* 작은 태블릿 : 메뉴 여섯 개가 한 줄에 들어가도록 */
 @media(min-width:640px) and (max-width:859px){.site-top nav a{padding:0 6px;font-size:.88rem}.brand{font-size:.9rem;gap:6px}.brand img{width:34px;height:34px}.brand small{display:none}.site-top .wrap{gap:6px}}
-/* 접속자 수 : 좁은 화면에서는 초록 점과 인원만 */
-@media(max-width:345px),(min-width:640px) and (max-width:1023px){.online{min-width:54px;padding:3px 7px;font-size:.8rem}.online span{display:none}}
+/* 로그인한 이름이 들어갈 자리 : 좁은 화면에서는 '님'을 빼고 메뉴 사이를 좁힘 */
+@media(max-width:345px),(min-width:640px) and (max-width:1023px){.signed{max-width:5em;padding:0 2px;font-size:.85rem}.signed i{display:none}}
 @media(min-width:640px) and (max-width:767px){.brand img{display:none}.site-top nav{gap:0}.site-top nav a{padding:0 5px}}
 @media(min-width:640px) and (max-width:699px){.site-top .wrap nav a{padding:0 3px;font-size:.82rem}}
 @media(min-width:768px) and (max-width:799px){.site-top nav a{padding:0 5px}}

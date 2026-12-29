@@ -217,7 +217,7 @@
     // 함께 쓰는 태블릿에서 다음 학생에게 모둠 로그인이 넘어가지 않게 함께 지움
     [SYNC, ME].forEach(drop); sweep();
     tab.drop();
-    try { sessionStorage.removeItem("happy_journey_bag"); sessionStorage.removeItem("happy_journey_online"); } catch { /* 저장이 막힌 기기 */ } // 상담 가방, 접속자 수
+    try { sessionStorage.removeItem("happy_journey_bag"); } catch { /* 저장이 막힌 기기 */ } // 상담 가방
     me = null;
     return true;
   }
@@ -243,7 +243,6 @@
     login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
     // 투표소와 모둠 활동에서 씀 (live.js). 학생 로그인 없이 선생님으로 들어왔으면 선생님으로 보냄
     ask: (action, body = {}) => call(action, { ...body, token: me?.token }).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
-    online: () => call("online", { token: me?.token }, 0), // 지금 접속한 학생 수. 실패해도 다시 보내거나 로그아웃하지 않음 (journey.js의 online)
     town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }),
     setPin: (token, pin, old, keep) => call("student/pin", { token, pin, old }).then(r => enter(r, keep))
   };

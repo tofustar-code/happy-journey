@@ -32,6 +32,7 @@
   };
   function open() {
     $("lock").remove(); $("main").append($("menu").content);
+    dispatchEvent(new Event("journey:login")); // 상단 메뉴의 이름을 '선생님'으로
     $("leave").onclick = async () => { $("leave").disabled = true; await Teacher.logout(); location.reload(); };
     const turn = () => { const id = location.hash.slice(1); return Admin.go(TABS[id] ? id : "home"); };
     turn(); addEventListener("hashchange", () => { if (location.hash.slice(1) !== now) turn(); scrollTo({ top: 0, behavior: "instant" }); });
