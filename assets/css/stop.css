@@ -68,14 +68,14 @@ body[data-stop=navi]{--ink:#23262f;--muted:#5a606e;--pink:#c2386f;--pink-soft:#f
 [data-stop=navi] .sprite-think{background-image:url(../img/calm.webp)}
 [data-stop=navi] .sprite-star{background-image:url(../img/star.webp)}
 
-/* ---------- 우리 모둠 고교 여행사 ---------- */
-body[data-stop=agency],body[data-stop=agency-teacher]{--bg:#fff7f9;--ink:#23262f;--muted:#5a606e;--line:#f3dfe6;--surface-soft:#fff7f9;--primary:#c2386f;--primary-soft:#ffe6ee;--accent:#c2386f;--accent-soft:#fff7f9;--shadow:none;background:#fff7f9}
-:is([data-stop=agency],[data-stop=agency-teacher]) :is(.top-nav,.card){border:var(--j-line)}
-:is([data-stop=agency],[data-stop=agency-teacher]) .top-nav{background:#ffe9f0}
-:is([data-stop=agency],[data-stop=agency-teacher]) .btn-outline{border:1px solid #e6c3d0}
-:is([data-stop=agency],[data-stop=agency-teacher]) .step-chip{border:1px solid #e6c3d0}
-:is([data-stop=agency],[data-stop=agency-teacher]) :is(.dubu-avatar,.dubu-avatar-lg){border:0;border-radius:0;background:none;object-fit:contain}
-[data-stop=agency] .dubu-avatar{width:68px;height:68px;border-radius:50%;background:#ffe48f;object-fit:cover;object-position:50% 0;padding-top:4px}
+/* ---------- 우리 모둠 고교 여행사, 고등학교 홍보포스터 만들기 ---------- */
+body[data-stop=agency],body[data-stop=agency-teacher],body[data-stop=poster]{--bg:#fff7f9;--ink:#23262f;--muted:#5a606e;--line:#f3dfe6;--surface-soft:#fff7f9;--primary:#c2386f;--primary-soft:#ffe6ee;--accent:#c2386f;--accent-soft:#fff7f9;--shadow:none;background:#fff7f9}
+:is([data-stop=agency],[data-stop=agency-teacher],[data-stop=poster]) :is(.top-nav,.card){border:var(--j-line)}
+:is([data-stop=agency],[data-stop=agency-teacher],[data-stop=poster]) .top-nav{background:#ffe9f0}
+:is([data-stop=agency],[data-stop=agency-teacher],[data-stop=poster]) .btn-outline{border:1px solid #e6c3d0}
+:is([data-stop=agency],[data-stop=agency-teacher],[data-stop=poster]) .step-chip{border:1px solid #e6c3d0}
+:is([data-stop=agency],[data-stop=agency-teacher],[data-stop=poster]) :is(.dubu-avatar,.dubu-avatar-lg){border:0;border-radius:0;background:none;object-fit:contain}
+:is([data-stop=agency],[data-stop=poster]) .dubu-avatar{width:68px;height:68px;border-radius:50%;background:#ffe48f;object-fit:cover;object-position:50% 0;padding-top:4px}
 [data-stop=agency] .dubu-avatar-lg{width:150px;height:150px;border-radius:50%;background:#ffe48f;object-fit:cover;object-position:50% 0;padding-top:8px}
 [data-stop=agency] .poster-preview-box{background:#c2386f;border:var(--j-line)}
 

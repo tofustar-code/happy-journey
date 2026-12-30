@@ -51,7 +51,7 @@
   const NEWS = "happy_journey_town_list"; // 소식마을에서 마지막으로 본 글 (편지는 넣지 않음)
   const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`, `${NEWS}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동, 소식 목록
   // 활동을 하며 이 기기에 남은 것 : 모둠 로그인, 포스터 제목, 전시관에서 하트를 누른 표시
-  const sweep = () => { ["happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1", "dream_liked_once_v3", "dream_voter_uid_v1"].forEach(drop); try { Object.keys(localStorage).filter(k => k.startsWith("dubu_step5_title_")).forEach(drop); } catch { /* 저장소 차단 */ } };
+  const sweep = () => { ["happy_journey_town", "happy_journey_poster", "dubu_student_session_v1", "dubu_visited_steps_v1", "dream_liked_once_v3", "dream_voter_uid_v1"].forEach(drop); try { Object.keys(localStorage).filter(k => k.startsWith("dubu_step5_title_")).forEach(drop); } catch { /* 저장소 차단 */ } };
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
 
   // ---------- 문 지키기 ----------
@@ -249,7 +249,7 @@
 
   // 저장하지 않고 로그인했던 학생이 창을 닫고 갔으면, 서버에 다 보낸 기록은 세 시간 뒤 이 기기에서 지움 (다른 학생이 로그인하면 바로)
   const last = get(SYNC);
-  if (!me && last?.once && !last.dirty && Date.now() - last.t > 3 * 3600000) { wipe(last.id); [SYNC, "happy_journey_town", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); }
+  if (!me && last?.once && !last.dirty && Date.now() - last.t > 3 * 3600000) { wipe(last.id); [SYNC, "happy_journey_town", "happy_journey_poster", "dubu_student_session_v1", "dubu_visited_steps_v1"].forEach(drop); }
 
   // 저장하지 않고 로그인한 학생은 창을 닫으면 다시 보낼 기회가 없으므로, 화면을 떠날 때 바로 보냄
   if (me && !kept()) {

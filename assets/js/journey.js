@@ -12,6 +12,7 @@
     tinker: "https://sites.google.com/view/tofu1/%ED%99%88",
     ctool: "https://ctool.co.kr/student/TOFU",
     padlet: "https://padlet.com/tofustart/dream2026",
+    high: "https://padlet.com/tofustart/high", // 고등학교 갤러리 (고등학교 홍보포스터 만들기)
     zep: "https://zep.us/play/8LpVMR"
   };
 
@@ -49,6 +50,7 @@
     { id: "train", pose: "mega", goals: ["job", "with"], zone: "act", name: "2075 미래행 열차", href: "class/train/index.html", desc: "미래 유망직업을 찾아 퀴즈로 만들기" },
     { id: "navi", pose: "guide", goals: ["school"], zone: "act", name: "고교 길찾기 내비", href: "class/navi/index.html", desc: "나의 관심과 강점에 어울리는 고등학교 찾기" },
     { id: "agency", pose: "happy", goals: ["school", "with"], zone: "act", name: "우리 모둠 고교 여행사", href: "class/agency/index.html", desc: "모둠이 함께 조사하고 홍보 포스터 만들기" },
+    { id: "poster", pose: "mega", goals: ["school"], zone: "act", name: "고등학교 홍보포스터 만들기", href: "class/poster/index.html", desc: "고등학교 하나를 골라 나만의 홍보 포스터 만들기" },
     { id: "vote", pose: "star", goals: ["with"], zone: "act", name: "두근두근 투표소", href: "class/vote/index.html", desc: "후보 등록부터 연설, 투표, 결과 발표까지" },
     { id: "auction", pose: "star", goals: ["me", "with"], zone: "game", name: "가치 보물 경매장", href: "game/auction.html", desc: "여행 경비로 나에게 소중한 직업 가치 낙찰받기" },
     { id: "detective", pose: "peek", goals: ["job"], zone: "game", name: "직업 탐정 사무소", href: "game/detective.html", desc: "단서를 하나씩 열어 어떤 직업인지 추리하기" },
@@ -296,7 +298,7 @@
     if (Object.keys(patch).length) { save(patch); dispatchEvent(new Event("journey:stamp")); }
   }
   // 여권의 '내가 찾은 답' : 저장한 결과가 없으면(예전에 활동한 학생) 활동 기록의 글에서 찾음
-  const FIND = [["compass", "나의 꿈 동사", /^핵심 동사: (.+?) \/ 고른 직업: /], ["compass", "고른 직업", /고른 직업: (.+)$/], ["navi", "관심 고등학교", /^관심 고등학교: (.+)$/], ["agency", "꿈꾸는 고등학교", /^꿈꾸는 고등학교: (.+)$/], ["auction", "소중한 가치", /^소중한 가치: (.+)$/], ["album", "관심 직업", /^관심 직업: (.+)$/], ["train", "2075년 미래 직업", /^고른 미래 직업: (.+)$/], ["library", "등록한 전자책", /^전자책 등록: (.+)$/], ["library", "읽은 작품", /^읽은 작품: (.+)$/]];
+  const FIND = [["compass", "나의 꿈 동사", /^핵심 동사: (.+?) \/ 고른 직업: /], ["compass", "고른 직업", /고른 직업: (.+)$/], ["navi", "관심 고등학교", /^관심 고등학교: (.+)$/], ["agency", "꿈꾸는 고등학교", /^꿈꾸는 고등학교: (.+)$/], ["poster", "홍보한 고등학교", /^홍보한 고등학교: (.+)$/], ["auction", "소중한 가치", /^소중한 가치: (.+)$/], ["album", "관심 직업", /^관심 직업: (.+)$/], ["train", "2075년 미래 직업", /^고른 미래 직업: (.+)$/], ["library", "등록한 전자책", /^전자책 등록: (.+)$/], ["library", "읽은 작품", /^읽은 작품: (.+)$/]];
   const found = () => {
     const s = load();
     return FIND.map(([id, k, re]) => {
@@ -472,7 +474,7 @@
   const HOW = {
     compass: "핵심 동사 3개와 직업 하나를 고르고 활동 6까지 가면 도장을 받아요.", library: "작품을 한 편 펼쳐 읽거나 내 책을 등록하면 도장을 받을 수 있어요.",
     train: "퀴즈로 만들 직업을 고르고, 완성한 퀴즈를 붙여 넣거나 퀴즈 게시판을 열면 도장을 받을 수 있어요.", navi: "마지막 단계에서 관심 고등학교를 고르면 도장을 받아요.",
-    agency: "6단계 평가를 저장하거나 ‘내가 꿈꾸는 고등학교’를 등록하면 도장을 받아요.", vote: "후보로 등록하거나 투표를 마치면 도장을 받을 수 있어요.", booking: "상담을 신청하면 도장을 받아요.",
+    agency: "6단계 평가를 저장하거나 ‘내가 꿈꾸는 고등학교’를 등록하면 도장을 받아요.", poster: "학교의 특징을 두 가지 이상 적고, 완성한 포스터를 불러오거나 고등학교 갤러리를 열면 도장을 받을 수 있어요.", vote: "후보로 등록하거나 투표를 마치면 도장을 받을 수 있어요.", booking: "상담을 신청하면 도장을 받아요.",
     auction: "‘혼자 하기’ 경매를 끝내고 소중한 가치를 하나 이상 골라 ‘여권에 기록하기’를 누르면 도장을 받아요.", detective: "사건 8건을 끝까지 풀면 도장을 받아요. 틀려도 괜찮아요.",
     album: "마음에 드는 직업 카드 3장을 ‘관심 직업’으로 담으면 도장을 받아요.", dice: "모든 팀이 꿈의 도시에 도착하면 도장을 받아요.",
     prep: "상담 가방에 하나 이상 담고 ‘내용 복사하기’를 누르면 도장을 받아요.", postcard: "질문에 답을 쓰고 엽서를 한 장 보내면 도장을 받아요."
