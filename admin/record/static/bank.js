@@ -10,6 +10,9 @@
 //   - [문항]은 고른 답의 표현, [문항>고]와 [문항>며]는 뒤로 이어지는 꼴입니다. 두 개까지 고르는 문항의 둘째 답은 [문항2]입니다.
 //   - 문장마다 틀을 여러 묶음 적습니다. 답이 빠져 앞 묶음을 쓸 수 없으면 다음 묶음을 씁니다.
 //   - key는 같은 활동인지 가리는 문항, tab은 활동별 시트의 이름으로 쓰는 문항입니다(tabOne이면 앞의 것 하나만).
+// 진로활동만의 표시
+//   - page: 설문지에서 그 문항이 나오는 쪽(PAGES). only: 그 활동을 고른 학생에게만 나오는 문항. soft: 옛 응답에는 없을 수 있는 문항
+//   - kind가 rate면 별점 1~5, list면 펼침 목록. out: 생기부 문장에는 쓰지 않는 문항
 //   - 글자 수가 넘치면 뒤 문장부터 뺍니다. 중요한 내용을 앞 문장에 둡니다.
 
 export const AREAS = {
@@ -20,9 +23,26 @@ export const AREAS = {
 export const BASIS = '2026-2학기 점검사항(영역마다 500자, 과목별 세특은 과목마다 500자)';
 
 const WHO = [
-  { id: 'no', title: '학번(다섯 자리)', kind: 'text', need: true, find: /학번/, pattern: '[1-3][0-9]{4}', help: '예: 1학년 2반 3번은 10203' },
+  { id: 'no', title: '학번(네 자리)', kind: 'text', need: true, find: /학번/, pattern: '[1-3][1-9](0[1-9]|[1-4][0-9])', help: '예: 1학년 8반 29번은 1829' },
   { id: 'name', title: '성명', kind: 'text', need: true, find: /성명/ },
 ];
+// ---------- 진로활동 돌아보기의 활동 종류 ----------
+// activity와 program은 생기부 문장에 들어가는 이름입니다. 비어 있으면 학생이 고른 것을 씁니다. topic은 '주제'로 쓸 문항입니다
+export const SORTS = {
+  '진로활동 일반': { page: 'general', topic: 'topic' },
+  '고교학점제 캠프': { page: 'credit', activity: '진로연계교육', program: '고교학점제 캠프', topic: 'campTopic' },
+  '직업인 체험활동': { page: 'job', activity: '진로정보탐색활동', program: '직업인 체험', topic: 'job' },
+  '꿈디딤 진로융합활동': { page: 'dream', activity: '꿈디딤진로융합활동', theme: true, topic: 'part' },
+};
+export const PAGES = { general: '진로활동 일반', credit: '고교학점제 캠프', job: '직업인 체험활동', dream: '꿈디딤 진로융합활동', record: '활동 기록', rate: '만족도 조사', report: '진로활동 보고서' };
+const PAGE_HELP = { record: '실제로 한 일만 고릅니다.', rate: '별 다섯 개가 가장 높은 점수입니다.', report: '친구나 선생님의 이름은 적지 않습니다. 이 글은 담임선생님이 참고합니다.' };
+export const pageHelp = (p) => PAGE_HELP[p] || '';
+const JOBS = ['배우', '미술가', '공예가', '웹개발자', '제과제빵사', '메이크업아티스트', '성우', '국악인', '웹툰작가', '호텔리어', '쇼핑호스트', '퍼스널컬러리스트', '작가', '공무원', '바리스타', '아나운서', '직업상담사', '헤어디자이너'];
+const THEMES = ['농업에 미래를 곱하다', '미래 이동 현실이 되다', '우리 지구를 구해줘', '소외된 곳에 새 생명을', '진실 그것이 알고 싶다', '융합으로 표현하는 나', '한계를 도전하다', '데이터로 보는 세상'];
+const PARTS = ['스마트팜', '푸드테크', '대체식량', '치유농장', '자율주행', '코드론', '수상이동', '항공우주', '신재생에너지', '새활용 프로젝트', '에너지자립주택', '깃대종을 구해줘', '맞춤형의료장비', '뇌신경과학', '로봇수술', '원격의료', '범죄현장분석', '법과학수사', '법공학수사', '전시매체예술', '영상매체예술', '상호작용예술', '가상현실예술', '실감형스포츠(도전)', '실감형스포츠(경쟁)', '실감형스포츠(표현)', '실감형스포츠(건강)', '스포츠 과학 훈련', '빅데이터 융합'];
+const rate = (id, page, group, title, only) => ({ id, page, group, title, only, kind: 'rate', need: true, soft: true, out: true, find: /^$/ });
+const DREAM = '꿈디딤 진로융합활동', CREDIT = '고교학점제 캠프';
+
 const SCENE = { id: 'scene', title: '기억에 남는 장면과 까닭(한두 문장)', kind: 'long', find: /장면/, help: '선생님이 읽어 봅니다. 쓰지 않아도 됩니다.' };
 const NOUN = '낱말로 짧게 적습니다. 두 개면 쉼표로 나눕니다.', NO_NAME = '사람, 회사, 대학, 학원의 이름은 적지 않습니다.';
 
@@ -86,17 +106,38 @@ export const SURVEYS = {
   },
   // ---------- 2. 진로활동 ----------
   career: {
-    name: '진로활동', area: '진로활동', title: '진로활동 자기평가서', key: ['activity', 'program'], tab: ['program', 'activity'], tabOne: true,
-    about: '강연, 체험, 캠프 같은 진로활동을 마치고 나를 돌아보며 쓰는 자기평가서입니다. 활동마다 한 번씩 냅니다. 실제로 한 일만 고릅니다.',
+    name: '진로활동', area: '진로활동', title: '진로활동 돌아보기', signs: ['sort', 'activity'], key: ['activity', 'program'], tab: ['program', 'activity'], tabOne: true,
+    about: '강연, 체험, 캠프 같은 진로활동을 마치고 나를 돌아보며 씁니다. 활동마다 한 번씩 냅니다. 처음에 고른 활동에 맞는 문항만 나옵니다.',
     items: [...WHO,
-      { id: 'activity', title: '활동 이름', kind: 'one', other: true, need: true, find: /활동\s?이름|활동명/, options: ['진로정보탐색활동', '찾아가는 진로교육', '진로탐험활동', '진로개발활동', '진로연계교육', '꿈디딤진로융합활동'], help: '선생님이 알려 주는 이름을 고릅니다.' },
-      { id: 'program', title: '참여한 프로그램', kind: 'one', other: true, need: true, find: /프로그램/, options: ['동사로 꿈 찾기', '드림 프로필 만들기', '외교관 초청 강연', '금융 진로체험', '스마트 진로체험', '직업인 체험', '진로드로잉 콘서트', '고교학점제 캠프', '선배와의 대화', '캠퍼스 투어'] },
-      { id: 'did', title: '내가 실제로 한 일(두 개까지)', kind: 'many', most: 2, need: true, find: /실제로\s?한\s?일/ },
-      { id: 'topic', title: '새로 알게 된 직업이나 분야(두 개까지)', kind: 'word', need: true, find: /직업이나\s?분야/, help: `예: 외교관 / 스마트팜, 푸드테크. ${NOUN} ${NO_NAME}` },
-      { id: 'learned', title: '가장 크게 알게 된 점', kind: 'one', need: true, find: /알게\s?된\s?점/ },
-      { id: 'word', title: '활동을 나타내는 낱말 하나', kind: 'word', most: 1, find: /나타내는\s?낱말/, help: '활동을 마치고 마음에 남은 낱말 하나만 적습니다. 예: 도전, 협상, 끈기, 책임' },
-      { id: 'plan', title: '활동을 마치고 마음먹은 일', kind: 'one', need: true, find: /마음먹은/ },
-      SCENE],
+      { id: 'sort', title: '어떤 활동을 했나요?', kind: 'one', need: true, soft: true, out: true, find: /^어떤\s?활동을\s?했나요/, options: Object.keys(SORTS), help: '고른 활동에 맞는 문항이 이어서 나옵니다.' },
+      { id: 'activity', title: '활동 이름', kind: 'one', other: true, need: true, find: /활동\s?이름|활동명/, options: ['진로정보탐색활동', '찾아가는 진로교육', '진로탐험활동', '진로개발활동', '진로연계교육', '꿈디딤진로융합활동'], help: '선생님이 알려 주는 이름을 고릅니다.', page: 'general', soft: true },
+      { id: 'program', title: '참여한 프로그램', kind: 'one', other: true, need: true, find: /프로그램/, options: ['동사로 꿈 찾기', '드림 프로필 만들기', '외교관 초청 강연', '금융 진로체험', '스마트 진로체험', '직업인 체험', '진로드로잉 콘서트', '고교학점제 캠프', '선배와의 대화', '캠퍼스 투어'], page: 'general', soft: true },
+      { id: 'topic', title: '새로 알게 된 직업이나 분야(두 개까지)', kind: 'word', need: true, find: /직업이나\s?분야/, help: `예: 외교관 / 스마트팜, 푸드테크. ${NOUN} ${NO_NAME}`, page: 'general', soft: true },
+      { id: 'campTopic', page: 'credit', title: '캠프에서 새로 알게 된 직업이나 분야(두 개까지)', kind: 'word', need: true, soft: true, out: true, find: /^캠프에서/, help: `예: 간호학, 디자인. ${NOUN} ${NO_NAME}` },
+      rate('self', 'credit', '활동 평가', '자기를 이해하고 발전하는 데 도움이 되었나요?', CREDIT),
+      rate('info', 'credit', '활동 평가', '진로 정보를 수집하고 활용하는 데 도움이 되었나요?', CREDIT),
+      rate('school', 'credit', '활동 평가', '학교생활을 더 열심히 하겠다고 결심하는 계기가 되었나요?', CREDIT),
+      { id: 'job', page: 'job', title: '체험한 직업', kind: 'one', other: true, need: true, soft: true, out: true, find: /^체험한\s?직업/, options: JOBS },
+      { id: 'theme', page: 'dream', title: '참가 프로그램(대주제)', kind: 'one', need: true, soft: true, out: true, find: /대주제/, options: THEMES },
+      { id: 'part', page: 'dream', title: '가장 기억에 남는 소주제 활동', kind: 'list', need: true, soft: true, out: true, find: /소주제/, options: PARTS },
+      rate('driver', 'dream', '차량', '운전기사님이 친절하고 안전하게 운전했습니까?', DREAM),
+      rate('bus', 'dream', '차량', '차량은 깨끗하고 편안했습니까?', DREAM),
+      rate('place', 'dream', '식사', '식사 장소는 청결하고 깨끗했습니까?', DREAM),
+      rate('menu', 'dream', '식사', '식사 메뉴가 맛있고 깔끔했습니까?', DREAM),
+      rate('edu', 'dream', '활동 평가', '교육활동 프로그램이 교육적이고 유익했습니까?', DREAM),
+      { id: 'did', title: '내가 실제로 한 일(두 개까지)', kind: 'many', most: 2, need: true, find: /실제로\s?한\s?일/, page: 'record' },
+      { id: 'learned', title: '가장 크게 알게 된 점', kind: 'one', need: true, find: /가장\s?크게\s?알게\s?된\s?점/, page: 'record' },
+      { id: 'word', title: '활동을 나타내는 낱말 하나', kind: 'word', most: 1, find: /나타내는\s?낱말/, help: '활동을 마치고 마음에 남은 낱말 하나만 적습니다. 예: 도전, 협상, 끈기, 책임', page: 'record' },
+      { id: 'plan', title: '활동을 마치고 마음먹은 일', kind: 'one', need: true, find: /마음먹은/, page: 'record' },
+      rate('me', 'rate', '자기 평가', '오늘 본인은 교육활동에 성실하게 참여했습니까?'),
+      rate('good', 'rate', '활동 평가', '오늘 활동은 만족스러웠나요?'),
+      rate('dream', 'rate', '활동 평가', '이번 활동이 자신의 미래에 대한 꿈과 목표를 설계하는 데 도움이 되었나요?'),
+      rate('teacher', 'rate', '강사 및 강의 평가', '이번 활동을 진행한 강사의 진행과 강의는 만족스러웠나요?'),
+      { id: 'best', page: 'report', title: '오늘 활동에서 가장 좋았던 점을 적어 주세요.', kind: 'long', need: true, soft: true, out: true, find: /^$/ },
+      { id: 'body', page: 'report', title: '새로 알게 된 것, 느낀 점, 깨달은 점, 배운 점, 인상 깊었던 점을 종합하여 적어 주세요.', kind: 'long', least: 50, need: true, soft: true, out: true, find: /^$/, help: '50자 이상 적습니다. 예: 나는 (  )을 새로 알게 되었다. (  )을 하면서 (  )을 느꼈다. 가장 인상 깊었던 것은 (  )이다.' },
+      { id: 'wish', page: 'report', title: '개선했으면 하는 점이 있으면 적어 주세요.', kind: 'long', out: true, find: /^$/, help: '없으면 비워 둡니다.' },
+      { id: 'sure', page: 'report', title: '빠진 내용 없이 꼼꼼하게 작성했나요?', kind: 'one', need: true, soft: true, out: true, find: /^$/, options: ['예', '아니오'] },
+      { ...SCENE, old: true }],
     bank: {
       did: {
         '강의를 듣고 내용을 정리함': ['강의를 듣고 내용을 정리함', '강의에서 들은 내용을 기록함', '강의 내용을 들으며 중요한 점을 적음', '이야기를 듣고 알게 된 내용을 정리함'],

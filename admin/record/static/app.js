@@ -1,9 +1,10 @@
 // 화면: 올리기 → 열 확인 → 다듬기 → 내려받기. 학생 자료를 저장하거나 서버로 보내지 않습니다.
-import { colName, download, makeBook, open } from './excel.js?v=20261229e';
-import { AREAS, BASIS, CAREFUL, SEEN, SURVEYS } from './bank.js?v=20261229e';
-import { optionsOf, script } from './form.js?v=20261229e';
-import { absent, bytes, checked, depthOf, gather, shownOf, tabsOf, textOf, write } from './write.js?v=20261229e';
-import { SAMPLE } from './sample.js?v=20261229e';
+import { colName, download, makeBook, open } from './excel.js?v=20261230a';
+import { AREAS, BASIS, CAREFUL, PAGES, SEEN, SURVEYS } from './bank.js?v=20261230a';
+import { optionsOf, script } from './form.js?v=20261230a';
+import { absent, bytes, checked, depthOf, gather, noOf, seat, shownOf, tabsOf, textOf, write } from './write.js?v=20261230a';
+import { readReport, showReports } from './report.js?v=20261230a';
+import { SAMPLE } from './sample.js?v=20261230a';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...kids) {
@@ -32,17 +33,17 @@ const PAGE = 20;
 $('#basis').textContent = `글자 수 기준: ${BASIS}`;
 
 // ---------- 설문지 ----------
-const kinds = { text: '짧은 글', word: '단답', long: '긴 글', one: '하나 고르기', many: '여러 개 고르기' };
+const kinds = { text: '짧은 글', word: '단답', long: '긴 글', one: '하나 고르기', many: '여러 개 고르기', list: '펼쳐서 고르기', rate: '별점(1~5)' };
 $('#survey').append(
-  el('p', {}, '설문지는 진로검사, 진로활동, 수업활동, 동아리활동 네 가지예요. 아래 코드를 한 번 실행하면 네 개가 모두 만들어지고, 응답은 스프레드시트 하나에 모여요.'),
+  el('p', {}, '설문지는 진로검사, 진로활동, 수업활동, 동아리활동 네 가지예요. 진로활동 설문은 학생이 고른 활동(일반, 고교학점제 캠프, 직업인 체험, 꿈디딤)에 맞는 문항만 나와요.'),
   el('ol', {}, el('li', {}, el('a', { href: 'https://script.google.com/home/projects/create', target: '_blank', rel: 'noopener noreferrer' }, '구글 Apps Script 새 프로젝트'), '를 열어요.'),
-    el('li', {}, '적혀 있는 내용을 모두 지우고, 복사한 코드를 붙여 넣고 저장해요.'), el('li', {}, '위쪽의 실행을 한 번만 누르고 권한을 허용해요. 실행 기록에 설문지마다 학생에게 줄 주소와 고치는 주소가 나와요.'),
-    el('li', {}, '설문지를 열어 검사, 프로그램, 수업 주제, 동아리 이름을 우리 학교에 맞게 고쳐요. 같은 프로그램을 여러 번 하면 직업인 체험 1차, 직업인 체험 2차처럼 이름을 나눠요. 다른 문항의 선택지는 바꾸면 문장이 만들어지지 않으니 그대로 두어요.'),
-    el('li', {}, '설문지 오른쪽 위의 게시 설정에서 링크가 있는 모든 사용자가 답할 수 있는지 봐요.'),
-    el('li', {}, '학생에게 줄 주소 네 개를 관리자 페이지의 화면 관리 > 설문조사에 하나씩 넣어요. 설문조사 메뉴와 메인화면의 큰 단추에 함께 나와요. 넣기 전에는 학생에게 보이지 않아요.')),
-  el('div', { class: 'row' }, btn('설문지 네 개 만드는 코드 복사', (e) => copy(script(), e.target), 'btn main')),
+    el('li', {}, '적혀 있는 내용을 모두 지우고, 복사한 코드를 붙여 넣고 저장해요.'), el('li', {}, '위쪽에서 설문지만들기를 골라 실행을 한 번만 누르고 권한을 허용해요. 실행 기록에 학생에게 줄 주소와 고치는 주소가 나와요.'),
+    el('li', {}, '예전에 만든 설문의 학번을 네 자리로 바꾸려면, 코드의 고칠설문에 고치는 주소를 넣고 학번네자리로고치기를 실행해요.'),
+    el('li', {}, '설문지에서 프로그램, 직업, 소주제 이름을 올해 활동에 맞게 고쳐요. 다른 문항의 제목과 선택지는 바꾸면 결과가 만들어지지 않으니 그대로 두어요.'),
+    el('li', {}, '학생에게 줄 주소를 관리자 페이지의 화면 관리 > 설문조사에 넣어요. 설문조사 메뉴와 메인화면의 큰 단추에 함께 나와요.')),
+  el('div', { class: 'row' }, btn('진로활동 돌아보기 만드는 코드 복사', (e) => copy(script(), e.target), 'btn main'), btn('설문지 네 개를 처음부터 만드는 코드 복사', (e) => copy(script(Object.keys(SURVEYS), false), e.target))),
   ...Object.values(SURVEYS).map((s) => el('details', { class: 'notes' }, el('summary', {}, `${s.name} 설문 문항 보기`), el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['번호', '문항', '형식', '선택지나 안내'].map((t) => el('th', {}, t)))),
-    el('tbody', {}, s.items.map((q, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, q.title), el('td', {}, kinds[q.kind]), el('td', { class: 'peek' }, [...(optionsOf(s, q) || []), q.other && '기타'].filter(Boolean).join(' / ') || q.help || '')))))))));
+    el('tbody', {}, s.items.filter((q) => !q.old).map((q, i) => el('tr', {}, el('td', {}, String(i + 1)), el('td', {}, q.only || q.page === 'general' || q.page === 'job' || q.page === 'dream' || q.page === 'credit' ? `[${PAGES[q.page]}] ${q.title}` : q.title), el('td', {}, kinds[q.kind]), el('td', { class: 'peek' }, [...(optionsOf(s, q) || []), q.other && '기타'].filter(Boolean).join(' / ') || q.help || '')))))))));
 
 // ---------- 하던 작업 저장과 이어서 하기 ----------
 // 학생 자료가 든 파일이므로 이 컴퓨터에만 내려받습니다. 불러올 때는 모양을 하나씩 확인합니다
@@ -59,7 +60,7 @@ async function openWork(file) {
     const lines = (l) => (Array.isArray(l) ? l.map((x) => str(x, 500)).filter(Boolean) : []);
     const blocks = d.blocks.map((b) => {
       if (!Object.hasOwn(AREAS, b.area) || !Array.isArray(b.acts) || !Array.isArray(b.lines) || b.acts.length !== b.lines.length || b.acts.some((a) => !Object.hasOwn(SURVEYS, a.kind))) throw 0;
-      const no = str(b.student?.no, 20), name = str(b.student?.name, 40), subject = str(b.subject, 40), key = `${no}|${name}`;
+      const no = noOf(str(b.student?.no, 20)), name = str(b.student?.name, 40), subject = str(b.subject, 40), key = `${no}|${name}`;
       const words = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => /^[a-z]+$/.test(k)).map(([k, v]) => [k, str(v, 200)]));
       const picks = (kind, o) => Object.fromEntries(Object.entries(SURVEYS[kind].bank).map(([k, bank]) => [k, (Array.isArray(o?.[k]) ? o[k] : []).filter((x) => Object.hasOwn(bank, x))]).filter(([, v]) => v.length));
       return { key: `${key}|${b.area}|${subject}`, student: { key, no, name }, area: b.area, subject, turn: Math.max(0, Math.round(+b.turn) || 0), on: b.on !== false, note: str(b.note, 200), hand: typeof b.hand === 'string' ? b.hand.slice(0, 5000) : null,
@@ -68,7 +69,7 @@ async function openWork(file) {
     });
     const notes = (Array.isArray(d.notes) ? d.notes : []).map((n) => ({ from: str(n.from, 40), who: str(n.who, 80), why: str(n.why, 300), row: Math.round(+n.row) || 0 }));
     S = { name: str(d.name, 120) || '생기부', sheets: [], alias: {}, lessonArea: '교과활동', blocks, notes, answers: +d.answers || 0, saved: true, view: { area: '', cls: '', q: '', todo: false, show: PAGE } };
-    $('#again').hidden = false; $('#s2').hidden = true; $('#s3').hidden = $('#s4').hidden = false; $('#s0').open = false; draw();
+    $('#again').hidden = false; $('#sR').hidden = $('#s2').hidden = true; $('#s3').hidden = $('#s4').hidden = false; $('#s0').open = false; draw();
     $('#s3').scrollIntoView({ behavior: 'smooth' }); $('#s3 h2').focus({ preventScroll: true });
   } catch { say('이 페이지에서 저장한 작업 파일이 아니에요. 이름이 _하던작업.json으로 끝나는 파일을 골라 주세요.'); }
 }
@@ -78,24 +79,26 @@ $('#work').onchange = (e) => { const f = e.target.files[0]; e.target.value = '';
 async function load(files) {
   say();
   try {
-    const sheets = [];
-    for (const f of files) { const book = await open(f); for (const sheet of book.sheets) { const got = detect(sheet); if (got) sheets.push({ book, sheet, ...got }); } }
-    if (!sheets.length) throw new Error('네 가지 설문의 응답을 찾지 못했어요. 구글 설문에서 내려받은 엑셀인지 확인해 주세요.');
+    const sheets = [], reports = [];
+    for (const f of files) { const book = await open(f); for (const sheet of book.sheets) { const got = detect(sheet); if (got) sheets.push({ book, sheet, ...got }); if (!got || got.kind === 'career') { const r = readReport(sheet); if (r) reports.push(r); } } }
+    if (!sheets.length && !reports.length) throw new Error('설문의 응답을 찾지 못했어요. 구글 설문에서 내려받은 엑셀인지 확인해 주세요.');
     S = { name: files[0].name, sheets, alias: {}, lessonArea: '교과활동', blocks: null, saved: true };
-    $('#again').hidden = false; $('#s3').hidden = $('#s4').hidden = true; $('#s0').open = false;
-    drawColumns(); $('#s2').hidden = false; $('#s2').scrollIntoView({ behavior: 'smooth' });
+    $('#again').hidden = false; $('#s2').hidden = $('#s3').hidden = $('#s4').hidden = true; $('#s0').open = false;
+    showReports(reports, { el, btn, num, say, record: sheets.length ? openRecord : null });
+    $('#sR').hidden = false; $('#sR').scrollIntoView({ behavior: 'smooth' });
   } catch (e) { say(e.message || '파일을 읽지 못했어요.'); }
 }
+function openRecord() { if (!$('#s2').hidden) { $('#s2').scrollIntoView({ behavior: 'smooth' }); return; } drawColumns(); $('#s2').hidden = false; $('#s2').scrollIntoView({ behavior: 'smooth' }); }
 const okToLeave = () => !S || S.saved || confirm('아직 내려받지 않은 내용이 있어요. 그만두고 새로 시작할까요?');
 $('#file').onchange = (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length && okToLeave()) load(f); };
 for (const t of ['dragenter', 'dragover']) $('#drop').addEventListener(t, (e) => { e.preventDefault(); $('#drop').classList.add('over'); });
 for (const t of ['dragleave', 'drop']) $('#drop').addEventListener(t, () => $('#drop').classList.remove('over'));
 for (const t of ['dragover', 'drop']) addEventListener(t, (e) => e.preventDefault());
 $('#drop').addEventListener('drop', (e) => { const f = [...e.dataTransfer.files]; if (!f.length || !okToLeave()) return; if (/\.json$/i.test(f[0].name)) openWork(f[0]); else load(f); });
-const sample = () => makeBook(SAMPLE.map((s) => ({ ...s, widths: [18, 10, 10, ...Array(10).fill(24)] })));
+const sample = () => makeBook(SAMPLE.map((s) => ({ ...s, widths: [18, 10, 10, ...Array(s.rows[0].length - 3).fill(24)] })));
 $('#sample').onclick = async () => download(await sample(), '연습용 자기평가서 응답.xlsx');
 $('#try').onclick = async () => { if (okToLeave()) load([new File([await sample()], '연습용 자기평가서 응답.xlsx')]); };
-$('#again').onclick = () => { if (!okToLeave()) return; S = null; for (const s of ['#s2', '#s3', '#s4', '#again']) $(s).hidden = true; say(); scrollTo({ top: 0 }); };
+$('#again').onclick = () => { if (!okToLeave()) return; S = null; for (const s of ['#sR', '#s2', '#s3', '#s4', '#again']) $(s).hidden = true; say(); scrollTo({ top: 0 }); };
 addEventListener('beforeunload', (e) => { if (S && !S.saved) e.preventDefault(); });
 
 // ---------- 2. 열 ----------
@@ -108,7 +111,7 @@ function match(sheet, survey, r) {
 // 열 이름을 보고 네 설문 가운데 어느 것인지 가립니다
 function detect(sheet) {
   let best = null, most = 4;
-  for (let r = 1; r <= Math.min(10, sheet.rows); r++) for (const kind of Object.keys(SURVEYS)) { const cols = match(sheet, SURVEYS[kind], r), n = Object.keys(cols).length; if (n > most && cols[SURVEYS[kind].key[0]]) { most = n; best = { kind, head: r, cols }; } }
+  for (let r = 1; r <= Math.min(10, sheet.rows); r++) for (const kind of Object.keys(SURVEYS)) { const cols = match(sheet, SURVEYS[kind], r), n = Object.keys(cols).length; if (n > most && (SURVEYS[kind].signs || SURVEYS[kind].key.slice(0, 1)).some((k) => cols[k])) { most = n; best = { kind, head: r, cols }; } }
   return best;
 }
 const valueOf = (s, id, r) => { const v = s.cols[id] ? s.sheet.text(s.cols[id], r).trim() : ''; return S.alias[`${s.kind}|${id}|${tidy(v)}`] || v; };
@@ -125,7 +128,7 @@ function drawNames(s) {
   }
   return parts.length ? [el('p', { class: 'hint' }, '학생이 직접 적은 이름이에요. 같은 활동이면 하나로 모아 주세요. 이름마다 시트가 하나씩 나와요.'), el('div', { class: 'picks' }, parts)] : [];
 }
-const missingOf = (s) => SURVEYS[s.kind].items.filter((q) => q.need && !s.cols[q.id]);
+const missingOf = (s) => SURVEYS[s.kind].items.filter((q) => q.need && !q.soft && !s.cols[q.id]);
 function drawColumns() {
   const missing = S.sheets.some((s) => missingOf(s).length);
   $('#columns').replaceChildren(el('p', { class: 'hint' }, `설문 응답 ${S.sheets.length}개를 찾았어요. 열이 잘못 이어졌으면 고쳐 주세요.`),
@@ -134,7 +137,7 @@ function drawColumns() {
       const peek = (c) => { if (c) for (let r = s.head + 1; r <= sheet.rows; r++) { const t = sheet.text(c, r).trim(); if (t) return t.length > 30 ? `${t.slice(0, 30)}…` : t; } return ''; };
       return el('div', {}, el('h3', {}, `${survey.name} · 응답 ${num(rowsOf(s).length)}건`), drawNames(s),
         el('details', { class: 'notes', open: !!lost.length || !!s.open, ontoggle: (e) => { s.open = e.target.open; } }, el('summary', {}, lost.length ? `꼭 필요한 문항이 빠졌어요: ${lost.map((q) => q.title).join(', ')}` : '문항과 열 확인하기'),
-          el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['문항', '엑셀의 열', '들어 있는 답'].map((t) => el('th', {}, t)))), el('tbody', {}, survey.items.map((q) => el('tr', { class: q.need && !s.cols[q.id] ? 'miss' : '' }, el('td', {}, q.title),
+          el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ['문항', '엑셀의 열', '들어 있는 답'].map((t) => el('th', {}, t)))), el('tbody', {}, survey.items.filter((q) => !(q.soft || q.old || q.out) || s.cols[q.id]).map((q) => el('tr', { class: q.need && !q.soft && !s.cols[q.id] ? 'miss' : '' }, el('td', {}, q.title),
             el('td', {}, el('select', { 'aria-label': `${survey.name} ${q.title} 열`, onchange: (e) => { s.cols[q.id] = +e.target.value || undefined; drawColumns(); } }, el('option', { value: '' }, '없음'), all.map((c) => el('option', { value: String(c), selected: s.cols[q.id] === c }, sheet.top(c, s.head) || `${colName(c)}열`)))), el('td', { class: 'peek' }, peek(s.cols[q.id])))))))));
     }),
     S.sheets.some((s) => s.kind === 'lesson') ? el('div', { class: 'picks' }, el('label', {}, '수업활동을 모을 영역', el('select', { onchange: (e) => { S.lessonArea = e.target.value; } }, [['교과활동', '과목별 세특'], ['진로활동', '진로활동']].map(([v, t]) => el('option', { value: v, selected: S.lessonArea === v }, t))))) : '',
@@ -156,7 +159,7 @@ function start() {
 const draw = () => { drawSummary(); drawTools(); drawList(); drawSave(); };
 const limitOf = (b) => AREAS[b.area].limit;
 const titleOf = (b) => [b.area === '교과활동' ? '교과활동(세특)' : b.area, b.subject].filter(Boolean).join(' · ');
-const classOf = (b) => (/^\d{5}$/.test(b.student.no) ? `${b.student.no[0]}학년 ${+b.student.no.slice(1, 3)}반` : '');
+const classOf = (b) => { const x = seat(b.student.no); return x ? `${x.grade}학년 ${x.cls}반` : ''; };
 const touch = () => { S.saved = false; drawSummary(); drawSave(); };
 
 function drawSummary() {
@@ -213,7 +216,7 @@ function drawBlock(b) {
         btn('직접 고치기', () => { editing = true; paint(); }, 'btn small'), el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: b.on, onchange: (e) => change(() => { b.on = e.target.checked; }) }), '엑셀에 넣기')),
       auto ? [el('p', { class: 'see' }, '교사 관찰(직접 본 것만 두 개까지)'), el('div', { class: 'chips' }, seen), el('label', { class: 'see' }, '더 적을 관찰', extra)] : '',
       auto && b.acts.length > 1 ? [el('p', { class: 'see' }, '글에 넣을 활동'), el('ul', { class: 'acts' }, b.acts.map((a) => el('li', {}, el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: a.on, onchange: (e) => change(() => { a.on = e.target.checked; }) }), `${SURVEYS[a.kind].name}: ${a.label}`))))] : '',
-      scenes.length ? el('details', { class: 'scene' }, el('summary', {}, '학생이 쓴 장면 보기(글에는 넣지 않았어요)'), scenes.map((a) => el('p', {}, el('b', {}, `${a.label}: `), a.scene))) : ''].flat());
+      scenes.length ? el('details', { class: 'scene' }, el('summary', {}, '학생이 쓴 글 보기(생기부 초안에는 넣지 않았어요)'), scenes.map((a) => el('p', {}, el('b', {}, `${a.label}: `), a.scene))) : ''].flat());
   };
   paint();
   return box;
@@ -229,7 +232,7 @@ function drawList() {
 // ---------- 4. 내려받기 ----------
 function drawSave() {
   const on = S.blocks.filter((b) => b.on && textOf(b)), left = on.filter((b) => !checked(b)).length, tabs = tabsOf(S.blocks), hands = on.filter((b) => b.hand != null).length;
-  $('#save').replaceChildren(el('p', {}, `엑셀 하나에 종합 시트와 활동별 시트 ${num(tabs.length)}장이 들어가요. 이 파일은 `, el('a', { href: 'https://tofustar-code.github.io/record-check/', target: '_blank', rel: 'noopener noreferrer' }, '자체점검 페이지'), '에서 종합 시트를 점검한 뒤, ', el('a', { href: 'https://tofustar-code.github.io/deobureosup/admin.html', target: '_blank', rel: 'noopener noreferrer' }, '더불어숲 관리자 화면'), '의 생기부에 올려요.'),
+  $('#save').replaceChildren(el('p', {}, `엑셀 하나에 종합 시트와 활동별 시트 ${num(tabs.length)}장이 들어가요. 이 파일은 `, el('a', { href: 'https://tofustar-code.github.io/record-check/', target: '_blank', rel: 'noopener noreferrer' }, '자체점검 페이지'), '에서 종합 시트를 점검한 뒤, ', el('a', { href: 'https://tofustar-code.github.io/deobureosup/admin.html', target: '_blank', rel: 'noopener noreferrer' }, '더불어숲 관리자 화면'), '의 진로활동에 올려요.'),
     el('ul', {}, el('li', {}, `종합: 영역마다 모은 글 ${num(on.length)}칸`), tabs.map((t) => el('li', {}, `${SURVEYS[t.kind].name}: ${t.title} (${num(t.rows.length)}명)`))),
     left ? el('p', { class: 'hint' }, `교사 확인 전인 것이 ${num(left)}칸 있어요. 엑셀의 '교사 확인' 열에 '확인 전'으로 적혀요.`) : '',
     hands ? el('p', { class: 'hint' }, `직접 고친 글 ${num(hands)}칸은 종합 시트에만 들어가요. 활동별 시트에는 고치기 전 문장이 '확인 전'으로 들어가요.`) : '',

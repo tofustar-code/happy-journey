@@ -1,10 +1,16 @@
 // 응답을 문장으로 바꿉니다. 화면이나 파일은 다루지 않고, 생성형 AI도 쓰지 않습니다.
 // 같은 파일을 넣으면 늘 같은 결과가 나옵니다.
-import { AREAS, SEEN, SURVEYS } from './bank.js?v=20261229e';
+import { AREAS, SEEN, SORTS, SURVEYS } from './bank.js?v=20261230a';
 
 const enc = new TextEncoder();
 export const bytes = (s) => enc.encode(s).length; // 한글 3, 영문·숫자·빈칸·줄바꿈 1
 const tidy = (s) => String(s).replace(/[\s.·]/g, '');
+
+// ---------- 학번 ----------
+// 학번은 네 자리(1학년 8반 29번은 1829)로 씁니다. 예전 설문의 다섯 자리(10829)도 네 자리로 바꿔 읽습니다
+export const noOf = (v) => { const s = String(v ?? '').trim().replace(/\.0+$/, ''); return /^[1-3]0[1-9]\d{2}$/.test(s) ? s[0] + s.slice(2) : s; };
+// { grade, cls, no }. 알아볼 수 없으면 null. 10반이 넘으면 다섯 자리 그대로입니다
+export function seat(v) { const m = /^([1-3])([1-9]|1\d)(0[1-9]|[1-4]\d)$/.exec(noOf(v)); return m ? { grade: +m[1], cls: +m[2], no: +m[3] } : null; }
 
 // ---------- 조사와 어미 ----------
 const JOSA = { 을: ['을', '를'], 은: ['은', '는'], 이: ['이', '가'], 과: ['과', '와'], 으로: ['으로', '로'] };
@@ -104,9 +110,10 @@ export function tabsOf(blocks, every) {
 }
 // 낸 학생의 학번(nos)을 보고, 같은 반에서 빠진 번호를 찾습니다. people은 그 파일에 나온 모든 학번
 export function absent(nos, people) {
-  const good = (l) => l.filter((n) => /^[1-3]\d{4}$/.test(n)), have = new Set(good(nos)), top = new Map();
-  for (const n of good(people)) top.set(n.slice(0, 3), Math.max(top.get(n.slice(0, 3)) || 0, +n.slice(3)));
-  return [...new Set([...have].map((n) => n.slice(0, 3)))].sort().map((c) => ({ name: `${c[0]}-${+c.slice(1)}`, nos: Array.from({ length: top.get(c) }, (_, i) => i + 1).filter((i) => !have.has(c + String(i).padStart(2, '0'))) })).filter((c) => c.nos.length);
+  const have = new Map(), top = new Map(), key = (x) => `${x.grade}-${x.cls}`;
+  for (const x of nos.map(seat).filter(Boolean)) { if (!have.has(key(x))) have.set(key(x), new Set()); have.get(key(x)).add(x.no); }
+  for (const x of people.map(seat).filter(Boolean)) top.set(key(x), Math.max(top.get(key(x)) || 0, x.no));
+  return [...have.keys()].sort((x, y) => x.localeCompare(y, 'ko', { numeric: true })).map((c) => ({ name: c, nos: Array.from({ length: top.get(c) }, (_, i) => i + 1).filter((i) => !have.get(c).has(i)) })).filter((c) => c.nos.length);
 }
 export const checked = (b) => b.hand != null || b.seen.length > 0 || !!b.note.trim();
 
@@ -118,21 +125,26 @@ export function wordOf(s, most = 2) {
   const ok = parts.filter((x) => x.length <= 20 && !/(?:습니다|어요|아요|해요|[았었했한]다|싶다|같다|[ㄱ-ㅎㅏ-ㅣ]+)$/.test(x)), list = ok.slice(0, most);
   return { text: list.length === 2 ? `${list[0]}${josa(list[0], '과')} ${list[1]}` : list[0] || '', left: parts.filter((x) => !list.includes(x)) };
 }
+// 진로활동 돌아보기: 고른 활동에 맞춰 활동 이름, 프로그램, 주제를 채웁니다. 활동 종류가 없는 옛 응답은 그대로 둡니다
+export function settle(r) {
+  const sort = SORTS[Object.keys(SORTS).find((k) => tidy(k) === tidy(r.sort || ''))];
+  return sort ? { ...r, activity: sort.activity || r.activity, program: sort.theme ? r.theme : sort.program || r.program, topic: r[sort.topic] } : r;
+}
 // rows: [{ kind, from, row, no, name, … 문항 id마다 글자 }]. lessonArea: 수업활동을 모을 영역
 export function gather(rows, careful, lessonArea = '교과활동') {
   const blocks = new Map(), notes = [], names = new Map();
   const note = (r, why) => notes.push({ row: r.row, from: r.from, who: [r.no, r.name].filter(Boolean).join(' ') || '이름 없음', why });
-  for (const r of rows) {
-    const survey = SURVEYS[r.kind], area = r.kind === 'lesson' ? lessonArea : survey.area;
+  for (const given of rows) {
+    const r = settle({ ...given, no: noOf(given.no) }), survey = SURVEYS[r.kind], area = r.kind === 'lesson' ? lessonArea : survey.area;
     if (!r.no && !r.name) { note(r, '학번과 성명이 없어 뺐습니다.'); continue; }
     if (!r[survey.key[0]]) { note(r, `'${survey.items.find((q) => q.id === survey.key[0]).title}'에 답이 없어 뺐습니다.`); continue; }
-    if (r.no && !/^[1-3]\d{4}$/.test(r.no)) note(r, `학번 '${r.no}'이(가) 다섯 자리가 아닙니다.`);
+    if (r.no && !seat(r.no)) note(r, `학번 '${r.no}'이(가) 네 자리 학번(예: 1829)이 아닙니다.`);
     if (r.no && names.has(r.no) && names.get(r.no) !== r.name) note(r, `학번이 같은데 성명이 다릅니다(${names.get(r.no)}, ${r.name}). 따로 나누었습니다.`);
     if (!names.has(r.no)) names.set(r.no, r.name);
-    const act = { kind: r.kind, words: {}, picks: {}, scene: r.scene, on: true }, subject = area === '교과활동' ? r.subject : '';
+    const act = { kind: r.kind, words: {}, picks: {}, scene: [r.best, r.body, r.scene].filter(Boolean).join(' / '), on: true }, subject = area === '교과활동' ? r.subject : '';
     if (area === '교과활동' && !subject) note(r, '과목이 없습니다. 과목마다 나누지 못합니다.');
     for (const q of survey.items) {
-      const v = r[q.id]; if (!v || ['no', 'name', 'scene', 'subject'].includes(q.id)) continue;
+      const v = r[q.id]; if (!v || q.out || ['no', 'name', 'scene', 'subject'].includes(q.id)) continue;
       const bank = survey.bank[q.id];
       if (q.kind === 'word') { const w = wordOf(v, q.most || 2); act.words[q.id] = w.text; if (w.left.length) note(r, `'${q.title}'에서 '${w.left.join(', ').slice(0, 60)}'은(는) 길거나 개수가 많아 뺐습니다.`); }
       else if (bank) {

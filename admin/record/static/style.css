@@ -56,3 +56,12 @@ input[type=checkbox] { flex: none; width: 20px; height: 20px; margin: 3px 0 0; a
 
 #columns h3 { margin-top: 24px; }
 #work { position: absolute; width: 1px; height: 1px; opacity: 0; } label.btn { display: inline-flex; align-items: center; } label.btn:has(+ #work:focus-visible) { outline: 3px solid #7a5be0; outline-offset: 3px; }
+
+.guide { margin-top: 16px; padding: 20px 24px; border: 2px solid var(--berry); border-radius: var(--r); background: #fff; font-size: 1.12rem; } .guide ol { margin: 8px 0 0; padding-left: 26px; } .guide li { margin: 6px 0; }
+.docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px; } .doc { display: grid; gap: 3px; align-content: center; min-height: 92px; padding: 14px 18px; text-align: left; } .doc b { font-size: 1.15rem; } .doc small { font-size: .94rem; font-weight: 400; } .doc.now { border: 3px solid var(--berry); }
+#report h3 { margin-top: 20px; } #report .chip { min-height: 46px; font-size: 1.02rem; } #report .picks input, #report .picks select { width: 100%; font-weight: 400; } .count { font-weight: 700; }
+.paper { margin-top: 20px; padding: 22px 20px; border: 1px solid var(--edge); border-radius: 18px; } .paper > h3:first-child { margin-top: 0; } .paper h4 { margin: 16px 0 4px; font-size: 1.02rem; } .paper > .check { margin-top: 18px; font-weight: 700; } .r { text-align: right; font-variant-numeric: tabular-nums; }
+.gauges { display: grid; gap: 8px; margin: 14px 0; padding: 0; list-style: none; } .gauges li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.5em; gap: 12px; align-items: center; } .gauges meter { width: 100%; height: 18px; } .gauges b { text-align: right; }
+.opinion { padding: 4px 18px 8px; } .notes .opinion ul { max-height: none; padding: 0; list-style: none; } .opinion li { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 5px 0; border-top: 1px solid #ecd994; } .opinion .btn { flex: none; }
+@media (max-width: 640px) { .guide { padding: 16px; font-size: 1.05rem; } .paper { padding: 16px 13px; } .scroll table.info { min-width: 460px; } .gauges li { grid-template-columns: 1fr auto; gap: 2px 10px; } .gauges meter { grid-column: 1 / -1; grid-row: 2; } #report .picks { display: grid; } #report .row .btn { width: 100%; } }
+input[type=date] { min-height: 46px; padding: 7px 12px; border: 1px solid var(--edge); border-radius: var(--rs); background: #fff; } th.r, td.r { white-space: nowrap; }
