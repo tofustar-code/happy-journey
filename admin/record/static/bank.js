@@ -11,7 +11,7 @@
 //   - 문장마다 틀을 여러 묶음 적습니다. 답이 빠져 앞 묶음을 쓸 수 없으면 다음 묶음을 씁니다.
 //   - key는 같은 활동인지 가리는 문항, tab은 활동별 시트의 이름으로 쓰는 문항입니다(tabOne이면 앞의 것 하나만).
 // 진로활동만의 표시
-//   - page: 설문지에서 그 문항이 나오는 쪽(PAGES). only: 그 활동을 고른 학생에게만 나오는 문항. soft: 옛 응답에는 없을 수 있는 문항
+//   - page: 문항의 묶음. 설문지에서 쪽이 나오는 순서는 form.js의 formOf에 있습니다. only: 그 활동을 고른 학생에게만 나오는 문항. soft: 옛 응답에는 없을 수 있는 문항
 //   - kind가 rate면 별점 1~5, list면 펼침 목록. out: 생기부 문장에는 쓰지 않는 문항
 //   - 글자 수가 넘치면 뒤 문장부터 뺍니다. 중요한 내용을 앞 문장에 둡니다.
 
@@ -26,19 +26,33 @@ const WHO = [
   { id: 'no', title: '학번(네 자리)', kind: 'text', need: true, find: /학번/, pattern: '[1-3][1-9](0[1-9]|[1-4][0-9])', help: '예: 1학년 8반 29번은 1829' },
   { id: 'name', title: '성명', kind: 'text', need: true, find: /성명/ },
 ];
-// ---------- 진로활동 돌아보기의 활동 종류 ----------
-// activity와 program은 생기부 문장에 들어가는 이름입니다. 비어 있으면 학생이 고른 것을 씁니다. topic은 '주제'로 쓸 문항입니다
-export const SORTS = {
-  '진로활동 일반': { page: 'general', topic: 'topic' },
-  '고교학점제 캠프': { page: 'credit', activity: '진로연계교육', program: '고교학점제 캠프', topic: 'campTopic' },
-  '직업인 체험활동': { page: 'job', activity: '진로정보탐색활동', program: '직업인 체험', topic: 'job' },
-  '꿈디딤 진로융합활동': { page: 'dream', activity: '꿈디딤진로융합활동', theme: true, topic: 'part' },
+// ---------- 학년별 활동 이름 ----------
+// 학교에서 쓰는 표기 그대로입니다. 맞춤법에 맞추어 고치지 않습니다
+export const CLASSES = 9, SEATS = 35; // 설문지에서 고를 수 있는 반과 번호의 끝
+export const FRONT = '학번 앞 두 자리(학년과 반)', BACK = '학번 뒤 두 자리(번호)';
+export const TESTS = { 1: '진로적성진단검사', 2: '진로적성탐색검사', 3: '계열탐색검사' };
+export const ACTS = {
+  1: ['진로정보탐색활동', '꿈디딤진로융합활동', '찾아가는 진로교육'],
+  2: ['진로정보탐색활동', '찾아가는 진로교육'],
+  3: ['진로정보탐색활동', '찾아가는 진로교육', '진로연계교육'],
 };
-export const PAGES = { general: '진로활동 일반', credit: '고교학점제 캠프', job: '직업인 체험활동', dream: '꿈디딤 진로융합활동', record: '활동 기록', rate: '만족도 조사', report: '진로활동 보고서' };
-const PAGE_HELP = { record: '실제로 한 일만 고릅니다.', rate: '별 다섯 개가 가장 높은 점수입니다.', report: '친구나 선생님의 이름은 적지 않습니다. 이 글은 담임선생님이 참고합니다.' };
-export const pageHelp = (p) => PAGE_HELP[p] || '';
+export const PROGRAMS = {
+  진로정보탐색활동: ['드림어필', '메타버스', '선배와의 대화', '동사로 꿈 찾기', '나 성장 발표회', '진로드로잉 콘서트'],
+  꿈디딤진로융합활동: ['농업에 미래를 곱하다', '미래이동 현실이 되다', '우리 지구를 구해줘', '소외된 곳에 새 생명을', '진실 그것이 알고싶다', '융합으로 표현하는 나', '한계에 도전하다', '데이터로 보는 세상'],
+  '찾아가는 진로교육': ['직업인 체험', '직업인 초청 강연', '선배와의 대화', '진로드로잉 콘서트'],
+  진로연계교육: ['고교학점제 캠프'],
+};
+export const RENAME = { '한계를 도전하다': '한계에 도전하다' }; // 예전 설문의 이름 → 지금 이름. 띄어쓰기만 다른 것은 저절로 같은 것으로 봅니다
+// ---------- 진로활동 돌아보기의 활동 종류 ----------
+// 활동 종류마다 전용 문항이 다릅니다. topic은 '주제'로 쓸 문항, activity와 program은 활동 이름을 묻지 않던 예전 응답에 채울 이름입니다
+export const SORTS = {
+  '진로활동 일반': { topic: 'topic' },
+  '고교학점제 캠프': { activity: '진로연계교육', program: '고교학점제 캠프', topic: 'campTopic' },
+  '직업인 체험활동': { activity: '찾아가는 진로교육', program: '직업인 체험', topic: 'job' },
+  '꿈디딤 진로융합활동': { activity: '꿈디딤진로융합활동', theme: true, topic: 'part' },
+};
+export const sortOf = (activity, program) => (activity === '꿈디딤진로융합활동' ? '꿈디딤 진로융합활동' : program === '고교학점제 캠프' ? program : program === '직업인 체험' ? '직업인 체험활동' : activity ? '진로활동 일반' : '');
 const JOBS = ['배우', '미술가', '공예가', '웹개발자', '제과제빵사', '메이크업아티스트', '성우', '국악인', '웹툰작가', '호텔리어', '쇼핑호스트', '퍼스널컬러리스트', '작가', '공무원', '바리스타', '아나운서', '직업상담사', '헤어디자이너'];
-const THEMES = ['농업에 미래를 곱하다', '미래 이동 현실이 되다', '우리 지구를 구해줘', '소외된 곳에 새 생명을', '진실 그것이 알고 싶다', '융합으로 표현하는 나', '한계를 도전하다', '데이터로 보는 세상'];
 const PARTS = ['스마트팜', '푸드테크', '대체식량', '치유농장', '자율주행', '코드론', '수상이동', '항공우주', '신재생에너지', '새활용 프로젝트', '에너지자립주택', '깃대종을 구해줘', '맞춤형의료장비', '뇌신경과학', '로봇수술', '원격의료', '범죄현장분석', '법과학수사', '법공학수사', '전시매체예술', '영상매체예술', '상호작용예술', '가상현실예술', '실감형스포츠(도전)', '실감형스포츠(경쟁)', '실감형스포츠(표현)', '실감형스포츠(건강)', '스포츠 과학 훈련', '빅데이터 융합'];
 const rate = (id, page, group, title, only) => ({ id, page, group, title, only, kind: 'rate', need: true, soft: true, out: true, find: /^$/ });
 const DREAM = '꿈디딤 진로융합활동', CREDIT = '고교학점제 캠프';
@@ -57,8 +71,8 @@ const EFFORT = {
 export const SURVEYS = {
   // ---------- 1. 진로검사 ----------
   test: {
-    name: '진로검사', area: '진로활동', title: '진로검사 자기평가서', key: ['test'], tab: ['test'],
-    about: '진로검사 결과지를 보면서 나를 돌아보고 쓰는 자기평가서입니다. 검사마다 한 번씩 냅니다. 맞고 틀린 답은 없으니 내 생각과 가까운 것을 고릅니다.',
+    name: '진로검사', area: '진로활동', title: '진로검사 돌아보기', key: ['test'], tab: ['test'],
+    about: '진로검사 결과지를 보면서 나를 돌아보고 쓰는 자기평가서입니다. 학번을 고르면 학년에 맞는 검사 이름이 나옵니다. 맞고 틀린 답은 없으니 내 생각과 가까운 것을 고릅니다.',
     items: [...WHO,
       { id: 'test', title: '검사 이름', kind: 'one', other: true, need: true, find: /검사\s?이름|검사명/, options: ['진로적성진단검사', '진로적성탐색검사', '계열탐색검사', '직업흥미검사', '직업적성검사', '직업가치관검사', '진로성숙도검사', '진로개발역량검사'] },
       { id: 'high', title: '결과에서 높게 나온 영역이나 유형(두 개까지)', kind: 'word', need: true, find: /높게/, help: `결과지에 적힌 이름을 그대로 옮깁니다. 예: 언어영역, 창의성영역 / 예체능 계열 / 사회형. ${NOUN}` },
@@ -107,18 +121,18 @@ export const SURVEYS = {
   // ---------- 2. 진로활동 ----------
   career: {
     name: '진로활동', area: '진로활동', title: '진로활동 돌아보기', signs: ['sort', 'activity'], key: ['activity', 'program'], tab: ['program', 'activity'], tabOne: true,
-    about: '강연, 체험, 캠프 같은 진로활동을 마치고 나를 돌아보며 씁니다. 활동마다 한 번씩 냅니다. 처음에 고른 활동에 맞는 문항만 나옵니다.',
+    about: '강연, 체험, 캠프 같은 진로활동을 마치고 나를 돌아보며 씁니다. 활동마다 한 번씩 냅니다. 학번을 고르면 우리 학년의 활동만 나옵니다.',
     items: [...WHO,
       { id: 'sort', title: '어떤 활동을 했나요?', kind: 'one', need: true, soft: true, out: true, find: /^어떤\s?활동을\s?했나요/, options: Object.keys(SORTS), help: '고른 활동에 맞는 문항이 이어서 나옵니다.' },
-      { id: 'activity', title: '활동 이름', kind: 'one', other: true, need: true, find: /활동\s?이름|활동명/, options: ['진로정보탐색활동', '찾아가는 진로교육', '진로탐험활동', '진로개발활동', '진로연계교육', '꿈디딤진로융합활동'], help: '선생님이 알려 주는 이름을 고릅니다.', page: 'general', soft: true },
-      { id: 'program', title: '참여한 프로그램', kind: 'one', other: true, need: true, find: /프로그램/, options: ['동사로 꿈 찾기', '드림 프로필 만들기', '외교관 초청 강연', '금융 진로체험', '스마트 진로체험', '직업인 체험', '진로드로잉 콘서트', '고교학점제 캠프', '선배와의 대화', '캠퍼스 투어'], page: 'general', soft: true },
+      { id: 'activity', title: '활동 이름', kind: 'one', other: true, need: true, find: /활동\s?이름|활동명/, options: Object.keys(PROGRAMS), help: '선생님이 알려 주는 이름을 고릅니다.', page: 'general', soft: true },
+      { id: 'program', title: '참여한 프로그램', kind: 'one', other: true, need: true, find: /프로그램/, options: [...new Set(Object.values(PROGRAMS).flat())], page: 'general', soft: true },
       { id: 'topic', title: '새로 알게 된 직업이나 분야(두 개까지)', kind: 'word', need: true, find: /직업이나\s?분야/, help: `예: 외교관 / 스마트팜, 푸드테크. ${NOUN} ${NO_NAME}`, page: 'general', soft: true },
       { id: 'campTopic', page: 'credit', title: '캠프에서 새로 알게 된 직업이나 분야(두 개까지)', kind: 'word', need: true, soft: true, out: true, find: /^캠프에서/, help: `예: 간호학, 디자인. ${NOUN} ${NO_NAME}` },
       rate('self', 'credit', '활동 평가', '자기를 이해하고 발전하는 데 도움이 되었나요?', CREDIT),
       rate('info', 'credit', '활동 평가', '진로 정보를 수집하고 활용하는 데 도움이 되었나요?', CREDIT),
       rate('school', 'credit', '활동 평가', '학교생활을 더 열심히 하겠다고 결심하는 계기가 되었나요?', CREDIT),
       { id: 'job', page: 'job', title: '체험한 직업', kind: 'one', other: true, need: true, soft: true, out: true, find: /^체험한\s?직업/, options: JOBS },
-      { id: 'theme', page: 'dream', title: '참가 프로그램(대주제)', kind: 'one', need: true, soft: true, out: true, find: /대주제/, options: THEMES },
+      { id: 'theme', page: 'dream', title: '참가 프로그램(대주제)', kind: 'one', need: true, soft: true, out: true, find: /대주제/, options: PROGRAMS.꿈디딤진로융합활동 },
       { id: 'part', page: 'dream', title: '가장 기억에 남는 소주제 활동', kind: 'list', need: true, soft: true, out: true, find: /소주제/, options: PARTS },
       rate('driver', 'dream', '차량', '운전기사님이 친절하고 안전하게 운전했습니까?', DREAM),
       rate('bus', 'dream', '차량', '차량은 깨끗하고 편안했습니까?', DREAM),

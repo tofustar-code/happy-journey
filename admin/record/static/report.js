@@ -1,9 +1,9 @@
-// 보고서 두 가지: 만족도 조사 결과(통계)와 학생 진로활동 보고서. 응답은 이 창에서만 읽고 저장하거나 보내지 않습니다.
+// 보고서 두 가지: 만족도 조사 결과(통계)와 학급별 진로활동 결과. 응답은 이 창에서만 읽고 저장하거나 보내지 않습니다.
 // 새 '진로활동 돌아보기'와 예전 구글 설문 네 가지(진로활동 일반, 고교학점제 캠프, 직업인 체험, 꿈디딤)를 함께 읽습니다.
-import { SORTS, SURVEYS } from './bank.js?v=20261230a';
-import { download, makeBook } from './excel.js?v=20261230a';
-import { bundle, mask, setNames } from './opinion.js?v=20261230a';
-import { noOf, seat, settle } from './write.js?v=20261230a';
+import { SORTS, SURVEYS } from './bank.js?v=20261230g';
+import { crc32, download, makeBook, writeZip } from './excel.js?v=20261230g';
+import { bundle, mask, setNames } from './opinion.js?v=20261230g';
+import { eventOf, noOf, seat, settle } from './write.js?v=20261230g';
 
 const FEW = 5, GROUPS = ['활동 평가', '강사 및 강의 평가', '차량', '식사', '자기 평가'];
 // ---------- 열 찾기 ----------
@@ -36,11 +36,10 @@ export function readReport(sheet) {
     for (let r = y + 1; r <= sheet.rows; r++) {
       const get = (k) => (at[k] ? sheet.text(at[k], r).trim() : ''), raw = Object.fromEntries(TEXTS.map(([k]) => [k, get(k)]));
       if (!raw.no && !raw.name) continue;
-      const x = settle({ ...raw, no: noOf(raw.no) }), spot = seat(x.no);
-      x.grade = spot?.grade || +(/[1-3]/.exec(raw.grade)?.[0] || 0); x.cls = spot?.cls || +(/\d+/.exec(raw.cls)?.[0] || 0);
       const sort = Object.keys(SORTS).find((k) => tidy(k) === tidy(raw.sort)) || (at.theme ? '꿈디딤 진로융합활동' : at.job ? '직업인 체험활동' : '');
-      x.sort = sort; x.program = x.program || raw.theme; x.topic = x.topic || raw.part || raw.job;
-      x.title = sort && sort !== '진로활동 일반' ? sort : x.program || x.activity || sheet.name;
+      const x = settle({ ...raw, sort, no: noOf(raw.no) }), spot = seat(x.no);
+      x.grade = spot?.grade || +(/[1-3]/.exec(raw.grade)?.[0] || 0); x.cls = spot?.cls || +(/\d+/.exec(raw.cls)?.[0] || 0);
+      x.topic = x.topic || raw.part || raw.job; x.title = eventOf(x) || sheet.name;
       x.day = dayOf(raw.when); x.date = dayOf(raw.date);
       x.rate = {}; for (const [id, c] of Object.entries(rate)) { const v = sheet.text(c, r).trim(), n = +v; x.rate[id] = v && Number.isInteger(n) && n >= 1 && n <= 5 ? n : null; }
       rows.push(x);
@@ -69,36 +68,39 @@ function split(rows, key, label) {
 }
 // 같은 학생이 같은 활동을 두 번 내면 나중 것만 씁니다. 학번이 없는 예전 설문은 학년, 반, 성명으로 가립니다
 function once(rows) {
-  const by = new Map(); for (const r of rows) { const k = [r.no || `${r.grade}-${r.cls}`, tidy(r.name), r.title].join('|'); by.delete(k); by.set(k, r); }
+  const by = new Map(); for (const r of rows) { const k = [r.no || `${r.grade}-${r.cls}`, tidy(r.name), r.title, tidy(r.program)].join('|'); by.delete(k); by.set(k, r); }
   return [...by.values()].sort((a, b) => a.grade - b.grade || a.cls - b.cls || a.no.localeCompare(b.no) || a.name.localeCompare(b.name, 'ko'));
 }
 
-// ---------- 화면 ----------
-export function showReports(sheets, kit) {
-  const { el, btn, num, say } = kit, box = document.querySelector('#report'), all = sheets.flatMap((s) => s.rows);
-  setNames(all.map((r) => r.name));
+// ---------- 두 화면이 함께 쓰는 것 ----------
+const placeOf = (r) => (r.grade && r.cls ? `${r.grade}학년 ${r.cls}반` : ''), natural = (a, b) => a.localeCompare(b, 'ko', { numeric: true });
+const dateText = (d) => (d ? d.split('-').map(Number).join('. ') + '.' : ''), clean = (s) => s.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+const hwpx = async (t, lines) => (await import('./hwpx.js?v=20261230g')).makeHwpx(t, lines);
+const readNames = (all) => setNames(all.map((r) => r.name));
+const tools = ({ el, say }) => ({
+  give: async (make, name) => { say(); try { download(await make(), clean(name)); } catch (e) { console.error(e); say('파일을 만들지 못했어요. 다시 눌러 주세요.'); } },
+  pick: (label, node) => el('label', {}, label, node),
+  table: (list, right = []) => el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, list[0].map((t, i) => el('th', { class: right.includes(i) ? 'r' : '' }, t)))), el('tbody', {}, list.slice(1).map((r) => el('tr', {}, r.map((t, i) => el('td', { class: right.includes(i) ? 'r' : '' }, String(t)))))))),
+});
+const EMPTY = '만족도나 보고서 글이 든 응답이 없어요. 진로활동 돌아보기 설문의 응답 엑셀을 올려 주세요.';
+
+// ---------- 만족도 조사 결과 보고서 ----------
+export function showRates(box, all, kit) {
+  const { el, btn, num } = kit, { give, pick, table } = tools(kit); readNames(all); all = all.filter((r) => Object.values(r.rate).some(Boolean));
+  if (!all.length) { box.replaceChildren(el('p', { class: 'none' }, EMPTY)); return; }
   const titles = [...new Set(all.map((r) => r.title))].sort((a, b) => all.filter((r) => r.title === b).length - all.filter((r) => r.title === a).length || a.localeCompare(b, 'ko'));
-  const days = all.map((r) => r.day).filter(Boolean).sort(), V = { on: new Set(titles.slice(0, 1)), from: days[0] || '', to: days.at(-1) || '', where: '', date: '', name: '', out: new Set(), open: '' };
-  const recordBtn = el('button', { type: 'button', class: 'btn doc', disabled: !kit.record, onclick: () => kit.record() }, el('b', {}, '학교생활기록부 개별화 기록'), el('small', {}, kit.record ? '엑셀 · 열을 확인하고 관찰을 더한 뒤 내려받아요' : '예전 구글 설문으로는 만들 수 없어요. 새 설문의 응답이 필요해요'));
-  if (!all.length) { box.replaceChildren(el('p', { class: 'hint' }, '만족도나 보고서 글이 든 응답은 없어요. 생기부 기록만 만들 수 있어요.'), el('div', { class: 'docs' }, recordBtn)); return; }
+  const days = all.map((r) => r.day).filter(Boolean).sort(), V = { on: new Set(titles.slice(0, 1)), from: days[0] || '', to: days.at(-1) || '', where: '', date: '', name: '', out: new Set() };
   const chosen = () => all.filter((r) => V.on.has(r.title) && (!r.day || ((!V.from || r.day >= V.from) && (!V.to || r.day <= V.to))));
-  const placeOf = (r) => (r.grade && r.cls ? `${r.grade}학년 ${r.cls}반` : '');
   const inPlace = (r) => !V.where || V.where === `${r.grade}` || V.where === placeOf(r);
-  const rows = () => once(chosen().filter(inPlace));
   const title = () => V.name.trim() || [...V.on].join(', ').slice(0, 60) || '진로활동', where = () => (!V.where ? '전체' : /^\d$/.test(V.where) ? `${V.where}학년` : V.where);
-  const file = (s) => `${title()} ${where()} ${s}`.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
-  const dateText = (d) => (d ? d.split('-').map(Number).join('. ') + '.' : '');
-  const give = async (make, name) => { say(); try { download(await make(), name); } catch (e) { console.error(e); say('파일을 만들지 못했어요. 다시 눌러 주세요.'); } };
-  const hwpx = async (t, lines) => (await import('./hwpx.js?v=20261230a')).makeHwpx(t, lines);
-  const pick = (label, node) => el('label', {}, label, node), table = (list, right = []) => el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, list[0].map((t, i) => el('th', { class: right.includes(i) ? 'r' : '' }, t)))), el('tbody', {}, list.slice(1).map((r) => el('tr', {}, r.map((t, i) => el('td', { class: right.includes(i) ? 'r' : '' }, String(t))))))));
+  const file = (s) => `${title()} ${where()} ${s}`;
 
   function draw() {
-    const base = chosen(), list = rows(), dup = base.filter(inPlace).length - list.length, grades = [...new Set(base.map((r) => r.grade).filter(Boolean))].sort(), places = [...new Set(base.map(placeOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
-    if (V.where && ![...grades.map(String), ...places].includes(V.where)) V.where = '';
+    const base = chosen(), list = once(base.filter(inPlace)), dup = base.filter(inPlace).length - list.length, grades = [...new Set(base.map((r) => r.grade).filter(Boolean))].sort(), places = [...new Set(base.map(placeOf).filter(Boolean))].sort(natural);
+    if (V.where && ![...grades.map(String), ...places].includes(V.where)) { V.where = ''; draw(); return; }
     const set = (o) => { Object.assign(V, o, { out: new Set() }); draw(); };
     const day = (k, label) => pick(label, el('input', { type: 'date', value: V[k], onchange: (e) => set({ [k]: e.target.value }) }));
-    const doc = (k, name, hint, ok) => el('button', { type: 'button', class: `btn doc ${V.open === k ? 'now' : 'main'}`, 'aria-expanded': String(V.open === k), disabled: !ok, onclick: () => { V.open = V.open === k ? '' : k; draw(); document.querySelector('#paper').scrollIntoView({ behavior: 'smooth' }); } }, el('b', {}, name), el('small', {}, hint));
-    box.replaceChildren(
+    box.replaceChildren(...[
       el('h3', {}, '활동 고르기'), el('p', { class: 'hint' }, '여러 개를 고르면 하나로 합쳐서 계산해요.'),
       el('div', { class: 'chips' }, titles.map((t) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(V.on.has(t)), onclick: () => { const on = new Set(V.on); if (on.has(t)) on.delete(t); else on.add(t); set({ on, where: '' }); } }, `${t} (${num(all.filter((r) => r.title === t).length)})`))),
       el('div', { class: 'picks' },
@@ -107,11 +109,8 @@ export function showReports(sheets, kit) {
         pick('보고서에 적을 활동 이름', el('input', { type: 'text', maxLength: 60, value: V.name, placeholder: [...V.on].join(', '), onchange: (e) => set({ name: e.target.value }) })),
         days.length && days[0] !== days.at(-1) ? [day('from', '응답한 날(처음)'), day('to', '응답한 날(끝)')] : []),
       el('p', { class: 'count', role: 'status' }, `학생 ${num(list.length)}명의 응답이에요.`, dup ? ` 두 번 낸 응답 ${num(dup)}건은 나중 것만 썼어요.` : ''),
-      el('h3', {}, '필요한 문서 고르기'),
-      el('div', { class: 'docs' }, doc('rate', '만족도 조사 결과 보고서', '한글, 엑셀 · 문항별 응답 수와 비율, 평균', stats(list).length), doc('student', '학생 진로활동 보고서', '한글 · 학생마다 새 쪽에서 시작해요', list.length), recordBtn),
-      el('div', { id: 'paper' }, V.open === 'rate' && stats(list).length ? ratePaper(list) : V.open === 'student' && list.length ? studentPaper(list) : ''));
+      stats(list).length ? ratePaper(list) : el('p', { class: 'none' }, '활동을 하나 넘게 골라 주세요.')].flat());
   }
-
   // ---------- 만족도 ----------
   function ratePaper(list) {
     const st = stats(list), groups = groupsOf(st), sure = el('input', { type: 'checkbox' });
@@ -142,20 +141,63 @@ export function showReports(sheets, kit) {
       el('label', { class: 'check' }, sure, '의견에 이름이 남아 있지 않은지 확인했어요'), el('div', { class: 'row' }, h, x));
   }
 
-  // ---------- 학생 보고서 ----------
-  const sheetOf = (r) => {
-    const general = r.title !== r.sort, who = r.no || placeOf(r) || '-', act = general ? r.activity || r.title : r.sort, date = dateText(V.date || r.date);
-    const parts = [['활동한 내용', r.did], ['좋았던 점', r.best], ['가장 크게 알게 된 점', r.pick], ['알게 된 점', r.learn], ['느낀 점과 배운 점', r.feel], ['새로 알게 된 것, 느낀 점, 깨달은 점, 배운 점, 인상 깊었던 점', r.body], ['기억에 남는 장면', r.scene], ['스스로 평가한 이유', r.why], ['앞으로의 다짐', [r.plan, r.word && `마음에 남은 낱말: ${r.word}`].filter(Boolean).join(' / ')]].filter(([, t]) => t);
-    return { info: [['학번', who, '성명', r.name], ['활동명', V.name.trim() || act, '활동일', date], ['프로그램', r.program && r.program !== act ? r.program : '-', '주제', r.topic || '-']], parts };
-  };
-  function studentPaper(list) {
-    const first = sheetOf(list[0]), T = '진로활동 보고서';
-    const lines = () => list.flatMap((r, i) => { const s = sheetOf(r); return [...(i ? [{ t: T }] : []), { table: s.info, widths: [1.3, 3.4, 1.3, 2.6], labels: [0, 2] }, ...s.parts.flatMap(([h, t]) => [{ s: h }, { p: t }])]; });
-    return el('section', { class: 'paper' }, el('p', { class: 'hint' }, `${num(list.length)}명 가운데 첫 학생의 보고서예요. 학생이 쓴 글을 고치지 않고 그대로 실어요. 파일에는 학번 순서로 들어가요.`),
-      el('h3', {}, T), el('div', { class: 'scroll' }, el('table', { class: 'info' }, el('tbody', {}, first.info.map((r) => el('tr', {}, r.map((t, i) => el(i % 2 ? 'td' : 'th', {}, t))))))),
-      first.parts.map(([h, t]) => [el('h4', {}, h), el('p', {}, t)]).flat(),
-      el('p', { class: 'hint' }, '학생 이름과 글이 든 파일이에요. 선생님 컴퓨터에만 두고, 쓴 뒤에는 지워 주세요.'),
-      el('div', { class: 'row' }, btn(`${num(list.length)}명 보고서 한글로 내려받기`, () => give(() => hwpx(T, lines()), file('학생 진로활동 보고서.hwpx')), 'btn main')));
+  draw();
+}
+
+// ---------- 학급별 진로활동 결과 보고서 ----------
+// 학생이 쓴 글을 제목과 함께 나눕니다. 글은 고치지 않습니다
+const partsOf = (r) => [['활동한 내용', r.did], ['좋았던 점', r.best], ['가장 크게 알게 된 점', r.pick], ['알게 된 점', r.learn], ['느낀 점과 배운 점', r.feel], ['새로 알게 된 것, 느낀 점, 깨달은 점, 배운 점, 인상 깊었던 점', r.body], ['기억에 남는 장면', r.scene], ['스스로 평가한 이유', r.why], ['앞으로의 다짐', [r.plan, r.word && `마음에 남은 낱말: ${r.word}`].filter(Boolean).join(' / ')]].filter(([, t]) => t);
+const talkOf = (r) => [['좋았던 점', r.best], ['알게 된 점', r.learn], ['느낀 점', [r.body, r.feel].filter(Boolean).join(' ')], ['장면', r.scene]].filter(([, t]) => t).map(([h, t]) => `${h}: ${t}`);
+// 고른 답을 많은 순서로 셉니다. 예전 설문의 긴 글은 세지 않습니다
+function countOf(rows, id) {
+  const known = Object.keys(SURVEYS.career.bank[{ pick: 'learned', did: 'did', plan: 'plan' }[id]] || {}), by = new Map();
+  for (const r of rows) for (const t of String(r[id] || '').split(/\s*,\s*/)) { const k = known.find((x) => tidy(x) === tidy(t)); if (k) by.set(k, (by.get(k) || 0) + 1); }
+  return [...by].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')).map(([k, n]) => [k, `${n}건`]);
+}
+function classReport(place, rows, full) {
+  const acts = new Map(); for (const r of rows) { const k = [r.activity || r.title, r.program || '-'].join('|'); acts.set(k, [...(acts.get(k) || []), r]); }
+  const mean = (l) => { const all = l.flatMap((r) => Object.values(r.rate).filter(Boolean)); return !all.length ? '-' : l.length < FEW ? '5명보다 적음' : r2(avg(all)); };
+  const done = [['활동 이름', '프로그램', '응답', '만족도 평균'], ...[...acts].sort(([a], [b]) => natural(a, b)).map(([k, l]) => [...k.split('|'), `${l.length}명`, mean(l)])];
+  const people = new Set(rows.map((r) => r.no || tidy(r.name))).size, groups = people >= FEW ? groupsOf(stats(rows).filter((s) => s.n >= FEW)) : [], picks = [['알게 된 점', 'pick'], ['실제로 한 일', 'did'], ['마음먹은 일', 'plan']].map(([h, id]) => [h, countOf(rows, id)]).filter(([, l]) => l.length);
+  const words = full ? [['학번', '성명', '활동', '학생이 쓴 글'], ...rows.map((r) => [r.no || '-', r.name, r.program || r.activity || r.title, talkOf(r)]).filter((r) => r[3].length)] : [[]];
+  let n = 0; const h = (t) => ({ h: `${++n}. ${t}` });
+  return { place, title: `${place} 진로활동 결과 보고서`, about: `응답한 학생 ${people}명 · 응답 ${rows.length}건`, sections: [
+    { ...h('참여한 활동'), table: done, widths: [3.4, 3.6, 1.3, 1.9], right: [2, 3], note: '만족도 평균은 별점 문항 전체의 평균(5점 만점)입니다. 응답이 5명보다 적으면 평균을 적지 않습니다.' },
+    ...(groups.length ? [{ ...h('만족도'), table: [['구분', '문항 수', '평균(5점 만점)'], ...groups.map((g) => [g.name, g.items, r2(g.mean)])], widths: [4, 2, 3], right: [1, 2] }] : []),
+    ...(picks.length ? [{ ...h('학생이 고른 답'), tables: picks.map(([t, l]) => ({ s: t, table: [['답', '응답'], ...l], widths: [6, 1.5], right: [1] })) }] : []),
+    ...(words.length > 1 ? [{ ...h('학생별 활동 내용'), table: words, widths: [1.1, 1.2, 2.2, 6.5], note: '학생이 쓴 글을 고치지 않고 그대로 실었습니다.' }] : [])] };
+}
+const classLines = (c) => [{ small: c.about }, ...c.sections.flatMap((x) => [{ h: x.h }, ...(x.tables || [x]).flatMap((t) => [...(t.s ? [{ s: t.s }] : []), { table: t.table.map((r) => r.map((v) => (Array.isArray(v) ? v : String(v)))), widths: t.widths, right: t.right }]), ...(x.note ? [{ small: x.note }] : [])])];
+export function showClasses(box, all, kit) {
+  const { el, btn, num } = kit, { give, pick, table } = tools(kit), places = [...new Set(all.map(placeOf).filter(Boolean))].sort(natural), lost = all.filter((r) => !placeOf(r)).length;
+  if (!places.length) { box.replaceChildren(el('p', { class: 'none' }, all.length ? '응답에서 학년과 반을 찾지 못했어요. 학번이 든 설문의 응답을 올려 주세요.' : EMPTY)); return; }
+  const V = { place: places[0], title: '', full: true };
+  const rowsOf = (place) => once(all.filter((r) => placeOf(r) === place && (!V.title || r.title === V.title))).sort((a, b) => a.no.localeCompare(b.no) || a.name.localeCompare(b.name, 'ko') || a.title.localeCompare(b.title, 'ko'));
+  const make = (place) => classReport(place, rowsOf(place), V.full), name = (place) => `${place} ${V.title} 진로활동 결과 보고서.hwpx`;
+  // 학급마다 한글 파일 하나씩 담은 압축 파일
+  async function zip(list) {
+    const parts = new Map();
+    for (const place of list) { const c = make(place), data = new Uint8Array(await (await hwpx(c.title, classLines(c))).arrayBuffer()); parts.set(clean(name(place)), { how: 0, crc: crc32(data), full: data.length, data }); }
+    return new Blob([writeZip(parts)], { type: 'application/zip' });
+  }
+  // 예전부터 있던 학생마다 한 쪽 보고서
+  function pages(list) {
+    return list.flatMap((r, i) => [...(i ? [{ t: '진로활동 보고서' }] : []), { table: [['학번', r.no || placeOf(r) || '-', '성명', r.name], ['활동명', r.activity || r.title, '활동일', dateText(r.date)], ['프로그램', r.program || '-', '주제', r.topic || '-']], widths: [1.3, 3.4, 1.3, 2.6], labels: [0, 2] }, ...partsOf(r).flatMap(([h, t]) => [{ s: h }, { p: t }])]);
+  }
+  function draw() {
+    const here = all.filter((r) => placeOf(r) === V.place), titles = [...new Set(here.map((r) => r.title))].sort(natural); if (!titles.includes(V.title)) V.title = '';
+    const rows = rowsOf(V.place), c = make(V.place), some = places.filter((p) => rowsOf(p).length), set = (o) => { Object.assign(V, o); draw(); }, option = (v, t, now) => el('option', { value: v, selected: v === now }, t);
+    const cell = (v) => (Array.isArray(v) ? v.map((x) => el('p', {}, x)) : String(v));
+    const grid = (t) => el('div', { class: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, t.table[0].map((x, i) => el('th', { class: t.right?.includes(i) ? 'r' : '' }, x)))), el('tbody', {}, t.table.slice(1).map((r) => el('tr', {}, r.map((x, i) => el('td', { class: t.right?.includes(i) ? 'r' : '' }, cell(x))))))));
+    box.replaceChildren(...[el('div', { class: 'picks' },
+        pick('학급', el('select', { onchange: (e) => set({ place: e.target.value }) }, places.map((p) => option(p, p, V.place)))),
+        pick('활동', el('select', { onchange: (e) => set({ title: e.target.value }) }, option('', '모든 활동', V.title), titles.map((t) => option(t, t, V.title)))),
+        pick('넣을 내용', el('select', { onchange: (e) => set({ full: e.target.value === '1' }) }, option('1', '학급 전체 결과와 학생별 글', V.full ? '1' : ''), option('', '학급 전체 결과만', V.full ? '1' : '')))),
+      lost ? el('p', { class: 'hint' }, `학년과 반을 알 수 없는 응답 ${num(lost)}건은 넣지 않았어요.`) : '',
+      el('div', { class: 'row' }, btn(`${V.place} 한글로 내려받기`, () => give(() => hwpx(c.title, classLines(c)), name(V.place)), 'btn main'), some.length > 1 ? btn(`모든 학급 한꺼번에(${num(some.length)}개 학급, 압축 파일)`, () => give(() => zip(some), `학급별 ${V.title} 진로활동 결과 보고서.zip`)) : '',
+        btn('학생마다 한 쪽 보고서', () => give(() => hwpx('진로활동 보고서', pages(rows)), `${V.place} ${V.title} 학생 진로활동 보고서.hwpx`))),
+      el('p', { class: 'hint' }, V.full ? '학생 이름과 글이 든 파일이에요. 선생님 컴퓨터에만 두고, 쓴 뒤에는 지워 주세요.' : '학생 이름과 글은 넣지 않아요.'),
+      el('section', { class: 'paper' }, el('h3', {}, c.title), el('p', { class: 'hint' }, c.about), c.sections.flatMap((x) => [el('h4', {}, x.h), ...(x.tables || [x]).flatMap((t) => [t.s ? el('p', { class: 'see' }, t.s) : '', grid(t)]), x.note ? el('p', { class: 'hint' }, x.note) : '']))]);
   }
   draw();
 }

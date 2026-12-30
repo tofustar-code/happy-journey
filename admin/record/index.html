@@ -8,10 +8,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
-<title>학교생활기록부 자동출력 | 두부쌤 진로 플랫폼</title>
+<title>설문조사 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="static/face.webp">
-<link rel="stylesheet" href="static/style.css?v=20261230a">
-<script type="module" src="static/app.js?v=20261230a"></script>
+<link rel="stylesheet" href="static/style.css?v=20261230g">
+<script src="../../assets/js/qr.js?v=15"></script>
+<script type="module" src="static/app.js?v=20261230g"></script>
 </head>
 <body hidden>
 <header class="top"><div class="top-in">
@@ -19,22 +20,19 @@
   <button id="again" class="btn small" type="button" hidden>처음부터 다시</button>
 </div></header>
 <div class="hero"><div class="hero-in">
-  <div><h1>학교생활기록부 자동출력</h1><p>설문 응답을 올리면 만족도 보고서, 학생 진로활동 보고서, 생기부 초안을 만들어요.</p></div>
+  <div><h1>설문조사</h1><p>설문 응답으로 생기부 초안과 보고서를 만들고, QR코드가 든 활동지를 내려받아요.</p></div>
   <img src="static/read.webp" alt="" width="190" height="190">
 </div></div>
 <main class="wrap">
   <p class="safe"><b>이 페이지는 파일을 밖으로 보내지 않아요.</b> 브라우저 안에서만 읽고, 창을 닫으면 모두 사라져요. 생성형 AI도 쓰지 않아요.</p>
-  <section class="guide"><h2>사용 순서</h2>
-    <ol>
-      <li><b>응답 내려받기:</b> 구글 설문의 응답 시트에서 <b>파일 &gt; 다운로드 &gt; Microsoft Excel(.xlsx)</b>을 눌러요.</li>
-      <li><b>올리기:</b> 받은 파일을 아래 1번에 올려요.</li>
-      <li><b>고르기:</b> 활동과 학급을 골라요.</li>
-      <li><b>내려받기:</b> 필요한 문서의 단추를 누르고, 미리 본 뒤 내려받아요.</li>
-    </ol></section>
+  <section class="guide"><h2>사용 순서</h2><ol id="how"></ol></section>
+  <div class="tabs" id="tabs" role="tablist" aria-label="설문조사 하위 메뉴"></div>
   <details class="help"><summary>자세한 사용법과 지킬 것</summary>
     <ul>
       <li><b>만족도 조사 결과 보고서:</b> 문항마다 응답 수, 비율, 평균을 계산해요. 이름과 학번은 넣지 않아요.</li>
-      <li><b>학생 진로활동 보고서:</b> 학생이 쓴 글을 학생마다 나누어 실어요.</li>
+      <li><b>학급별 진로활동 결과 보고서:</b> 학급마다 참여한 활동, 만족도, 학생이 고른 답과 쓴 글을 모아요.</li>
+      <li><b>진로활동 활동지:</b> 학생 자료 없이 만들어요. 설문지 주소는 이 컴퓨터에만 기억해요.</li>
+      <li>엑셀은 한 번만 올리면 생기부, 만족도, 학급별 탭에서 함께 써요.</li>
       <li><b>학교생활기록부 개별화 기록:</b> 고른 답으로 초안을 만들어요. 학생마다 직접 본 모습을 더하면 '교사 확인 전' 표시가 없어져요.</li>
       <li><b>담임선생님께 전하기:</b> 생기부 엑셀과 만족도 엑셀을 <b>더불어숲 관리자 화면 &gt; 진로활동</b>에 올려요. 이 페이지가 저절로 보내지는 않아요.</li>
     </ul>
@@ -43,7 +41,7 @@
       <li>나온 글은 <b>초안</b>이에요. 교사가 직접 관찰하고 평가한 내용으로 고쳐서 써요(2025 기재요령 37쪽).</li>
       <li>생기부에 적을 문장을 학생에게 써 내게 하지 않아요(2025 기재요령 28쪽). 이 설문은 자기평가서로만 써요.</li>
       <li>표현은 달라도 같은 답을 고른 학생의 내용은 비슷해요. 학생다운 기록은 선생님의 관찰에서 나와요.</li>
-      <li>창을 닫으면 사라져요. 다 못 끝냈으면 맨 아래의 <b>하던 작업 저장</b>을 누르고, 다음에 <b>하던 작업 이어서 하기</b>로 열어요.</li>
+      <li>창을 닫으면 사라져요. 다 못 끝냈으면 생기부 탭 맨 아래의 <b>하던 작업 저장</b>을 누르고, 다음에 <b>하던 작업 이어서 하기</b>로 열어요.</li>
       <li>함께 쓰는 컴퓨터에서는 내려받은 파일을 지우고 휴지통도 비워 주세요.</li>
     </ul>
   </details>
@@ -52,12 +50,17 @@
 
   <section class="step" id="s1"><h2><span>1</span>응답 파일 올리기</h2>
     <label class="drop" id="drop"><input type="file" id="file" multiple accept=".xlsx,.xlsm,.xls"><b>여기를 눌러 응답 엑셀 고르기</b><small>새 설문과 예전 구글 설문의 응답을 모두 읽어요. 여러 개면 한꺼번에 골라요(.xlsx)</small></label>
-    <div class="row"><button class="btn" type="button" id="try">연습용 응답으로 해 보기</button><button class="btn" type="button" id="sample">연습용 엑셀 내려받기</button><label class="btn" for="work">하던 작업 이어서 하기</label><input id="work" type="file" accept=".json,application/json"></div>
+    <div class="row"><button class="btn" type="button" id="try">연습용 응답으로 해 보기</button><button class="btn" type="button" id="sample">연습용 엑셀 내려받기</button><span id="workrow"><label class="btn" for="work">하던 작업 이어서 하기</label><input id="work" type="file" accept=".json,application/json"></span></div>
   </section>
-  <section class="step" id="sR" hidden><h2><span>2</span>고르고 내려받기</h2><div id="report"></div></section>
-  <section class="step" id="s2" hidden><h2><span>3</span>생기부: 열 확인하기</h2><div id="columns"></div></section>
-  <section class="step" id="s3" hidden><h2 tabindex="-1"><span>4</span>생기부: 학생별 초안 다듬기</h2><div id="summary"></div><div id="tools" class="tools"></div><div id="list"></div></section>
-  <section class="step" id="s4" hidden><h2><span>5</span>생기부: 엑셀로 내려받기</h2><div id="save"></div></section>
+  <div class="panel" id="p-record" role="tabpanel" aria-labelledby="t-record">
+    <section class="step" id="sj" hidden><h2 tabindex="-1"><span>★</span>희망 직업 살펴보기</h2><div id="jobs"></div></section>
+    <section class="step" id="s2" hidden><h2><span>2</span>열 확인하기</h2><div id="columns"></div></section>
+    <section class="step" id="s3" hidden><h2 tabindex="-1"><span>3</span>학생별 초안 다듬기</h2><div id="summary"></div><div id="tools" class="tools"></div><div id="list"></div></section>
+    <section class="step" id="s4" hidden><h2><span>4</span>엑셀로 내려받기</h2><div id="save"></div></section>
+  </div>
+  <div class="panel" id="p-rate" role="tabpanel" aria-labelledby="t-rate" hidden><section class="step"><h2><span>2</span>만족도 보고서 만들기</h2><div id="rate" class="report"></div></section></div>
+  <div class="panel" id="p-class" role="tabpanel" aria-labelledby="t-class" hidden><section class="step"><h2><span>2</span>학급별 보고서 만들기</h2><div id="class" class="report"></div></section></div>
+  <div class="panel" id="p-sheet" role="tabpanel" aria-labelledby="t-sheet" hidden><section class="step"><h2><span>1</span>활동지 만들기</h2><div id="sheet" class="report"></div></section></div>
   <details class="step fold" id="s0"><summary><h2>설문지가 아직 없다면</h2></summary><div id="survey"></div></details>
 </main>
 <footer class="foot"><div class="foot-in"><span>두부쌤 진로 플랫폼</span><span id="basis"></span></div></footer>

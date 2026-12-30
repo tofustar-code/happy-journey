@@ -1,6 +1,6 @@
 // 응답을 문장으로 바꿉니다. 화면이나 파일은 다루지 않고, 생성형 AI도 쓰지 않습니다.
 // 같은 파일을 넣으면 늘 같은 결과가 나옵니다.
-import { AREAS, SEEN, SORTS, SURVEYS } from './bank.js?v=20261230a';
+import { AREAS, PROGRAMS, RENAME, SEEN, SORTS, SURVEYS } from './bank.js?v=20261230g';
 
 const enc = new TextEncoder();
 export const bytes = (s) => enc.encode(s).length; // 한글 3, 영문·숫자·빈칸·줄바꿈 1
@@ -125,11 +125,16 @@ export function wordOf(s, most = 2) {
   const ok = parts.filter((x) => x.length <= 20 && !/(?:습니다|어요|아요|해요|[았었했한]다|싶다|같다|[ㄱ-ㅎㅏ-ㅣ]+)$/.test(x)), list = ok.slice(0, most);
   return { text: list.length === 2 ? `${list[0]}${josa(list[0], '과')} ${list[1]}` : list[0] || '', left: parts.filter((x) => !list.includes(x)) };
 }
-// 진로활동 돌아보기: 고른 활동에 맞춰 활동 이름, 프로그램, 주제를 채웁니다. 활동 종류가 없는 옛 응답은 그대로 둡니다
-export function settle(r) {
-  const sort = SORTS[Object.keys(SORTS).find((k) => tidy(k) === tidy(r.sort || ''))];
-  return sort ? { ...r, activity: sort.activity || r.activity, program: sort.theme ? r.theme : sort.program || r.program, topic: r[sort.topic] } : r;
+// 띄어쓰기가 다르거나 예전 이름으로 적힌 활동과 프로그램을 지금 쓰는 표기로 바꿉니다
+const NAMES = new Map([...Object.keys(PROGRAMS), ...Object.values(PROGRAMS).flat(), ...Object.entries(RENAME)].map((x) => (Array.isArray(x) ? [tidy(x[0]), x[1]] : [tidy(x), x])));
+const nameOf = (v) => v && (NAMES.get(tidy(v)) || v);
+// 진로활동 돌아보기: 활동 종류에 맞춰 활동 이름, 프로그램, 주제를 채웁니다. 활동 종류가 없는 옛 응답은 이름만 다듬습니다
+export function settle(given) {
+  const r = { ...given, activity: nameOf(given.activity), program: nameOf(given.program) }, sort = SORTS[Object.keys(SORTS).find((k) => tidy(k) === tidy(r.sort || ''))];
+  return sort ? { ...r, activity: r.activity || sort.activity, program: sort.theme ? nameOf(r.theme) || r.program : r.program || sort.program, topic: r[sort.topic] } : r;
 }
+// 만족도와 보고서에서 활동을 가르는 이름. 꿈디딤은 프로그램이 달라도 하나로 모읍니다
+export const eventOf = (r) => (r.activity === '꿈디딤진로융합활동' ? r.activity : [r.activity, r.program].filter(Boolean).join(' · '));
 // rows: [{ kind, from, row, no, name, … 문항 id마다 글자 }]. lessonArea: 수업활동을 모을 영역
 export function gather(rows, careful, lessonArea = '교과활동') {
   const blocks = new Map(), notes = [], names = new Map();

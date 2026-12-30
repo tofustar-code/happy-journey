@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>진로희망(희망직업) 입력하기 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+.job{max-width:760px;margin-inline:auto;font-size:1.1rem}.job h1{font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.35}.job .box{margin-top:18px;padding:clamp(18px,4vw,28px);background:#fff;border:var(--edge);border-radius:var(--r);box-shadow:var(--lift)}
+.job h2{font-size:1.3rem;margin:0 0 8px}.job ol{margin:0;padding-left:1.5em}.job li{margin:6px 0}.job p{margin:8px 0 0}.job .eg{color:var(--sub)}
+.job label{display:block;font-weight:800;font-size:1.2rem}.job input{display:block;width:100%;min-height:62px;margin-top:8px;padding:10px 16px;border:2px solid var(--line-strong);border-radius:14px;background:#fff;font:inherit;font-weight:600}
+.job .btn{width:100%;min-height:62px;margin-top:12px;font-size:1.15rem;font-weight:800}.job .back{width:auto;min-height:48px;margin:0 0 14px;font-size:1rem}
+.job .say{margin-top:16px;padding:16px 18px;border-radius:14px;background:#d8f1e2}.job .say.fix{background:#fde4e4}.job .say.look{background:#fff1c4}.job .say b{display:block}
+.job .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.job .picks .btn{width:auto;min-height:52px;margin:0}.job .where{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:14px}.job .where a{display:block;padding:14px 16px;border:1px solid var(--line-strong);border-radius:14px;background:#fff;text-decoration:none}.job .where b,.job .where span{display:block}.job .where span{color:var(--sub);font-size:.98rem}
+.job [hidden]{display:none!important}
+</style>
+</head>
+<body data-zone="survey">
+<main id="main"><section class="band"><div class="wrap job">
+  <a class="btn back" href="index.html">설문조사로 돌아가기</a>
+  <h1>진로희망(희망직업) 입력하기</h1>
+  <div class="box"><h2>사용 순서</h2><ol><li>희망 직업을 써요.</li><li><b>검토하기</b>를 눌러요.</li><li>고칠 것을 고친 뒤 설문지로 가서 제출해요.</li></ol></div>
+  <div class="box">
+    <p style="margin-top:0">희망 직업은 학교생활기록부의 '특기사항' 내 '희망분야'에 입력될 수 있으니, <b>학기별로 한 번씩</b> 기재하기 바랍니다.</p>
+    <form id="form" style="margin-top:18px"><label for="job">나의 희망 직업</label><input id="job" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="직업명 하나만 써요" aria-describedby="eg">
+      <p class="eg" id="eg">예: 간호사, 건축사, 소방관, 수의사, 웹툰작가</p><button class="btn main" type="submit">검토하기</button></form>
+    <div id="out" role="status" tabindex="-1"></div>
+    <a class="btn" href="https://www.career.go.kr/" target="_blank" rel="noopener noreferrer">커리어넷에서 직업 찾아보기</a>
+    <p class="eg">커리어넷(www.career.go.kr)의 <b>직업정보</b>에서 직업명을 찾아 그대로 써요. 새 창으로 열려요.</p>
+  </div>
+  <div class="box"><h2>아직 정하지 못했나요?</h2><p>괜찮아요. 여기에서 나에게 맞는 직업을 찾아봐요. 정하지 못했어도 빠뜨리지 말고 아래 단추로 꼭 내요.</p>
+    <div class="where"><a href="../class/compass/index.html"><b>꿈 동사 나침반</b><span>좋아하는 동사로 직업 찾기</span></a><a href="../game/detective.html"><b>직업 탐정 사무소</b><span>단서로 어떤 직업인지 맞히기</span></a><a href="../game/album.html"><b>직업 수집 앨범</b><span>직업 카드를 모으고 관심 유형 보기</span></a><a href="../counsel/booking/index.html"><b>두부쌤 상담 정류장</b><span>선생님과 이야기하기</span></a></div>
+    <button class="btn" type="button" id="open">'진로탐색 중임.'으로 입력하기</button><button class="btn" type="button" id="none">'현재 진로희망 없음.'으로 입력하기</button></div>
+</div></section></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script type="module">
+import { NONE, OPEN, formLink, review } from "../assets/js/job-check.js?v=20261230g";
+const $ = id => document.getElementById(id), job = $("job"), out = $("out");
+const el = (tag, props, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+// 설문지 주소 : 관리자 페이지의 화면 관리 > 설문조사에서 넣은 것. 숨겼거나 아직 넣지 않았으면 제출 단추 대신 안내가 나옴
+const form = () => { const v = Journey.site?.pages?.survey || {}, x = (v.items || {})["record-job"] || {}; return v.parts?.surveys?.s || x.s || !x.h || x.h === Journey.FORM ? "" : x.h; };
+let seen = null;
+function draw() {
+  if (seen === null) return out.replaceChildren();
+  const r = review(seen), word = r.text || seen.trim(), box = el("div", { className: "say " + (r.state === "ok" ? "" : r.state) }, el("b", { textContent: r.state === "fix" ? "고쳐 주세요" : r.state === "look" ? "한 번 더 확인해요" : "좋아요" }), r.why);
+  if (r.picks.length) box.append(el("div", { className: "picks" }, ...r.picks.map(p => el("button", { type: "button", className: "btn", textContent: `'${p}' 쓰기`, onclick: () => { job.value = p; check(); } }))));
+  const kids = [box];
+  if (r.state !== "fix") {
+    const url = form(), go = url && formLink(url, word);
+    if (!go) kids.push(el("p", { textContent: "지금은 제출할 설문지가 열려 있지 않아요. 두부쌤이 열면 여기에 제출 단추가 나와요." }));
+    else {
+      if (!go.filled) kids.push(el("p", {}, "설문지의 희망 직업 칸에 ", el("b", { textContent: word }), "을(를) 그대로 써 주세요."));
+      kids.push(el("a", { className: "btn main", href: go.href, target: "_blank", rel: "noopener noreferrer", textContent: r.state === "ok" ? "설문지로 가서 제출하기" : `'${word}' 그대로 제출하러 가기` }), el("p", { className: "eg", textContent: "설문지에서 학번, 성명, 학기를 고르고 맨 아래의 제출을 꼭 눌러야 끝나요." }));
+    }
+  }
+  out.replaceChildren(...kids);
+}
+function check() { seen = job.value; draw(); out.focus({ preventScroll: true }); out.scrollIntoView({ block: "center", behavior: "smooth" }); }
+$("form").onsubmit = e => { e.preventDefault(); check(); };
+job.oninput = () => { seen = null; draw(); };
+$("open").onclick = () => { job.value = OPEN; check(); };
+$("none").onclick = () => { job.value = NONE; check(); };
+addEventListener("journey:data", draw);
+</script>
+</body>
+</html>
