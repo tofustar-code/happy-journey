@@ -32,7 +32,7 @@ function startHome(Admin) {
   // 화면 주소를 알아보기 쉬운 이름으로
   function pageName(page) {
     const p = page || "index.html", s = Journey.EVERY.find(x => x.href === p || x.href.replace(/[^/]*$/, "") === p.replace(/(pages\/)?[^/]*$/, "") && !/^(game|counsel)\/$/.test(x.href.replace(/[^/]*$/, "")));
-    return { "index.html": "처음 화면", "join/index.html": "로그인과 가입", "passport/index.html": "나의여권", "town/index.html": "소식마을", "survey/index.html": "설문조사", "class/index.html": "수업도구", "activity/index.html": "진로활동", "game/index.html": "진로게임", "counsel/index.html": "진로상담", "guest/index.html": "보호자·교직원 입구" }[p] || (s ? s.name : p);
+    return { "index.html": "처음 화면", "join/index.html": "로그인과 가입", "passport/index.html": "나의여권", "town/index.html": "소식마을", "survey/index.html": "설문조사", "survey/job.html": "희망직업 입력하기", "class/index.html": "수업도구", "activity/index.html": "진로활동", "game/index.html": "진로게임", "counsel/index.html": "진로상담", "guest/index.html": "보호자·교직원 입구" }[p] || (s ? s.name : p);
   }
   async function clearReports(ids, b) {
     b.disabled = true;

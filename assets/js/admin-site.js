@@ -107,7 +107,7 @@ function startSite() {
     game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"], open: ["near"], tip: "다른 사이트를 넣으려면 아래 ‘이웃 여행지’에서 ‘+ 사이트 추가’를 눌러요. ‘메인에 보이기’를 누르면 처음 화면에도 나와요. 다 고친 뒤 ‘저장하기’를 눌러야 반영돼요." },
     care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"], tip: "다음에 상담 시간을 열 날이 정해지면 ‘다음 상담 시간은 언제 열리나요?’의 설명에 적어요. 예: 1월 5일 월요일 아침 8시에 열어요. 적었을 때만 진로상담과 상담 신청 화면에 나와요. 지난 안내는 지우거나 숨겨요." },
     town: { file: "town/index.html", who: "학생", data: [], tip: "학생이 쓴 글과 이달의 질문은 위쪽 ‘소식 관리’에서 다뤄요. 여기에서는 소식 종류를 숨길 수 있어요.", more: [["kinds", "소식 종류", [["k-news", "소식"], ["k-month", "이달의 질문"], ["k-ask", "선배에게 묻기"], ["k-story", "선배의 길"], ["k-letter", "두부쌤께 편지"]]]] },
-    survey: { file: "survey/index.html", who: "학생", data: [], open: ["surveys"], tip: "설문 카드의 ‘고치기’를 눌러 구글 설문지 주소를 넣어요. 주소를 넣은 설문만 학생에게 보이고, 처음 화면의 ‘활동 돌아보기’에도 함께 나와요. 새 설문은 ‘+ 항목 넣기’로 더하고, 끝난 설문은 숨겨요." },
+    survey: { file: "survey/index.html", who: "학생", data: [], open: ["surveys"], tip: "설문 카드의 ‘고치기’를 눌러 구글 설문지 주소를 넣어요. 희망직업은 끝에 직업명 자리가 붙은 주소를 줄이지 말고 그대로 넣어요. 주소를 넣은 설문만 학생에게 보이고, 처음 화면의 ‘활동 돌아보기’에도 함께 나와요. 새 설문은 ‘+ 항목 넣기’로 더하고, 끝난 설문은 숨겨요." },
     pass: { file: "passport/index.html", who: "학생", data: [], tip: "도장판과 로그아웃은 꼭 필요해서 숨길 수 없어요." },
     guest: { name: "입구", file: "guest/index.html", who: "보호자·교직원", data: [], tip: "진학 일정과 진로 정보의 글은 위쪽 ‘소식 관리’에서 올려요." },
     parent: { name: "보호자", file: "guest/parent.html", who: "보호자·교직원", data: ["plan", "topics"], tip: "‘두부쌤이 알려 드리는 일정’과 ‘두부쌤이 고른 정보’의 글은 위쪽 ‘소식 관리’에서 올려요." },
