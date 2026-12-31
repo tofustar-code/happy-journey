@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>여진이 옷장 코디 챌린지 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<link rel="stylesheet" href="play.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+/* 여진이 인형 : 몸과 옷 → 머리 → 모자. 머리 크기는 늘 같음 */
+.doll{position:relative;width:min(100%,var(--h)*.625);aspect-ratio:300/480;margin-inline:auto}
+.doll svg{position:absolute;inset:0;width:100%;height:100%}
+.doll img{position:absolute;left:18.33%;top:15.83%;width:63.33%;height:auto;max-width:none;padding:0;user-select:none;-webkit-user-drag:none}
+.choose{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.choose button{display:grid;justify-items:center;gap:2px;min-height:92px;padding:10px 4px;border:3px solid #ffd0de;border-radius:24px;background:#fff;font-weight:800;font-size:clamp(.86rem,3.8vw,1.05rem);letter-spacing:-.03em;box-shadow:0 4px 0 #ffd0de}
+.choose button:nth-child(even){border-color:#d9ccff;box-shadow:0 4px 0 #d9ccff}.choose i{font-style:normal;font-size:1.9rem;line-height:1.2}
+.dress{--h:clamp(240px,100vh - 456px,380px);--h:clamp(240px,100svh - 456px,380px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:8px;margin-top:8px}
+.room{display:grid;align-items:end;height:calc(var(--h) + 10px);border-radius:28px;border:3px solid #fff;box-shadow:0 0 0 2px #e3d9ff;background:radial-gradient(ellipse 68px 13px at 50% calc(100% - 15px),#e6c8f0 97%,#e6c8f000),radial-gradient(circle,#ffffff8c 3px,#fff0 4px) 0 0/34px 34px,linear-gradient(#ffe3ee,#efe6ff);overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tabs button{min-height:44px;border:2px solid #e3b9c9;border-radius:99px;background:#fff;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:7px}
+.items button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:0;padding:4px 2px;border:3px solid #f3d5e0;border-radius:20px;background:#fff;font-weight:700;font-size:clamp(.72rem,3.1vw,.9rem);letter-spacing:-.04em;white-space:nowrap}
+.items svg{height:50px;width:auto;max-width:86px}
+.items button[aria-pressed=true]{border-color:#c2386f;background:#fff0f5}
+.finish{margin-top:9px;min-height:52px!important}
+.look{--h:min(390px,54vh);border-radius:28px;background:radial-gradient(ellipse 68px 13px at 50% calc(100% - 15px),#e6c8f0 97%,#e6c8f000),linear-gradient(#ffe3ee,#efe6ff);padding:8px 0}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}.check li{background:#f8f5ff;border-radius:16px;padding:10px 14px;line-height:1.5;word-break:keep-all}.check li.ok{background:#e2f6ea}
+@media(min-width:640px){.items{grid-template-columns:repeat(3,minmax(0,1fr))}.items svg{height:76px;max-width:110px}}
+@media(max-width:350px){.dress{--h:270px}.items button{white-space:normal;word-break:keep-all;line-height:1.2}.items svg{height:42px}}
+.goal{white-space:normal;word-break:keep-all;line-height:1.4;min-height:2.8em}
+@media(max-height:700px) and (min-width:351px){.dress{--h:clamp(196px,100svh - 468px,380px)}.items svg{height:34px}.items button{padding:2px}}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <div class="bar"><h1 tabindex="-1">옷장 코디 챌린지</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
+  <div id="app"></div>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mini.js?v=20261231c"></script>
+<script src="play.js?v=20261231c"></script>
+<script src="closet.js?v=20261231c"></script>
+<script>
+// 여진이 옷장 코디 챌린지 : 직업을 고르고 1분 안에 옷, 도구, 소품을 골라 입힙니다. 순위표는 없고, 완성한 모습을 그림으로 저장합니다. 서버로 보내는 것은 없습니다.
+// d는 커리어넷 직업백과(2026-12-31 확인)의 하는 일을 짧게 줄인 것입니다.
+{
+  const $ = id => document.getElementById(id), { sound, shuffle } = Play, esc = Mini.esc;
+  const JOB = {
+    doctor: { n: "의사", e: "🩺", d: "사람의 병과 다친 곳을 진찰하고 검사해서 치료해요.", wear: "흰 가운", tool: "진료 차트", extra: "청진기" },
+    fashion: { n: "패션디자이너", e: "👗", d: "천, 가죽 같은 여러 소재로 옷을 디자인해요.", wear: "직접 만든 원피스", tool: "재단 가위", extra: "줄자" },
+    cook: { n: "조리사", e: "🍳", d: "재료를 준비해 알맞은 방법으로 요리하고 맛과 영양을 살펴요.", wear: "조리복", tool: "프라이팬", extra: "조리 모자" },
+    fire: { n: "소방관", e: "🚒", d: "화재와 사고를 예방하고, 재난이 나면 불을 끄고 사람을 구해요.", wear: "방화복", tool: "소방 호스", extra: "안전 헬멧" },
+    paint: { n: "화가", e: "🎨", d: "물감이나 먹물로 인물, 풍경, 정물 등을 작품으로 표현해요.", wear: "물감 앞치마", tool: "붓과 팔레트", extra: "베레모" },
+    pilot: { n: "비행기조종사", e: "✈️", d: "여객기나 헬리콥터 등을 몰아 승객과 화물을 실어 날라요.", wear: "조종사 제복", tool: "비행 지도", extra: "조종사 모자" }
+  };
+  const KIND = { wear: "옷", tool: "도구", extra: "소품" }, NOTE = "실제 옷차림과 도구는 일하는 곳마다 달라요.";
+  let look = {}, tab = "wear", order = {};
+  function items(g) {
+    $("tabs").querySelectorAll("button").forEach(b => { const on = b.dataset.t === tab; b.setAttribute("aria-selected", String(on)); b.textContent = KIND[b.dataset.t] + (look[b.dataset.t] ? " ♥" : ""); });
+    $("items").innerHTML = order[tab].map(id => `<button type="button" data-id="${id}" aria-pressed="${look[tab] === id}">${Closet.thumb(tab, id)}<span>${JOB[id][tab]}</span></button>`).join("");
+    const n = Object.keys(KIND).filter(k => look[k]).length;
+    $("room").innerHTML = Closet.html(look); g.num(`${n}/3`); $("finish").disabled = n < 3; $("finish").textContent = n < 3 ? "세 가지를 모두 골라 주세요" : "코디 완성!";
+  }
+  async function card(job, look, hit) {
+    const j = JOB[job], names = Object.keys(KIND).map(k => look[k] ? JOB[look[k]][k] : "").filter(Boolean), title = hit === 3 ? `오늘은 ${j.n}!` : `여진이표 ${j.n} 코디`;
+    await Play.fonts(JSON.stringify([j, names, title, NOTE, "여진이 옷장 코디 챌린지 두부쌤 진로 플랫폼"]));
+    const { cv, c, W, H, text, wrap, box } = Play.paper(1620);
+    text("여진이 옷장 코디 챌린지", W / 2, 118, 38, 700, "#98275a"); text(title, W / 2, 200, 66, 800);
+    box(150, 250, W - 300, 920, 70, "#ffffffb8", "#ffffff"); c.fillStyle = "#e6c8f0"; c.beginPath(); c.ellipse(W / 2, 1106, 250, 40, 0, 0, 7); c.fill();
+    await Closet.draw(c, look, W / 2 - 275, 262, 880);
+    [[220, 330, 1.6, "#f7a8c4", -.2], [860, 350, 1.8, "#c9b8f7", .3], [205, 940, 1.4, "#c9b8f7", .2], [880, 980, 1.5, "#f7a8c4", -.3]].forEach(a => Play.heart(c, ...a)); Play.spark(c, 230, 620, 1.3, "#ffd451"); Play.spark(c, 858, 640, 1.2, "#ffd451");
+    box(80, 1200, W - 160, 268, 44, "#ffffff", "#ffd0de"); text(names.join("  ·  "), W / 2, 1268, 38, 800, "#5b3fb5", W - 230);
+    wrap(j.d, 36, 700, W - 260).slice(0, 2).forEach((l, i) => text(l, W / 2, 1334 + i * 50, 36, 700, "#23262f", W - 220)); text(NOTE, W / 2, 1440, 26, 600, "#5a606e");
+    text("두부쌤 진로 플랫폼", W / 2, 1546, 36, 800, "#98275a");
+    return cv;
+  }
+  Play.game({
+    key: "closet", tag: "1분 직업 코디", line: "오늘 여진이는 어떤 직업일까?", face: "cheer", seconds: 60, left: "고른 것", count: false,
+    how: "직업을 고르면 옷장이 열려요. 1분 안에 그 직업에 어울리는 옷, 도구, 소품을 하나씩 골라 주세요. 완성한 코디는 그림으로 저장할 수 있어요. 시작하면 음악이 나와요.",
+    extra: `<p class="src">하는 일은 커리어넷 직업백과(한국직업능력연구원)의 설명을 짧게 줄인 것이에요. 2026년 12월 31일에 확인했어요. ${NOTE}</p>`,
+    pick: () => `<h2 class="t" style="margin-bottom:12px">직업을 골라 주세요</h2><div class="choose" id="choose">${Object.entries(JOB).map(([id, j]) => `<button type="button" data-id="${id}"><i aria-hidden="true">${j.e}</i>${j.n}</button>`).join("")}</div>`,
+    picked(app, start) { $("choose").onclick = e => { const b = e.target.closest("button"); if (b) start(b.dataset.id); }; },
+    stage: () => `<div class="tabs" id="tabs" role="tablist" aria-label="옷장">${Object.keys(KIND).map(k => `<button type="button" role="tab" data-t="${k}"></button>`).join("")}</div><div class="dress"><div class="room" id="room"></div><div class="items" id="items"></div></div><button class="btn main big finish" id="finish" type="button"></button>`,
+    build(g) {
+      const ids = Object.keys(JOB); look = {}; tab = "wear"; order = { wear: shuffle(ids), tool: shuffle(ids), extra: shuffle(ids) };
+      g.mid(JOB[g.choice].n, "오늘의 직업"); g.goal(JOB[g.choice].d); items(g);
+      $("tabs").onclick = e => { const b = e.target.closest("button"); if (b && g.live) { tab = b.dataset.t; sound.tap(); items(g); } };
+      $("items").onclick = e => {
+        const b = e.target.closest("button"); if (!b || !g.live) return;
+        const first = !look[tab]; look[tab] = b.dataset.id; sound.good(4);
+        const rest = Object.keys(KIND).find(k => !look[k]); if (first && rest) tab = rest; // 처음 고르면 아직 안 고른 칸으로
+        items(g);
+      };
+      $("finish").onclick = () => g.over();
+    },
+    begin() {},
+    end(g) {
+      const id = g.choice, j = JOB[id], mine = { ...look }, hit = Object.keys(KIND).filter(k => mine[k] === id).length;
+      return {
+        small: `${j.n} 코디`, big: hit === 3 ? "완벽한 코디!" : `${hit}개 딱 맞아요`, face: hit === 3 ? "cheer" : "heart", party: hit === 3, word: hit === 3 ? `여진이가 멋진 ${j.n}${id === "fire" ? "으로" : "로"} 변신했어요.` : "나만의 개성 코디도 멋져요! 아래에서 짝을 확인해 봐요.",
+        more: `<div class="look">${Closet.html(mine)}</div><ul class="check">${Object.keys(KIND).map(k => { const v = mine[k]; return `<li class="${v === id ? "ok" : ""}"><b>${KIND[k]}</b> ${v ? esc(JOB[v][k]) : "고르지 않음"}${v === id ? " · 딱 맞아요!" : ` · ${j.n}에게는 ${esc(j[k])}`}</li>`; }).join("")}</ul><p class="note">${esc(j.d)} ${NOTE}</p><button class="btn gold" id="save" type="button">코디 그림 저장</button><p class="err" id="say2" role="status"></p>`,
+        after() { $("save").onclick = e => Play.save(e.currentTarget, () => card(id, mine, hit), `여진이코디_${j.n}`, t => { $("say2").textContent = t; }); }
+      };
+    }
+  });
+}
+</script>
+</body>
+</html>

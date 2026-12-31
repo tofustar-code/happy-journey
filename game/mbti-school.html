@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>우리 학교 성격 유형 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+#main{padding-block:clamp(14px,3vw,36px)}
+.game{max-width:820px;margin-inline:auto;display:grid;gap:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,36vw,190px);gap:4px 12px;align-items:end;padding-bottom:0;background:linear-gradient(120deg,#ffeaf1,#f1ecff)}
+.top>div{display:grid;gap:8px;padding-bottom:18px;align-self:center}
+.top h1{font-size:clamp(1.4rem,6vw,2.1rem);font-weight:800}
+.top p{color:var(--sub);font-size:.96rem;line-height:1.55}
+.top strong{color:var(--navy);font-size:1.1rem}
+.years{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.years button{min-height:44px;padding:4px 18px;border:2px solid #e3b9c9;border-radius:99px;background:#fff;font-weight:700}
+.years button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.mine{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;align-items:start}
+.type{border:2px solid #f7d7e1;border-radius:24px;background:#fff;padding:14px 16px}
+.type.has{box-shadow:var(--lift)}
+.type h2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-size:1rem;font-weight:700;line-height:1.35}
+.type h2 b{padding:4px 12px;border-radius:99px;background:var(--c);color:#fff;font-size:1.1rem;font-weight:800}
+.type h2 em{font-style:normal;font-weight:800;font-size:1.15rem;white-space:nowrap}
+.names{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.names li{padding:4px 12px;border-radius:99px;background:#fdf0f5;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.names li.me{background:var(--navy);color:#fff}
+.names li.row{flex-basis:100%;border-radius:14px;display:grid;gap:4px;padding:8px 12px}
+.names .fix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.88rem;font-weight:500;color:var(--sub)}
+.none{margin-top:8px;color:var(--sub);font-size:.92rem}
+.tip{color:var(--sub);font-size:.94rem;line-height:1.6}
+.manage label{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-weight:700}.manage select{width:auto;min-height:46px;padding:6px 14px;border:2px solid #d9a3b6;border-radius:14px;background:#fff}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <section class="box top"><div><h1 tabindex="-1">우리 학교 성격 유형</h1><p id="total" role="status">친구 목록을 불러오고 있어요.</p><div class="btns"><a class="btn main" href="mbti.html">성격 테스트 하기</a></div></div><span id="face"></span></section>
+  <section class="box manage" id="manage" hidden><h2>관리자</h2>
+    <label>지금 기록하는 연도 <select id="yearSet"></select></label>
+    <p class="tip">평소에는 1월 1일에 저절로 새 연도로 넘어가요. 여기에서 바꾸면 올해 12월 31일까지 그 연도에 쌓이고, 해가 바뀌면 다시 저절로 넘어가요.</p>
+    <div class="btns"><button class="btn" id="resetYear" type="button"></button><button class="btn" id="resetAll" type="button">모든 연도 초기화</button></div></section>
+  <div class="years" id="years" role="group" aria-label="연도 고르기"></div>
+  <section class="box mine" id="mine" hidden></section>
+  <div class="types" id="types"></div>
+  <p class="tip">성격 테스트에서 ‘친구 목록에 올리기’를 누른 사람만 나와요. 재미로 보는 간이 테스트라 정식 검사 결과와 다를 수 있어요.</p>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mbti-data.js?v=20261231c"></script>
+<script src="mini.js?v=20261231c"></script>
+<script>
+// 우리 학교 성격 유형 : 학생이 올린 유형과 닉네임을 연도별로 모아 봄 (구글 시트의 '성격유형')
+{
+  const $ = id => document.getElementById(id), M = Mini;
+  let v = null;
+  $("face").innerHTML = M.face("happy", "두 손을 볼에 대고 웃는 여진이");
+  function paint(next, say = "") {
+    v = next;
+    const admin = v.admin === true, by = {}, now = v.year === v.now, me = v.list.find(r => r.me);
+    v.list.forEach(r => (by[r.type] ||= []).push(r));
+    const most = Math.max(0, ...Object.values(by).map(l => l.length)), best = Object.keys(by).filter(t => by[t].length === most);
+    $("total").innerHTML = say ? M.esc(say) : v.list.length ? `${v.year}년에 <strong>${v.list.length}명</strong>이 올렸어요. 가장 많은 유형은 <strong>${best.join(", ")}</strong>${best.length > 1 ? "로 각각" : ""} ${most}명이에요.` : `${v.year}년에는 아직 올린 사람이 없어요.${now ? " 첫 번째로 올려 보세요!" : ""}`;
+    $("years").innerHTML = v.years.map(y => `<button type="button" data-y="${y}" aria-pressed="${y === v.year}">${y}년${y === v.now ? "" : +y < +v.now ? " (지난 기록)" : ""}</button>`).join("");
+    $("mine").hidden = !(me && now);
+    if (me && now) { $("mine").innerHTML = `<span>내 기록: <b>${me.type}</b> · ${M.esc(me.name)}</span><button class="btn" type="button" id="leave">목록에서 내리기</button>`; $("leave").onclick = e => { if (!confirm("친구 목록에서 내 기록을 내릴까요?\n성격 테스트를 다시 하면 또 올릴 수 있어요.")) return; e.target.disabled = true; change("mbti/remove", {}, "내 기록을 내렸어요."); }; }
+    $("types").innerHTML = Object.keys(TYPES).map(t => { const l = by[t] || []; return `<section class="type${l.length ? " has" : ""}" style="--c:${TYPES[t].color}"><h2><b>${t}</b><span>${TYPES[t].title}</span><em>${l.length}명</em></h2>${l.length ? `<ul class="names">${l.map(r => admin ? `<li class="row">${M.esc(r.name)}${M.tools(r, { edit: true })}</li>` : `<li${r.me ? ' class="me"' : ""}>${M.esc(r.name)}${r.me ? " (나)" : ""}</li>`).join("")}</ul>` : '<p class="none">아직 없어요</p>'}</section>`; }).join("");
+    $("manage").hidden = !admin;
+    if (admin) {
+      $("yearSet").innerHTML = [-1, 0, 1].map(d => +v.today + d).filter(y => y >= 2026).map(y => `<option value="${y}"${String(y) === v.now ? " selected" : ""}>${y}년${y === +v.today ? " (저절로)" : ""}</option>`).join("");
+      $("resetYear").textContent = `${v.year}년 기록 초기화`; $("resetYear").disabled = !v.list.length;
+    }
+  }
+  const fail = e => { $("total").textContent = e.message; };
+  async function change(action, body, say) { try { paint(await M.ask(action, body), say); } catch (e) { fail(e); } $("total").scrollIntoView({ block: "center" }); }
+  $("years").onclick = async e => { const b = e.target.closest("[data-y]"); if (!b) return; b.disabled = true; try { paint(await M.ask("mbti", { year: b.dataset.y })); } catch (x) { b.disabled = false; fail(x); } };
+  // 관리 단추 : 서버가 관리자라고 확인해 준 창에만 나오고, 누를 때마다 서버가 다시 확인함
+  $("types").onclick = e => {
+    const b = e.target.closest("[data-fix]"), r = b && v.list.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    if (b.dataset.fix === "del") { if (confirm(`${r.type} ‘${r.name}’ 기록을 지울까요?\n되돌릴 수 없어요.`)) change("admin/mbti/remove", { id: r.id }, "기록을 지웠어요."); return; }
+    const name = prompt("닉네임 (12자까지)", r.name);
+    if (name?.trim()) change("admin/mbti/edit", { id: r.id, name: name.trim() }, "닉네임을 고쳤어요.");
+  };
+  $("yearSet").onchange = e => { const y = e.target.value; if (confirm(`지금부터 올리는 기록을 ${y}년에 쌓을까요?`)) change("admin/mbti/year", { year: y }, `이제 ${y}년에 기록해요.`); else paint(v); };
+  $("resetYear").onclick = () => { if (confirm(`${v.year}년 기록 ${v.list.length}개를 모두 지울까요?\n다른 연도는 남고, 지운 기록은 되돌릴 수 없어요.`)) change("admin/mbti/reset", { year: v.year }, `${v.year}년 기록을 초기화했어요.`); };
+  $("resetAll").onclick = () => { if (confirm("모든 연도의 성격 유형 기록을 지울까요?\n지난 연도까지 모두 사라지고 되돌릴 수 없어요.")) change("admin/mbti/reset", { year: "all" }, "모든 연도의 기록을 초기화했어요."); };
+  M.ask("mbti").then(x => paint(x), fail);
+}
+</script>
+</body>
+</html>

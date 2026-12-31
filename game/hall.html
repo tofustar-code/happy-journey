@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>도장 팡팡 명예의 전당 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+#main{padding-block:clamp(14px,3vw,36px)}
+.game{max-width:680px;margin-inline:auto;display:grid;gap:14px}
+.title{text-align:center;display:grid;gap:4px;justify-items:center;background:linear-gradient(#fff6d6,#fff 70%)}
+.title h1{font-size:clamp(1.5rem,7vw,2.2rem);font-weight:800}.title h1::before,.title h1::after{content:"✦";margin:0 10px;color:#e8a800;font-size:.7em;vertical-align:.15em}
+.title p{color:var(--sub)}.title .btns{margin-top:10px;justify-content:center}
+/* 1~3위 : 왕관을 쓴 여진이. 세 얼굴의 크기는 같음 */
+.podium{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.podium li{position:relative;display:grid;justify-items:center;gap:2px;padding:42px 12px 16px;border:3px solid var(--e);border-radius:26px;background:radial-gradient(circle at 50% 34%,#fff 0 24%,var(--a) 78%);text-align:center;box-shadow:0 14px 22px -16px var(--e)}
+.podium .r1{grid-column:1/-1}
+.podium .yj{width:clamp(96px,31vw,170px)}
+.podium .place{margin-top:-4px;z-index:2;padding:2px 18px;border-radius:99px;background:var(--e);color:#23262f;font-weight:800;border:3px solid #fff}
+.podium .name{font-weight:800;font-size:1.15rem;line-height:1.4;overflow-wrap:anywhere}.podium .r1 .name{font-size:1.4rem}
+.podium .point{font-size:1.3rem;font-weight:800;font-variant-numeric:tabular-nums}.podium .r1 .point{font-size:1.7rem}
+.podium time{color:#4d4a55;font-size:.9rem;font-weight:600}
+.podium li::before,.podium li::after{content:"✦";position:absolute;top:22%;color:var(--e);font-size:1.5rem;animation:twinkle 1.8s ease-in-out infinite}.podium li::before{left:9%}.podium li::after{right:9%;top:14%;animation-delay:.9s}
+.podium .fix{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;font-size:.86rem}.podium .fix span{flex-basis:100%;margin:0}
+.box>.ranks{margin:0}
+.tip{color:var(--sub);font-size:.94rem;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.podium li::before,.podium li::after{animation:none}}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <section class="box title"><h1 tabindex="-1">명예의 전당</h1><p>여진이와 도장 팡팡 역대 최고점 1위부터 10위까지</p><div class="btns"><a class="btn main" href="dojang.html">도장 팡팡 하러 가기</a><button class="btn" id="again" type="button">새로 고침</button></div></section>
+  <p class="tip" id="say" role="status">기록을 불러오고 있어요.</p>
+  <div id="hall"></div>
+  <section class="box manage" id="manage" hidden><h2>관리자</h2><p class="tip">기록마다 있는 ‘고치기’로 닉네임과 점수를, ‘지우기’로 한 줄을 지워요. 순위표를 초기화해도 이 기록은 남아요.</p><div class="btns"><button class="btn" id="reset" type="button">명예의 전당 초기화</button></div></section>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mini.js?v=20261231c"></script>
+<script>
+// 여진이와 도장 팡팡 명예의 전당 : 학생마다 역대 최고 기록 하나(구글 시트의 '명예의전당'). 순위표를 초기화해도 남습니다.
+{
+  const $ = id => document.getElementById(id), M = Mini, POSE = { 1: "heart", 2: "cheer", 3: "thumb" };
+  const COLOR = { 1: "금색", 2: "은색", 3: "동색" };
+  const day = at => new Date(at).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
+  let top = [], admin = false;
+  function paint(v, say = "") {
+    top = v.top; admin = v.admin === true;
+    const fix = admin ? { edit: true } : null, me = r => r.me ? " (나)" : "";
+    $("say").textContent = say || (top.length ? "" : "아직 기록이 없어요. 도장 팡팡에서 점수를 등록하면 첫 번째 주인공이 돼요!"); $("say").hidden = !$("say").textContent;
+    $("hall").innerHTML = (top.length ? `<ol class="podium">${top.slice(0, 3).map(r => `<li class="r${r.rank}">${M.face(POSE[r.rank], `${COLOR[r.rank]} 왕관을 쓴 여진이`, r.rank)}<span class="place">${r.rank}위</span><span class="name">${M.esc(r.name)}${me(r)}</span><span class="point">${M.num(r.score)}점</span><time>${day(r.at)}</time>${fix ? M.tools(r, fix) : ""}</li>`).join("")}</ol>` : "")
+      + (top.length > 3 ? `<section class="box" style="margin-top:14px">${M.list(top.slice(3), { mine: me, small: r => day(r.at), fix })}</section>` : "")
+      + (top.length ? '<p class="tip" style="margin-top:12px">한 사람의 가장 높은 기록 하나만 올라가요. 점수가 같으면 먼저 이룬 사람이 앞이에요.</p>' : "");
+    $("manage").hidden = !admin; $("reset").disabled = !top.length;
+  }
+  async function load() {
+    $("again").disabled = true;
+    try { paint(await M.ask("hall")); } catch (e) { $("say").hidden = false; $("say").textContent = e.message; }
+    $("again").disabled = false;
+  }
+  async function change(action, body, say) { try { paint(await M.ask(action, body), say); } catch (e) { $("say").hidden = false; $("say").textContent = e.message; } $("say").scrollIntoView({ block: "center" }); }
+  $("again").onclick = load;
+  // 관리 단추 : 서버가 관리자라고 확인해 준 창에만 나오고, 누를 때마다 서버가 다시 확인함
+  $("hall").onclick = e => {
+    const b = e.target.closest("[data-fix]"), r = b && top.find(x => x.id === b.dataset.id);
+    if (!r) return;
+    if (b.dataset.fix === "del") { if (confirm(`${r.rank}위 ‘${r.name}’ ${M.num(r.score)}점을 지울까요?\n되돌릴 수 없어요.`)) change("admin/hall/remove", { id: r.id }, "기록을 지웠어요."); return; }
+    const name = prompt("닉네임 (12자까지)", r.name);
+    if (name === null) return;
+    const score = prompt("점수 (숫자만)", r.score);
+    if (score === null) return;
+    if (!name.trim() || !/^\d{1,5}$/.test(score.trim())) return alert("닉네임과 점수를 다시 확인해 주세요.");
+    change("admin/hall/edit", { id: r.id, name: name.trim(), score: +score }, "기록을 고쳤어요.");
+  };
+  $("reset").onclick = () => { if (confirm("명예의 전당을 모두 지울까요?\n역대 기록이 사라지고 되돌릴 수 없어요. 순위표는 그대로 남아요.")) change("admin/hall/reset", {}, "명예의 전당을 초기화했어요."); };
+  load();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>여진이와 직업 카드 뒤집기 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<link rel="stylesheet" href="play.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+.deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:clamp(7px,2vw,12px);height:max(350px,min(620px,100vh - 314px));height:max(350px,min(620px,100svh - 314px))}
+.card{position:relative;padding:0;border:0;background:none;perspective:700px;min-width:0}
+.card>span{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:2px;padding:4px;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .22s;overflow:hidden}
+.card .bk{background:repeating-linear-gradient(45deg,#ffffff38 0 8px,#fff0 8px 18px),linear-gradient(135deg,#ff9fc0,#c9b4ff);border:3px solid #fff;box-shadow:0 0 0 2px #f3b3c8;color:#fff;font-size:clamp(1.5rem,8vw,2.3rem)}
+.card .ft{background:#fff;border:3px solid #ffc9da;transform:rotateY(180deg);text-align:center;line-height:1.25}
+.card .ft i{font-style:normal;font-size:clamp(1.35rem,7.4vw,2.3rem);line-height:1.15}
+.card .ft b{font-size:clamp(.78rem,3.5vw,1.08rem);font-weight:800;letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+.card .ft small{font-size:clamp(.7rem,3vw,.9rem);font-weight:600;color:#5a606e;letter-spacing:-.04em;word-break:keep-all}
+.card.up .bk{transform:rotateY(180deg)}.card.up .ft{transform:none}
+.card.ok .ft{background:#fff9e3;border-color:#f2b01e}
+.found{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.found li{background:#f8f5ff;border-radius:16px;padding:10px 14px;line-height:1.5;word-break:keep-all}.found b{color:#5b3fb5}
+@media(min-width:640px){.deck{grid-template-columns:repeat(4,minmax(0,1fr));height:max(360px,min(560px,100vh - 340px))}}
+@media(prefers-reduced-motion:reduce){.card>span{transition:none}}
+@media(max-width:350px){.deck{height:430px}}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <div class="bar"><h1 tabindex="-1">직업 카드 뒤집기</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
+  <div id="app"></div>
+  <section class="box" id="board" aria-label="순위표"></section>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mini.js?v=20261231c"></script>
+<script src="play.js?v=20261231c"></script>
+<script src="jobs.js?v=20261231c"></script>
+<script>
+// 여진이와 직업 카드 뒤집기 : 카드 12장에서 같은 직업 6쌍을 30초 안에 찾습니다. 걸린 시간이 짧은 순서, 같으면 뒤집은 횟수가 적은 순서로 순위를 정합니다.
+{
+  const $ = id => document.getElementById(id), { shuffle, sound } = Play, esc = Mini.esc, PAIRS = 6;
+  const sec = r => `${(r.score / 10).toFixed(1)}초`;
+  let jobs = [], cards = [], open = [], flips = 0, found = 0, wait = false;
+  const btn = i => $("deck").children[i];
+  function turn(i, up) { const b = btn(i), j = cards[i]; b.classList.toggle("up", up); b.setAttribute("aria-label", up ? `${i + 1}번 카드 ${j.n}, ${j.s}` : `${i + 1}번 카드 뒤집기`); }
+  function flip(g, i) {
+    if (!g.live || wait || open.includes(i) || btn(i).classList.contains("ok")) return;
+    turn(i, true); open.push(i); flips++; g.mid(`${flips}번`, "뒤집은 횟수"); sound.tap();
+    if (open.length < 2) return;
+    const [a, b] = open;
+    if (cards[a] === cards[b]) {
+      open = []; found++; [a, b].forEach(x => btn(x).classList.add("ok")); g.num(`${found}/${PAIRS}`); g.goal(`${cards[a].n} 짝을 찾았어요!`); sound.good(found * 3); g.pop("짝꿍!");
+      if (found === PAIRS) g.over();
+    } else { wait = true; g.after(620, () => { [a, b].forEach(x => turn(x, false)); open = []; wait = false; }); }
+  }
+  Play.game({
+    key: "cards", tag: "30초 짝 맞추기", line: "같은 직업 카드 짝을 찾아 줘!", face: "wink", seconds: 30, left: "찾은 짝", lead: 2500,
+    how: "카드 12장에 직업 6개가 두 장씩 숨어 있어요. 시작할 때 2.5초 동안 모두 보여 주니 잘 기억해요. 30초 안에 짝을 모두 찾으면 순위표에 오를 수 있어요. 빨리 끝낸 순서이고, 시간이 같으면 적게 뒤집은 사람이 앞이에요.",
+    extra: '<p class="src">카드에 적힌 하는 일은 커리어넷 직업백과(한국직업능력연구원)의 설명을 짧게 줄인 것이에요. 2026년 12월 31일에 확인했어요.</p>',
+    rank: { title: "카드왕 순위표", point: sec, small: r => `${r.extra}번 뒤집음`, mine: sec, better: (a, b) => a.score < b.score || (a.score === b.score && a.extra < b.extra) },
+    stage() {
+      jobs = shuffle(JOBS).slice(0, PAIRS); cards = shuffle([...jobs, ...jobs]); open = []; flips = found = 0; wait = false;
+      return `<div class="deck" id="deck">${cards.map((j, i) => `<button class="card" type="button" aria-label="${i + 1}번 카드 뒤집기"><span class="bk" aria-hidden="true">♥</span><span class="ft" aria-hidden="true"><i>${j.e}</i><b>${esc(j.n)}</b><small>${esc(j.s)}</small></span></button>`).join("")}</div>`;
+    },
+    build(g) { g.num(`0/${PAIRS}`); g.mid("0번", "뒤집은 횟수"); g.goal("같은 직업 카드를 두 장씩 찾아요"); [...$("deck").children].forEach((b, i) => { b.onclick = () => flip(g, i); }); },
+    show(g, on) { cards.forEach((_, i) => turn(i, on)); g.goal(on ? "카드를 잘 기억해요!" : "같은 직업 카드를 두 장씩 찾아요"); },
+    begin() {},
+    end(g) {
+      const all = found === PAIRS, score = Math.max(30, Math.min(300, Math.ceil(g.t / 100)));
+      return {
+        small: all ? "모두 찾았어요!" : "시간이 끝났어요!", big: all ? sec({ score }) : `${found}쌍 찾음`, face: all ? "cheer" : "heart", party: all,
+        word: !all ? "아까워요! 처음 보여 줄 때 자리를 기억해 봐요." : score <= 150 ? "기억력 천재! 여진이가 깜짝 놀랐어요." : "멋져요! 직업 짝꿍을 모두 찾았어요.",
+        sum: [["찾은 짝", `${found}쌍`], ["뒤집은 횟수", `${flips}번`], ["걸린 시간", `${(g.t / 1000).toFixed(1)}초`]],
+        more: `<div><b>이번 판에 만난 직업</b><ul class="found">${jobs.map(j => `<li><b>${j.e} ${esc(j.n)}</b> ${esc(j.d)}</li>`).join("")}</ul></div>`,
+        put: all ? { score, extra: Math.min(400, flips) } : null, why: "여섯 쌍을 모두 찾으면 순위표에 등록할 수 있어요."
+      };
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>여진이와 꿈 직업 스피드 퀴즈 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<link rel="stylesheet" href="play.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+.ask{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;min-height:124px;padding:12px 16px;border-radius:26px;background:linear-gradient(120deg,#fff,#f4efff);border:2px solid #e3d9ff}
+.ask p{font-weight:700;font-size:clamp(1.02rem,4.4vw,1.3rem);line-height:1.5;word-break:keep-all}
+.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.picks button{min-height:clamp(68px,11vh,96px);padding:8px;border:3px solid #ffd0de;border-radius:24px;background:#fff;font-weight:800;font-size:clamp(1rem,4.5vw,1.25rem);line-height:1.3;word-break:keep-all;box-shadow:0 4px 0 #ffd0de}
+.picks button:nth-child(2){border-color:#d9ccff;box-shadow:0 4px 0 #d9ccff}.picks button:nth-child(3){border-color:#bfe6cd;box-shadow:0 4px 0 #bfe6cd}.picks button:nth-child(4){border-color:#ffe08a;box-shadow:0 4px 0 #ffe08a}
+.picks button.yes{background:#d8f5e3;border-color:#2e9b62;box-shadow:none}.picks button.no{background:#ffe3e6;border-color:#d63f50;box-shadow:none}
+.picks span{display:block;font-size:.84rem;font-weight:700}
+.miss{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}.miss li{background:#f8f5ff;border-radius:16px;padding:10px 14px;line-height:1.5;word-break:keep-all}.miss b{color:#5b3fb5}
+@media(max-width:360px){.ask{grid-template-columns:70px minmax(0,1fr)}}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <div class="bar"><h1 tabindex="-1">꿈 직업 스피드 퀴즈</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
+  <div id="app"></div>
+  <section class="box" id="board" aria-label="순위표"></section>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mini.js?v=20261231c"></script>
+<script src="play.js?v=20261231c"></script>
+<script src="jobs.js?v=20261231c"></script>
+<script>
+// 여진이와 꿈 직업 스피드 퀴즈 : 하는 일을 읽고 1분 동안 직업 이름을 고릅니다. 맞힌 수로 순위를 정하고, 같으면 틀린 수가 적은 사람이 앞입니다.
+{
+  const $ = id => document.getElementById(id), { shuffle, sound } = Play, esc = Mini.esc;
+  const FACES = ["happy", "wink", "read", "star"];
+  let deck = [], now = null, wait = false, right = 0, wrong = 0, streak = 0, missed = [], turn = 0;
+  // 보기 : 하는 일이 비슷한 직업(k가 같은 직업)은 함께 내지 않아, 답은 늘 하나
+  const others = job => shuffle(JOBS.filter(j => j !== job && !(job.k && j.k === job.k))).slice(0, 3);
+  function next(g) {
+    if (!deck.length) deck = shuffle(JOBS).filter(j => j !== now);
+    now = deck.pop(); wait = false;
+    $("face").innerHTML = Mini.face(FACES[turn++ % FACES.length]); $("what").textContent = now.d;
+    $("picks").replaceChildren(...shuffle([now, ...others(now)]).map(j => { const b = Play.el("button", j.n); b.type = "button"; b.onclick = () => pick(g, b, j); return b; }));
+  }
+  function pick(g, b, j) {
+    if (wait || !g.live) return; wait = true;
+    const ok = j === now;
+    if (ok) { right++; streak++; b.classList.add("yes"); b.append(Play.el("span", "정답!")); sound.good(streak); }
+    else { wrong++; streak = 0; missed.push(now); b.classList.add("no"); b.append(Play.el("span", "아쉬워요")); [...$("picks").children].find(x => x.textContent === now.n)?.classList.add("yes"); sound.bad(); }
+    $("face").innerHTML = Mini.face(ok ? "cheer" : "heart"); g.num(right); g.mid(streak > 1 ? `${streak}연속!` : "퀴즈", `틀린 문제 ${wrong}개`);
+    g.after(ok ? 450 : 1200, () => next(g));
+  }
+  Play.game({
+    key: "quiz", tag: "1분 직업 퀴즈", line: "하는 일을 읽고 직업을 맞혀 봐!", face: "read", seconds: 60, left: "맞힌 수",
+    how: "설명을 읽고 네 개 중에서 알맞은 직업을 골라요. 1분 동안 많이 맞힐수록 순위가 올라가요. 맞힌 수가 같으면 틀린 수가 적은 사람이 앞이에요. 시작하면 음악이 나와요.",
+    extra: `<p class="src">직업 ${JOBS.length}개의 하는 일은 커리어넷 직업백과(한국직업능력연구원)의 설명을 짧게 줄인 것이에요. 2026년 12월 31일에 확인했어요.</p>`,
+    rank: { title: "퀴즈왕 순위표", hall: "quiz-hall.html", point: r => `${r.score}개`, small: r => `틀린 문제 ${r.extra}개`, mine: r => `${r.score}개`, better: (a, b) => a.score > b.score || (a.score === b.score && a.extra < b.extra) },
+    stage: () => '<div class="ask"><div id="face"></div><p id="what" aria-live="polite"></p></div><div class="picks" id="picks"></div>',
+    begin(g) { deck = shuffle(JOBS); now = null; right = wrong = streak = 0; missed = []; g.num(0); g.mid("퀴즈", "틀린 문제 0개"); g.goal("어떤 직업일까요?"); next(g); },
+    end() {
+      const list = [...new Set(missed)].slice(0, 5);
+      return {
+        big: `${right}개 정답`, face: right >= 12 ? "cheer" : "heart", party: right >= 12, word: right >= 20 ? "직업 박사 탄생! 모르는 직업이 없네요." : right >= 12 ? "대단해요! 직업을 아주 많이 알고 있어요." : right >= 6 ? "좋아요! 한 판 더 하면 더 많이 맞힐 거예요." : "괜찮아요. 새로 알게 된 직업이 있다면 성공이에요!",
+        sum: [["맞힌 문제", `${right}개`], ["틀린 문제", `${wrong}개`], ["정답률", right + wrong ? `${Math.round(right / (right + wrong) * 100)}%` : "-"]],
+        more: list.length ? `<div><b>다시 보면 좋은 직업</b><ul class="miss">${list.map(j => `<li><b>${esc(j.n)}</b> ${esc(j.d)}</li>`).join("")}</ul></div>` : "",
+        put: right ? { score: Math.min(100, right), extra: Math.min(100, wrong) } : null, why: "한 문제 이상 맞히면 순위표에 등록할 수 있어요."
+      };
+    }
+  });
+}
+</script>
+</body>
+</html>

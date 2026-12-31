@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>여진이와 나의 강점 스티커 모으기 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<link rel="stylesheet" href="play.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.slots li{display:grid;place-content:center;justify-items:center;min-height:104px;border:3px dashed #e3b9c9;border-radius:24px;color:#7a6070;font-weight:700;font-size:clamp(.78rem,3.5vw,.92rem);letter-spacing:-.04em;text-align:center;line-height:1.35}
+.slots li.on{border:4px solid #fff;background:var(--c);color:#23262f;box-shadow:0 0 0 2px #e9b7c7,0 8px 14px -8px #98275a80;transform:rotate(var(--r));animation:stick .35s ease-out}
+.slots i,.pickers i,.book i{font-style:normal;font-size:2rem;line-height:1.2}
+.pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.pickers button{display:grid;grid-template-columns:42px minmax(0,1fr);gap:0 6px;align-items:center;min-height:84px;padding:8px 10px;border:3px solid #fff;border-radius:22px;background:var(--c);box-shadow:0 0 0 2px #f0d3dd;text-align:left;line-height:1.35}
+.pickers b{display:block;font-size:clamp(.92rem,4vw,1.08rem);letter-spacing:-.02em}.pickers small{display:block;font-size:.82rem;color:#4a4350;word-break:keep-all}
+.pickers button[aria-pressed=true]{border-color:#c2386f;box-shadow:0 0 0 2px #c2386f}
+.pickers button:disabled{opacity:.45}
+.fits{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.fits li{border-radius:22px;background:var(--c);padding:14px 16px;line-height:1.6;word-break:keep-all}.fits b{font-size:1.1rem}.fits p{font-size:.95rem}
+.both{background:var(--gold);border-radius:22px;padding:14px 16px;line-height:1.6;word-break:keep-all}.both b{color:var(--game)}
+.book{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;text-align:center}
+.book li{border-radius:18px;padding:8px 2px;background:#f6f1f4;color:#6d6270;font-size:.78rem;font-weight:700;line-height:1.3;letter-spacing:-.03em}.book li.on{background:var(--c);color:#23262f}.book i{display:block;font-size:1.6rem}
+.go{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:5;margin-top:14px}
+@media(min-width:900px){.go{bottom:14px}}
+@media(min-width:640px){.pickers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@keyframes stick{0%{transform:rotate(var(--r)) scale(1.6);opacity:0}70%{transform:rotate(var(--r)) scale(.94)}}
+@media(prefers-reduced-motion:reduce){.slots li.on{animation:none}}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <div class="bar"><h1 tabindex="-1">나의 강점 스티커</h1><div class="btns"><button class="btn" id="sound" type="button"></button></div></div>
+  <div id="app"></div>
+  <section class="box" id="book" aria-label="내 스티커북"></section>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mini.js?v=20261231c"></script>
+<script src="play.js?v=20261231c"></script>
+<script>
+// 여진이와 나의 강점 스티커 모으기 : 강점 11가지 중 세 가지를 고르면 어울리는 직업군을 보여 줍니다. 고른 것은 서버로 보내지 않고 이 기기에만 남습니다.
+// 강점 이름과 뜻, 관련 직업군, 예로 든 직업은 커리어넷 직업백과의 '적성' 분류를 그대로 따랐습니다(2026-12-31 확인). 고칠 때도 커리어넷에서 확인한 것만 적습니다.
+{
+  const $ = id => document.getElementById(id), { sound, shuffle } = Play, esc = Mini.esc, keep = Play.store("stickers"), NEED = 3;
+  const POWER = [
+    { n: "신체·운동능력", e: "🏃", c: "#ffd6c9", s: "몸을 잘 움직이고 동작을 금방 배워요", g: ["운동 관련직", "무용 관련직", "안전 관련직", "일반운전 관련직"], j: ["운동선수", "안무가", "소방관"] },
+    { n: "손재능", e: "✂️", c: "#ffe3b8", s: "손으로 꼼꼼하고 정교하게 만들어요", g: ["기능직", "의복제조 관련직", "조리 관련직", "이미용 관련직"], j: ["조리사", "미용사", "바리스타"] },
+    { n: "공간지각력", e: "🧩", c: "#cfe6ff", s: "머릿속으로 그림을 그리며 생각해요", g: ["고급 운전 관련직", "공학 기술직", "공학 전문직"], j: ["건축사", "비행기조종사", "로봇연구원"] },
+    { n: "음악능력", e: "🎵", c: "#e3d6ff", s: "노래와 연주, 음악 감상을 잘해요", g: ["음악 관련직", "악기 관련직"], j: ["가수", "작곡가", "연주가"] },
+    { n: "창의력", e: "💡", c: "#fff0a8", s: "새롭고 독특한 아이디어를 떠올려요", g: ["작가 관련직", "디자인 관련직", "연기 관련직", "예술기획 관련직", "웹·게임·애니메이션 관련직", "미술 및 공예 관련직"], j: ["웹툰작가", "성우", "영화감독"] },
+    { n: "언어능력", e: "💬", c: "#ffd3e2", s: "말과 글로 생각을 잘 표현해요", g: ["언어 관련 전문직", "작가 관련직", "인문계 교육 관련직", "인문 및 사회과학 관련직", "법률 및 사회활동 관련직"], j: ["기자", "아나운서", "통역가"] },
+    { n: "수리·논리력", e: "🔢", c: "#cdeedd", s: "논리적으로 생각해 문제를 풀어요", g: ["이학 전문직", "공학 전문직", "공학 기술직", "의료관련 전문직", "IT관련전문직", "금융 및 경영 관련직", "회계 관련직", "이공계 교육 관련직", "인문계 교육 관련직", "인문 및 사회과학 관련직", "법률 및 사회활동 관련직"], j: ["의사", "천문학연구원", "일기예보관"] },
+    { n: "자기성찰능력", e: "🌙", c: "#dcd9ff", s: "내 마음을 알고 돌아볼 줄 알아요", g: ["사회서비스직", "교육관련 서비스직", "의료관련 전문직", "법률 및 사회활동 관련직", "인문계 교육 관련직", "이공계 교육 관련직"], j: ["상담전문가", "사회복지사", "판사"] },
+    { n: "대인관계능력", e: "🤝", c: "#ffd9ec", s: "다른 사람과 잘 어울려 지내요", g: ["교육관련 서비스직", "보건의료 관련 서비스직", "일반 서비스직", "기획서비스직", "매니지먼트 관련직", "사무 관련직", "영업관련 서비스직"], j: ["간호사", "비행기승무원", "초등학교 교사"] },
+    { n: "자연친화력", e: "🌱", c: "#d3f0c6", s: "자연에 관심이 많고 아끼고 보호해요", g: ["자연친화 관련직", "농생명산업 관련직", "환경관련 전문직"], j: ["조경원", "동물조련사", "반려동물미용사"] },
+    { n: "예술시각능력", e: "🎨", c: "#ffcfd0", s: "색과 모양, 화면을 조화롭게 꾸며요", g: ["디자인 관련직", "영상 관련직", "미술 및 공예 관련직", "예술기획 관련직", "웹·게임·애니메이션 관련직"], j: ["사진작가", "큐레이터", "플로리스트"] }
+  ];
+  const TURN = ["-3deg", "2deg", "-2deg"], NOTE = "재미로 보는 활동이에요. 내 적성을 자세히 알고 싶으면 커리어넷 직업적성검사를 해 보세요.";
+  let chosen = [];
+  Play.soundButton($("sound"));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) sound.stop(); });
+  const show = html => { $("app").innerHTML = html; scrollTo({ top: 0, behavior: "instant" }); };
+  const mine = () => (keep.get().got || []).filter(n => POWER.some(p => p.n === n));
+  // 두 가지 이상의 강점이 함께 이어지는 직업군
+  const both = list => [...new Set(list.flatMap(p => p.g))].map(g => ({ g, by: list.filter(p => p.g.includes(g)) })).filter(x => x.by.length > 1).sort((a, b) => b.by.length - a.by.length);
+  function book() {
+    const got = mine();
+    $("book").innerHTML = `<h2 class="t">내 스티커북 ${got.length}/${POWER.length}</h2><p class="tip">골라 붙인 강점 스티커가 모여요. 이 기기에만 저장돼요.</p><ul class="book">${POWER.map(p => got.includes(p.n) ? `<li class="on" style="--c:${p.c}"><i>${p.e}</i>${p.n}</li>` : `<li><i>🤍</i><span aria-label="아직 모으지 않은 스티커">?</span></li>`).join("")}</ul>${got.length ? '<div class="btns" style="margin-top:12px"><button class="btn" id="clear" type="button">스티커북 비우기</button></div>' : ""}`;
+    if ($("clear")) $("clear").onclick = () => { if (confirm("모은 스티커를 모두 비울까요?")) { keep.set({ got: [] }); book(); } };
+  }
+  function home() {
+    sound.stop(); $("book").hidden = false; book();
+    show(`<section class="box hero"><div class="say"><small>1분 강점 찾기</small><h2>내 강점 스티커를 세 개 골라 봐!</h2></div><div class="portrait">${Mini.face("star", "별을 든 여진이")}</div></section>
+      <section class="box"><button class="btn main big" id="go" type="button">스티커 고르기</button><p class="tip">강점 카드 11장 중에서 나와 닮은 세 장을 골라 붙이면, 어울리는 직업군을 알려 줘요. 결과 카드는 그림으로 저장할 수 있어요. 시작하면 음악이 나와요.</p>
+      <p class="src">강점의 뜻과 직업군은 커리어넷 직업백과(한국직업능력연구원)의 적성 분류를 따랐어요. 2026년 12월 31일에 확인했어요.</p></section>`);
+    $("go").onclick = pick;
+  }
+  function pick() {
+    chosen = []; $("book").hidden = true; sound.start("stickers");
+    const cards = shuffle(POWER);
+    show(`<section class="box"><h2 class="t">나와 닮은 강점은?</h2><ul class="slots" id="slots" aria-live="polite"></ul></section>
+      <section class="box"><div class="pickers" id="pickers">${cards.map(p => `<button type="button" aria-pressed="false" data-n="${p.n}" style="--c:${p.c}"><i aria-hidden="true">${p.e}</i><span><b>${p.n}</b><small>${p.s}</small></span></button>`).join("")}</div>
+      <div class="go"><button class="btn main big" id="done" type="button" disabled>세 개를 골라 주세요</button></div></section>`);
+    const paint = () => {
+      $("slots").innerHTML = [0, 1, 2].map(i => { const p = chosen[i]; return p ? `<li class="on" style="--c:${p.c};--r:${TURN[i]}"><i>${p.e}</i>${p.n}</li>` : `<li>${i + 1}번째<br>스티커</li>`; }).join("");
+      $("pickers").querySelectorAll("button").forEach(b => { const on = chosen.some(p => p.n === b.dataset.n); b.setAttribute("aria-pressed", String(on)); b.disabled = !on && chosen.length >= NEED; });
+      $("done").disabled = chosen.length < NEED; $("done").textContent = chosen.length < NEED ? `${NEED - chosen.length}개 더 골라 주세요` : "어울리는 직업군 보기";
+    };
+    $("pickers").onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const p = POWER.find(x => x.n === b.dataset.n), i = chosen.indexOf(p);
+      if (i >= 0) { chosen.splice(i, 1); sound.tap(); } else if (chosen.length < NEED) { chosen.push(p); sound.good(chosen.length * 4); }
+      paint();
+    };
+    $("done").onclick = result; paint();
+  }
+  function result() {
+    sound.end(); const before = mine(), fresh = chosen.filter(p => !before.includes(p.n)).length, meet = both(chosen);
+    keep.set({ got: [...new Set([...before, ...chosen.map(p => p.n)])] });
+    show(`<section class="box end-box"><div class="score"><div class="portrait">${Mini.face("star")}</div><div><small>내 강점 스티커</small><strong id="final" tabindex="-1">${chosen.map(p => p.e).join(" ")}</strong><p>${fresh ? `새 스티커 ${fresh}개를 스티커북에 붙였어요!` : "스티커북에 있는 강점을 다시 확인했어요!"}</p></div></div>
+      ${meet.length ? `<div class="both"><b>강점이 만나는 직업군</b><br>${meet.slice(0, 4).map(x => `${x.g} <small>(${x.by.map(p => p.n).join(" + ")})</small>`).join("<br>")}</div>` : ""}
+      <ul class="fits">${chosen.map(p => `<li style="--c:${p.c}"><b>${p.e} ${p.n}</b><p>${p.s}.</p><p><b style="font-size:1em">어울리는 직업군</b> ${p.g.slice(0, 5).join(", ")}${p.g.length > 5 ? " 등" : ""}</p><p><b style="font-size:1em">이런 직업이 있어요</b> ${p.j.join(", ")}</p></li>`).join("")}</ul>
+      <div><label for="nick"><b>결과 카드에 넣을 닉네임</b> <small>(안 적어도 돼요)</small></label><input class="input" id="nick" maxlength="12" autocomplete="off" placeholder="닉네임 (12자까지)" style="margin-top:6px"><p class="note" style="margin-top:6px">그림에만 들어가고 저장되지 않아요. 진짜 이름 대신 별명을 써요.</p></div>
+      <div class="btns"><button class="btn gold" id="save" type="button" style="flex:1 1 100%">결과 카드 저장</button><button class="btn main" id="go" type="button" style="flex:2 1 160px">다시 고르기</button><button class="btn" id="back" type="button">처음</button></div><p class="err" id="say" role="status"></p><p class="src">${NOTE}</p></section>`);
+    $("book").hidden = false; book(); Play.confetti(); $("final").focus({ preventScroll: true });
+    $("go").onclick = pick; $("back").onclick = home;
+    const list = [...chosen];
+    $("save").onclick = e => Play.save(e.currentTarget, () => card(list, $("nick").value.trim()), "강점스티커_결과카드", t => { $("say").textContent = t; });
+  }
+  async function card(list, nick) {
+    const title = nick ? `${nick}님의 강점 스티커` : "나의 강점 스티커", meet = both(list);
+    const [img] = await Promise.all([Play.picture(`${Play.IMG}star.webp`), Play.fonts(JSON.stringify([title, list, meet.map(x => x.g), NOTE, "여진이와 나의 강점 스티커 모으기 어울리는 직업군 이런 직업이 있어요 강점이 만나는 두부쌤 진로 플랫폼 자료 커리어넷"]))]);
+    const { cv, c, W, H, text, wrap, box } = Play.paper(1920);
+    text("여진이와 나의 강점 스티커 모으기", W / 2, 118, 38, 700, "#98275a"); text(title, W / 2, 196, 62, 800, "#23262f", 880);
+    if (img) Mini.draw(c, img, "star", W / 2, 568, 460);
+    list.forEach((p, i) => {
+      const x = 80, y = 600 + i * 312, w = W - 160;
+      box(x, y, w, 290, 44, "#ffffff", "#ffd0de");
+      c.save(); c.translate(x + 128, y + 145); c.rotate([-.07, .06, -.05][i]); c.shadowColor = "#98275a40"; c.shadowBlur = 16; c.shadowOffsetY = 6; box(-94, -94, 188, 188, 46, "#ffffff"); c.shadowColor = "transparent"; box(-82, -82, 164, 164, 38, p.c); c.font = '92px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#23262f"; c.fillText(p.e, 0, 6); c.restore();
+      const tx = x + 262, max = w - 300; text(p.n, tx, y + 66, 44, 800, "#98275a", max, "left"); text(p.s, tx, y + 112, 29, 600, "#5a606e", max, "left");
+      wrap(`직업군 ${p.g.slice(0, 3).join(", ")}${p.g.length > 3 ? " 등" : ""}`, 30, 700, max).slice(0, 2).forEach((l, n) => text(l, tx, y + 166 + n * 40, 30, 700, "#23262f", max, "left"));
+      text(`직업 ${p.j.join(", ")}`, tx, y + 254, 29, 600, "#5b3fb5", max, "left");
+    });
+    if (meet.length) { box(80, 1548, W - 160, 168, 44, "#fff1c4"); text("강점이 만나는 직업군", W / 2, 1612, 34, 800, "#8a5a00"); text(meet.slice(0, 2).map(x => x.g).join(", "), W / 2, 1672, 38, 800, "#23262f", W - 230); }
+    else { box(80, 1548, W - 160, 168, 44, "#fff1c4"); text("서로 다른 강점을 골고루 가졌어요!", W / 2, 1648, 42, 800, "#8a5a00", W - 230); }
+    text("재미로 보는 활동이에요. 자료 커리어넷 직업백과", W / 2, 1782, 28, 600, "#5a606e"); text("두부쌤 진로 플랫폼", W / 2, 1836, 34, 800, "#98275a");
+    return cv;
+  }
+  home();
+}
+</script>
+</body>
+</html>

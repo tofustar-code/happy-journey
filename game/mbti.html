@@ -2,36 +2,40 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<!-- connect-src가 없으므로(기본값 none) 학생이 고른 답과 닉네임을 밖으로 보낼 수 없습니다. 바꾸지 마세요. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' blob: data:; form-action 'none'; base-uri 'none'">
+<!-- connect-src는 플랫폼의 구글 서버만 열어 둡니다. 서버로 보내는 것은 학생이 '친구 목록에 올리기'를 누를 때의 유형과 닉네임뿐입니다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<script src="../assets/js/student.js?v=15" data-page="open"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffe6ef">
 <title>여진이와 성격 테스트 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="mbti.css?v=20261231a">
-<script defer src="mbti-data.js?v=20261231a"></script>
-<script defer src="mbti-stars.js?v=20261231a"></script>
-<script defer src="mbti.js?v=20261231a"></script>
+<link rel="stylesheet" href="mbti.css?v=20261231c">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<script defer src="mini.js?v=20261231c"></script>
+<script defer src="mbti-data.js?v=20261231c"></script>
+<script defer src="mbti-stars.js?v=20261231c"></script>
+<script defer src="mbti.js?v=20261231c"></script>
 </head>
 <body>
 <header class="bar"><a href="index.html"><img src="../assets/img/face.webp" alt="" width="40" height="40"><span>두부쌤 진로 플랫폼<small>진로게임으로 가기</small></span></a><button type="button" id="sound" aria-pressed="true">소리 켜짐</button></header>
 <main>
   <section id="intro">
-    <p class="bubble">안녕! 나는 서여진이야. 네 MBTI, 내가 맞혀 볼게!</p>
-    <img class="yeojin" src="../assets/img/wink.webp" alt="윙크하며 브이를 하는 서여진">
+    <p class="bubble">안녕! 나는 여진이야. 네 MBTI, 내가 맞혀 볼게!</p>
+    <div class="stage" id="introFace"></div>
     <h1>여진이와 <span>성격 테스트</span></h1>
     <p class="lead">12개 문항에 답하면 내 MBTI를 알려줘요. 나와 MBTI가 같은 유명인도 만나 보세요.</p>
-    <ul class="tags"><li>문항 12개</li><li>약 1분</li><li>결과 이미지 저장</li></ul>
+    <ul class="tags"><li>문항 12개</li><li>약 1분</li><li>결과 카드와 배경화면</li></ul>
     <button type="button" class="btn main" id="start">검사 시작하기</button>
+    <a class="btn small" href="mbti-school.html">우리 학교 성격 유형 보기</a>
     <p class="note">이 검사는 재미로 보는 간이 테스트예요. 결과는 참고만 해주세요.</p>
   </section>
 
   <section id="quiz" hidden>
     <div class="count"><span id="step"></span><span id="percent"></span></div>
     <div class="gauge"><i id="gauge"></i></div>
-    <div class="ask"><img id="face" src="../assets/img/happy.webp" alt=""><p class="bubble" id="guide"></p></div>
+    <div class="ask"><div class="stage" id="face"></div><p class="bubble" id="guide"></p></div>
     <h2 id="question" tabindex="-1"></h2>
     <button type="button" class="pick" id="pickA"><b>A</b><span></span></button>
     <button type="button" class="pick b" id="pickB"><b>B</b><span></span></button>
@@ -40,7 +44,7 @@
 
   <section id="result" hidden>
     <p class="bubble" id="cheer"></p>
-    <img class="yeojin" src="../assets/img/thumb.webp" alt="엄지를 든 서여진">
+    <div class="stage" id="endFace"></div>
     <p class="sub">내 MBTI는</p>
     <h2 id="type" tabindex="-1"></h2>
     <p id="title"></p>
@@ -50,15 +54,22 @@
 
     <div class="card"><p id="desc"></p><div id="bars"></div><ul class="tags" id="strengths"></ul><p id="match"></p><p class="note line">이 검사는 재미로 보는 간이 테스트예요. 결과는 참고만 해주세요.</p></div>
 
-    <div class="card"><label for="nick"><b>이미지에 넣을 닉네임</b> <small>(안 적어도 돼요)</small></label><input id="nick" maxlength="12" autocomplete="off" placeholder="닉네임 (12자까지)"><p class="note">실명 대신 별명을 써요. 닉네임은 어디에도 저장되지 않아요.</p>
-      <div class="btns"><button type="button" class="btn main" id="save">이미지 저장</button><button type="button" class="btn kakao" id="share">카톡으로 보내기</button><button type="button" class="btn" id="copy">결과 문구 복사</button></div>
+    <div class="card"><label for="nick"><b>결과 카드에 넣을 닉네임</b> <small>(안 적어도 돼요)</small></label><input id="nick" maxlength="12" autocomplete="off" placeholder="닉네임 (12자까지)"><p class="note">실명 대신 별명을 써요. 여기에 적은 닉네임은 그림에만 들어가고 저장되지 않아요.</p>
+      <div class="btns"><button type="button" class="btn main" id="save">결과 카드 저장</button><button type="button" class="btn wall" id="saveWall">휴대폰 배경화면 저장</button><button type="button" class="btn kakao" id="share">카톡으로 보내기</button><button type="button" class="btn" id="copy">결과 문구 복사</button></div>
+      <p class="note">결과 카드에는 닉네임과 유명인까지 모두 들어가요. 배경화면에는 MBTI와 장점만 들어가요.</p>
       <p id="status" role="status"></p><textarea id="manual" readonly hidden aria-label="복사할 결과 문구"></textarea></div>
+
+    <div class="card friends" id="friends"><h3 id="friendT"></h3><p id="friendSay" role="status"></p><ul id="friendList"></ul>
+      <form id="friendForm" hidden><label for="friendNick"><b>친구들에게 보일 닉네임</b></label><div class="put"><input id="friendNick" maxlength="12" autocomplete="off" placeholder="예: 별빛토끼"><button class="btn main" id="join"></button></div><p class="note">올리면 닉네임과 MBTI가 플랫폼에 가입한 사람 모두에게 보여요. 누가 올렸는지는 두부쌤만 알 수 있어요. 진짜 이름, 학번, 전화번호는 적지 않아요.</p></form>
+      <button type="button" class="btn small" id="leave" hidden>목록에서 내 기록 내리기</button>
+      <a class="btn main" id="login" href="../join/index.html?next=game/mbti.html" hidden>로그인하고 친구들 보기</a>
+      <a class="btn" id="school" href="mbti-school.html" hidden>우리 학교 성격 유형 모두 보기</a></div>
     <button type="button" class="btn" id="again">다시 검사하기</button>
   </section>
 </main>
 
 <dialog id="shot" aria-labelledby="shotT">
-  <h2 id="shotT">결과 이미지</h2>
+  <h2 id="shotT">결과 카드</h2>
   <p id="shotHelp"></p>
   <img id="shotImg" alt="">
   <div class="btns"><button type="button" class="btn main" id="shotGo"></button><a class="btn" id="shotFile">파일로 내려받기</a><button type="button" class="btn" id="shotClose">닫기</button></div>

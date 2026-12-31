@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>여진이와 도장 팡팡 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<link rel="stylesheet" href="mini.css?v=20261231c">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+#main{padding-block:clamp(14px,3vw,36px)}
+.game{max-width:680px;margin-inline:auto;display:grid;gap:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bar h1{font-size:clamp(1.15rem,4.6vw,1.6rem);white-space:nowrap}
+.bar .btns{flex-wrap:nowrap;gap:6px}
+.bar .btn{flex:none;min-height:44px;padding:4px 14px;font-size:.92rem;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:end;padding-bottom:0;background:linear-gradient(120deg,#ffeaf1,#fff6d6)}
+.portrait{width:clamp(130px,38vw,200px)}
+.hero .say{display:grid;gap:8px;align-self:center;padding-bottom:18px}
+.hero h2{font-size:clamp(1.45rem,6vw,2.1rem);font-weight:800}
+.hero small{font-weight:700;color:var(--navy);font-size:.95rem}
+.hero p{color:var(--sub);font-size:.98rem;line-height:1.6}
+.hero .mine{justify-self:start;background:var(--gold);color:var(--game);font-weight:700;border-radius:99px;padding:4px 14px}
+.big{width:100%;min-height:60px;font-size:1.25rem;font-weight:800}
+.table{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.table .pic{position:relative;display:block;width:min(100%,66px);aspect-ratio:1;margin:0 auto 6px;border-radius:50%;overflow:hidden;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--e)}
+.table .yj{position:absolute;width:112%;left:-6%;bottom:0}
+.table .pic>svg{display:block;width:100%;height:100%;padding:9%}
+.table small{display:block;font-size:clamp(.75rem,3.1vw,.92rem);font-weight:600;line-height:1.35;white-space:nowrap}
+.table b{display:block;font-size:1rem;font-variant-numeric:tabular-nums}
+.minus{color:var(--red-dark)}
+.tip{margin-top:12px;color:var(--sub);font-size:.94rem;line-height:1.6}
+/* 놀이 화면 */
+.hud{padding:10px 16px 12px;display:grid;gap:7px}
+.nums{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;font-variant-numeric:tabular-nums;line-height:1.25}
+.nums small{display:block;font-size:.82rem;font-weight:600;color:var(--sub)}
+.nums b{display:block;font-size:clamp(1.5rem,7vw,2.1rem);font-weight:800;white-space:nowrap}
+.nums .mid{text-align:center}.nums .mid b{font-size:clamp(1.1rem,5vw,1.5rem)}
+.nums .end{text-align:right}
+.hot{color:var(--red-dark)}
+.gauge{height:11px;border-radius:99px;background:#f6e4ea;overflow:hidden}
+.gauge i{display:block;height:100%;border-radius:99px;background:var(--navy);transform-origin:0 50%}
+.gauge.sun{flex:1;background:var(--gold)}.gauge.sun i{background:#f2b01e}
+.turbo{display:flex;align-items:center;gap:10px;font-size:.82rem;font-weight:700;color:var(--sub);white-space:nowrap}
+.turbo.on{color:var(--game)}
+.turbo.on .gauge{box-shadow:0 0 0 3px #ffd45199}
+.goal{text-align:center;font-size:.86rem;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field9{position:relative;width:min(100%,max(204px,100vh - 372px));width:min(100%,max(204px,100svh - 372px));margin-inline:auto}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,14px);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.cell{position:relative;aspect-ratio:1;padding:0;border:2px solid #f7d7e1;border-radius:24px;background:#fff;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
+.cell::after{content:"";position:absolute;z-index:2;inset:auto -6% -9%;height:17%;border-radius:50% 50% 0 0;background:#c4edd4;pointer-events:none}
+.cell.gold{background:var(--gold);border-color:#f2b01e}
+.cell .who{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;animation:up .13s ease-out}
+.cell .who .yj{flex:none;width:100%;margin-bottom:3%}
+.cell.gold .yj{filter:drop-shadow(0 0 7px #f2b01e)}
+.cell .who>svg{width:72%;height:auto;margin-bottom:12%}
+.mark{position:absolute;z-index:3;left:50%;top:50%;width:62%;aspect-ratio:1;display:grid;place-items:center;border:4px solid var(--red);border-radius:50%;background:#ffffffb8;color:var(--red-dark);font-weight:800;font-size:clamp(1.1rem,5vw,1.7rem);pointer-events:none;transform:translate(-50%,-50%) rotate(-12deg);animation:stamp .4s ease-out both}
+.mark.gold{border-color:#f2b01e;color:var(--game)}
+.pop{position:absolute;z-index:4;left:50%;top:14%;font-weight:800;font-size:clamp(1.1rem,5.2vw,1.7rem);white-space:nowrap;color:var(--navy-dark);pointer-events:none;transform:translateX(-50%);text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff;animation:rise .82s ease-out both}
+.pop.bad{color:var(--red-dark)}.pop.gold{color:var(--game)}
+.field9>.pop{top:42%;font-size:clamp(1.5rem,7vw,2.2rem);z-index:5}
+.shake{animation:shake .3s}
+.hint{text-align:center;font-weight:600;font-size:clamp(.86rem,3.6vw,1rem);color:var(--sub)}
+.cover{position:absolute;z-index:6;inset:-4px;display:grid;align-content:center;justify-items:center;gap:12px;border-radius:26px;background:#4a1a31c7;color:#fff;padding:14px;text-align:center}
+.cover b{font-size:1.35rem;font-weight:800}
+.cover .count{font-size:clamp(4.4rem,22vw,6.4rem);line-height:1;font-weight:800}
+.cover .btn{width:min(100%,220px);color:var(--ink)}.cover .btn.main{color:#fff}
+/* 결과와 순위표 */
+.end{display:grid;gap:16px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:-6px 0 0}
+.score .portrait{padding-top:8px;border-radius:99px 99px 22px 22px;background:linear-gradient(#fff3c9,#ffdbe8);overflow:hidden}
+.score strong{display:block;font-size:clamp(1.9rem,9vw,3rem);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.score em{font-style:normal;font-weight:800;font-size:1.3rem;color:var(--navy)}
+.sum{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.sum div{background:var(--sky-soft);border-radius:16px;padding:10px 2px}
+.sum dt{font-size:clamp(.74rem,3vw,.9rem);line-height:1.4;color:var(--sub)}.sum dd{margin:0;font-weight:800;font-size:1.2rem}
+.sum div{display:flex;flex-direction:column-reverse}
+.put{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+.done{background:var(--gold);border-radius:18px;padding:14px 16px;text-align:center}.done b{display:block;font-size:1.25rem;color:var(--game)}
+.err{color:var(--red-dark);font-weight:700}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px}
+.head h2{font-size:1.3rem}.head .btn{min-height:44px;padding:4px 16px;font-size:.94rem}
+body.playing .next-stop{display:none}
+@keyframes up{from{transform:translateY(70%)}to{transform:none}}
+@keyframes stamp{0%{transform:translate(-50%,-50%) rotate(-12deg) scale(1.7);opacity:0}35%{transform:translate(-50%,-50%) rotate(-12deg) scale(.94);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) rotate(-12deg);opacity:0}}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,40%)}20%{opacity:1}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-55%)}}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+@media(max-width:639px){
+  .game{gap:10px}
+  #main .wrap{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+  .playing #main{padding-block:8px}
+  .playing .game{gap:8px}
+  .field9{width:min(100%,max(204px,100vh - 380px));width:min(100%,max(204px,100svh - 380px))}
+  .bar .btn{padding:4px 11px;font-size:.86rem}
+}
+</style>
+</head>
+<body data-zone="game" class="play-page">
+<main id="main" class="band"><div class="wrap"><div class="game">
+  <div class="bar"><h1 tabindex="-1">여진이와 도장 팡팡</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
+  <div id="app"></div>
+  <section class="box" id="board" aria-label="최고 득점자 순위표"></section>
+</div></div></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script src="mini.js?v=20261231c"></script>
+<script>
+// 여진이와 도장 팡팡 : 30초 동안 튀어나오는 여진이를 눌러 도장을 찍는 게임.
+// 예전에는 muse.ai에 있던 게임을 같은 규칙으로 옮겼습니다(2026-12-31). 순위표는 구글 시트의 '도장팡팡'에 쌓이고, 내 최고 기록, 닉네임, 소리 설정은 이 기기에만 남습니다.
+{
+  const J = Journey, S = Student, $ = id => document.getElementById(id), esc = J.esc, app = $("app"), num = n => (+n).toLocaleString("ko-KR");
+  const IMG = "../assets/img/";
+  // ---------- 규칙 (예전 게임과 같음. 숫자를 바꾸면 서버 Code.gs의 dojangAdd가 거르는 점수도 함께 확인) ----------
+  const PLAY = 30000, TURBO = 6000, BOMB_MAX = 2;
+  const KIND = {
+    wink: { name: "미소", point: 10, img: "wink", c: "#d5dcff", e: "#a9b6f2" },
+    smile: { name: "눈웃음", point: 20, img: "happy", c: "#c4edd4", e: "#7cc79a" },
+    wow: { name: "깜짝", point: 30, img: "mega", c: "#ffd9c2", e: "#f0a273" },
+    gold: { name: "황금 파이팅", point: 100, img: "power", c: "#ffe48f", e: "#f2b01e" },
+    bomb: { name: "잉크 폭탄", point: -50, c: "#e9e4ee", e: "#5b5268" }
+  };
+  // 폭탄이 나올 확률 : 남은 시간 5초 42%, 10초 28%, 그 전에는 10%에서 조금씩 늘어 17%까지
+  const bombRate = (left, p) => left <= 5000 ? .42 : left <= 10000 ? .28 : Math.min(.17, .1 + p * .07);
+  const times = combo => 1 + Math.min(2, Math.floor(combo / 8) * .5); // 8콤보마다 0.5배씩, 3배까지
+  const grade = s => s >= 1500 ? ["S", "도장 마스터! 여진이가 감탄했어요."] : s >= 1100 ? ["A", "손이 번개 같아요. 최고 득점자 노려볼 만해요!"] : s >= 800 ? ["B", "팡팡 감각이 살아있어요. 콤보를 이어가 보세요."] : s >= 500 ? ["C", "좋아요! 폭탄만 피하면 점수가 쑥쑥 올라요."] : ["D", "연습하면 금방 늘어요. 한 판 더 어때요?"];
+  const BOMB = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="30" cy="38" r="21" fill="#2b2533"/><ellipse cx="22" cy="29" rx="6" ry="4" fill="#776c86" transform="rotate(-30 22 29)"/><rect x="36" y="13" width="10" height="8" rx="2" fill="#8d839b" transform="rotate(24 41 17)"/><path d="M44 12c3-5 8-6 11-4" fill="none" stroke="#c9943a" stroke-width="3" stroke-linecap="round"/><path d="M56 3l1.6 4.4L62 9l-4.400 1.600L56 15l-1.600-4.400L50 9l4.400-1.600z" fill="#f2b01e"/><circle cx="24" cy="38" r="2.700" fill="#fff"/><circle cx="37" cy="38" r="2.700" fill="#fff"/><path d="M25 48c3-2.500 8-2.500 11 0" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/></svg>';
+  const face = k => KIND[k].img ? Mini.face(KIND[k].img) : BOMB;
+  Object.values(KIND).forEach(k => { if (k.img) new Image().src = `${IMG + k.img}.webp`; });
+
+  // ---------- 이 기기에 남기는 것 ----------
+  const KEY = "happy_journey_dojang" + (S.me ? ":" + S.me.id : ""), MUTE = "happy_journey_dojang_mute";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const save = v => { try { localStorage.setItem(KEY, JSON.stringify({ ...load(), ...v })); } catch { /* 저장이 막힌 기기 */ } };
+  let mute = false;
+  try { mute = localStorage.getItem(MUTE) === "1"; } catch { /* 저장이 막힌 기기 */ }
+
+  // ---------- 소리 : 파일 없이 그 자리에서 연주 ----------
+  const Sound = (() => {
+    const TUNE = [74, 0, 78, 81, 83, 81, 78, 74, 73, 0, 76, 81, 85, 81, 76, 73, 74, 0, 78, 83, 86, 83, 78, 74, 79, 0, 83, 86, 83, 79, 78, 74];
+    const CHORD = [[50, [66, 69, 74]], [45, [64, 69, 73]], [47, [66, 71, 74]], [43, [67, 71, 74]]];
+    const hz = n => 440 * 2 ** ((n - 69) / 12);
+    let ctx, filter, gain, noise, timer = 0, on = false, step = 0, next = 0, turbo = () => false;
+    function ready() {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!ctx) {
+        if (!A) return false;
+        ctx = new A();
+        filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = 3400; filter.Q.value = .5;
+        gain = ctx.createGain(); gain.gain.value = 0; filter.connect(gain).connect(ctx.destination);
+        noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
+      return true;
+    }
+    function level(sec) { if (!ctx) return; const g = gain.gain, t = ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(mute || !on ? 0 : .85, t + sec); }
+    // 효과음
+    function beep(freq, long = .09, type = "sine", loud = .16, after = 0) {
+      if (mute) return;
+      try {
+        if (!ready()) return;
+        const t = ctx.currentTime + after, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.001, t + long);
+        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + long + .02);
+      } catch { /* 소리를 낼 수 없는 기기 */ }
+    }
+    function tone(n, t, long, loud, type = "triangle") {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = hz(n); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(loud, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + long);
+      o.connect(g).connect(filter); o.start(t); o.stop(t + long + .05);
+    }
+    function hat(t, loud) {
+      const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      s.buffer = noise; f.type = "highpass"; f.frequency.value = 7000; g.gain.setValueAtTime(loud, t); g.gain.exponentialRampToValueAtTime(.001, t + .045);
+      s.connect(f).connect(g).connect(filter); s.start(t, Math.random() * .5); s.stop(t + .06);
+    }
+    function kick(t) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(55, t + .1); g.gain.setValueAtTime(.03, t); g.gain.exponentialRampToValueAtTime(.001, t + .12);
+      o.connect(g).connect(filter); o.start(t); o.stop(t + .14);
+    }
+    function note(t, long, fast) {
+      const at = step % 8, [bass, tones] = CHORD[Math.floor(step / 8)], n = TUNE[step];
+      if (n) { tone(n, t, Math.max(.22, long * 1.7), .052); if (fast) tone(n + 12, t, .16, .012, "sine"); }
+      if (at % 2) { tone(tones[Math.floor(step / 2) % 3], t, .18, .016); hat(t, fast ? .016 : .009); }
+      if (at === 0) { tone(bass, t, long * 3.2, .05); kick(t); }
+      if (at === 4) { tone(bass + 7, t, long * 2.4, .038); kick(t); }
+      if (at === 6) tone(bass + 12, t, long * 1.6, .024);
+    }
+    function run() {
+      const fast = turbo(), long = 60 / (fast ? 156 : 138) / 2; // 터보일 때는 빠르고 밝게
+      filter.frequency.setTargetAtTime(fast ? 6800 : 3400, ctx.currentTime, .1);
+      if (next < ctx.currentTime) next = ctx.currentTime + .03;
+      while (next < ctx.currentTime + .14) { note(next, long, fast); next += long; step = (step + 1) % TUNE.length; }
+    }
+    function go(first) { try { if (!ready()) return; clearInterval(timer); on = true; if (first) step = 0; next = ctx.currentTime + .07; timer = setInterval(run, 25); run(); level(.3); } catch { /* 소리를 낼 수 없는 기기 */ } }
+    function stop() { clearInterval(timer); on = false; level(.15); }
+    return { beep, stop, start: f => { turbo = f; go(true); }, again: () => go(false), refresh() { if (!mute && on) ready(); level(.2); }, end() { stop(); [74, 78, 81, 86].forEach((n, i) => beep(hz(n), .24, "triangle", .16, i * .13)); beep(hz(74), .4, "triangle", .11, .55); } };
+  })();
+  const paintSound = () => { $("sound").textContent = mute ? "소리 꺼짐" : "소리 켜짐"; $("sound").setAttribute("aria-pressed", String(!mute)); $("sound").setAttribute("aria-label", mute ? "배경음악과 효과음 켜기" : "배경음악과 효과음 끄기"); };
+  $("sound").onclick = () => { mute = !mute; try { localStorage.setItem(MUTE, mute ? "1" : "0"); } catch { /* 저장이 막힌 기기 */ } paintSound(); Sound.refresh(); };
+  paintSound();
+
+  // ---------- 순위표 ----------
+  let rank = null, mineId = "";
+  function drawBoard(say = "") {
+    const box = $("board"), top = rank?.top || [], admin = rank?.admin === true;
+    box.classList.toggle("manage", admin);
+    box.innerHTML = `<div class="head"><h2>최고 득점자 순위표</h2><button class="btn" id="again" type="button">새로 고침</button></div>`
+      + (say ? `<p class="tip" role="status">${esc(say)}</p>` : "")
+      + (rank ? (top.length ? Mini.list(top, { mine: r => r.id === mineId ? " (방금 내 기록)" : "", small: r => `최대 ${r.combo}콤보 · ${new Date(r.at).toLocaleDateString("ko-KR", { month: "long", day: "numeric" })}`, fix: admin ? {} : null }) + `<p class="tip">지금까지 등록한 기록 ${num(rank.total)}개</p>` : '<p class="tip">아직 기록이 없어요. 첫 번째 최고 득점자가 되어 보세요!</p>') : "")
+      + `<div class="btns" style="margin-top:14px"><a class="btn gold" href="hall.html">명예의 전당 보기</a>${admin ? `<button class="btn" id="reset" type="button"${rank.total ? "" : " disabled"}>관리자: 순위표 초기화</button>` : ""}</div>`;
+    $("again").onclick = e => { e.target.disabled = true; loadBoard(); };
+    // 관리 단추는 서버가 관리자라고 확인해 준 창에만 나옴. 누를 때도 서버가 다시 확인함
+    if (!admin) return;
+    const change = async (action, body, done) => { try { rank = await Mini.ask(action, body); mineId = ""; drawBoard(done); } catch (x) { drawBoard(x.message); } };
+    $("reset").onclick = () => { if (confirm("정말 초기화할까요?\n순위표 기록이 모두 지워지고 되돌릴 수 없어요. 명예의 전당은 그대로 남아요.")) change("admin/dojang/reset", {}, "순위표를 초기화했어요."); };
+    box.querySelectorAll("[data-fix]").forEach(b => { b.onclick = () => { const r = top.find(x => x.id === b.dataset.id); if (r && confirm(`${r.rank}위 ‘${r.name}’ ${num(r.score)}점을 지울까요?\n되돌릴 수 없어요. 명예의 전당 기록은 따로 지워야 해요.`)) change("admin/dojang/remove", { id: r.id }, "기록을 지웠어요."); }; });
+  }
+  async function loadBoard() {
+    if (!rank) $("board").innerHTML = '<h2>최고 득점자 순위표</h2><p class="tip" role="status">순위표를 불러오고 있어요.</p>';
+    try { rank = await Mini.ask("dojang"); drawBoard(); } catch (e) { drawBoard(e.message); }
+  }
+
+  // ---------- 처음 화면 ----------
+  const show = html => { app.innerHTML = html; scrollTo({ top: 0, behavior: "instant" }); };
+  const playing = v => { document.body.classList.toggle("playing", v); $("board").hidden = v; $("pause").hidden = true; };
+  function home() {
+    playing(false); mineId = "";
+    const best = +load().best || 0;
+    show(`<section class="box hero"><div class="say"><small>30초 스피드 게임</small><h2>여진이가 튀어나오면 도장 팡팡!</h2>${best ? `<span class="mine">내 최고 기록 ${num(best)}점</span>` : ""}</div><div class="portrait">${Mini.face("thumb", "윙크하며 엄지를 든 여진이")}</div></section>
+      <section class="box" style="margin-top:12px"><button class="btn main big" id="go" type="button">게임 시작!</button>
+      <p class="tip">칸에서 튀어나오는 여진이를 빠르게 눌러 도장을 찍어요. 콤보를 이으면 점수가 커지고, 잉크 폭탄은 피해요! 남은 시간이 적을수록 폭탄이 자주 나와요. 시작하면 음악이 나와요.</p></section>
+      <section class="box" style="margin-top:12px"><h2 style="font-size:1.3rem">점수표</h2><ul class="table">${Object.keys(KIND).map(k => `<li><span class="pic" style="--c:${KIND[k].c};--e:${KIND[k].e}">${face(k)}</span><small>${KIND[k].name.replace(" ", "<br>")}</small><b${KIND[k].point < 0 ? ' class="minus"' : ""}>${KIND[k].point > 0 ? "+" : ""}${KIND[k].point}</b></li>`).join("")}</ul>
+      <p class="tip">8콤보마다 점수가 더 커지고, 게이지가 차면 6초 동안 터보로 2배예요. 놓치거나 빈칸을 누르면 콤보가 처음으로 돌아가요.</p></section>`);
+    $("go").onclick = ready;
+    if (rank) drawBoard();
+  }
+
+  // ---------- 놀이 ----------
+  let g = null, loop = 0, cells = [], mode = "ready";
+  const el = {};
+  function ready() {
+    clearInterval(loop); mode = "count"; mineId = ""; playing(true);
+    show(`<section class="box hud"><div class="nums"><div><small>점수</small><b id="point">0</b></div><div class="mid"><b id="combo">콤보</b><small id="times">점수 x1.0</small></div><div class="end" style="display:block"><small>남은 시간</small><b id="left">30</b></div></div>
+      <div class="gauge" aria-hidden="true"><i id="time"></i></div><div class="turbo" id="turbo"><span id="turboName">터보 게이지</span><div class="gauge sun" aria-hidden="true"><i id="fuel" style="transform:scaleX(0)"></i></div></div><p class="goal" id="goal"></p></section>
+      <div class="field9" id="field" style="margin-top:10px"><div class="cells" id="cells">${Array.from({ length: 9 }, (_, i) => `<button class="cell" type="button" data-i="${i}" aria-label="${i + 1}번 빈칸"></button>`).join("")}</div>
+      <div class="cover" id="cover"><b>준비하세요!</b><span class="count" id="count">3</span></div></div>
+      <p class="hint" id="hint" style="margin-top:10px">여진이를 눌러 도장을 찍어요 · 잉크 폭탄은 -50점!</p>`);
+    ["point", "combo", "times", "left", "time", "turbo", "turboName", "fuel", "goal", "field", "cover", "hint"].forEach(k => { el[k] = $(k); });
+    cells = [...app.querySelectorAll(".cell")];
+    $("cells").onpointerdown = e => { const b = e.target.closest(".cell"); if (!b) return; e.preventDefault(); hit(+b.dataset.i); };
+    $("cells").onclick = e => { if (e.detail === 0) { const b = e.target.closest(".cell"); if (b) hit(+b.dataset.i); } }; // 키보드로 누를 때
+    $("cells").oncontextmenu = e => e.preventDefault();
+    g = null;
+    Sound.start(() => mode === "play" && performance.now() < g.turboUntil);
+    Sound.beep(520, .12, "triangle", .18);
+    let n = 3;
+    loop = setInterval(() => {
+      if (--n) { $("count").textContent = n; return Sound.beep(520, .12, "triangle", .18); }
+      clearInterval(loop); begin();
+    }, 650);
+  }
+  function begin() {
+    const now = performance.now();
+    g = { cells: Array(9).fill(null), readyAt: Array(9).fill(0), hitAt: Array(9).fill(-1000), score: 0, combo: 0, maxCombo: 0, hits: 0, bombs: 0, golds: 0, gauge: 0, turboUntil: 0, startAt: now, endAt: now + PLAY, lastAt: 0, seq: 0 };
+    mode = "play"; el.cover.hidden = true; $("pause").hidden = false; $("pause").textContent = "멈춤";
+    Sound.beep(1046, .22, "triangle", .22);
+    loop = setInterval(tick, 50); paint();
+  }
+  function put(i, kind, life) {
+    const b = cells[i];
+    b.querySelector(".who")?.remove();
+    b.classList.toggle("gold", kind === "gold");
+    b.setAttribute("aria-label", kind ? `${KIND[kind].name} 칸 누르기` : `${i + 1}번 빈칸`);
+    g.cells[i] = kind ? { kind, until: life } : null;
+    if (kind) { b.querySelectorAll(".pop,.mark").forEach(x => x.remove()); b.insertAdjacentHTML("afterbegin", `<span class="who">${face(kind)}</span>`); }
+  }
+  // 칸 위에 잠깐 떠오르는 글자와 도장. i가 -1이면 판 한가운데
+  function float(i, cls, text, long) {
+    (cells[i] || el.field).querySelectorAll(":scope>." + cls.split(" ")[0]).forEach(x => x.remove());
+    const s = Object.assign(document.createElement("span"), { className: cls, textContent: text });
+    (cells[i] || el.field).append(s); setTimeout(() => s.remove(), long);
+  }
+  function tick() {
+    const now = performance.now();
+    if (now >= g.endAt) return finish();
+    const p = Math.min(1, (now - g.startAt) / PLAY);
+    g.cells.forEach((c, i) => {
+      if (!c || now < c.until) return;
+      g.readyAt[i] = now + 220; put(i, null);
+      if (c.kind !== "bomb") { if (g.combo >= 8) float(-1, "pop bad", "콤보 끊김!", 820); g.combo = 0; }
+    });
+    const some = g.cells.filter(Boolean), most = p < .35 ? 2 : p < .7 ? 3 : 4; // 한 번에 나오는 수
+    if (some.length < most && now - g.lastAt > (640 - p * 320) * (.65 + Math.random() * .7)) {
+      const free = g.cells.map((c, i) => c || now < g.readyAt[i] ? -1 : i).filter(i => i >= 0), i = free[Math.floor(Math.random() * free.length)];
+      if (i !== undefined) {
+        const r = Math.random(), bomb = some.filter(c => c.kind === "bomb").length >= BOMB_MAX ? 0 : bombRate(g.endAt - now, p), k = (r - bomb) / (1 - bomb);
+        const kind = r < bomb ? "bomb" : k < .05 ? "gold" : k < .23 ? "wow" : k < .58 ? "smile" : "wink";
+        put(i, kind, now + (kind === "gold" ? 780 : 1150) - p * 430); g.lastAt = now;
+      }
+    }
+    paint();
+  }
+  function hit(i) {
+    if (mode !== "play") return;
+    const now = performance.now(), c = g.cells[i], since = now - g.hitAt[i];
+    if (since < 90 || now >= g.endAt) return;
+    if (!c) {
+      if (since < 400) return; // 방금 찍은 칸을 한 번 더 누른 것은 봐줌
+      if (g.combo > 0) float(i, "pop bad", "헛방!", 820);
+      g.combo = 0; Sound.beep(220, .07, "sine", .08); return paint();
+    }
+    put(i, null); g.hitAt[i] = now; g.readyAt[i] = now + 480;
+    if (c.kind === "bomb") {
+      g.score = Math.max(0, g.score - 50); g.combo = 0; g.bombs++; g.gauge = Math.max(0, g.gauge - 30);
+      float(i, "pop bad", "-50 펑!", 820);
+      el.field.classList.remove("shake"); void el.field.offsetWidth; el.field.classList.add("shake");
+      Sound.beep(130, .28, "sawtooth", .2); Sound.beep(80, .34, "square", .14, .03); return paint();
+    }
+    const gold = c.kind === "gold", turbo = now < g.turboUntil;
+    g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo); g.hits++; if (gold) g.golds++;
+    const got = Math.round(KIND[c.kind].point * times(g.combo) * (turbo ? 2 : 1));
+    g.score += got;
+    float(i, "mark" + (gold ? " gold" : ""), "팡!", 400); float(i, "pop" + (gold ? " gold" : ""), "+" + got, 820);
+    if (!turbo) { // 예전 게임처럼 터보가 끝나도 게이지가 비지 않아, 다시 맞히면 이어서 켜짐
+      g.gauge += gold ? 22 : 8;
+      if (g.gauge >= 100) { g.gauge = 100; g.turboUntil = now + TURBO; float(-1, "pop gold", "터보! 6초간 2배", 1000); Sound.beep(988, .12, "triangle", .2); Sound.beep(1318, .18, "triangle", .2, .1); }
+    }
+    Sound.beep(gold ? 1180 : 620 + Math.min(g.combo, 24) * 22, .09, "triangle", .18); if (gold) Sound.beep(1568, .16, "triangle", .18, .08);
+    paint();
+  }
+  const write = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  function paint() {
+    const now = performance.now(), left = Math.max(0, g.endAt - now), turbo = now < g.turboUntil, top = rank?.top[0];
+    write(el.point, num(g.score)); write(el.combo, g.combo > 1 ? `${g.combo} 콤보` : "콤보"); el.combo.classList.toggle("hot", g.combo >= 8);
+    write(el.times, `점수 x${times(g.combo).toFixed(1)}${turbo ? " · 터보 x2!" : ""}`);
+    write(el.left, String(Math.ceil(left / 1000))); el.left.classList.toggle("hot", left < 6000);
+    el.time.style.transform = `scaleX(${left / PLAY})`;
+    write(el.turboName, turbo ? "터보!" : "터보 게이지"); el.turbo.classList.toggle("on", turbo);
+    el.fuel.style.transform = `scaleX(${turbo ? (g.turboUntil - now) / TURBO : Math.min(1, g.gauge / 100)})`;
+    write(el.goal, !top ? "첫 번째 최고 득점자에 도전해요!" : g.score > top.score ? `최고 득점자 ${top.name} ${num(top.score)}점을 넘어섰어요!` : `최고 득점자 ${top.name} ${num(top.score)}점 · ${num(top.score - g.score + 1)}점만 더!`);
+    write(el.hint, left <= 5000 ? "마지막 5초! 폭탄 조심 · -50점" : left <= 10000 ? "남은 10초! 폭탄이 늘어나요 · -50점" : "여진이를 눌러 도장을 찍어요 · 잉크 폭탄은 -50점!"); el.hint.classList.toggle("hot", left <= 10000);
+  }
+  function stop() {
+    if (mode !== "play") return;
+    mode = "stop"; clearInterval(loop); g.stopAt = performance.now(); Sound.stop(); $("pause").textContent = "계속";
+    el.cover.innerHTML = '<b>잠깐 쉬는 중</b><button class="btn main" id="more" type="button">계속하기</button><button class="btn" id="quit" type="button">그만하기</button>';
+    el.cover.hidden = false; $("more").onclick = more; $("quit").onclick = quit; $("more").focus({ preventScroll: true });
+  }
+  function more() {
+    if (mode !== "stop") return;
+    const d = performance.now() - g.stopAt;
+    g.endAt += d; g.startAt += d; g.lastAt += d; if (g.turboUntil) g.turboUntil += d;
+    g.cells.forEach(c => { if (c) c.until += d; }); g.readyAt = g.readyAt.map(t => t + d); g.hitAt = g.hitAt.map(t => t + d);
+    mode = "play"; el.cover.hidden = true; $("pause").textContent = "멈춤"; Sound.again(); loop = setInterval(tick, 50);
+  }
+  function quit() { clearInterval(loop); Sound.stop(); mode = "ready"; home(); }
+  $("pause").onclick = () => mode === "play" ? stop() : more();
+  // 다른 앱으로 넘어가면 저절로 멈춤
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (mode === "play") stop(); else if (mode === "count") quit(); });
+
+  // ---------- 결과 ----------
+  // 순위표에 보낼 때 쓰는 판의 번호. 응답이 끊겨 다시 보내도 서버가 같은 판인 줄 알아 한 번만 적음
+  function uuid() {
+    const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? "-" : "") + x.toString(16).padStart(2, "0")).join("");
+  }
+  function finish() {
+    clearInterval(loop); mode = "ready"; Sound.end();
+    const r = g, id = uuid(), old = +load().best || 0, [mark, word] = grade(r.score);
+    if (r.score > old) save({ best: r.score });
+    playing(false);
+    show(`<section class="box end" style="gap:16px"><div class="score"><div class="portrait">${Mini.face(r.score >= 800 ? "cheer" : "read")}</div><div><small>게임 종료! 내 점수</small><strong id="final" tabindex="-1">${num(r.score)}점</strong><p>등급 <em>${mark}</em> · ${word}</p></div></div>
+      <dl class="sum">${[["찍은 도장", r.hits + "개"], ["최대 콤보", r.maxCombo], ["황금 여진이", r.golds + "개"], ["폭탄", r.bombs + "번"]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <div id="put">${S.me ? '<form id="form"><label for="nick"><b>닉네임을 남기고 순위표에 등록해요</b></label><div class="put"><input class="input" id="nick" maxlength="12" autocomplete="off" required placeholder="예: 도장왕"><button class="btn gold" id="send">등록</button></div><p class="note" style="margin-top:6px">모두에게 보여요. 진짜 이름이나 학번, 전화번호, 놀리는 말은 적지 않아요.</p><p class="err" id="say" role="alert"></p></form>' : '<p class="note">순위표에는 학생으로 로그인한 기기에서 등록할 수 있어요.</p>'}</div>
+      <div class="btns"><button class="btn main" id="go" type="button" style="flex:2 1 180px">다시 하기</button><button class="btn" id="back" type="button">처음</button></div></section>`);
+    $("final").focus({ preventScroll: true });
+    // 끝나는 순간 두드리던 손가락이 단추를 누르지 않게 잠깐 잠금
+    const lock = [...app.querySelectorAll("button,input")]; lock.forEach(b => { b.disabled = true; }); setTimeout(() => lock.forEach(b => { b.disabled = false; }), 700);
+    $("go").onclick = ready; $("back").onclick = home; drawBoard();
+    if (!S.me) return;
+    $("nick").value = load().nick || "";
+    $("form").onsubmit = async e => {
+      e.preventDefault();
+      const name = $("nick").value.trim(), box = $("put"), b = $("send");
+      if (!name) { $("say").textContent = "닉네임을 적어 주세요."; return; }
+      b.disabled = true; b.textContent = "등록하고 있어요"; $("say").textContent = "";
+      try {
+        const out = await Mini.ask("dojang/add", { id, name, score: r.score, combo: r.maxCombo, hits: r.hits });
+        save({ nick: name }); rank = out;
+        if (!box.isConnected) return; // 기다리는 동안 새 판을 시작함
+        mineId = id; drawBoard();
+        box.innerHTML = `<div class="done" role="status"><b>${out.rank === 1 ? "새로운 최고 득점자 탄생!" : `${out.rank}위에 등록됐어요!`}</b>${esc(name)} · ${num(r.score)}점${out.hall ? `<br><a href="hall.html">명예의 전당 ${out.hall}위에 올랐어요! 보러 가기</a>` : ""}</div>`;
+        if (out.rank === 1) [[880, .14, .2, 0], [1174, .16, .2, .12], [1568, .24, .22, .24]].forEach(([f, l, v, t]) => Sound.beep(f, l, "triangle", v, t));
+      } catch (x) { if (box.isConnected) { $("say").textContent = x.message; b.disabled = false; b.textContent = "등록"; } }
+    };
+  }
+
+  home(); loadBoard();
+}
+</script>
+</body>
+</html>
