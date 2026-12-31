@@ -233,3 +233,17 @@ main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 .corner a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;color:#d3cbd2;font-size:.75rem;font-weight:400;text-decoration:none}
 .corner a:is(:hover,:focus-visible){color:#5a606e;text-decoration:underline}
 @media print{.corner{display:none}}
+
+/* ---------- 2027-01-01 활동 화면을 넓게 쓰기 ---------- */
+.sketch-strip{height:16px;background:repeating-linear-gradient(90deg,#ffffff66 0 11px,#fff0 11px 22px),var(--wash,#d9dcfa)} /* 활동이 첫 화면에 더 많이 보이게 띠를 얇게 함 */
+.next-stop small{display:block;margin:-6px 0 12px;color:#5a606e;font-size:.95rem}
+.how.from-teacher{background:#fff;border:2px solid #f7a3bd}.how.from-teacher a{font-weight:700;color:#98275a;white-space:nowrap}
+/* 고교 길찾기 내비 : 휴대폰에서 고르기 단추를 두 줄로 나란히 */
+@media(max-width:639px){
+  [data-stop=navi] .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  [data-stop=navi] .options .opt{display:flex!important;align-items:center;gap:7px;margin:0;width:100%;min-height:48px;padding:8px 10px;line-height:1.35;border-radius:16px}
+  [data-stop=navi] .options .opt input{flex:none;margin:0}
+  [data-stop=compass] .hall-link-btn{flex-wrap:wrap;gap:6px}[data-stop=compass] .hall-link-btn .tips{display:flex;justify-content:center;width:100%;margin:0}
+}
+[data-stop=compass] footer a,[data-stop=compass] .footer a{color:#98275a}
+/* 직업 비교 저울과 로드맵은 진로게임처럼 journey.css를 씀 */

@@ -71,5 +71,7 @@ function startTown() {
     f.onsubmit = x => { x.preventDefault(); run("보내고 있어요.", "write", { parent: id, body: f.querySelector("textarea").value }, "보냈어요."); };
     b.closest("li").append(f); f.querySelector("textarea").focus();
   };
-  return { open(t) { if (t && TABS[t]) tab = t; if (!loaded) run("새 글을 받고 있어요.", "", {}, ""); else if (t) draw(); } };
+  return { open(t) {
+    if (t?.startsWith("write-")) { const f = $("townForm"), k = $("tKind"), show = () => { f.closest("details").open = true; k.value = t.slice(6); k.dispatchEvent(new Event("change", { bubbles: true })); f.closest("details").scrollIntoView({ block: "center", behavior: "instant" }); }; if (loaded) return show(); return Promise.resolve(run("새 글을 받고 있어요.", "", {}, "")).then(show); }
+    if (t && TABS[t]) tab = t; if (!loaded) run("새 글을 받고 있어요.", "", {}, ""); else if (t) draw(); } };
 }

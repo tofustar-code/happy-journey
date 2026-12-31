@@ -284,3 +284,11 @@ main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 .corner a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 6px;color:#d3cbd2;font-size:.75rem;font-weight:400;text-decoration:none}
 .corner a:is(:hover,:focus-visible){color:#5a606e;text-decoration:underline}
 @media print{.corner{display:none}}
+
+/* ---------- 2027-01-01 다섯 걸음, 선생님 안내 글, 이어서 가면 좋은 곳 ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.spots>.not-now{display:none}
+.next-stop small{display:block;margin:-6px 0 12px;color:#5a606e;font-size:.95rem}
+.how.from-teacher{background:#fff;border:2px solid #f7a3bd}.how.from-teacher a{font-weight:700;color:#98275a;white-space:nowrap}
+.recall{margin:0 0 16px;display:grid;gap:10px}.recall dt{font-weight:700;color:var(--navy);font-size:.95rem}.recall dd{margin:-8px 0 0;white-space:pre-wrap}
+.diary .goals{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:4px}.diary .goals label{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer;font-weight:600}.diary .goals input{flex:none;width:26px;height:26px;accent-color:#1c7a49}.diary .goals :checked+span{text-decoration:line-through;color:var(--sub)}.diary .goals li{display:block;padding:0}

@@ -3,11 +3,12 @@
 
 :root{
   color-scheme:light;
-  --wall:#2d4a45;      /* 로비 벽 색 */
-  --board:#f4f6f5;     /* 전시실의 밝은 벽 */
-  --text:#1f2a28;
-  --soft:#56635f;
-  --rule:#cfd8d5;
+  --wall:#ffe0ea;      /* 로비 벽 색 (플랫폼의 딸기 분홍) */
+  --board:#fffafb;     /* 전시실의 밝은 벽 */
+  --text:#2b2430;
+  --soft:#5a606e;
+  --rule:#f0d5df;
+  --rose:#c2386f;
   --heart:#c22a4e;
   --title:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
 }
@@ -35,12 +36,12 @@ button{cursor:pointer}
 
 .button{
   display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px;
-  border:1px solid var(--text);border-radius:8px;background:var(--text);color:#fff;
+  border:2px solid var(--rose);border-radius:99px;background:var(--rose);color:#fff;
   font-weight:700;text-decoration:none;transition:background .15s;
 }
-.button:hover{background:#3c4d49}
+.button:hover{background:#98275a}
 .button.light{background:#fff;color:var(--text)}
-.button.light:hover{background:#e4eae8}
+.button.light:hover{background:#fff3f6}
 .button:disabled{opacity:.55;cursor:default}
 
 /* 상단 메뉴 */
@@ -52,11 +53,11 @@ button{cursor:pointer}
 .top .button{min-height:44px;padding:6px 18px}
 
 /* 로비 */
-.lobby{background:var(--wall);color:#fff}
+.lobby{background:repeating-linear-gradient(90deg,#ffffff4d 0 26px,#fff0 26px 52px),repeating-linear-gradient(#ffffff4d 0 26px,#fff0 26px 52px),var(--wall);color:var(--text)}
 .lobby .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:24px 64px;align-items:center;padding-top:40px}
 .lobby-text{padding-bottom:40px}
 .lobby-text p{margin-top:16px;font-size:1.08rem}
-.lobby-text .button{margin-top:28px;border-color:#fff}
+.lobby-text .button{margin-top:28px;border-color:var(--rose)}
 .lobby-text .count{min-height:1.65em;margin-top:18px;font-size:1rem;font-weight:700}
 .scene{display:block;width:100%;height:auto}
 
@@ -65,13 +66,13 @@ button{cursor:pointer}
 #works{padding-block:clamp(40px,6vw,72px)}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-bottom:20px}
 .bar h2{margin-right:auto}
-.tabs{display:flex;border:1px solid #84928e;border-radius:8px;background:#fff;overflow:hidden}
+.tabs{display:flex;border:2px solid #d9a3b6;border-radius:99px;background:#fff;overflow:hidden}
 .tabs button{min-height:46px;padding:6px 18px;border:0;background:none;white-space:nowrap}
 .tabs button:focus-visible{outline-offset:-3px}
-.tabs button[aria-pressed=true]{background:var(--text);color:#fff;font-weight:700}
+.tabs button[aria-pressed=true]{background:var(--rose);color:#fff;font-weight:700}
 .search{position:relative;width:280px}
 .search .icon{position:absolute;left:13px;top:14px;width:20px;height:20px;pointer-events:none}
-.search input{width:100%;height:48px;padding:0 12px 0 42px;border:1px solid #84928e;border-radius:8px;background:#fff}
+.search input{width:100%;height:48px;padding:0 12px 0 42px;border:2px solid #d9a3b6;border-radius:99px;background:#fff}
 input::placeholder,textarea::placeholder{color:#66736f;opacity:1}
 .chips,.doors ul{display:flex;flex-wrap:wrap;gap:8px}
 .chips{margin-bottom:12px}
@@ -125,7 +126,9 @@ a.frame:hover{border-color:var(--wall)}
 .wait .label i+i{width:60%}
 
 /* 참여 방법 */
-.how,.doors{padding-block:clamp(44px,6vw,72px)}
+body>p.how{padding:10px 16px} /* 플랫폼의 도장 조건 한 줄. 아래의 '거는 방법' 구역과 이름이 같아 따로 정함 */
+section.how{width:auto;max-width:none;margin:0;border-radius:0;background:#fff}
+section.how,.doors{padding-block:clamp(44px,6vw,72px)}
 .how ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 48px;margin:32px 0;counter-reset:step}
 .how li{padding-top:18px;border-top:1px solid var(--text);counter-increment:step}
 .how li::before{content:counter(step);font:700 2rem/1.2 var(--title)}
@@ -136,7 +139,7 @@ a.frame:hover{border-color:var(--wall)}
 .doors{padding-top:0}
 .doors p{margin:8px 0 20px;color:var(--soft)}
 
-.foot{padding:28px 0;background:#141c1b;color:#fff}
+.foot{padding:28px 0;background:var(--wall);color:var(--text)}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px}
 
 /* 전자책 보기 창 */

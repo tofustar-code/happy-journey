@@ -10,7 +10,7 @@
     winter: { name: "겨울", months: "12~2월", look: "맑은 겨울 하늘색", hi: "안녕, 나는 여진이야! 눈 오는 날, 어디부터 갈까?" }
   };
   const KEY = "happy_journey_season", FRESH = 10 * 60000; // 서버에는 기기마다 10분에 한 번만 물어봄
-  const BASE = new URL("../../", document.currentScript.src).href, root = document.documentElement;
+  const BASE = new URL("../../", document.currentScript.src).href, VER = new URL(document.currentScript.src).search, root = document.documentElement;
   const known = v => v === "auto" || Object.hasOwn(LIST, v);
   const byDate = () => ["winter", "spring", "summer", "autumn"][Math.floor(((new Date().getMonth() + 1) % 12) / 3)];
   const asked = new URLSearchParams(location.search).get("season");
@@ -40,7 +40,7 @@
     apply();
   }
   const server = () => window.APP_CONFIG ? Promise.resolve() : new Promise((ok, no) => {
-    document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: no }));
+    document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js" + VER, onload: ok, onerror: no }));
   });
   // 결과 : ok(받음), old(서버에 계절 기능이 아직 없음), off(연결 안 됨)
   async function refresh() {

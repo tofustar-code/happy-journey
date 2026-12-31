@@ -7,7 +7,7 @@
   // 글꼴 : 화면을 막지 않으면서 가장 먼저 받기 시작해, 글자가 나중에 바뀌는 일을 줄임
   document.head.append(Object.assign(document.createElement("link"), { rel: "preconnect", href: "https://cdn.jsdelivr.net", crossOrigin: "" }),
     Object.assign(document.createElement("link"), { id: "journeyFont", rel: "stylesheet", href: "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", media: "print", onload() { this.media = "all"; } }));
-  const script = document.currentScript, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join", OPEN = script.dataset.page === "open";
+  const script = document.currentScript, VER = new URL(script.src).search, BASE = new URL("../../", script.src).href, JOIN = script.dataset.page === "join", OPEN = script.dataset.page === "open";
   const ME = "happy_journey_student", SYNC = "happy_journey_sync", DATA = "happy_journey_v1", PHOTO = "happy_journey_photo", LAST = "happy_journey_last";
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -101,7 +101,7 @@
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let config;
   const server = () => config ||= window.APP_CONFIG ? Promise.resolve() : new Promise((ok, no) => {
-    document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js", onload: ok, onerror: () => { config = null; no(); } }));
+    document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js" + VER, onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
   const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "town/write", "season", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest", "works", "works/add", "works/like"]);
@@ -135,9 +135,10 @@
     const talks = new Map([...(b.talks || []), ...(a.talks || [])].map(t => [t.k, t])), memos = new Map((b.memos || []).map(m => [m.k, m]));
     for (const m of a.memos || []) if (!memos.has(m.k) || (m.u || 0) >= (memos.get(m.k).u || 0)) memos.set(m.k, m);
     const award = [a.award, b.award].filter(Boolean).sort()[0];
+    const newer = k => { const l = [a[k], b[k]].filter(Boolean).sort((x, y) => (y.u || 0) - (x.u || 0)); return l[0] ? { [k]: l[0] } : {}; }; // 로드맵과 비교 저울은 나중에 고친 것을 남김
     const capsules = new Map([...(b.capsules || []), ...(a.capsules || [])].map(c => [c.y, c]));
     return {
-      ...b, ...a, stamps, results, ready: { ...a.ready, ...b.ready }, ...(award ? { award } : {}),
+      ...b, ...a, stamps, results, ready: { ...a.ready, ...b.ready }, ...(award ? { award } : {}), ...newer("roadmap"), ...newer("compare"),
       talks: [...talks.values()].sort(byDate), memos: [...memos.values()].sort(byDate).slice(-5),
       cards: [...new Set([...(b.cards || []), ...(a.cards || [])])],
       capsules: [...capsules.values()].sort((x, y) => x.y - y.y),

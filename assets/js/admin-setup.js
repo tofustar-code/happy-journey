@@ -45,5 +45,5 @@ function startSetup() {
   $("cleanAgency").onclick = e => clean("agency", e.target.textContent);
   $("cleanCounsel").onclick = e => clean("counsel", e.target.textContent);
 
-  return {};
+  return { open(id) { if (id) $(id)?.scrollIntoView({ block: "start", behavior: "instant" }); } };
 }

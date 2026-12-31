@@ -287,5 +287,5 @@ function startMembers(Admin) {
   }
   $("kinds").onclick = e => { const b = e.target.closest("[data-kind]"); if (b && b.dataset.kind !== kind) pick(b.dataset.kind); };
   let begun = false;
-  return { open() { if (!begun) { begun = true; pick("stu"); } } };
+  return { open(kind) { if (!begun || kind) { begun = true; pick(/^(stu|grad|par|stf)$/.test(kind) ? kind : "stu"); } } };
 }

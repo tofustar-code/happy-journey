@@ -1,11 +1,12 @@
 // 관리자 페이지의 화면 관리 : 탭과 대상(학생, 보호자, 교직원)별로 항목을 넣고, 숨기고, 지웁니다.
 // 링크, 게시판, 활동 이름, 상담 시간표, 고입 일정 같은 자료도 쓰이는 탭 아래에서 고칩니다.
 // 고친 항목만 서버로 보내므로, 여기서 바꾸지 않은 항목은 화면에 적힌 처음 값을 그대로 씁니다.
-function startSite() {
+function startSite(Admin) {
   "use strict";
   const J = Journey, C = window.APP_CONFIG, $ = id => document.getElementById(id), esc = J.esc;
   const URL_HINT = "https://로 시작하는 주소", tell = t => { $("siteTell").textContent = t; };
   let loaded = false, dirty = new Set();
+  Admin.unsaved = () => dirty.size > 0;
 
   const zoneOf = id => J.EVERY.find(x => x.id === id).zone;
   const allStops = () => { const at = x => { const i = J.STOPS.indexOf(x); return i < 0 ? 99 : i; }; return [...J.EVERY].sort((a, b) => at(a) - at(b)).map(x => ({ id: x.id, name: x.name, desc: x.desc, hide: Boolean(x.hide) })); };
@@ -80,10 +81,9 @@ function startSite() {
     const btns = [...box.querySelectorAll("button")], say = t => { box.querySelector("[data-say]").textContent = t; };
     btns.forEach(b => { b.disabled = true; }); say("저장하고 있어요.");
     try {
-      const r = await Teacher.ask("admin/site/save", { patch: mine ? mine.patch : { [p.key]: v } });
+      const r = await Admin.saveSite(mine ? mine.patch : { [p.key]: v }, `‘${p.name}’을 저장했어요`);
       dirty.delete(id);
       const pageDirty = dirty.has("page");
-      Season.keepSite(r.site);
       // 같은 화면의 다른 구역을 고치던 중이면 그 내용은 두고 활동 카드 부분만 새 값으로 맞춤
       if (mine && cur === "act" && tree) { if (pageDirty) { const next = actPage(d, mine.live, mine.gone); take(); d = next; bar(); } else { take(); paint(); } }
       // 다른 항목에 쓰던 내용은 그대로 두고 이 항목만 새로 그림
@@ -288,8 +288,8 @@ function startSite() {
       const pages = { [mine]: v }, act = J.site.pages?.act;
       // 예전에 진로활동 탭에 넣어 둔 설문 주소는 설문조사 탭으로 옮겨 저장하고 그 자리에서 지움. 두 곳에 남으면 고쳐도 되살아남
       if (mine === "survey" && act?.items) { const rest = Object.fromEntries(Object.entries(act.items).filter(([id]) => !id.startsWith("record-"))); if (Object.keys(rest).length < Object.keys(act.items).length) { const next = tidy({ ...act, items: rest }); pages.act = Object.keys(next).length ? next : null; } }
-      const r = await Teacher.ask("admin/site/save", { patch: { pages } });
-      Season.keepSite(r.site); if (mine === cur) { take(); paint(null, v ? "저장했어요. 학생과 보호자 기기에는 길어도 10분 안에 나타나요." : "처음 화면으로 되돌렸어요."); if (mine === "act" && !dirty.has("acts")) data(); }
+      const r = await Admin.saveSite({ pages }, `${nameOf(mine)} 화면을 저장했어요`);
+      if (mine === cur) { take(); paint(null, v ? "저장했어요. 학생과 보호자 기기에는 길어도 10분 안에 나타나요." : "처음 화면으로 되돌렸어요."); if (mine === "act" && !dirty.has("acts")) data(); }
     } catch (e) { bar(e.code === "CHECK_INPUT" ? "저장하지 못했어요. 서버 코드가 최신인지 ‘오늘 할 일’의 알아 두기에서 확인해 주세요." : e.message); }
     finally { $("pageFirst").disabled = false; $("pageBox").inert = false; }
   }
@@ -302,9 +302,15 @@ function startSite() {
   $("pageUndo").onclick = () => { take(); paint(null, "고치던 것을 취소했어요."); };
   $("pageFirst").onclick = () => { if (confirm(`‘${nameOf(cur)}’ 화면을 처음 모습으로 되돌릴까요?\n숨긴 것은 다시 보이고, 새로 넣은 것은 사라져요.`)) store(null); };
 
-  return { async open() {
-    if (loaded) return;
-    tell("지금 쓰는 내용을 받고 있어요.");
-    try { Season.keepSite((await Teacher.ask("admin/site")).site); loaded = true; tell(""); await choose("home"); } catch (e) { tell(e.message); }
+  // arg : 화면 이름 뒤에 /자료 이름 (예: class/boards)이나 /구역 이름을 붙이면 그 칸을 펼쳐 보여 줌
+  return { async open(arg = "") {
+    const [k, part] = arg.split("/");
+    if (!loaded) {
+      tell("지금 쓰는 내용을 받고 있어요.");
+      try { Season.keepSite((await Teacher.ask("admin/site")).site); loaded = true; tell(""); } catch (e) { return tell(e.message); }
+      await choose(VIEW[k] ? k : "home");
+    } else if (!dirty.size || (VIEW[k] && k !== cur)) await choose(VIEW[k] ? k : cur); // 전체 활동에서 바꾼 것이 있을 수 있어 새로 그림
+    if (!part) return;
+    const box = document.querySelector(`#dataBox [data-part="${part}"], #pageBox [data-open="${part}"]`); if (box) { box.open = true; setTimeout(() => box.scrollIntoView({ block: "center", behavior: "instant" }), 60); }
   } };
 }

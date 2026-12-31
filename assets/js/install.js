@@ -89,6 +89,6 @@
   if (isApp) return;
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ready = e; });
   addEventListener('appinstalled', () => { ready = null; done = true; buttons.forEach(mark); });
-  // 설치 조건으로 서비스 워커를 보는 브라우저가 있어 등록합니다. 아무것도 저장하지 않습니다(sw.js).
+  // 설치 조건으로 서비스 워커를 보는 브라우저가 있어 등록합니다. 화면 파일(js, css, 그림)만 기기에 보관합니다(sw.js).
   if (!inside && window.top === window) navigator.serviceWorker?.register(root + 'sw.js').catch(() => {});
 })();
