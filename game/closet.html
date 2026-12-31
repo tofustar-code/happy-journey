@@ -33,6 +33,9 @@
 .check{list-style:none;margin:0;padding:0;display:grid;gap:8px}.check li{background:#f8f5ff;border-radius:16px;padding:10px 14px;line-height:1.5;word-break:keep-all}.check li.ok{background:#e2f6ea}
 @media(min-width:640px){.items{grid-template-columns:repeat(3,minmax(0,1fr))}.items svg{height:76px;max-width:110px}}
 @media(max-width:350px){.dress{--h:270px}.items button{white-space:normal;word-break:keep-all;line-height:1.2}.items svg{height:42px}}
+.kind{margin:18px 0 8px;font-size:1.1rem;font-weight:800}.kind::before{content:"♥";margin-right:7px;color:#f08bad}
+.keep{display:grid;gap:9px;padding:18px;border-radius:24px;background:linear-gradient(#fff0f6,#f3eeff)}.keep h3{font-size:1.2rem;font-weight:800}.keep label{font-weight:700}.keep .note{margin:0}
+.shot canvas{display:block;width:min(100%,400px);height:auto;margin:6px auto 0;border-radius:24px;box-shadow:0 18px 30px -16px #98275a99}
 .goal{white-space:normal;word-break:keep-all;line-height:1.4;min-height:2.8em}
 @media(max-height:700px) and (min-width:351px){.dress{--h:clamp(196px,100svh - 468px,380px)}.items svg{height:34px}.items button{padding:2px}}
 </style>
@@ -44,9 +47,10 @@
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="mini.js?v=20261231e"></script>
-<script src="play.js?v=20261231e"></script>
+<script src="play.js?v=20270101b"></script>
+<script src="share.js?v=20270101b"></script>
 <script src="jobs.js?v=20261231e"></script>
-<script src="closet.js?v=20261231e"></script>
+<script src="closet.js?v=20270101b"></script>
 <script>
 // 여진이 옷장 코디 챌린지 : 직업을 고르고 1분 안에 옷, 도구, 소품을 골라 입힙니다. 순위표는 없고, 완성한 모습을 그림으로 저장합니다. 서버로 보내는 것은 없습니다.
 // d는 커리어넷 직업백과(2026-12-31 확인)의 하는 일을 짧게 줄인 것입니다.
@@ -70,8 +74,32 @@
     build: { of: "건축사", wear: "현장 조끼", tool: "설계 도면", extra: "안전모" },
     space: { of: "천문학연구원", wear: "별자리 니트", tool: "망원경", extra: "별 목도리" },
     news: { of: "아나운서", wear: "방송 정장", tool: "마이크", extra: "방송용 이어폰" },
-    toon: { of: "웹툰작가", wear: "편한 후드티", tool: "그림 태블릿", extra: "헤드폰" }
+    toon: { of: "웹툰작가", wear: "편한 후드티", tool: "그림 태블릿", extra: "헤드폰" },
+    vet: { of: "수의사", wear: "동물병원 진료복", tool: "강아지 환자", extra: "발바닥 무늬 모자" },
+    pharm: { of: "약사", wear: "약국 가운", tool: "알약병", extra: "초록 십자 배지" },
+    rescue: { of: "응급구조사", wear: "구급 재킷", tool: "구급상자", extra: "보호 장갑" },
+    crew: { of: "비행기승무원", wear: "승무원 제복", tool: "여행 가방", extra: "승무원 스카프" },
+    makeup: { of: "메이크업아티스트", wear: "붓꽂이 앞치마", tool: "화장 붓", extra: "손목 퍼프" },
+    hair: { of: "미용사", wear: "미용실 가운", tool: "헤어드라이어", extra: "미용 집게핀" },
+    violin: { of: "연주가", wear: "연주회 드레스", tool: "바이올린", extra: "무대 머리 리본" },
+    conduct: { of: "지휘자", wear: "연미복", tool: "지휘봉", extra: "장미 꽃 장식" },
+    dance: { of: "안무가", wear: "연습복", tool: "음악 스피커", extra: "헤드셋 마이크" },
+    movie: { of: "영화감독", wear: "촬영장 점퍼", tool: "슬레이트", extra: "빨간 야구 모자" },
+    teacher: { of: "초등학교 교사", wear: "노란 카디건", tool: "작은 칠판", extra: "호루라기" },
+    library: { of: "사서", wear: "마름모 조끼", tool: "책 더미", extra: "줄 달린 안경" },
+    ocean: { of: "해양학연구원", wear: "잠수복", tool: "바닷물 병", extra: "물안경" },
+    weather: { of: "일기예보관", wear: "구름 무늬 옷", tool: "날씨 지도", extra: "해님 배지" },
+    garden: { of: "조경원", wear: "멜빵바지", tool: "꽃 화분", extra: "밀짚모자" }
   };
+  // 고르는 화면의 묶음 : [카드의 색 이름, 제목, 직업]
+  const GROUP = [
+    ["life", "생명과 안전", ["doctor", "nurse", "vet", "pharm", "rescue", "fire", "police"]],
+    ["art", "예술과 멋", ["fashion", "makeup", "hair", "paint", "florist", "photo", "violin", "conduct", "dance"]],
+    ["talk", "이야기와 방송", ["news", "movie", "toon", "library", "teacher", "judge"]],
+    ["make", "맛과 서비스", ["cook", "baker", "barista", "pilot", "crew"]],
+    ["think", "자연, 연구, 스포츠", ["space", "ocean", "weather", "garden", "build", "sport"]]
+  ];
+  const NEAR = [["doctor", "pharm", "nurse", "vet"], ["fire", "rescue"]]; // 옷이 비슷해 한 옷장에 함께 걸지 않는 직업
   // 이름, 그림, 하는 일은 jobs.js(커리어넷 직업백과에서 확인한 설명)를 그대로 씀
   Object.values(JOB).forEach(j => { if (j.of) { const o = JOBS.find(x => x.n === j.of); j.n = o.n; j.e = o.e; j.d = o.d; } });
   const keep = Play.store("closet"), stars = () => keep.get().stars || {}, RACK = 6; // 옷장에 한 번에 걸리는 수
@@ -84,28 +112,52 @@
     const n = Object.keys(KIND).filter(k => look[k]).length;
     $("room").innerHTML = Closet.html(look); g.num(`${n}/3`); $("finish").disabled = n < 3; $("finish").textContent = n < 3 ? "세 가지를 모두 골라 주세요" : "코디 완성!";
   }
-  async function card(job, look, hit) {
-    const j = JOB[job], names = Object.keys(KIND).map(k => look[k] ? JOB[look[k]][k] : "").filter(Boolean), title = hit === 3 ? `오늘은 ${j.n}!` : `여진이표 ${j.n} 코디`;
-    await Play.fonts(JSON.stringify([j, names, title, NOTE, "여진이 옷장 코디 챌린지 두부쌤 진로 플랫폼"]));
-    const { cv, c, W, H, text, wrap, box } = Play.paper(1620);
-    text("여진이 옷장 코디 챌린지", W / 2, 118, 38, 700, "#98275a"); text(title, W / 2, 200, 66, 800);
-    box(150, 250, W - 300, 920, 70, "#ffffffb8", "#ffffff"); c.fillStyle = "#e6c8f0"; c.beginPath(); c.ellipse(W / 2, 1106, 250, 40, 0, 0, 7); c.fill();
-    await Closet.draw(c, look, W / 2 - 275, 262, 880);
-    [[220, 330, 1.6, "#f7a8c4", -.2], [860, 350, 1.8, "#c9b8f7", .3], [205, 940, 1.4, "#c9b8f7", .2], [880, 980, 1.5, "#f7a8c4", -.3]].forEach(a => Play.heart(c, ...a)); Play.spark(c, 230, 620, 1.3, "#ffd451"); Play.spark(c, 858, 640, 1.2, "#ffd451");
-    box(80, 1200, W - 160, 268, 44, "#ffffff", "#ffd0de"); text(names.join("  ·  "), W / 2, 1268, 38, 800, "#5b3fb5", W - 230);
-    wrap(j.d, 36, 700, W - 260).slice(0, 2).forEach((l, i) => text(l, W / 2, 1334 + i * 50, 36, 700, "#23262f", W - 220)); text(NOTE, W / 2, 1440, 26, 600, "#5a606e");
-    text("두부쌤 진로 플랫폼", W / 2, 1546, 36, 800, "#98275a");
+  // 카드의 색과 배경 : [위 색, 가운데 색, 아래 색, 진한 색, 무대 색]
+  const LOOK = { life: ["#8fd8e8", "#cdf2ea", "#fff3d6", "#0f7482", "#7fd0c4"], art: ["#ff9cc4", "#ffd3e6", "#fff0c9", "#c2386f", "#ff9fc0"], talk: ["#a48cf0", "#dccbff", "#ffe3f0", "#5b3fb5", "#b79cf5"], make: ["#ffb27d", "#ffdcb0", "#fff5d6", "#b5481f", "#ffb861"], think: ["#7aa7f0", "#c6dcff", "#fff0f6", "#2f56a8", "#8fb8f2"] };
+  // 직업인이 된 나를 간직하는 카드. name : 본인이 넣고 싶을 때만 적는 닉네임이나 이름
+  async function card(job, look, hit, name) {
+    const j = JOB[job], names = Object.keys(KIND).map(k => look[k] ? JOB[look[k]][k] : "").filter(Boolean), [c1, c2, c3, ink, floor] = LOOK[GROUP.find(g => g[2].includes(job))[0]], day = new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
+    const who = name || "꿈꾸는 나", line = `미래의 ${j.n}`, FOOT = "여진이 옷장 코디 챌린지 · 두부쌤 진로 플랫폼";
+    await Play.fonts(JSON.stringify([j, names, who, line, NOTE, FOOT, day, "꿈 직업 카드 이름 직업 코디 하는 일 완벽한 만든 날"]));
+    const { cv, c, W, H, text, wrap, box } = Play.paper(1780, [c1, c2, c3]);
+    const shadow = (f, blur = 28, y = 10) => { c.save(); c.shadowColor = "#3a1a4045"; c.shadowBlur = blur; c.shadowOffsetY = y; f(); c.restore(); };
+    // 빛살, 둥근 무대, 조명
+    c.save(); c.translate(W / 2, 760); c.fillStyle = "#ffffff30"; for (let i = 0; i < 24; i++) { c.rotate(Math.PI / 12); c.beginPath(); c.moveTo(0, 0); c.lineTo(-56, -1300); c.lineTo(56, -1300); c.fill(); } c.restore();
+    const g = c.createRadialGradient(W / 2, 720, 60, W / 2, 720, 520); g.addColorStop(0, "#fffffff0"); g.addColorStop(1, "#ffffff00"); c.fillStyle = g; c.fillRect(0, 180, W, 1040);
+    // 꽃잎 모양 액자
+    shadow(() => { c.fillStyle = "#ffffff"; c.beginPath(); for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2, r = 1 + .028 * Math.cos(t * 20); c.lineTo(W / 2 + Math.cos(t) * 424 * r, 742 + Math.sin(t) * 452 * r); } c.fill(); });
+    const inside = c.createLinearGradient(0, 300, 0, 1180); inside.addColorStop(0, c2); inside.addColorStop(1, "#ffffff"); c.save(); c.beginPath(); c.ellipse(W / 2, 742, 396, 424, 0, 0, 7); c.clip(); c.fillStyle = inside; c.fillRect(0, 280, W, 940);
+    [[270, 520, 70], [820, 470, 80], [300, 900, 60], [790, 860, 64]].forEach(([x, y, r]) => { c.fillStyle = "#ffffff70"; [[-.8, .15, .6], [0, -.15, .85], [.85, .15, .62]].forEach(([a, b, k]) => { c.beginPath(); c.arc(x + a * r, y + b * r, r * k, 0, 7); c.fill(); }); });
+    c.fillStyle = floor; c.beginPath(); c.ellipse(W / 2, 1128, 420, 92, 0, 0, 7); c.fill(); c.fillStyle = "#ffffff60"; c.beginPath(); c.ellipse(W / 2, 1104, 300, 46, 0, 0, 7); c.fill(); c.restore();
+    await Closet.draw(c, look, W / 2 - 262, 296, 838);
+    [[150, 420, 2.4, "#ff8fb3", -.25], [930, 400, 2.6, "#ff8fb3", .25], [118, 930, 2, "#b79cf5", .2], [962, 930, 2.2, "#b79cf5", -.2]].forEach(q => { Play.heart(c, q[0], q[1], q[2] * 1.28, "#fff", q[4]); Play.heart(c, ...q); });
+    [[208, 540, 2.2, "#ffd451"], [874, 560, 2, "#ffd451"], [92, 680, 1.8, "#fff"], [990, 690, 1.8, "#fff"], [214, 330, 1.7, "#fff"], [862, 300, 1.9, "#fff"], [190, 1080, 1.8, "#ffd451"], [890, 1090, 1.8, "#ffd451"]].forEach(q => Play.spark(c, ...q));
+    // 제목 : 미래의 직업, 그 아래 이름
+    box(330, 60, W - 660, 62, 31, "#ffffffd9"); text(`${j.e} 꿈 직업 카드`, W / 2, 103, 34, 800, ink, W - 700);
+    const big = (t, y, size) => { c.save(); c.textAlign = "center"; c.lineJoin = "round"; let q = size; const f = () => { c.font = `800 ${q}px "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`; }; f(); while (q > 36 && c.measureText(t).width > 880) { q--; f(); } c.lineWidth = 24; c.strokeStyle = "#fff"; c.shadowColor = "#3a1a4050"; c.shadowBlur = 16; c.shadowOffsetY = 7; c.strokeText(t, W / 2, y); c.shadowColor = "transparent"; c.fillStyle = ink; c.fillText(t, W / 2, y); c.restore(); };
+    big(line, 222, 88);
+    // 이름 리본
+    c.fillStyle = ink; [[126, 1], [954, -1]].forEach(([x, k]) => { c.beginPath(); c.moveTo(x, 1188); c.lineTo(x - 70 * k, 1188); c.lineTo(x - 38 * k, 1238); c.lineTo(x - 70 * k, 1288); c.lineTo(x + 60 * k, 1288); c.lineTo(x + 60 * k, 1188); c.fill(); }); c.fillStyle = "#00000028"; c.fillRect(118, 1188, 24, 100); c.fillRect(938, 1188, 24, 100);
+    shadow(() => box(140, 1160, W - 280, 112, 30, ink)); box(152, 1171, W - 304, 90, 22, "#ffffff00", "#ffffff80"); text(who, W / 2, 1238, 62, 800, "#fff", W - 440); [206, W - 206].forEach(x => Play.spark(c, x, 1216, 1.5, "#ffd451"));
+    // 신분증처럼 정리한 칸
+    shadow(() => box(80, 1316, W - 160, 374, 46, "#fffffff5")); if (hit === 3) { c.save(); c.translate(900, 1330); c.rotate(.1); box(-118, -34, 236, 66, 33, "#ffd451", "#fff"); text("완벽한 코디", 0, 11, 34, 800, "#5b3a00", 210); c.restore(); }
+    const row = (k, y) => { box(116, y - 36, 128, 50, 25, c2); text(k, 180, y, 28, 800, ink, 112); };
+    row("코디", 1398); text(names.join(" · "), 268, 1399, 36, 800, "#23262f", 690, "left");
+    const does = wrap(j.d, 34, 700, 680).slice(0, 3), gap = does.length > 2 ? 0 : 14, y2 = 1468 + gap, y3 = y2 + does.length * 46 + 26 + gap;
+    row("하는 일", y2); does.forEach((l, i) => text(l, 268, y2 + i * 46, 34, 700, "#23262f", 700, "left"));
+    row("만든 날", y3); text(day, 268, y3 + 1, 34, 700, "#23262f", 690, "left"); text(NOTE, W / 2, 1664, 25, 600, "#5a606e", W - 230);
+    text(FOOT, W / 2, 1738, 31, 800, ink); c.strokeStyle = "#ffffffd9"; c.lineWidth = 8; Play.path(c, 22, 22, W - 44, H - 44, 46); c.stroke();
     return cv;
   }
   Play.game({
     key: "closet", tag: "1분 직업 코디", line: "오늘 여진이는 어떤 직업일까?", face: "cheer", seconds: 60, left: "고른 것", count: false,
-    how: "직업을 고르면 옷장이 열려요. 1분 안에 그 직업에 어울리는 옷, 도구, 소품을 하나씩 골라 주세요. 다 맞히면 별을 받아요. 완성한 코디는 그림으로 저장할 수 있어요. 시작하면 음악이 나와요.",
+    how: "직업을 고르면 옷장이 열려요. 1분 안에 그 직업에 어울리는 옷, 도구, 소품을 하나씩 골라 주세요. 다 맞히면 별을 받아요. 완성하면 직업인이 된 내 모습을 카드로 저장할 수 있어요. 시작하면 음악이 나와요.",
     extra: `<p class="src">하는 일은 커리어넷 직업백과(한국직업능력연구원)의 설명을 짧게 줄인 것이에요. 2026년 12월 31일에 확인했어요. ${NOTE}</p>`,
-    pick: () => { const s = stars(), all = Object.keys(JOB), n = all.filter(k => s[k]).length; return `<h2 class="t">직업을 골라 주세요</h2><p class="tip" style="margin:4px 0 12px">완벽한 코디 ${n}/${all.length} ${n === all.length ? "모두 모았어요!" : "빨리 맞추면 별 세 개!"}</p><button class="btn gold big" id="lucky" type="button" style="margin-bottom:12px">깜짝 손님 만나기</button><div class="choose" id="choose">${Object.entries(JOB).map(([id, j]) => `<button type="button" data-id="${id}" class="${s[id] ? "got" : ""}"><i aria-hidden="true">${j.e}</i>${j.n}<small aria-label="모은 별 ${s[id] || 0}개">${"★".repeat(s[id] || 0)}<u>${"★".repeat(3 - (s[id] || 0))}</u></small></button>`).join("")}</div>`; },
+    pick: () => { const s = stars(), all = Object.keys(JOB), n = all.filter(k => s[k]).length; return `<h2 class="t">직업을 골라 주세요</h2><p class="tip" style="margin:4px 0 12px">완벽한 코디 ${n}/${all.length} ${n === all.length ? "모두 모았어요!" : "빨리 맞추면 별 세 개!"}</p><button class="btn gold big" id="lucky" type="button" style="margin-bottom:12px">깜짝 손님 만나기</button><div id="choose">${GROUP.map(([, title, ids]) => `<h3 class="kind">${title}</h3><div class="choose">${ids.map(id => [id, JOB[id]]).map(([id, j]) => `<button type="button" data-id="${id}" class="${s[id] ? "got" : ""}"><i aria-hidden="true">${j.e}</i>${j.n}<small aria-label="모은 별 ${s[id] || 0}개">${"★".repeat(s[id] || 0)}<u>${"★".repeat(3 - (s[id] || 0))}</u></small></button>`).join("")}</div>`).join("")}</div>`; },
     picked(app, start) { $("choose").onclick = e => { const b = e.target.closest("button"); if (b) start(b.dataset.id); }; $("lucky").onclick = () => { const s = stars(), left = Object.keys(JOB).filter(k => !s[k]), from = left.length ? left : Object.keys(JOB); start(from[Math.floor(Math.random() * from.length)]); }; },
     stage: () => `<div class="tabs" id="tabs" role="tablist" aria-label="옷장">${Object.keys(KIND).map(k => `<button type="button" role="tab" data-t="${k}"></button>`).join("")}</div><div class="dress"><div class="room" id="room"></div><div class="items" id="items"></div></div><button class="btn main big finish" id="finish" type="button"></button>`,
     build(g) {
-      look = {}; tab = "wear"; const rack = () => shuffle([g.choice, ...shuffle(Object.keys(JOB).filter(k => k !== g.choice)).slice(0, RACK - 1)]); order = { wear: rack(), tool: rack(), extra: rack() }; // 고른 직업의 것은 늘 있고, 나머지는 판마다 다름
+      look = {}; tab = "wear"; const near = NEAR.find(x => x.includes(g.choice)) || [], rack = () => shuffle([g.choice, ...shuffle(Object.keys(JOB).filter(k => k !== g.choice && !near.includes(k))).slice(0, RACK - 1)]); order = { wear: rack(), tool: rack(), extra: rack() }; // 고른 직업의 것은 늘 있고, 나머지는 판마다 다름
       g.mid(JOB[g.choice].n, "오늘의 직업"); g.goal(JOB[g.choice].d); items(g);
       $("tabs").onclick = e => { const b = e.target.closest("button"); if (b && g.live) { tab = b.dataset.t; sound.tap(); items(g); } };
       $("items").onclick = e => {
@@ -121,9 +173,16 @@
       const id = g.choice, j = JOB[id], mine = { ...look }, hit = Object.keys(KIND).filter(k => mine[k] === id).length, star = hit < 3 ? 0 : g.left > 45000 ? 3 : g.left > 30000 ? 2 : 1, was = stars()[id] || 0;
       if (star > was) keep.set({ stars: { ...stars(), [id]: star } });
       return {
-        small: `${j.n} 코디`, big: hit === 3 ? `완벽한 코디! ${"★".repeat(star)}` : `${hit}개 딱 맞아요`, face: hit === 3 ? "cheer" : "heart", party: hit === 3, word: hit === 3 ? `여진이가 멋진 ${to(j.n)} 변신했어요. ${star === 3 ? "15초 안에 끝낸 번개 코디!" : "15초 안에 끝내면 별이 세 개예요."}` : "나만의 개성 코디도 멋져요! 아래에서 짝을 확인해 봐요.",
-        more: `<div class="look">${Closet.html(mine)}</div><ul class="check">${Object.keys(KIND).map(k => { const v = mine[k]; return `<li class="${v === id ? "ok" : ""}"><b>${KIND[k]}</b> ${v ? esc(JOB[v][k]) : "고르지 않음"}${v === id ? " · 딱 맞아요!" : ` · ${j.n}에게는 ${esc(j[k])}`}</li>`; }).join("")}</ul><p class="note">${esc(j.d)} ${NOTE}</p><button class="btn gold" id="save" type="button">코디 그림 저장</button><p class="err" id="say2" role="status"></p>`,
-        after() { $("save").onclick = e => Play.save(e.currentTarget, () => card(id, mine, hit), `여진이코디_${j.n}`, t => { $("say2").textContent = t; }); }
+        own: true, small: `${j.n} 코디`, big: hit === 3 ? `완벽한 코디! ${"★".repeat(star)}` : `${hit}개 딱 맞아요`, face: hit === 3 ? "cheer" : "heart", party: hit === 3, word: hit === 3 ? `여진이가 멋진 ${to(j.n)} 변신했어요. ${star === 3 ? "15초 안에 끝낸 번개 코디!" : "15초 안에 끝내면 별이 세 개예요."}` : "나만의 개성 코디도 멋져요! 아래에서 짝을 확인해 봐요.",
+        more: `<div class="look">${Closet.html(mine)}</div><ul class="check">${Object.keys(KIND).map(k => { const v = mine[k]; return `<li class="${v === id ? "ok" : ""}"><b>${KIND[k]}</b> ${v ? esc(JOB[v][k]) : "고르지 않음"}${v === id ? " · 딱 맞아요!" : ` · ${j.n}에게는 ${esc(j[k])}`}</li>`; }).join("")}</ul><p class="note">${esc(j.d)} ${NOTE}</p><div class="keep"><h3>직업인이 된 나를 간직해요</h3><label for="who">카드에 넣을 닉네임이나 이름 <small>(안 적어도 돼요)</small></label><input class="input" id="who" maxlength="12" autocomplete="off" placeholder="예: 별빛토끼">${window.Student?.me?.name ? '<button class="btn" id="real" type="button">내 이름 넣기</button>' : ""}<p class="note">그림에만 들어가고 저장되지 않아요. 이름을 넣은 카드를 띵커벨에 올리면 친구들에게 이름이 보여요.</p><div class="shot" id="view"></div></div><button class="btn gold big" id="save" type="button">꿈 직업 카드 저장</button><p class="err" id="say2" role="status"></p>`,
+        after() {
+          const name = () => $("who").value.trim().slice(0, 12), make = () => card(id, mine, hit, name()); let turn = 0, wait = 0;
+          // 카드를 바로 보여 주고, 이름을 고치면 다시 그림
+          const view = async () => { const me = ++turn, cv = await make().catch(() => null); if (!cv || me !== turn || !$("view")) return; cv.setAttribute("role", "img"); cv.setAttribute("aria-label", `미래의 ${j.n} ${name()} 카드`); $("view").replaceChildren(cv); };
+          $("who").oninput = () => { clearTimeout(wait); wait = setTimeout(view, 350); };
+          if ($("real")) $("real").onclick = () => { $("who").value = Student.me.name.slice(0, 12); view(); };
+          $("save").onclick = e => Play.save(e.currentTarget, make, `꿈직업카드_${j.n}`, t => { $("say2").textContent = t; }); view();
+        }
       };
     }
   });

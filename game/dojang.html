@@ -110,6 +110,8 @@ body.playing .next-stop{display:none}
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="mini.js?v=20261231e"></script>
+<script src="play.js?v=20270101b"></script>
+<script src="share.js?v=20270101b"></script>
 <script>
 // 여진이와 도장 팡팡 : 30초 동안 튀어나오는 여진이를 눌러 도장을 찍는 게임.
 // 예전에는 muse.ai에 있던 게임을 같은 규칙으로 옮겼습니다(2026-12-31). 순위표는 구글 시트의 '도장팡팡'에 쌓이고, 내 최고 기록, 닉네임, 소리 설정은 이 기기에만 남습니다.
@@ -217,6 +219,7 @@ body.playing .next-stop{display:none}
       + (rank ? (top.length ? Mini.list(top, { mine: r => r.id === mineId ? " (방금 내 기록)" : "", small: r => `최대 ${r.combo}콤보 · ${new Date(r.at).toLocaleDateString("ko-KR", { month: "long", day: "numeric" })}`, fix: admin ? {} : null }) + `<p class="tip">지금까지 등록한 기록 ${num(rank.total)}개</p>` : '<p class="tip">아직 기록이 없어요. 첫 번째 최고 득점자가 되어 보세요!</p>') : "")
       + `<div class="btns" style="margin-top:14px"><a class="btn gold" href="hall.html">명예의 전당 보기</a>${admin ? `<button class="btn" id="reset" type="button"${rank.total ? "" : " disabled"}>관리자: 순위표 초기화</button>` : ""}</div>`;
     $("again").onclick = e => { e.target.disabled = true; loadBoard(); };
+    if (top.length) box.append(Share.bar("순위표 그림 저장", () => Share.ranks({ game: "여진이와 도장 팡팡", title: "최고 득점자 순위표", top: top.map(r => ({ rank: r.rank, name: r.name, point: `${num(r.score)}점`, small: `최대 ${r.combo}콤보`, me: r.id === mineId || r.me })) }), "도장팡팡_순위표"));
     // 관리 단추는 서버가 관리자라고 확인해 준 창에만 나옴. 누를 때도 서버가 다시 확인함
     if (!admin) return;
     const change = async (action, body, done) => { try { rank = await Mini.ask(action, body); mineId = ""; drawBoard(done); } catch (x) { drawBoard(x.message); } };
@@ -382,6 +385,8 @@ body.playing .next-stop{display:none}
       <dl class="sum">${[["찍은 도장", r.hits + "개"], ["최대 콤보", r.maxCombo], ["황금 여진이", r.golds + "개"], ["폭탄", r.bombs + "번"]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       <div id="put">${S.me ? '<form id="form"><label for="nick"><b>닉네임을 남기고 순위표에 등록해요</b></label><div class="put"><input class="input" id="nick" maxlength="12" autocomplete="off" required placeholder="예: 도장왕"><button class="btn gold" id="send">등록</button></div><p class="note" style="margin-top:6px">모두에게 보여요. 진짜 이름이나 학번, 전화번호, 놀리는 말은 적지 않아요.</p><p class="err" id="say" role="alert"></p></form>' : '<p class="note">순위표에는 학생으로 로그인한 기기에서 등록할 수 있어요.</p>'}</div>
       <div class="btns"><button class="btn main" id="go" type="button" style="flex:2 1 180px">다시 하기</button><button class="btn" id="back" type="button">처음</button></div></section>`);
+    let nick = "", place = 0;
+    app.querySelector(".box.end").append(Share.bar("결과 카드 저장", () => Share.result({ game: "여진이와 도장 팡팡", big: `${num(r.score)}점`, word: `등급 ${mark} · ${word}`, sum: [["찍은 도장", r.hits + "개"], ["최대 콤보", r.maxCombo], ["황금 여진이", r.golds + "개"], ["폭탄", r.bombs + "번"]], face: r.score >= 800 ? "cheer" : "read", name: nick, rank: place }), "도장팡팡_결과"));
     $("final").focus({ preventScroll: true });
     // 끝나는 순간 두드리던 손가락이 단추를 누르지 않게 잠깐 잠금
     const lock = [...app.querySelectorAll("button,input")]; lock.forEach(b => { b.disabled = true; }); setTimeout(() => lock.forEach(b => { b.disabled = false; }), 700);
@@ -397,7 +402,7 @@ body.playing .next-stop{display:none}
         const out = await Mini.ask("dojang/add", { id, name, score: r.score, combo: r.maxCombo, hits: r.hits });
         save({ nick: name }); rank = out;
         if (!box.isConnected) return; // 기다리는 동안 새 판을 시작함
-        mineId = id; drawBoard();
+        mineId = id; nick = name; place = out.rank; drawBoard();
         box.innerHTML = `<div class="done" role="status"><b>${out.rank === 1 ? "새로운 최고 득점자 탄생!" : `${out.rank}위에 등록됐어요!`}</b>${esc(name)} · ${num(r.score)}점${out.hall ? `<br><a href="hall.html">명예의 전당 ${out.hall}위에 올랐어요! 보러 가기</a>` : ""}</div>`;
         if (out.rank === 1) [[880, .14, .2, 0], [1174, .16, .2, .12], [1568, .24, .22, .24]].forEach(([f, l, v, t]) => Sound.beep(f, l, "triangle", v, t));
       } catch (x) { if (box.isConnected) { $("say").textContent = x.message; b.disabled = false; b.textContent = "등록"; } }

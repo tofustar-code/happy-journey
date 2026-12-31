@@ -41,6 +41,8 @@
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="mini.js?v=20261231e"></script>
+<script src="play.js?v=20270101b"></script>
+<script src="share.js?v=20270101b"></script>
 <script>
 // 여진이와 도장 팡팡 명예의 전당 : 학생마다 역대 최고 기록 하나(구글 시트의 '명예의전당'). 순위표를 초기화해도 남습니다.
 {
@@ -55,6 +57,7 @@
     $("hall").innerHTML = (top.length ? `<ol class="podium">${top.slice(0, 3).map(r => `<li class="r${r.rank}">${M.face(POSE[r.rank], `${COLOR[r.rank]} 왕관을 쓴 여진이`, r.rank)}<span class="place">${r.rank}위</span><span class="name">${M.esc(r.name)}${me(r)}</span><span class="point">${M.num(r.score)}점</span><time>${day(r.at)}</time>${fix ? M.tools(r, fix) : ""}</li>`).join("")}</ol>` : "")
       + (top.length > 3 ? `<section class="box" style="margin-top:14px">${M.list(top.slice(3), { mine: me, small: r => day(r.at), fix })}</section>` : "")
       + (top.length ? '<p class="tip" style="margin-top:12px">한 사람의 가장 높은 기록 하나만 올라가요. 점수가 같으면 먼저 이룬 사람이 앞이에요.</p>' : "");
+    if (top.length) $("hall").append(Share.bar("명예의 전당 그림 저장", () => Share.ranks({ game: "여진이와 도장 팡팡", title: "명예의 전당", top: top.map(r => ({ rank: r.rank, name: r.name, point: `${M.num(r.score)}점`, small: day(r.at), me: r.me })) }), "여진이와 도장 팡팡_명예의전당"));
     $("manage").hidden = !admin; $("reset").disabled = !top.length;
   }
   async function load() {

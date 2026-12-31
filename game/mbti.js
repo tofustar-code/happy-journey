@@ -11,10 +11,10 @@
   const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   let answers = [], at = 0, me = null, made = {}, busy = false;
 
-  // ---------- 판정 : 성향마다 세 문항 가운데 많이 고른 쪽 (예전 게임과 같은 계산) ----------
+  // ---------- 판정 : 성향마다 일곱 문항 가운데 많이 고른 쪽. near는 한 문항 차이(4 대 3)로 갈린 성향 ----------
   function judge(list) {
     const pct = AXES.map(([l, , r]) => { const a = list.filter(x => x === l).length, b = list.filter(x => x === r).length; return a + b ? Math.round(a / (a + b) * 100) : 50; });
-    return { type: AXES.map((x, i) => pct[i] >= 50 ? x[0] : x[2]).join(""), pct };
+    const type = AXES.map((x, i) => pct[i] >= 50 ? x[0] : x[2]).join(""); return { type, pct, near: AXES.map((x, i) => i).filter(i => Math.abs(pct[i] - 50) < 10) };
   }
 
   // ---------- 소리 : 파일 없이 브라우저가 냄 ----------
@@ -58,12 +58,15 @@
     me = judge(answers); made = {};
     const t = TYPES[me.type];
     $("type").textContent = me.type; $("type").style.color = t.color; $("cheer").textContent = t.yeojin; $("title").textContent = t.title; $("tagline").textContent = t.tagline; $("desc").textContent = t.desc;
-    $("stars").replaceChildren(...STARS[me.type].map(([name, about, why]) => { const li = el("li"); li.append(el("b", name), el("span", about), el("small", why)); return li; }));
+    $("stars").replaceChildren(...STARS[me.type].map(([name, job, about, why]) => { const li = el("li"), b = el("b", name); b.append(el("em", job)); li.append(b, el("span", about), el("small", why)); return li; }));
     $("bars").replaceChildren(...AXES.map(([l, ln, r, rn], i) => {
       const p = me.pct[i], left = p >= 50, row = el("div", "", "row"), track = el("div", "", left ? "track" : "track r"), fill = el("i");
       fill.style.width = `${left ? p : 100 - p}%`; track.append(fill);
       row.append(el("span", `${l} ${ln}`, left ? "on" : ""), el("em", `${left ? p : 100 - p}%`), el("span", `${rn} ${r}`, left ? "" : "on"), track); return row;
     }));
+    // 근소하게 갈린 성향이 있으면 옆 유형도 알려 줌
+    $("near").hidden = !me.near.length;
+    if (me.near.length) { const other = [...me.type].map((x, i) => me.near.includes(i) ? AXES[i][x === AXES[i][0] ? 2 : 0] : x).join(""), words = me.near.map(i => `${AXES[i][1]}과 ${AXES[i][3]}`).join(", "); $("near").replaceChildren(el("b", "거의 비슷해요! "), `${words}은 한 문항 차이였어요. ${other}(${TYPES[other].title})의 모습도 함께 가지고 있을 수 있어요.`); }
     $("strengths").replaceChildren(...t.strengths.map(s => el("li", `#${s.replace(/\s/g, "")}`)));
     $("match").replaceChildren("잘 맞는 친구 유형 ", el("b", t.match), TYPES[t.match].title);
     say(""); $("manual").hidden = true; show("result"); prepare("card").wait.catch(() => {}).then(() => me && prepare("wall")); openFriends();
@@ -97,10 +100,10 @@
   const fonts = words => Promise.race([document.fonts ? Promise.allSettled([500, 600, 700, 800].map(w => document.fonts.load(`${w} 40px "Pretendard Variable"`, words))) : 0, new Promise(ok => setTimeout(ok, 4000))]);
 
   async function draw(r, nick) {
-    const t = TYPES[r.type], stars = STARS[r.type], H = 1920;
-    const [yeojin] = await Promise.all([picture("../assets/img/thumb.webp"), fonts(JSON.stringify([NAME, nick, t, stars, r.type, "님의 결과 나의 MBTI 나와 MBTI가 같은 유명인 재미로 보는 간이 테스트예요. 정식 검사가 아니에요. 유형은 할 때마다 달라질 수 있어요. 두부쌤 진로 플랫폼"]))]);
+    const t = TYPES[r.type], stars = STARS[r.type], H = 2056;
+    const [yeojin] = await Promise.all([picture("../assets/img/thumb.webp"), fonts(JSON.stringify([NAME, nick, t, stars, r.type, "님의 결과 나의 MBTI 나와 MBTI가 같은 유명인 재미로 보는 간이 테스트예요. 정식 검사가 아니에요. 유형은 할 때마다 달라질 수 있어요. 누리집이 예로 든 인물은 본인이 검사한 결과가 아니에요. 두부쌤 진로 플랫폼"]))]);
     const { cv, c, text } = paper(H, ["#ffd3e2", "#ffe6ee", "#e3dbff"]);
-    cloud(c, 120, 60, 1.1); cloud(c, 960, 1870, 1.2);
+    cloud(c, 120, 60, 1.1); cloud(c, 960, H - 50, 1.2);
     // 레이스를 두른 카드
     c.fillStyle = "#fff"; c.save(); c.shadowColor = "#98275a40"; c.shadowBlur = 34; c.shadowOffsetY = 12; round(c, 62, 62, W - 124, H - 124, 60); c.restore();
     c.fillStyle = "#fff"; for (let x = 104; x <= W - 104; x += 43.6) { dot(c, x, 62, 17); dot(c, x, H - 62, 17); } for (let y = 104; y <= H - 104; y += 42.8) { dot(c, 62, y, 17); dot(c, W - 62, y, 17); }
@@ -123,13 +126,19 @@
     c.font = `500 37px ${FONT}`; const lines = [""]; for (const w of t.desc.split(" ")) { const n = lines.length - 1, next = lines[n] ? `${lines[n]} ${w}` : w; if (c.measureText(next).width > 820) lines.push(w); else lines[n] = next; }
     lines.forEach((s, i) => text(s, 966 + i * 52, 37, 500, "#2a2342", 840));
 
-    c.fillStyle = "#fbe4ee"; round(c, 112, 1124, W - 224, 546, 48);
+    c.fillStyle = "#fbe4ee"; round(c, 112, 1124, W - 224, 672, 48);
     text("나와 MBTI가 같은 유명인", 1194, 48, 800, "#c2386f", 640); const wide = c.measureText("나와 MBTI가 같은 유명인").width / 2 + 44; heart(c, W / 2 - wide, 1178, 1.2, "#f08bad", -.15); heart(c, W / 2 + wide, 1178, 1.2, "#f08bad", .15);
-    stars.forEach(([name, about, why], i) => { const y = 1226 + i * 214; c.fillStyle = "#fff"; round(c, 138, y, W - 276, 196, 38); spark(c, 178, y + 40, 1.1, i ? "#c3b1f7" : "#ffd451"); spark(c, 902, y + 40, 1.1, i ? "#c3b1f7" : "#ffd451"); text(name, y + 72, 58, 800, "#2a2342", 640); text(about, y + 124, 38, 600, "#2a2342", 740); text(why, y + 169, 29, 500, "#5a606e", 740); });
+    stars.forEach(([name, job, about, why], i) => {
+      const y = 1222 + i * 188; c.fillStyle = "#fff"; round(c, 138, y, W - 276, 176, 36); spark(c, 176, y + 34, 1, ["#ffd451", "#c3b1f7", "#ffb3c9"][i]); spark(c, 904, y + 34, 1, ["#ffd451", "#c3b1f7", "#ffb3c9"][i]);
+      // 이름 옆에 직업 이름표
+      c.font = `800 48px ${FONT}`; const nw = Math.min(430, c.measureText(name).width); c.font = `700 30px ${FONT}`; const jw = Math.min(250, c.measureText(job).width) + 40, left = (W - nw - 18 - jw) / 2;
+      text(name, y + 66, 48, 800, "#2a2342", 430, left + nw / 2); c.fillStyle = "#6d4fc4"; round(c, left + nw + 18, y + 27, jw, 48, 24); text(job, y + 61, 30, 700, "#fff", 250, left + nw + 18 + jw / 2);
+      text(about, y + 115, 34, 600, "#2a2342", 740); text(why, y + 154, 26, 500, "#5a606e", 740);
+    });
 
-    text("재미로 보는 간이 테스트예요. 정식 MBTI 검사가 아니에요.", 1726, 35, 700, "#2a2342", 830);
-    text("유형은 검사할 때마다 달라질 수 있어요.", 1770, 30, 500, "#5a606e");
-    text("두부쌤 진로 플랫폼", 1816, 30, 700, "#c2386f");
+    text("재미로 보는 간이 테스트예요. 정식 MBTI 검사가 아니에요.", 1852, 35, 700, "#2a2342", 830);
+    text("누리집이 예로 든 인물은 본인이 검사한 결과가 아니에요.", 1898, 29, 500, "#5a606e", 830);
+    text("두부쌤 진로 플랫폼", 1950, 30, 700, "#c2386f");
     return png(cv);
   }
   // 휴대폰 배경화면 : MBTI와 장점만. 위 30%(시계)와 아래 27%(앱 아이콘, 단추)에는 글자를 두지 않음
@@ -243,6 +252,7 @@
   $("save").onclick = () => save("card"); $("saveWall").onclick = () => save("wall"); $("share").onclick = share; $("copy").onclick = () => copy("결과 문구를 복사했어요. 카카오톡 대화창에 붙여넣어 주세요.");
   $("shotGo").onclick = async () => { if (!shareFile) return download(); try { await navigator.share({ files: [shareFile] }); } catch (e) { if (e.name !== "AbortError") download(); } };
   $("shotClose").onclick = () => $("shot").close ? $("shot").close() : $("shot").removeAttribute("open");
+  $("shot").append(Share.tink("dialog")); $("result").append(Share.tink());
   $("introFace").innerHTML = Mini.face("wink", "윙크하며 브이를 하는 여진이"); $("endFace").innerHTML = Mini.face("thumb", "엄지를 든 여진이");
   // 로그인하고 돌아온 경우
   try {

@@ -49,7 +49,8 @@
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="mini.js?v=20261231e"></script>
-<script src="play.js?v=20261231e"></script>
+<script src="play.js?v=20270101b"></script>
+<script src="share.js?v=20270101b"></script>
 <script>
 // 여진이와 나의 강점 스티커 모으기 : 강점 11가지를 월드컵처럼 둘씩 견주거나 직접 골라 세 가지를 남기면 어울리는 직업군을 보여 줍니다. 고른 것은 서버로 보내지 않고 이 기기에만 남습니다.
 // 강점 이름과 뜻, 관련 직업군, 예로 든 직업은 커리어넷 직업백과의 '적성' 분류를 그대로 따랐습니다(2026-12-31 확인). 고칠 때도 커리어넷에서 확인한 것만 적습니다.
@@ -143,6 +144,7 @@
     $("book").hidden = false; book(); Play.confetti(); $("final").focus({ preventScroll: true });
     $("go").onclick = cup; $("swap").onclick = () => pick(true); $("back").onclick = home;
     const list = [...chosen];
+    $("save").closest("section").append(Share.tink());
     $("save").onclick = e => Play.save(e.currentTarget, () => card(list, $("nick").value.trim()), "강점스티커_결과카드", t => { $("say").textContent = t; });
   }
   async function card(list, nick) {

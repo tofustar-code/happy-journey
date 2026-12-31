@@ -11,12 +11,13 @@
 <title>여진이와 성격 테스트 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="mbti.css?v=20261231e">
+<link rel="stylesheet" href="mbti.css?v=20270101b">
 <link rel="stylesheet" href="mini.css?v=20261231e">
 <script defer src="mini.js?v=20261231e"></script>
-<script defer src="mbti-data.js?v=20261231e"></script>
-<script defer src="mbti-stars.js?v=20261231e"></script>
-<script defer src="mbti.js?v=20261231e"></script>
+<script defer src="share.js?v=20270101b"></script>
+<script defer src="mbti-data.js?v=20270101b"></script>
+<script defer src="mbti-stars.js?v=20270101b"></script>
+<script defer src="mbti.js?v=20270101b"></script>
 </head>
 <body>
 <header class="bar"><a href="index.html"><img src="../assets/img/face.webp" alt="" width="40" height="40"><span>두부쌤 진로 플랫폼<small>진로게임으로 가기</small></span></a><button type="button" id="sound" aria-pressed="true">소리 켜짐</button></header>
@@ -25,11 +26,11 @@
     <p class="bubble">안녕! 나는 여진이야. 네 MBTI, 내가 맞혀 볼게!</p>
     <div class="stage" id="introFace"></div>
     <h1>여진이와 <span>성격 테스트</span></h1>
-    <p class="lead">12개 문항에 답하면 내 MBTI를 알려줘요. 나와 MBTI가 같은 유명인도 만나 보세요.</p>
-    <ul class="tags"><li>문항 12개</li><li>약 1분</li><li>결과 카드와 배경화면</li></ul>
+    <p class="lead">28개 문항에 답하면 내 MBTI를 알려줘요. 나와 MBTI가 같은 유명인도 만나 보세요.</p>
+    <ul class="tags"><li>문항 28개</li><li>약 3분</li><li>결과 카드와 배경화면</li></ul>
     <button type="button" class="btn main" id="start">검사 시작하기</button>
     <a class="btn small" href="mbti-school.html">우리 학교 성격 유형 보기</a>
-    <p class="note">이 검사는 재미로 보는 간이 테스트예요. 결과는 참고만 해주세요.</p>
+    <p class="note">좋은 답, 나쁜 답은 없어요. 평소의 나와 더 가까운 쪽을 골라요. 이 검사는 재미로 보는 간이 테스트이니 결과는 참고만 해주세요.</p>
   </section>
 
   <section id="quiz" hidden>
@@ -50,9 +51,9 @@
     <p id="title"></p>
     <p class="sub" id="tagline"></p>
 
-    <div class="card stars"><h3>나와 MBTI가 같은 유명인</h3><ul id="stars"></ul><p class="note">MBTI는 검사할 때마다 달라질 수 있어요. 유명인의 유형도 바뀔 수 있어요.</p></div>
+    <div class="card stars"><h3>나와 MBTI가 같은 유명인</h3><ul id="stars"></ul><p class="note">MBTI는 검사할 때마다 달라질 수 있어요. 유명인의 유형도 바뀔 수 있어요. ‘누리집이 예로 든 인물’은 다른 사람이 짐작한 것이고, 본인이 검사한 결과가 아니에요.</p></div>
 
-    <div class="card"><p id="desc"></p><div id="bars"></div><ul class="tags" id="strengths"></ul><p id="match"></p><p class="note line">이 검사는 재미로 보는 간이 테스트예요. 결과는 참고만 해주세요.</p></div>
+    <div class="card"><p id="desc"></p><div id="bars"></div><p id="near" hidden></p><ul class="tags" id="strengths"></ul><p id="match"></p><p class="note line">이 검사는 재미로 보는 간이 테스트예요. 결과는 참고만 해주세요.</p></div>
 
     <div class="card"><label for="nick"><b>결과 카드에 넣을 닉네임</b> <small>(안 적어도 돼요)</small></label><input id="nick" maxlength="12" autocomplete="off" placeholder="닉네임 (12자까지)"><p class="note">실명 대신 별명을 써요. 여기에 적은 닉네임은 그림에만 들어가고 저장되지 않아요.</p>
       <div class="btns"><button type="button" class="btn main" id="save">결과 카드 저장</button><button type="button" class="btn wall" id="saveWall">휴대폰 배경화면 저장</button><button type="button" class="btn kakao" id="share">카톡으로 보내기</button><button type="button" class="btn" id="copy">결과 문구 복사</button></div>

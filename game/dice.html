@@ -17,7 +17,7 @@
 .pawns{display:flex;flex-wrap:wrap;gap:3px}
 .pawn{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-strong);background:var(--c);color:#fff;font:700 .78rem/20px var(--body);text-align:center;display:inline-block;flex:none}
 .side{display:grid;gap:16px}
-.die{width:92px;height:92px;flex:none}.die svg{display:block;width:100%;height:100%}.die.spin{animation:spin .28s linear infinite}@keyframes spin{0%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(12deg) translateY(-14px)}100%{transform:rotate(-14deg)}}
+.die{width:92px;height:92px;flex:none}.die svg{display:block;width:100%;height:100%}.die.spin{animation:spin .28s linear infinite}@keyframes spin{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(12deg) translateY(-14px)}}
 .cell em{position:absolute;right:6px;bottom:4px;font-style:normal;font-size:clamp(1rem,2.2vw,1.6rem);opacity:.9}.cell.gone{box-shadow:inset 0 0 0 3px #ffffff90}.cell.now{z-index:1;animation:land .24s}.cell.now .pawn.on{animation:hop .24s}@keyframes hop{50%{transform:translateY(-13px) scale(1.15)}}@keyframes land{50%{transform:scale(1.05)}}
 .luck3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}.luck3 button{min-height:120px;border:4px solid #fff;border-radius:20px;background:repeating-linear-gradient(45deg,#ffffff40 0 8px,#fff0 8px 18px),linear-gradient(135deg,#ffc94d,#ff9fc0);box-shadow:0 0 0 2px #f0b35c;font-size:2.4rem}.luck3 button:hover{transform:translateY(-4px) rotate(-2deg)}
 @media(prefers-reduced-motion:reduce){.die,.cell,.pawn{animation:none!important}}
@@ -31,20 +31,54 @@
 .event .btn{justify-content:flex-start;text-align:left}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:.92rem}
 .key span::before{content:"";display:inline-block;width:14px;height:14px;border:1.5px solid var(--line-strong);border-radius:4px;background:var(--c);margin-right:6px;vertical-align:-2px}
-.final{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:24px}
 @media(max-width:900px){.play{grid-template-columns:minmax(0,1fr)}.side{display:contents}.side>.event{order:-1}.side>:last-child{order:1}}
 @media(max-width:520px){.map{grid-template-columns:repeat(4,minmax(0,1fr));padding:10px;gap:6px}.cell{font-size:.74rem;padding:5px;border-radius:10px}.pawn{width:20px;height:20px;line-height:16px}}
+/* 화면을 가로질러 튀는 입체 주사위 */
+.throw{position:fixed;inset:0;z-index:55;pointer-events:none;overflow:hidden;background:#4a1a3100;animation:dim .25s forwards}
+@keyframes dim{to{background:#4a1a3142}}
+.throw>*{position:absolute;left:50%;top:52%}
+.throw .shade{width:130px;height:34px;margin:62px 0 0 -65px;border-radius:50%;background:radial-gradient(#4a1a3190,#4a1a3100 70%)}
+.throw .fly{width:120px;height:120px;margin:-60px 0 0 -60px;perspective:900px}
+.throw .tilt,.throw .cube{width:100%;height:100%;transform-style:preserve-3d}
+.throw .cube b{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;padding:15px;border-radius:24px;background:linear-gradient(135deg,#fff,#ffe9f1);box-shadow:inset 0 0 0 4px #ffc3d6,inset 0 0 18px #f7a8c466;backface-visibility:hidden}
+.throw .core{position:absolute;inset:7px;background:#ffd9e6;border-radius:18px}
+.throw .cube i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a5f9c,#4a3550)}
+.throw .cube .one i{width:36px;height:36px;background:radial-gradient(circle at 35% 30%,#ff9fb9,#dc2f66)}
+.throw .num{margin:-190px 0 0;transform:translateX(-50%);font-weight:800;font-size:clamp(3.4rem,15vw,5.6rem);line-height:1;white-space:nowrap;color:#c2386f;text-shadow:4px 0 #fff,-4px 0 #fff,0 4px #fff,0 -4px #fff,3px 3px #fff,-3px -3px #fff,3px -3px #fff,-3px 3px #fff,0 10px 18px #4a1a3166;animation:num .42s cubic-bezier(.2,1.7,.5,1) both}
+.throw .ring{width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:9px solid #ffd451;animation:ring .6s ease-out both}
+@keyframes num{from{transform:translateX(-50%) scale(.2) rotate(-14deg);opacity:0}}@keyframes ring{from{transform:scale(.6)}to{transform:scale(3.4);opacity:0}}
+.play.quake{animation:quake .28s}@keyframes quake{20%{transform:translate(-7px,5px) rotate(-.4deg)}50%{transform:translate(6px,-4px) rotate(.4deg)}80%{transform:translate(-3px,3px)}}
+.sound{min-height:44px;padding:4px 14px;font-size:.92rem}
+/* 결과 카드 */
+.gift{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.gift .art{position:relative;aspect-ratio:1080/1620;border-radius:28px;overflow:hidden;background:linear-gradient(#ffdce8,#e9e2ff);box-shadow:0 0 0 6px #fff,0 26px 46px -20px #98275a99}
+.gift .art canvas{display:block;width:100%;height:100%}.gift .art canvas.new{animation:reveal .8s cubic-bezier(.2,1.2,.4,1)}
+.gift .art::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#fff0 42%,#ffffffa0 50%,#fff0 58%);transform:translateX(-100%);animation:shine 4.5s .8s infinite;pointer-events:none}
+@keyframes reveal{from{transform:rotateY(70deg) scale(.8);opacity:0}}@keyframes shine{25%,to{transform:translateX(100%)}}
+.gift .info{display:grid;gap:16px}.gift .info h1{font-size:clamp(1.6rem,5vw,2.4rem)}
+.gift .tabs{display:flex;flex-wrap:wrap;gap:8px}.gift .tabs [aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.gift .big{width:100%;min-height:60px;font-size:1.2rem;font-weight:800}
+.gift .err{color:var(--red-dark);font-weight:700}
+#shot{width:min(94vw,440px);max-height:94vh;max-height:94dvh;margin:auto;padding:20px;border:0;border-radius:26px;overflow:auto;color:inherit}#shot::backdrop{background:#1d244099}
+#shot .btns{display:flex;flex-wrap:wrap}#shot .btn{flex:1 1 120px}#shot #shotGo{flex-basis:100%}#shot h2{font-size:1.3rem}#shot p{font-size:.94rem;line-height:1.55}
+#shot img{display:block;width:auto;max-width:100%;max-height:54vh;height:auto;margin:12px auto;border-radius:16px;-webkit-touch-callout:default}
+.confetti{position:fixed;inset:0;z-index:60;overflow:hidden;pointer-events:none}.confetti i{position:absolute;top:-40px;font-style:normal;animation:fall 3s linear both}@keyframes fall{to{transform:translateY(110vh) rotate(300deg);opacity:.5}}
+@media(max-width:820px){.gift{grid-template-columns:minmax(0,1fr)}.gift .art{width:min(100%,480px);margin-inline:auto}}
+@media(max-width:520px){.throw .fly{scale:.84}}
+@media(prefers-reduced-motion:reduce){.gift .art::after,.gift .art canvas.new,.play.quake{animation:none}.confetti{display:none}}
 </style>
 </head>
 <body data-zone="game" class="play-page">
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="mini.js?v=20261231e"></script>
+<script src="play.js?v=20270101b"></script>
+<script src="share.js?v=20270101b"></script>
+<script src="dice-card.js?v=20270101a"></script>
 <script>
 {
   const J = Journey, app = document.getElementById("app"), $ = id => document.getElementById(id);
   const STATS = ["용기", "실력", "우정", "여유"], COLORS = ["#c5303f", "#1a7191", "#8b3fa0", "#b85c00"];
-  const END = ["도전하는 개척자", "실력파 전문가", "모두의 동반자", "행복한 균형가"];
   // 선택 : [상황, [선택지, 용기, 실력, 우정, 여유], ...]
   const CHOICE = [
     ["동아리를 고르는 날! 어디로 갈까?", ["새로 생긴 낯선 동아리", 2, 1, 0, 0], ["친한 친구와 같은 동아리", 0, 0, 2, 1]],
@@ -77,26 +111,64 @@
   function home() {
     app.innerHTML = `<div class="play" style="align-items:end"><div><div class="band-head"><h1>인생 여행 주사위</h1><p>스물네 칸을 지나 꿈에 도착하는 여행이에요. 빨리 도착하는 것보다 어떤 선택을 했는지가 더 중요해요. 정답인 선택은 없어요.</p></div>
       <div class="box"><h2>몇 팀이 떠날까요?</h2><p class="note">한 화면에서 돌아가며 해요.</p><div class="btns" style="margin-top:14px">${[1, 2, 3, 4].map(n => `<button class="btn ${n === 1 ? "main" : ""}" data-n="${n}">${n === 1 ? "혼자" : n + "팀"}</button>`).join("")}</div></div></div><div class="duo"><img src="../assets/img/guide.webp" alt="여행을 안내하는 서여진"></div></div>`;
-    app.querySelectorAll("[data-n]").forEach(b => { b.onclick = () => { g = { t: 0, die: "", deck: {}, teams: Array.from({ length: +b.dataset.n }, (_, i) => ({ name: +b.dataset.n === 1 ? "나" : `${i + 1}팀`, pos: 0, s: [0, 0, 0, 0], done: false })), ev: null }; draw(); }; });
+    app.querySelectorAll("[data-n]").forEach(b => { b.onclick = () => { g = { t: 0, die: "", deck: {}, teams: Array.from({ length: +b.dataset.n }, (_, i) => ({ name: +b.dataset.n === 1 ? "나" : `${i + 1}팀`, pos: 0, s: [0, 0, 0, 0], picks: [], nick: "", done: false })), ev: null }; draw(); }; });
   }
   const gain = a => a.map((n, i) => n ? `${STATS[i]} ${n > 0 ? "+" : ""}${n}` : "").filter(Boolean).join(", ");
   const add = a => { const s = g.teams[g.t].s; a.forEach((n, i) => { s[i] = Math.max(0, s[i] + n); }); };
+  // ---------- 입체 주사위 ----------
+  const { beep } = Play.sound;
+  // 눈의 자리 : 3×3칸 가운데 채울 칸
+  const EYES = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  const SIDE = { 1: "", 6: "rotateY(180deg)", 3: "rotateY(90deg)", 4: "rotateY(-90deg)", 2: "rotateX(90deg)", 5: "rotateX(-90deg)" };
+  const FRONT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] }; // 그 눈이 앞으로 오는 각도
+  // 화면 밖에서 날아와 두 번 튀고 가운데에 멈춤. 멈추면 done
+  function toss(n, done) {
+    const way = Math.random() < .5 ? -1 : 1, w = Math.min(innerWidth, 1000) / 100 * way, h = Math.min(innerHeight, 800) / 100, box = document.createElement("div");
+    box.className = "throw"; box.setAttribute("aria-hidden", "true");
+    box.innerHTML = `<span class="shade"></span><div class="fly"><div class="tilt"><div class="cube">${["", "rotateY(90deg)", "rotateX(90deg)"].map(x => `<span class="core" style="transform:${x}"></span>`).join("")}${Object.keys(SIDE).map(k => `<b class="${k === "1" ? "one" : ""}" style="transform:${SIDE[k]} translateZ(59px)">${EYES[k].map(p => `<i style="grid-area:${Math.ceil(p / 3)}/${(p - 1) % 3 + 1}"></i>`).join("")}</b>`).join("")}</div></div></div>`;
+    document.body.append(box);
+    // [때, 가로, 높이, 크기, 다음까지의 빠르기]. 높이 0이 바닥
+    const up = "cubic-bezier(.2,.6,.45,1)", fall = "cubic-bezier(.55,0,.85,.45)";
+    const path = [[0, -62, 34, 1.9, fall], [.24, -27, 0, 1.12, up], [.4, -10, 40, 1.5, fall], [.56, 9, 0, 1.05, up], [.66, 17, 17, 1.2, fall], [.76, 20, 0, 1, up], [.82, 16, 5, 1.04, fall], [.88, 10, 0, 1, "ease-out"], [1, 0, 0, 1, "linear"]], long = 1650, how = { duration: long, fill: "both" };
+    const fly = box.querySelector(".fly").animate(path.map(([offset, x, y, k, easing]) => ({ offset, easing, transform: `translate(${x * w}px,${-y * h}px) scale(${k})` })), how);
+    box.querySelector(".shade").animate(path.map(([offset, x, y, , easing]) => ({ offset, easing, transform: `translateX(${x * w}px) scale(${1 + y / 45})`, opacity: 1 - y / 55 })), how);
+    const [fx, fy] = FRONT[n], cube = box.querySelector(".cube"), turn = (k, z) => `rotateX(${fx + 1260 * k}deg) rotateY(${fy - 1080 * k * way}deg) rotateZ(${z}deg)`;
+    cube.animate([{ transform: turn(1, 300) }, { offset: .24, transform: turn(.66, 190) }, { offset: .56, transform: turn(.27, 80) }, { offset: .76, transform: turn(.1, 30) }, { offset: .92, transform: turn(-.012, -5) }, { transform: turn(0, 0) }], how);
+    box.querySelector(".tilt").animate([{ transform: "none" }, { offset: .75, transform: "none" }, { transform: `rotateX(-17deg) rotateY(${-20 * way}deg)` }], how);
+    // 그림이 실제로 움직인 시간에 맞춤. 느린 기기에서도 닿는 순간과 소리가 어긋나지 않고, 화면이 멈춰 있으면 5초 뒤 넘어감
+    const plan = [], begun = Date.now(), later = (ms, f) => plan.push([ms, f]);
+    const clock = setInterval(() => {
+      const at = Date.now() - begun > 5000 ? Infinity : fly.currentTime || 0;
+      if (rest) { if (Date.now() - rest > 850) { clearInterval(clock); box.remove(); done(); } return; }
+      while (plan.length && plan[0][0] <= at) plan.shift()[1]();
+    }, 16);
+    let rest = 0;
+    // 바닥에 닿을 때마다 흔들림, 반짝이, 소리
+    [[.24, -27, 16], [.56, 9, 11], [.76, 20, 7]].forEach(([at, x, many], i) => later(long * at, () => {
+      const play = app.querySelector(".play"); play?.classList.remove("quake"); if (play) { void play.offsetWidth; if (i < 2) play.classList.add("quake"); }
+      Mini.burst([innerWidth / 2 + x * w, innerHeight * .52 + 58], many, ["✦", "●"]); beep(170 - i * 14, .13, .24 - i * .05, 0, "square"); beep(95, .16, .2 - i * .04, .01, "sine");
+    }));
+    later(long, () => {
+      rest = Date.now();
+      box.insertAdjacentHTML("beforeend", `<span class="ring"></span><strong class="num">${n}칸!</strong>`); box.prepend(box.querySelector(".ring"));
+      Mini.burst([innerWidth / 2, innerHeight * .52], 26); [660, 880, 1174].forEach((f, i) => beep(f, .16, .17, i * .08));
+    });
+  }
   // 주사위를 굴리고 한 칸씩 걸어간 뒤 그 칸의 일이 일어남
   function roll() {
     if (g.move) return;
     const me = g, t = g.teams[g.t], n = 1 + Math.floor(Math.random() * 6), goal = Math.min(NAMES.length - 1, t.pos + n);
     if (Mini.still.matches) { g.die = n; t.pos = goal; return land(); }
-    g.move = "spin"; let k = 0;
-    const spin = setInterval(() => {
-      if (g !== me) return clearInterval(spin);
-      if (++k < 9) { g.die = 1 + (g.die + Math.floor(Math.random() * 5)) % 6; return draw(); }
-      clearInterval(spin); g.die = n; g.move = "walk"; draw();
+    g.move = "spin"; g.die = 0; draw(); beep(420, .1, .14); beep(620, .12, .14, .07);
+    toss(n, () => {
+      if (g !== me) return;
+      g.die = n; g.move = "walk"; draw();
       const walk = setInterval(() => {
         if (g !== me) return clearInterval(walk);
-        if (t.pos < goal) { t.pos++; return draw(); }
+        if (t.pos < goal) { t.pos++; beep(520 + (n - goal + t.pos) * 70, .09, .14); return draw(); }
         clearInterval(walk); g.move = ""; land();
       }, 260);
-    }, 75);
+    });
   }
   function land() {
     const t = g.teams[g.t], k = NAMES[t.pos];
@@ -116,19 +188,40 @@
     const pawn = i => `<span class="pawn" style="--c:${COLORS[i]}" title="${g.teams[i].name}">${i + 1}</span>`.replace('class="pawn"', i === g.t ? 'class="pawn on"' : 'class="pawn"');
     const body = g.move ? `<div class="turn"><div class="die ${g.move}">${pips(g.die)}</div><h2>${g.move === "spin" ? "데굴데굴!" : `${g.die}칸 이동!`}</h2></div>` : !e ? `<div class="turn"><div class="die" aria-hidden="true">${pips(0)}</div><div><h2>${t.name} 차례</h2><button class="btn main" id="roll">주사위 굴리기</button></div></div>`
       : `<div class="turn" style="margin-bottom:14px"><div class="die" role="img" aria-label="주사위 ${g.die}">${pips(g.die)}</div><h2>${t.name}, ${e.k} 칸!</h2></div>` + (e.cards ? `<p><b>행운 카드를 한 장 뽑아요!</b></p><div class="luck3">${e.cards.map((_, i) => `<button type="button" data-l="${i}" aria-label="${i + 1}번 행운 카드">🍀</button>`).join("")}</div>` : e.c ? `<p><b>${e.c[0]}</b></p><div class="btns">${e.c.slice(1).map((o, i) => `<button class="btn" data-o="${i}">${o[0]}</button>`).join("")}</div>`
-        : `<p><b>${e.text}</b></p>${e.got ? `<p>${e.got}</p>` : ""}<div class="btns"><button class="btn main" id="ok">${e.k === "이야기" ? "이야기했어요 (우정 +1, 용기 +1)" : g.teams.every(x => x.done) ? "여행 앨범 보기" : "계속하기"}</button></div>`);
-    app.innerHTML = `<div class="play"><div><div class="map">${NAMES.map((n, i) => `<div class="cell ${KIND[n]} ${i === t.pos ? "now" : i < t.pos ? "gone" : ""}"><span>${i || ""} ${n}</span><em aria-hidden="true">${ICON[n]}</em><div class="pawns">${g.teams.map((x, k) => x.pos === i ? pawn(k) : "").join("")}</div></div>`).join("")}</div><div class="key"><span style="--c:#fff">선택: 갈림길에서 고르기</span><span style="--c:var(--gold)">행운: 뜻밖의 일</span><span style="--c:var(--pink)">이야기: 소리 내어 말하기</span></div></div>
+        : `<p><b>${e.text}</b></p>${e.got ? `<p>${e.got}</p>` : ""}<div class="btns"><button class="btn main" id="ok">${e.k === "이야기" ? "이야기했어요 (우정 +1, 용기 +1)" : g.teams.every(x => x.done) ? "여행 카드 받기" : "계속하기"}</button></div>`);
+    app.innerHTML = `<div class="play"><div><div class="map">${NAMES.map((n, i) => `<div class="cell ${KIND[n]} ${i === t.pos ? "now" : i < t.pos ? "gone" : ""}"><span>${i || ""} ${n}</span><em aria-hidden="true">${ICON[n]}</em><div class="pawns">${g.teams.map((x, k) => x.pos === i ? pawn(k) : "").join("")}</div></div>`).join("")}</div><div class="key"><span style="--c:#fff">선택: 갈림길에서 고르기</span><span style="--c:var(--gold)">행운: 뜻밖의 일</span><span style="--c:var(--pink)">이야기: 소리 내어 말하기</span><button class="btn sound" id="sound" type="button"></button></div></div>
       <div class="side"><section class="box event" aria-live="polite">${body}</section><section class="box"><h2>여행 가방</h2>${g.teams.map((x, i) => `<div class="team"><h3>${pawn(i)}${x.name}</h3><div class="stats">${STATS.map((s, k) => `<span><b>${x.s[k]}</b>${s}</span>`).join("")}</div></div>`).join("")}</section></div></div>`;
+    Play.soundButton($("sound"));
     if (!e && !g.move) { $("roll").onclick = roll; $("roll").focus({ preventScroll: true }); }
     app.querySelectorAll("[data-l]").forEach(b => { b.onclick = () => { const c = e.cards[b.dataset.l]; Mini.burst(b, 18, ["🍀", "✦", "♥"]); add(c.slice(1)); g.ev = { k: e.k, text: c[0], got: gain(c.slice(1)) }; draw(); }; });
-    app.querySelectorAll("[data-o]").forEach(b => { b.onclick = () => { const o = e.c[+b.dataset.o + 1]; add(o.slice(1)); Mini.burst(b, 10); g.ev = { k: e.k, text: `'${o[0]}'을(를) 골랐어요.`, got: gain(o.slice(1)) }; draw(); }; });
+    app.querySelectorAll("[data-o]").forEach(b => { b.onclick = () => { const o = e.c[+b.dataset.o + 1]; add(o.slice(1)); t.picks.push([o[0], o.slice(1)]); Mini.burst(b, 10); g.ev = { k: e.k, text: `'${o[0]}'을(를) 골랐어요.`, got: gain(o.slice(1)) }; draw(); }; });
     if ($("ok")) $("ok").onclick = () => { if (e.k === "이야기") add([1, 0, 1, 0]); next(); };
   }
   function end() {
     J.stamp("dice", "모두 함께 꿈의 도시에 도착했어요");
-    app.innerHTML = `<div class="band-head"><h1>모두 꿈에 도착했어요!</h1><p>가방에 가장 많이 담긴 것이 이번 여행에서 여러분이 소중히 여긴 것이에요. 실제의 나와도 비슷한가요?</p></div>
-      <div class="final">${g.teams.map((t, i) => { const m = t.s.indexOf(Math.max(...t.s)); return `<section class="box"><h2>${t.name}</h2><p><b style="color:${COLORS[i]}">${END[m]}</b></p><div class="stats" style="margin-top:12px">${STATS.map((s, k) => `<span><b>${t.s[k]}</b>${s}</span>`).join("")}</div></section>`; }).join("")}</div><div class="btns"><button class="btn main" id="again">다시 떠나기</button><button class="btn" id="shot">이미지 저장</button><a class="btn" href="index.html">다른 게임 하기</a></div>`;
-    $("shot").onclick = () => J.image({ from: "인생 여행 주사위", title: "꿈에 도착했어요", pose: "guide", rows: g.teams.map(t => [`${t.name} : ${END[t.s.indexOf(Math.max(...t.s))]}`, STATS.map((s, k) => `${s} ${t.s[k]}`).join("   ")]) });
+    let now = 0, turn = 0, wait = 0; const teams = g.teams, one = teams.length === 1;
+    app.innerHTML = `<div class="gift"><div class="art" id="art"></div><div class="info"><div><h1 tabindex="-1" id="endT">모두 꿈에 도착했어요!</h1><p>용기, 실력, 우정, 여유 점수로 만든 하나뿐인 여행 카드예요. 가장 많이 담긴 마음이 카드의 풍경이 돼요. 실제의 나와도 비슷한가요?</p></div>
+      ${one ? "" : `<div class="tabs" id="tabs">${teams.map((t, i) => `<button class="btn" type="button" data-t="${i}">${t.name} 카드</button>`).join("")}</div>`}
+      <section class="box"><h2 id="who"></h2><p id="say" aria-live="polite"></p><div class="stats" id="bag" style="margin-top:12px"></div></section>
+      <label class="field">카드에 넣을 별명 (안 적어도 돼요)<input class="input" id="nick" maxlength="10" autocomplete="off" placeholder="예: 별빛토끼"></label><p class="note">그림에만 들어가고 저장되지 않아요. 진짜 이름 대신 별명을 써요.</p>
+      <button class="btn main big" id="save" type="button">여행 카드 저장</button><p class="err" id="err" role="alert"></p>
+      <div class="btns"><button class="btn gold" id="again" type="button">다시 떠나기</button><a class="btn" href="index.html">다른 게임 하기</a></div></div></div>`;
+    app.querySelector(".info").append(Share.tink());
+    // 카드를 그려 보여 줌. 그리는 사이에 다른 팀을 고르면 앞의 그림은 버림
+    const paint = async fresh => {
+      const me = ++turn, t = teams[now], cv = await DiceCard.draw(t); if (me !== turn || !$("art")) return;
+      cv.setAttribute("role", "img"); cv.setAttribute("aria-label", `${t.nick || t.name}의 여행 카드. ${DiceCard.read(t.s).title}, ${STATS.map((x, k) => `${x} ${t.s[k]}`).join(", ")}`); if (fresh) cv.className = "new"; $("art").replaceChildren(cv);
+    };
+    const pick = i => {
+      now = i; const t = teams[i], r = DiceCard.read(t.s);
+      $("who").textContent = `${one ? "" : t.name + " · "}${r.title}`; $("say").textContent = `${r.say} ${r.also}`; $("nick").value = t.nick; $("err").textContent = "";
+      $("bag").innerHTML = STATS.map((x, k) => `<span><b>${t.s[k]}</b>${x}</span>`).join("");
+      app.querySelectorAll("[data-t]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.t === i))); paint(true);
+    };
+    app.querySelectorAll("[data-t]").forEach(b => { b.onclick = () => { clearTimeout(wait); pick(+b.dataset.t); }; });
+    $("nick").oninput = e => { teams[now].nick = e.target.value.trim(); clearTimeout(wait); wait = setTimeout(paint, 350); };
+    $("save").onclick = e => { const t = teams[now]; Play.save(e.currentTarget, () => DiceCard.draw(t), `인생여행카드_${(t.nick || t.name).replace(/[\\/:*?"<>|\s]/g, "")}`, x => { if ($("err")) $("err").textContent = x; }); };
+    pick(0); scrollTo({ top: 0, behavior: "instant" }); $("endT").focus({ preventScroll: true }); Play.confetti(); [523, 659, 784, 1046].forEach((f, i) => beep(f, .24, .16, i * .13));
     $("again").onclick = home;
   }
   home();

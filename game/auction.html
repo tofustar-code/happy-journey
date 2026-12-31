@@ -47,6 +47,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="../assets/js/data.js"></script>
 <script src="mini.js?v=20261231e"></script>
+<script src="share.js?v=20270101b"></script>
 <script>
 {
   const J = Journey, VALUES = JourneyData.VALUES, app = document.getElementById("app"), $ = id => document.getElementById(id);
@@ -134,6 +135,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
       <div class="result-list">${list.map(v => `<label for="v${v.id}"><input type="checkbox" id="v${v.id}" value="${v.id}"><span><b>${v.name}</b>${v.price ? ` · ${v.price}냥` : ""}<br>${v.desc}<br><small>어울리는 직업 예: ${v.jobs}</small></span></label>`).join("")}</div>
       <label class="field" for="why">왜 이 가치가 소중한가요?<textarea id="why" rows="3" maxlength="300" placeholder="예: 나는 새로운 걸 만들 때 가장 행복해서"></textarea></label>
       <div class="btns" style="margin-top:20px"><button class="btn main" id="keep" disabled>여권에 기록하기</button><button class="btn" id="shot">이미지 저장</button><button class="btn" id="again">다시 하기</button></div>`;
+    app.append(Share.tink());
     if (mine.filter(v => g.wish.has(v.id)).length === 3) Mini.burst([innerWidth / 2, innerHeight / 3], 30);
     const boxes = [...app.querySelectorAll("[type=checkbox]")];
     const sync = () => { const n = boxes.filter(b => b.checked).length; boxes.forEach(b => { b.disabled = !b.checked && n >= need; }); $("keep").disabled = !n; };
@@ -176,6 +178,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
   }
   function teamEnd() {
     app.innerHTML = `<div class="band-head"><h1>우리 반 경매 결과</h1><p>모둠마다 왜 이 가치에 가장 많은 돈을 썼는지 이야기해 보세요.</p></div><div style="overflow-x:auto" class="box"><table><thead><tr><th>모둠</th><th>낙찰받은 가치</th><th>가장 비싸게 산 가치</th><th>남은 돈</th></tr></thead><tbody>${g.teams.map(t => { const m = [...t.won].sort((a, b) => b.price - a.price)[0]; return `<tr><td>${t.name}</td><td>${t.won.map(w => w.name).join(", ") || "없음"}</td><td>${m ? `${m.name} (${m.price}냥)` : "-"}</td><td>${t.money}냥</td></tr>`; }).join("")}</tbody></table></div><div class="btns" style="margin-top:20px"><button class="btn main" id="again">처음으로</button><button class="btn" id="shot">이미지 저장</button><button class="btn" id="undo">한 단계 되돌리기</button></div>`;
+    app.append(Share.tink());
     $("shot").onclick = () => J.image({ from: "가치 보물 경매장", title: "우리 반 경매 결과", pose: "mega", rows: g.teams.map(t => [`${t.name} · 남은 돈 ${t.money}냥`, [...t.won].sort((a, b) => b.price - a.price).map(w => `${w.name} ${w.price}냥`).join(", ") || "낙찰받은 가치 없음"]) });
     $("again").onclick = home;
     $("undo").onclick = () => { [g.i, g.teams] = JSON.parse(g.past.pop()); drawTeam(); };

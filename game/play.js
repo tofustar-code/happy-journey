@@ -87,6 +87,7 @@
     document.body.append(box); setTimeout(() => box.remove(), 4600);
   }
 
+  const gameName = () => document.title.split("|")[0].trim();
   // ---------- 순위표 ----------
   // o : { key 서버에서 쓰는 게임 이름, title, point(기록) 오른쪽 글, small(기록) 작은 글, hall 명예의 전당 주소 }
   function board(box, o) {
@@ -99,6 +100,7 @@
         + (v ? (top.length ? M.list(top, { mine: r => r.id === mine ? " (방금 내 기록)" : r.me ? " (나)" : "", small: r => `${o.small(r)} · ${day(r.at)}`, point: o.point, fix: admin ? {} : null }) + `<p class="tip">지금까지 등록한 기록 ${num(v.total)}개</p>` : '<p class="tip">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>') : "")
         + (o.hall || admin ? `<div class="btns" style="margin-top:14px">${o.hall ? `<a class="btn gold" href="${o.hall}">명예의 전당 보기</a>` : ""}${admin ? `<button class="btn" id="reset" type="button"${v.total ? "" : " disabled"}>관리자: 순위표 초기화</button>` : ""}</div>` : "");
       $("again").onclick = e => { e.target.disabled = true; load(); };
+      if (top.length) box.append(Share.bar("순위표 그림 저장", () => Share.ranks({ game: gameName(), title: o.title, top: top.map(r => ({ rank: r.rank, name: r.name, point: o.point(r), small: o.small(r), me: r.id === mine || r.me })) }), `${gameName()}_순위표`));
       // 관리 단추는 서버가 관리자라고 확인해 준 창에만 나옴. 누를 때도 서버가 다시 확인함
       if (!admin) return;
       const change = async (action, body, done) => { try { v = await M.ask(action, { game: o.key, ...body }); mine = ""; draw(done); } catch (x) { draw(x.message); } }, keep = o.hall ? " 명예의 전당은 그대로 남아요." : "";
@@ -188,6 +190,9 @@
         ${r.sum ? `<dl class="sum">${r.sum.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}${r.more || ""}
         ${o.rank ? `<div id="put">${!put ? `<p class="note">${esc(r.why || "")}</p>` : S.me ? '<form id="form"><label for="nick"><b>닉네임을 남기고 순위표에 등록해요</b></label><div class="put"><input class="input" id="nick" maxlength="12" autocomplete="off" required placeholder="예: 별빛토끼"><button class="btn gold" id="send">등록</button></div><p class="note" style="margin-top:6px">모두에게 보여요. 진짜 이름이나 학번, 전화번호, 놀리는 말은 적지 않아요.</p><p class="err" id="say" role="alert"></p></form>' : '<p class="note">순위표에는 학생으로 로그인한 기기에서 등록할 수 있어요.</p>'}</div>` : ""}
         <div class="btns"><button class="btn main" id="go" type="button" style="flex:2 1 180px">다시 하기</button><button class="btn" id="back" type="button">처음</button></div></section>`);
+      // 맨 아래 : 결과 카드 저장과 우리 반 띵커벨. 그림을 따로 만드는 게임(own)은 띵커벨 단추만
+      let nick = "", place = 0;
+      app.querySelector(".end-box").append(r.own ? Share.tink() : Share.bar("결과 카드 저장", () => Share.result({ game: gameName(), big: r.big, word: r.word, sum: r.sum, face: r.face, name: nick, rank: place }), () => `${gameName()}_결과`));
       $("final").focus({ preventScroll: true }); if (r.party) confetti();
       // 끝나는 순간 두드리던 손가락이 단추를 누르지 않게 잠깐 잠금
       const lock = [...app.querySelectorAll("button,input")]; lock.forEach(b => { b.disabled = true; }); setTimeout(() => lock.forEach(b => { b.disabled = false; }), 700);
@@ -203,7 +208,7 @@
           const out = await rank.add({ id, name, score: put.score, extra: put.extra });
           keep.set({ nick: name });
           if (!box.isConnected) { rank.clear(); return; } // 기다리는 동안 새 판을 시작함
-          rank.draw();
+          rank.draw(); nick = name; place = out.rank;
           box.innerHTML = `<div class="done" role="status"><b>${out.rank === 1 ? "새로운 1위 탄생!" : `${out.rank}위에 등록됐어요!`}</b>${esc(name)} · ${esc(o.rank.point(put))}${out.hall ? `<br><a href="${o.rank.hall}">명예의 전당 ${out.hall}위에 올랐어요! 보러 가기</a>` : ""}</div>`;
           if (out.rank === 1) sound.first();
         } catch (x) { if (box.isConnected) { $("say").textContent = x.message; b.disabled = false; b.textContent = "등록"; } }
@@ -246,7 +251,7 @@
       if (!d) {
         d = Object.assign(el("dialog"), { id: "shot" }); d.setAttribute("aria-labelledby", "shotT");
         d.innerHTML = '<h2 id="shotT">그림이 완성됐어요</h2><p id="shotHelp"></p><img id="shotImg" alt=""><div class="btns"><button type="button" class="btn main" id="shotGo"></button><button type="button" class="btn" id="shotClose">닫기</button></div>';
-        document.body.append(d); $("shotClose").onclick = () => d.close ? d.close() : d.removeAttribute("open");
+        d.append(Share.tink()); document.body.append(d); $("shotClose").onclick = () => d.close ? d.close() : d.removeAttribute("open");
       }
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(blob); shared = null;
