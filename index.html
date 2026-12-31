@@ -145,7 +145,7 @@
   const SURVEY = { job: ["희망직업", "학기마다 한 번 써요", "star", "#fde2a8"], test: ["진로검사", "검사 결과지를 보며 써요", "read", "#c5d9fc"], career: ["진로활동", "강연, 체험, 캠프를 마치고 써요", "guide", "#c3ebd1"], lesson: ["수업활동", "수업 주제를 마치고 써요", "thumb", "#ffd3b0"], club: ["동아리활동", "동아리 활동을 마치고 써요", "cheer", "#d9d3f7"] };
   const survey = () => {
     const v = J.site.pages?.survey || {}, job = (v.items || {})["record-job"] || {}, ask = !v.parts?.surveys?.s && !job.s && job.h && job.h !== J.FORM; // 희망직업은 검토 화면을 먼저 엶
-    const list = [...(ask ? [{ id: "job", url: "survey/job.html" }] : []), ...J.surveys()], off = J.site.pages?.home?.parts?.survey?.s;
+    const list = [...(ask ? [{ id: "job", url: "survey/job.html" }] : []), ...J.surveys().map(x => /^(test|career)$/.test(x.id) && /[?&]entry\.\d+=F(&|$)/.test(x.url) ? { ...x, url: "survey/pick.html?kind=" + x.id } : x)], off = J.site.pages?.home?.parts?.survey?.s;
     $("surveys").innerHTML = list.map(({ id, url }) => [url, ...SURVEY[id]]).map(([url, name, desc, img, bg]) => `<li><a href="${J.esc(url)}"${/^https/.test(url) ? ' target="_blank" rel="noopener noreferrer"' : ""} style="--bg:${bg}"><span class="round"><img src="assets/img/${img}.webp" alt=""></span><span><b>${name}</b><small>${desc}</small></span><span class="btn">쓰러 가기</span></a></li>`).join("");
     $("survey").hidden = !list.length; $("surveyGo").hidden = !list.length || Boolean(off);
   };

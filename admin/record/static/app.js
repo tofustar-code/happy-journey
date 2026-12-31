@@ -1,13 +1,13 @@
 // 화면: 올리기 → 열 확인 → 다듬기 → 내려받기. 학생 자료를 저장하거나 서버로 보내지 않습니다.
-import { colName, download, makeBook, open } from './excel.js?v=20261230g';
-import { AREAS, BASIS, CAREFUL, SEEN, SURVEYS } from './bank.js?v=20261230g';
-import { fold } from './fold.js?v=20261230g';
-import { formOf, script } from './form.js?v=20261230g';
-import { absent, bytes, checked, depthOf, gather, noOf, seat, shownOf, tabsOf, textOf, write } from './write.js?v=20261230g';
-import { jobSheet, peopleOf, readJobs, showJobs } from './job.js?v=20261230g';
-import { readReport, showClasses, showRates } from './report.js?v=20261230g';
-import { SAMPLE } from './sample.js?v=20261230g';
-import { showWorksheet } from './worksheet.js?v=20261230g';
+import { colName, download, makeBook, open } from './excel.js?v=20261231a';
+import { AREAS, BASIS, CAREFUL, SEEN, SURVEYS } from './bank.js?v=20261231a';
+import { fold } from './fold.js?v=20261231a';
+import { formOf, script } from './form.js?v=20261231a';
+import { absent, bytes, checked, depthOf, gather, noOf, seat, shownOf, tabsOf, textOf, write } from './write.js?v=20261231a';
+import { jobSheet, peopleOf, readJobs, showJobs } from './job.js?v=20261231a';
+import { readReport, showClasses, showRates } from './report.js?v=20261231a';
+import { SAMPLE } from './sample.js?v=20261231a';
+import { showWorksheet } from './worksheet.js?v=20261231a';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...kids) {
@@ -40,7 +40,7 @@ $('#basis').textContent = `글자 수 기준: ${BASIS}`;
 // ---------- 설문지 ----------
 const kinds = { text: '짧은 글', word: '단답', long: '긴 글', one: '하나 고르기', many: '여러 개 고르기', list: '펼쳐서 고르기', rate: '별점(1~5)' };
 $('#survey').append(
-  el('p', {}, '설문지는 희망직업, 진로검사, 진로활동, 수업활동, 동아리활동 다섯 가지예요. 희망직업 설문지의 학생에게 줄 주소에는 직업명 자리가 표시되어 있으니, 끝까지 모두 복사해 넣어요. 진로검사와 진로활동은 학번을 고르면 학년에 맞는 검사와 활동 이름만 나와요.'),
+  el('p', {}, '설문지는 희망직업, 진로검사, 진로활동, 수업활동, 동아리활동 다섯 가지예요. 희망직업, 진로검사, 진로활동 설문지의 학생에게 줄 주소에는 채울 자리가 표시되어 있으니, 끝까지 모두 복사해 넣어요. 진로검사와 진로활동은 학번을 고르면 학년에 맞는 검사와 활동 이름만 나와요.'),
   el('ol', {}, el('li', {}, el('a', { href: 'https://script.google.com/home/projects/create', target: '_blank', rel: 'noopener noreferrer' }, '구글 Apps Script 새 프로젝트'), '를 열어요.'),
     el('li', {}, '적혀 있는 내용을 모두 지우고, 복사한 코드를 붙여 넣고 저장해요.'), el('li', {}, '위쪽에서 설문지만들기를 골라 실행을 한 번만 누르고 권한을 허용해요. 실행 기록에 학생에게 줄 주소와 고치는 주소가 나와요.'),
     el('li', {}, '수업활동과 동아리활동 설문의 학번을 네 자리로 바꾸려면, 코드의 고칠설문에 고치는 주소를 넣고 학번네자리로고치기를 실행해요.'),

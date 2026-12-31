@@ -1,6 +1,6 @@
 // 학번을 고르는 새 설문(진로검사, 진로활동)의 응답을 읽기 쉽게 접습니다. 파일을 고치지 않고 이 창에서만 바꿔 읽습니다.
 // 구글 설문은 학년과 활동마다 쪽이 달라 '활동 이름(1학년)', '참여한 프로그램(찾아가는 진로교육)'처럼 열이 나뉩니다. 이것을 한 열로 모읍니다.
-import { BACK, FRONT, TESTS, sortOf } from './bank.js?v=20261230g';
+import { BACK, FRONT, TESTS, sortOf } from './bank.js?v=20261231a';
 
 const tidy = (s) => String(s ?? '').replace(/\s/g, '');
 export function fold(sheet) {

@@ -1,6 +1,6 @@
 // 희망 직업: 응답에서 학기마다 한 줄씩 모아 살펴보고 고칩니다. 파일을 이 창에서만 읽고, 어디에도 보내지 않습니다.
-import { review } from '../../../assets/js/job-check.js?v=20261230g';
-import { bytes, noOf, seat } from './write.js?v=20261230g';
+import { review } from '../../../assets/js/job-check.js?v=20261231a';
+import { bytes, noOf, seat } from './write.js?v=20261231a';
 
 const tidy = (s) => String(s ?? '').replace(/\s/g, ''), TERMS = ['1학기', '2학기'];
 const HEAD = { no: /^학번/, name: /^(?:성명|이름)/, term: /^학기/, job: /^희망직업/ };

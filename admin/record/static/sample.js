@@ -1,6 +1,6 @@
 // 연습용 응답. 이름과 내용은 모두 지어냈습니다. 실제 학생의 응답을 넣지 않습니다.
-import { SURVEYS } from './bank.js?v=20261230g';
-import { formOf } from './form.js?v=20261230g';
+import { SURVEYS } from './bank.js?v=20261231a';
+import { formOf } from './form.js?v=20261231a';
 const rows = {
   lesson: [
     ['1101', '가온', '진로와 직업', '직업인 노래 만들기', '결과물을 만듦, 발표함', '방송작가', '방송작가의 하루 노래', '여러 번 고쳐 봄', '일하는 까닭과 직업의 가치', '작품이나 글로 표현하기', '노랫말을 세 번 고쳤다.'],

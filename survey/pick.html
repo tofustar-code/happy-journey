@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=15"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>돌아보기 시작하기 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=15">
+<script src="../assets/js/season.js?v=15"></script>
+<style>
+.pick{max-width:820px;margin-inline:auto;font-size:1.15rem}.pick h1{font-size:clamp(1.7rem,5.4vw,2.4rem);line-height:1.35}.pick .box{margin-top:18px;padding:clamp(18px,4vw,28px);background:#fff;border:var(--edge);border-radius:var(--r);box-shadow:var(--lift);scroll-margin-top:90px}
+.pick h2{font-size:clamp(1.25rem,4vw,1.5rem);margin:0 0 12px}.pick ol{margin:0;padding-left:1.5em}.pick li{margin:8px 0}.pick p{margin:10px 0 0}.pick .eg{color:var(--sub)}
+.pick .back{width:auto;min-height:48px;margin:0 0 14px;font-size:1rem}
+.pick select{display:block;width:100%;min-height:68px;padding:10px 16px;border:2px solid var(--line-strong);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:1.25rem;font-weight:700}
+.pick .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.pick .cards button{min-height:76px;padding:14px 18px;border:2px solid var(--line-strong);border-radius:16px;background:#fff;color:inherit;font:inherit;font-size:1.2rem;font-weight:800;text-align:left;cursor:pointer;word-break:keep-all}
+.pick .cards button[aria-pressed="true"]{border-color:#1b7a4b;background:#d8f1e2}.pick .cards button[aria-pressed="true"]::before{content:"✓ "}
+.pick .auto{padding:18px 20px;border-radius:14px;background:#d8f1e2}.pick .auto b{display:block;font-size:1.4rem}
+.pick .go{width:100%;min-height:76px;margin-top:14px;font-size:1.3rem;font-weight:800}.pick [hidden]{display:none!important}
+</style>
+</head>
+<body data-zone="survey">
+<main id="main"><section class="band"><div class="wrap pick">
+  <a class="btn back" href="index.html">설문조사로 돌아가기</a>
+  <h1 id="title">돌아보기</h1>
+  <div class="box"><h2>사용 순서</h2><ol id="how"></ol></div>
+  <div id="work">
+    <div class="box"><h2><label for="front">1. 학번 앞 두 자리를 골라요</label></h2><select id="front"><option value="">여기를 눌러 학년과 반 고르기</option></select><p class="eg">1학년 8반이면 18이에요. 번호와 성명은 설문지에서 써요.</p></div>
+    <div class="box" id="two" hidden><h2 tabindex="-1"></h2><div></div></div>
+    <div class="box" id="three" hidden><h2 tabindex="-1"></h2><div class="cards"></div></div>
+    <div class="box" id="end" hidden><h2 tabindex="-1">다 골랐어요!</h2><p id="sum"></p><a class="btn main go" target="_blank" rel="noopener noreferrer">설문지로 가서 쓰기</a><p class="eg">새 창으로 열려요. 고른 것이 채워져 있으니 바꾸지 말고 이어서 써요. 맨 끝의 <b>제출</b>을 꼭 눌러야 끝나요.</p></div>
+  </div>
+  <div class="box" id="none" hidden><p style="margin-top:0">지금은 이 설문이 열려 있지 않아요. 두부쌤이 열면 여기에서 시작할 수 있어요.</p></div>
+</div></section></main>
+<script src="../assets/js/journey.js?v=15"></script>
+<script type="module">
+// 검사, 활동, 프로그램 이름은 bank.js 한 곳에만 적어 둠. 선생님이 정한 표기이니 맞춤법을 고치지 않음
+import { ACTS, CLASSES, PROGRAMS, TESTS } from "../admin/record/static/bank.js?v=20261230g";
+const $ = id => document.getElementById(id), kind = new URLSearchParams(location.search).get("kind") === "test" ? "test" : "career", test = kind === "test";
+const title = test ? "진로검사 돌아보기" : "진로활동 돌아보기", V = { front: "", act: "", prog: "" };
+$("title").textContent = title; document.title = `${title} | 두부쌤 진로 플랫폼`;
+$("how").innerHTML = (test ? ["학번 앞 두 자리를 골라요.", "우리 학년의 검사 이름이 저절로 나와요.", "검사 결과지를 옆에 두고 <b>설문지로 가서 쓰기</b>를 눌러요.", "설문지를 다 쓰고 <b>제출</b>을 눌러요."]
+  : ["학번 앞 두 자리를 골라요.", "우리 학년의 활동 가운데 내가 한 활동을 골라요.", "참여한 프로그램을 고르고 <b>설문지로 가서 쓰기</b>를 눌러요.", "설문지를 다 쓰고 <b>제출</b>을 눌러요."]).map(t => `<li>${t}</li>`).join("");
+for (const g of [1, 2, 3]) { const box = Object.assign(document.createElement("optgroup"), { label: `${g}학년` }); for (let c = 1; c <= CLASSES; c++) { const t = `${g}${c} (${g}학년 ${c}반)`; box.append(new Option(t, t)); } $("front").append(box); }
+// 설문지 주소 : 화면 관리 > 설문조사에서 넣은 것. 숨겼거나 아직 넣지 않았으면 안내만 나옴
+const form = () => { const v = Journey.site?.pages?.survey || {}, x = (v.items || {})["record-" + kind] || {}; return v.parts?.surveys?.s || x.s || !/^https:/.test(x.h || "") || x.h === Journey.FORM ? "" : x.h; };
+// 주소의 표시(F 학년과 반, A1~A3 학년별 활동, P1~P4 활동별 프로그램)를 고른 말로 바꿈. 번호와 이름은 주소에 넣지 않음
+function link(url) {
+  const u = new URL(url), g = V.front[0], put = { F: V.front, ["A" + g]: V.act, ["P" + (Object.keys(PROGRAMS).indexOf(V.act) + 1)]: V.prog };
+  const q = [...u.searchParams].map(([k, v]) => /^entry\.\d+$/.test(k) ? [k, put[v]] : [k, v]).filter(x => x[1]);
+  return u.origin + u.pathname + (q.length ? "?" + q.map(x => x.map(encodeURIComponent).join("=")).join("&") : "");
+}
+const cards = (box, names, key) => box.replaceChildren(...names.map(n => { const b = Object.assign(document.createElement("button"), { type: "button", textContent: n, onclick: () => { V[key] = n; if (key === "act") V.prog = PROGRAMS[n].length === 1 ? PROGRAMS[n][0] : ""; draw(); next(); } }); b.setAttribute("aria-pressed", String(V[key] === n)); return b; }));
+const done = () => V.front && (test || (V.act && V.prog));
+function next() { const to = $(done() ? "end" : V.act ? "three" : "two"); to.querySelector("h2").focus({ preventScroll: true }); to.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+function draw() {
+  const url = form(), g = V.front[0], two = $("two").children, three = $("three").children;
+  $("work").hidden = !url; $("none").hidden = Boolean(url); if (!url) return;
+  $("two").hidden = !g; $("three").hidden = test || !V.act; $("end").hidden = !done();
+  if (g && test) { two[0].textContent = "2. 검사 이름이 저절로 골라졌어요"; two[1].className = "auto"; two[1].replaceChildren(`${g}학년`, Object.assign(document.createElement("b"), { textContent: TESTS[g] })); }
+  else if (g) { two[0].textContent = `2. ${g}학년 활동 가운데 하나를 골라요`; two[1].className = "cards"; cards(two[1], ACTS[g], "act"); }
+  if (!test && V.act) { three[0].textContent = "3. 참여한 프로그램을 골라요"; cards(three[1], PROGRAMS[V.act], "prog"); }
+  if (done()) { $("sum").textContent = [V.front, ...(test ? [TESTS[g]] : [V.act, V.prog])].join(" · "); $("end").querySelector("a").href = link(url); }
+}
+$("front").onchange = e => { V.front = e.target.value; V.act = V.prog = ""; draw(); if (V.front) next(); };
+// 로그인한 학생은 학년과 반이 미리 골라져 있음 (다르면 바꿀 수 있음)
+const room = Journey.myRoom(); if (room) { const o = [...$("front").options].find(x => x.value.startsWith(room.replace("-", "") + " ")); if (o) { $("front").value = o.value; V.front = o.value; } }
+draw(); addEventListener("journey:data", draw);
+</script>
+</body>
+</html>

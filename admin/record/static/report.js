@@ -1,9 +1,9 @@
 // 보고서 두 가지: 만족도 조사 결과(통계)와 학급별 진로활동 결과. 응답은 이 창에서만 읽고 저장하거나 보내지 않습니다.
 // 새 '진로활동 돌아보기'와 예전 구글 설문 네 가지(진로활동 일반, 고교학점제 캠프, 직업인 체험, 꿈디딤)를 함께 읽습니다.
-import { SORTS, SURVEYS } from './bank.js?v=20261230g';
-import { crc32, download, makeBook, writeZip } from './excel.js?v=20261230g';
-import { bundle, mask, setNames } from './opinion.js?v=20261230g';
-import { eventOf, noOf, seat, settle } from './write.js?v=20261230g';
+import { SORTS, SURVEYS } from './bank.js?v=20261231a';
+import { crc32, download, makeBook, writeZip } from './excel.js?v=20261231a';
+import { bundle, mask, setNames } from './opinion.js?v=20261231a';
+import { eventOf, noOf, seat, settle } from './write.js?v=20261231a';
 
 const FEW = 5, GROUPS = ['활동 평가', '강사 및 강의 평가', '차량', '식사', '자기 평가'];
 // ---------- 열 찾기 ----------
@@ -75,7 +75,7 @@ function once(rows) {
 // ---------- 두 화면이 함께 쓰는 것 ----------
 const placeOf = (r) => (r.grade && r.cls ? `${r.grade}학년 ${r.cls}반` : ''), natural = (a, b) => a.localeCompare(b, 'ko', { numeric: true });
 const dateText = (d) => (d ? d.split('-').map(Number).join('. ') + '.' : ''), clean = (s) => s.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
-const hwpx = async (t, lines) => (await import('./hwpx.js?v=20261230g')).makeHwpx(t, lines);
+const hwpx = async (t, lines) => (await import('./hwpx.js?v=20261231a')).makeHwpx(t, lines);
 const readNames = (all) => setNames(all.map((r) => r.name));
 const tools = ({ el, say }) => ({
   give: async (make, name) => { say(); try { download(await make(), clean(name)); } catch (e) { console.error(e); say('파일을 만들지 못했어요. 다시 눌러 주세요.'); } },

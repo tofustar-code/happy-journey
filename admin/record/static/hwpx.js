@@ -3,8 +3,8 @@
 // { t: 새 쪽에서 시작하는 제목 } { ruled: 손으로 쓸 줄 수 } { tight: 간격이 좁은 글 }
 // 표의 칸에는 글, 여러 문단(배열), 모양을 정한 글({ head, bold, gray }), 그림({ png, mm, alt })을 넣습니다. bare: 테두리 없는 표, tall: 줄 높이
 // 셋째 값의 bare가 참이면 첫 줄에 제목을 쓰지 않습니다
-import { crc32, pack, writeZip } from './excel.js?v=20261230g';
-import * as frame from './hwpx-frame.js?v=20261230g';
+import { crc32, pack, writeZip } from './excel.js?v=20261231a';
+import * as frame from './hwpx-frame.js?v=20261231a';
 
 const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>', MAIN = '#234B43', LINE = '#B9C4BF', WIDTH = 47624;
 const esc = (t) => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/\s*\n\s*/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

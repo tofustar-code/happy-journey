@@ -36,6 +36,11 @@
     // 희망직업은 검토 화면을 먼저 열고, 넣어 둔 설문지 주소는 그 화면이 이어서 엶
     const job = box.querySelector('[data-item="record-job"]'), go = job?.querySelector("a");
     if (go && !job.hidden) { go.href = new URL("job.html", location.href).href; go.removeAttribute("target"); }
+    // 진로검사와 진로활동은 학번, 활동, 프로그램을 큰 단추로 고르는 화면을 먼저 엶. 고를 자리(F)가 표시된 새 설문지 주소일 때만
+    ["test", "career"].forEach(k => {
+      const li = box.querySelector(`[data-item="record-${k}"]`), a = li?.querySelector("a"); if (!a || li.hidden || !/[?&]entry\.\d+=F(&|$)/.test(Journey.site.pages?.survey?.items?.["record-" + k]?.h || "")) return;
+      a.href = new URL("pick.html?kind=" + k, location.href).href; a.removeAttribute("target"); const tag = a.querySelector(".tag"); if (tag) tag.textContent = "학번부터 골라요";
+    });
     document.getElementById("none").hidden = cards.some(li => !li.hidden && !li.hasAttribute("data-off"));
   };
   show(); document.addEventListener("DOMContentLoaded", show); addEventListener("journey:data", show);

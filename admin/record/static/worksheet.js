@@ -1,7 +1,7 @@
 // 진로활동 활동지: 활동과 프로그램을 고르면 A4 한 쪽짜리 한글 파일을 만듭니다. 학생 자료는 쓰지 않습니다.
 // QR코드는 외부 서비스를 쓰지 않고 이 창에서 계산합니다(../../assets/js/qr.js).
-import { ACTS, PROGRAMS, sortOf } from './bank.js?v=20261230g';
-import { download } from './excel.js?v=20261230g';
+import { ACTS, PROGRAMS, sortOf } from './bank.js?v=20261231a';
+import { download } from './excel.js?v=20261231a';
 
 const KEEP = 'happy_record_form_url', BOX = { '직업인 체험활동': '체험한 직업', '꿈디딤 진로융합활동': '소주제' };
 const BODY = '새로 알게 된 것, 느낀 점, 깨달은 점, 배운 점, 인상 깊었던 점', CHECK = ['□ 빠진 내용 없이 꼼꼼하게 작성했나요?', '□ QR코드로 설문조사에 답했나요?'], READ = '이 글은 담임선생님이 참고합니다.', SCAN = '활동을 마치고 QR코드로 설문조사에도 답해 주세요.';
@@ -38,7 +38,7 @@ export function showWorksheet(box, { el, btn, say }) {
     say(); const { event, foot, info } = sheet(), qr = check(V.url), name = `${V.program} 활동지.hwpx`.replace(/[\\/:*?"<>|]/g, ' '); if (!qr.ok) return;
     try {
       const png = new Uint8Array(await (await new Promise((ok) => qrCanvas(qr.cells, 10).toBlob(ok, 'image/png'))).arrayBuffer());
-      const { makeHwpx } = await import('./hwpx.js?v=20261230g');
+      const { makeHwpx } = await import('./hwpx.js?v=20261231a');
       const file = await makeHwpx('진로활동 보고서', [
         { table: [[{ png, mm: 30, alt: '설문조사 바로가기 QR코드' }, [{ head: '진로활동 보고서' }, { bold: event }, { gray: SCAN }]]], widths: [1.15, 4], bare: true },
         { table: info, widths: [1.1, 3.2, 1.7, 2.6], labels: [0, 2], tall: 2700 },
