@@ -2,7 +2,7 @@
 // 비밀번호는 구글 서버가 확인하고, 맞을 때만 내용을 화면에 만듭니다.
 (() => {
   "use strict";
-  const V = "16", $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; }; // V : 관리자 스크립트를 고치면 이 값과 admin/index.html의 ?v= 값을 함께 올림. 관리자 화면을 새로 만들면 TABS에 한 줄 더함
+  const V = "17", $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; }; // V : 관리자 스크립트를 고치면 이 값과 admin/index.html의 ?v= 값을 함께 올림. 관리자 화면을 새로 만들면 TABS에 한 줄 더함
   const TABS = { home: "startHome", map: "startMap", students: "startMembers", town: "startTown", manage: "startManage", site: "startSite", setup: "startSetup" }, FILE = { students: "members" };
   const got = {}, made = {};
   // 스크립트는 한 번만 받음. 실패하면 다음에 다시 받을 수 있게 잊음
@@ -16,14 +16,14 @@
     ["반 게시판 주소 넣기", "띵커벨 퀴즈 게시판 반 새 학년", "#site/class/boards"], ["수업도구 넣기와 고치기", "클래스툴 패들렛 도구 링크 메타버스", "#site/class/tools"], ["미니 게임 넣기와 고치기", "게임 추가 링크", "#site/game/mini"], ["미니 게임 기록 지우기", "순위 점수 초기화 명예의 전당", "#manage/games"],
     ["꿈이야기 작품 승인하기", "전시관 작품 전자책 승인", "#manage/works"], ["진진가 문제 관리하기", "진진가 퀴즈 문제", "#manage/jin"], ["모둠 고교 여행사 관리하기", "모둠 여행사 피드백 초기화", "../class/agency/pages/teacher.html"], ["투표 준비하고 시작하기", "투표 선거 후보", "../class/vote/index.html"],
     ["상담 시간 열기", "상담 시간 예약 일정", "../counsel/booking/teacher.html"], ["상담 신청 확인하기", "상담 신청 예약 확정", "../counsel/booking/teacher.html"], ["상담 주제와 시간표 고치기", "상담 주제 교시 시간표", "#site/care"], ["다음 상담 시간 알리기", "상담 안내 언제", "#site/care"],
-    ["학생 등록하기", "회원 가입 명단 학생 전학 신입생 추가", "#students/stu"], ["핀번호 초기화하기", "비밀번호 핀 잊음 안내장", "#students/stu"], ["보호자 안내장 만들기", "학부모 보호자 가정통신문", "#students/par"], ["담임 등록하기", "담임 교사 등록 번호 교직원", "#students/stf"], ["수업용 번호 바꾸기", "수업 모드 번호", "#students/stf"],
+    ["새 학년 준비하기", "진급 학년 새 반 명단 배정 2월 3월 올리기", "#students/stu"], ["학생 등록하기", "회원 가입 명단 학생 전학 신입생 추가", "#students/stu"], ["핀번호 초기화하기", "비밀번호 핀 잊음 안내장", "#students/stu"], ["보호자 안내장 만들기", "학부모 보호자 가정통신문", "#students/par"], ["담임 등록하기", "담임 교사 등록 번호 교직원", "#students/stf"], ["수업용 번호 바꾸기", "수업 모드 번호", "#students/stf"],
     ["학생 글 확인하고 공개하기", "글 승인 소식 공개", "#town/wait"], ["편지에 답장하기", "편지 답장", "#town/letter"], ["이달의 질문 올리기", "질문 이달", "#town/write-month"], ["진로 정보와 일정 올리기", "소식 정보 일정 공지", "#town/write-info"],
     ["화면 글과 구역 고치기", "문구 제목 구역 화면", "#site/home"], ["이웃 여행지 넣기", "다른 사이트 링크", "#site/game"], ["보호자 화면 고치기", "학부모 보호자 고입", "#site/parent"], ["고입 일정표 바꾸기", "고입 일정 전형", "#site/parent/plan"], ["계절 디자인 바꾸기", "봄 여름 가을 겨울 꾸미기 배경", "#setup/season"], ["지난 자료 정리하기", "삭제 학년말 정리", "#setup/clean"], ["화면 설정 백업하고 되돌리기", "백업 복원 되돌리기 실수", "#map/safe"]
   ];
   function finder() {
     const box = $("find"), out = $("findList"), key = t => t.replace(/\s/g, "").toLowerCase();
     const show = () => {
-      const words = box.value.trim().split(/\s+/).filter(Boolean).map(key), hit = words.length ? TASKS.filter(([n, k]) => words.every(w => key(n + k).includes(w))) : TASKS.filter((_, i) => [0, 6, 17, 20, 25, 27].includes(i));
+      const words = box.value.trim().split(/\s+/).filter(Boolean).map(key), hit = words.length ? TASKS.filter(([n, k]) => words.every(w => key(n + k).includes(w))) : TASKS.filter((_, i) => [0, 6, 17, 20, 26, 28].includes(i));
       out.hidden = false; out.innerHTML = (words.length ? "" : "<li><small>자주 하는 일</small></li>") + (hit.slice(0, 8).map(([n, , u]) => `<li><a href="${u}">${n}</a></li>`).join("") || "<li>찾는 일이 없어요. ‘설문’이나 ‘숨기기’처럼 짧게 적어 보세요.</li>");
     };
     box.oninput = box.onfocus = show;

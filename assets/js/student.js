@@ -25,11 +25,12 @@
 
   const adminKey = () => { try { return sessionStorage.getItem("counseling-admin") || undefined; } catch { return undefined; } };
 
-  // ---------- 학년 단계 : 1~3 중학교, 4~6 고등학교, 7~10 대학교, 11부터 직업인 1년차 (해마다 3월 1일에 서버가 올려 줌) ----------
+  // ---------- 학년 단계 : 1~3 중학교, 4~6 고등학교, 7~10 대학교, 11부터 직업인 1년차 (해마다 2월 1일에 서버가 올려 줌) ----------
   // 고등학교를 졸업하고 바로 직업인이 되는 사람은 여권 기록에 way: "work"를 남기고, 대학교 단계(7~10)가 되면 직업인 단계로 옮김
   const stage = n => (n = +n) <= 3 ? `중학교 ${n}학년` : n <= 6 ? `고등학교 ${n - 3}학년` : n <= 10 ? `대학교 ${n - 6}학년` : `직업인 ${n - 10}년차`;
   const who = t => String(t ?? "").replace(/^성인 (?=\d+년차)/, "직업인 "); // 소식마을의 예전 글에 남은 이름
-  const schoolYear = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() < 2 ? 1 : 0); };
+  const UP_MONTH = 2; // 새 학년이 시작하는 달. 바꾸면 Code.gs의 UP_MONTH도 같은 값으로 고침
+  const schoolYear = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() + 1 < UP_MONTH ? 1 : 0); };
   const now = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString(); return `${d.slice(0, 10)} ${d.slice(11, 16)}`; }; // 예: 2027-04-01 19:00
   // 화면에 적는 소속. 새 학년이 되어 아직 반을 고치지 않았으면 학년만 적음
   const seatText = () => !me ? "" : +me.grade > 3 ? `${stage(me.grade)}${me.grad_year ? ` · ${me.grad_year}년 졸업` : ""}` : me.fresh === false ? stage(me.grade) : `${me.grade}학년 ${me.class_no}반 ${me.student_no}번`;
@@ -49,7 +50,7 @@
 
   let me = lesson() && !JOIN ? null : signed(); // 수업 모드에서는 이 기기에 남은 학생 로그인을 쓰지 않음
   const NEWS = "happy_journey_town_list"; // 소식마을에서 마지막으로 본 글 (편지는 넣지 않음)
-  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`, `${NEWS}:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동, 소식 목록
+  const wipe = id => [`${DATA}:${id}`, `${PHOTO}:${id}`, `${LAST}:${id}`, `${NEWS}:${id}`, `happy_journey_up:${id}`].forEach(drop); // 이 기기에 남은 여권 기록, 사진, 마지막으로 연 활동, 소식 목록
   // 활동을 하며 이 기기에 남은 것 : 모둠 로그인, 포스터 제목, 전시관에서 하트를 누른 표시
   const sweep = () => { ["happy_journey_town", "happy_journey_poster", "dubu_student_session_v1", "dubu_visited_steps_v1", "dream_liked_once_v3", "dream_voter_uid_v1"].forEach(drop); try { Object.keys(localStorage).filter(k => k.startsWith("dubu_step5_title_")).forEach(drop); } catch { /* 저장소 차단 */ } };
   const dataKey = () => me ? `${DATA}:${me.id}` : DATA;
@@ -70,7 +71,7 @@
 
   // ---------- 서버 ----------
   const MSG = {
-    WRONG_LOGIN: "적은 내용과 핀번호를 다시 확인해 주세요. 3월이 지났다면 한 학년 올려서 고르고, 졸업했다면 ‘졸업생’을 눌러요.",
+    WRONG_LOGIN: "적은 내용과 핀번호를 다시 확인해 주세요. 학년은 2월 1일에 하나 올라가요. 새 반을 저장했다면 새 반과 번호를, 아직이면 지난 학년의 반과 번호를 적어요.",
     SAME_NAME: "이름과 핀번호가 같은 친구가 있어요. 전에 쓰던(졸업생은 중3 때) 반과 번호를 적어 주세요.",
     SEAT_TAKEN: "그 반과 번호를 쓰는 친구가 이미 있어요. 다시 확인하고, 맞다면 두부쌤께 말씀드려 주세요.",
     NO_CONTACT: "전화번호와 이메일은 적을 수 없어요. 지우고 다시 보내 주세요.",
@@ -226,7 +227,7 @@
   window.Student = {
     get me() { return me; }, get teacher() { return teacher(); }, get guest() { return !me && !teacher() && !lesson(); }, get lesson() { return Boolean(!me && lesson()); }, setLesson, // guest : 보호자, 교직원처럼 로그인하지 않은 사람
     get dataKey() { return dataKey(); }, get waiting() { return state().dirty; },
-    BASE, stage, who, schoolYear, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
+    BASE, stage, who, schoolYear, UP_MONTH, now, seatText, get grad() { return Boolean(me) && +me.grade > 3; },
     touch, push, pull, logout, early, takeEarly, setProfile,
     // 여권 사진 : 이 기기에만 저장. 로그아웃하면 함께 지움
     get photo() { return me && get(`${PHOTO}:${me.id}`) || ""; },

@@ -7,9 +7,9 @@
 <script>if (window.top !== window) { document.documentElement.replaceChildren(); throw new Error("허용되지 않는 화면입니다."); }</script>
 <title>관리자 페이지 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=16">
-<link rel="stylesheet" href="../assets/css/admin.css?v=16">
-<script src="../assets/js/season.js?v=16"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=17">
+<link rel="stylesheet" href="../assets/css/admin.css?v=17">
+<script src="../assets/js/season.js?v=17"></script>
 </head>
 <body data-zone="admin">
 <main id="main">
@@ -62,6 +62,7 @@
     <div class="btns stu-top"><button class="btn" id="stuLoad" type="button">새로 고침</button><button class="btn" id="stuJoin" type="button" hidden></button></div>
     <p id="stuTell" role="status"></p>
     <div id="stuBox" hidden>
+      <div class="box year-box" id="stuUp" hidden></div>
       <div class="stu-find"><label class="field" for="fGrade">학년<select class="input" id="fGrade"></select></label><label class="field" for="fClass"><span id="fClassName">반</span><select class="input" id="fClass"></select></label><label class="field" for="fName">이름 찾기<input id="fName" autocomplete="off"></label></div>
       <div class="btns"><button class="btn main" id="stuLetter" type="button">안내장 만들기</button><button class="btn" id="stuReset" type="button">핀번호 0000으로 초기화</button><button class="btn" id="stuRemove" type="button">삭제</button><span id="stuCount"></span></div>
       <div class="stu-scroll"><table class="stu"><thead id="stuHead"></thead><tbody id="stuRows"></tbody></table></div>
@@ -88,7 +89,7 @@
         <p class="note">공용 컴퓨터에서는 관리자 비밀번호 대신 여섯 자리 수업용 번호로 들어가요. 관리 기능과 학생 명단은 나오지 않고, 세 시간이 지나거나 창을 닫으면 끝나요.</p>
         <form id="lesForm" class="row2"><label class="field" for="lesPin">새 수업용 번호 (숫자 여섯 자리)<input id="lesPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label><label class="field" for="lesPin2">한 번 더<input id="lesPin2" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></label></form>
         <div class="btns"><button class="btn main" form="lesForm">번호 저장</button><button class="btn" type="button" id="lesLetter">안내장 만들기</button><a class="btn" href="../lesson/index.html">수업 모드 열기</a><button class="btn" type="button" id="lesOff" hidden>수업용 번호 끄기</button></div></div>
-      <div class="box"><h3>담임교사</h3><p class="note">담임은 자기 반의 번호, 도장 수, 활동 시기만 볼 수 있어요. 새 학년(3월 1일)이 되면 모두 저절로 끊겨요. 등록하면 여덟 자리 등록 번호가 든 안내장이 바로 나와요. 단체방에는 올리지 말고 한 분씩 드리세요.</p>
+      <div class="box"><h3>담임교사</h3><p class="note">담임은 자기 반의 번호, 도장 수, 활동 시기만 볼 수 있어요. 새 학년(2월 1일)이 되면 모두 저절로 끊겨요. 등록하면 여덟 자리 등록 번호가 든 안내장이 바로 나와요. 단체방에는 올리지 말고 한 분씩 드리세요.</p>
         <form id="clsForm" class="row2"><label class="field" for="clsGrade">학년<select class="input" id="clsGrade"><option>1</option><option>2</option><option>3</option></select></label><label class="field" for="clsNo">반 (여러 반은 1-6처럼)<input id="clsNo" pattern="\s*[0-9]{1,2}(\s*[~\-]\s*[0-9]{1,2})?\s*" maxlength="9" placeholder="예: 3 또는 1-6" required></label></form>
         <div class="btns"><button class="btn main" form="clsForm">등록하고 안내장 만들기</button><button class="btn" type="button" id="clsLetters">모든 담임 안내장</button></div>
         <ul class="town-list" id="clsRows"></ul></div>
@@ -185,7 +186,7 @@
    </div>
   </div></section>
   <section class="band" id="clean"><div class="wrap">
-    <div class="band-head"><h2>지난 자료 정리</h2><p>올해 3월 1일 전의 자료를 지워 사이트를 가볍게 유지해요. 2월 말에 구글 시트 사본을 남긴 뒤에 하세요. 지운 자료는 되돌릴 수 없어요.</p></div>
+    <div class="band-head"><h2>지난 자료 정리</h2><p>올해 2월 1일 전의 자료를 지워 사이트를 가볍게 유지해요. 1월 말에 구글 시트 사본을 남긴 뒤에 하세요. 지운 자료는 되돌릴 수 없어요.</p></div>
     <div class="btns"><button class="btn main" id="cleanLook" type="button">지울 자료 확인하기</button><button class="btn" id="cleanAgency" type="button" hidden></button><button class="btn" id="cleanCounsel" type="button" hidden></button></div>
     <p id="cleanTell" role="status" style="margin-top:12px"></p>
   </div></section>
@@ -194,8 +195,9 @@
     <dl class="year">
       <dt>매주</dt><dd>‘오늘 할 일’에서 확인할 글, 편지, 상담 신청을 봐요.</dd>
       <dt>매달</dt><dd>소식 관리에서 ‘이달의 질문’을 하나 올려요.</dd>
-      <dt>2월 말</dt><dd>구글 시트에서 ‘파일 → 사본 만들기’로 한 해 기록을 남겨 둬요. 사본도 다른 사람과 공유하지 않아요.</dd>
-      <dt>3월 초</dt><dd>학년은 3월 1일에 저절로 올라가요. 새 명단을 회원 관리에 붙여 넣으면 반과 번호가 바뀌고 신입생이 등록돼요.</dd>
+      <dt>1월 말</dt><dd>구글 시트에서 ‘파일 → 사본 만들기’로 한 해 기록을 남겨 둬요. 사본도 다른 사람과 공유하지 않아요.</dd>
+      <dt>2월 1일</dt><dd>학년이 저절로 하나 올라가고 3학년은 졸업생으로 옮겨져요. 담임 화면과 모둠 활동도 새 학년으로 바뀌어요.</dd>
+      <dt>새 반이 나오면</dt><dd>회원 관리의 ‘새 학년 준비’에서 새 명단을 넣으면 반과 번호가 바뀌고 신입생이 등록돼요. 담임도 새로 등록해요.</dd>
       <dt>모두 가입한 뒤</dt><dd>회원 관리에서 ‘학생이 직접 가입’을 멈춰 둬요.</dd>
     </dl>
     <div class="band-head" style="margin-top:34px"><h2>안전 점검</h2></div>
@@ -210,10 +212,10 @@
   </div></section>
   </template>
 </main>
-<script src="../assets/js/student.js?v=16" data-page="join"></script>
-<script src="../assets/js/journey.js?v=16"></script>
-<script src="../counsel/booking/js/config.js?v=16"></script>
-<script src="../assets/js/teacher.js?v=16"></script>
-<script src="../assets/js/admin.js?v=16"></script>
+<script src="../assets/js/student.js?v=17" data-page="join"></script>
+<script src="../assets/js/journey.js?v=17"></script>
+<script src="../counsel/booking/js/config.js?v=17"></script>
+<script src="../assets/js/teacher.js?v=17"></script>
+<script src="../assets/js/admin.js?v=17"></script>
 </body>
 </html>

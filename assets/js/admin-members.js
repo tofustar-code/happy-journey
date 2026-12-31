@@ -42,14 +42,29 @@ function startMembers(Admin) {
 
   const visible = () => {
     const name = $("fName").value.trim();
-    return all.filter(s => mine(s) && (!$("fGrade").value || s.grade === $("fGrade").value) && (!$("fClass").value || String(grad() ? s.grad_year : s.class_no) === $("fClass").value) && s.name.includes(name));
+    return all.filter(s => mine(s) && (!only || s.fresh === false) && (!$("fGrade").value || s.grade === $("fGrade").value) && (!$("fClass").value || String(grad() ? s.grad_year : s.class_no) === $("fClass").value) && s.name.includes(name));
   };
   function options(id, key, unit) {
     const now = $(id).value, list = [...new Set(all.filter(mine).map(s => String(s[key] || "")).filter(Boolean))].sort((a, b) => a - b);
     $(id).innerHTML = `<option value="">전체</option>` + list.map(v => `<option value="${esc(v)}">${key === "grade" ? stage(v) : esc(v) + unit}</option>`).join("");
     if (list.includes(now)) $(id).value = now;
   }
+  // 새 학년 준비 : 2월 1일 전에는 다음 진급을 미리 알리고, 그 뒤에는 새 반을 확인하지 않은 학생을 챙김
+  let only = false;
+  function yearBox() {
+    const box = $("stuUp"), kids = all.filter(s => +s.grade <= 3), left = kids.filter(s => s.fresh === false).length, n = g => kids.filter(s => +s.grade === g).length;
+    if (!left) only = false;
+    box.hidden = grad() || !kids.length; if (box.hidden) return;
+    box.innerHTML = left ? `<h3>새 학년 준비: 새 반을 확인할 학생 ${left}명</h3><ol><li>학년은 2월 1일에 저절로 올라갔어요. 3학년은 졸업생으로 옮겨졌어요.</li><li>새 반 배정표가 나오면 ‘새 명단 넣기’에서 학년, 반, 번호, 이름을 한꺼번에 붙여 넣어요. 여권은 그대로 이어져요.</li><li>명단을 넣지 않아도 학생이 로그인하면 새 반과 번호를 물어봐요. 새 반을 모르는 동안에는 지난 학년의 반과 번호로 들어와요.</li></ol><div class="btns"><button class="btn main" type="button" data-up="list">새 명단 넣기</button><button class="btn" type="button" data-up="only" aria-pressed="${only}">${only ? "모든 학생 보기" : "확인할 학생만 보기"}</button></div>`
+      : `<h3>다음 진급: ${Student.schoolYear() + 1}년 2월 1일</h3><p>1학년 ${n(1)}명은 2학년, 2학년 ${n(2)}명은 3학년이 되고, 3학년 ${n(3)}명은 졸업생으로 옮겨져요. 새 반 명단은 2월 1일이 지난 뒤에 넣어 주세요.</p>`;
+  }
+  $("stuUp").onclick = e => {
+    const b = e.target.closest("[data-up]"); if (!b) return;
+    if (b.dataset.up === "only") { only = !only; picked.clear(); draw(); $("stuUp").querySelector("[data-up=only]").focus({ preventScroll: true }); }
+    else { $("stuNew").open = true; $("sList").scrollIntoView({ block: "center" }); $("sList").focus({ preventScroll: true }); }
+  };
   function draw() {
+    yearBox();
     if (!all.some(mine)) $("stuNew").open = true;
     options("fGrade", "grade", "학년"); options("fClass", grad() ? "grad_year" : "class_no", grad() ? "년" : "반");
     $("stuBox").hidden = false; $("stuJoin").hidden = grad();
@@ -86,18 +101,20 @@ function startMembers(Admin) {
   $("stuOne").onsubmit = async e => {
     e.preventDefault();
     const s = input("s"); let got = {};
-    if (await run("등록하고 있어요.", "add", { list: [s] }, r => (got = r).twins?.length ? "" : r.added ? `${s.name} 님을 등록했어요. 안내장을 만들면 임시 핀번호를 드릴 수 있어요. 그 전에는 0000으로 들어와요.` : r.moved ? `지난해부터 있던 ${s.name} 학생의 반과 번호를 고쳤어요.` : "이미 등록한 학생이거나, 이름이 같아 누구인지 가릴 수 없어요.")) { await askTwins(got); $("sName").value = ""; $("sNo").value = ""; $("sNo").focus(); }
+    if (await run("등록하고 있어요.", "add", { list: [s] }, r => (got = r).twins?.length ? "" : r.added ? `${s.name} 님을 등록했어요. 안내장을 만들면 임시 핀번호를 드릴 수 있어요. 그 전에는 0000으로 들어와요.` : r.moved ? `지난해부터 있던 ${s.name} 학생의 반과 번호를 고쳤어요.` : clash(r).trim() || "이미 등록한 학생이거나, 이름이 같아 누구인지 가릴 수 없어요.")) { await askTwins(got); $("sName").value = ""; $("sNo").value = ""; $("sNo").focus(); }
   };
   // 같은 학년에 같은 이름이 이미 있을 때 : 반이 바뀐 학생인지 다른 학생인지 선생님께 물음
   async function askTwins(r, tail = "") {
     if (!r.twins?.length) return tail;
+    const held = (r.clash || []).map(({ by, ...v }) => v); // 자리를 옮기고 나면 비는 자리일 수 있어 함께 다시 넣어 봄
     const lines = r.twins.slice(0, 12).map(t => `${t.name}: 지금 ${t.was} → 새 명단 ${t.class_no}반 ${t.student_no}번`).join("\n"), rest = r.twins.length > 12 ? `\n외 ${r.twins.length - 12}명` : "", list = r.twins.map(({ was, ...v }) => v);
-    if (confirm(`같은 학년에 같은 이름이 이미 있어요.\n${lines}${rest}\n\n반이나 번호가 바뀐 같은 학생이면 [확인]을 누르세요. 여권은 그대로 두고 자리만 고쳐요.`)) return run("자리를 고치고 있어요.", "add", { list, same: "move" }, x => `${tail} ${x.moved}명은 반과 번호를 고쳤어요.${unsure(x)}`);
+    if (confirm(`같은 학년에 같은 이름이 이미 있어요.\n${lines}${rest}\n\n반이나 번호가 바뀐 같은 학생이면 [확인]을 누르세요. 여권은 그대로 두고 자리만 고쳐요.`)) return run("자리를 고치고 있어요.", "add", { list: [...list, ...held], same: "move" }, x => `${tail} ${x.moved}명은 반과 번호를 고쳤어요.${x.added ? ` ${x.added}명을 더 등록했어요.` : ""}${unsure(x)}${clash(x)}`);
     if (confirm("그러면 이름만 같은 다른 학생으로 새로 등록할까요?\n[취소]를 누르면 이 학생들은 등록하지 않아요.")) return run("등록하고 있어요.", "add", { list, same: "new" }, x => `${tail} 이름이 같은 ${x.added}명을 새로 등록했어요.`);
-    tell(`${tail} 이름이 같은 ${r.twins.length}명은 등록하지 않았어요.`);
+    tell(`${tail} 이름이 같은 ${r.twins.length}명은 등록하지 않았어요.${clash(r)}`);
   }
+  const clash = r => r.clash?.length ? ` 다른 학생이 이미 있는 자리라 넣지 않았어요: ${r.clash.slice(0, 8).map(v => `${v.name}(${v.grade}학년 ${v.class_no}반 ${v.student_no}번, 지금 ${v.by})`).join(", ")}${r.clash.length > 8 ? ` 외 ${r.clash.length - 8}명` : ""}. 그 자리 학생의 반과 번호를 먼저 고친 뒤 다시 넣어 주세요.` : "";
   const unsure = r => r.unsure?.length ? ` 이름이 같은 학생이 여럿이라 넣지 않았어요: ${r.unsure.join(", ")}. 명단에서 직접 고쳐 주세요.` : "";
-  const early = list => { const m = new Date().getMonth(); return m > 1 || !list.some(s => +s.grade <= 3) || confirm("학년은 3월 1일에 저절로 한 학년 올라가요.\n지금(2월까지) 새 학년 명단을 넣으면 3월에 한 학년이 더 올라가요.\n\n올해 학년 그대로의 명단이면 [확인]을 누르세요."); };
+  const early = list => { return new Date().getMonth() + 1 >= Student.UP_MONTH || !list.some(s => +s.grade <= 3) || confirm("학년은 2월 1일에 저절로 한 학년 올라가요.\n지금(1월까지) 새 학년 명단을 넣으면 2월에 한 학년이 더 올라가요.\n\n올해 학년 그대로의 명단이면 [확인]을 누르세요."); };
   $("stuMany").onsubmit = async e => {
     e.preventDefault();
     const list = [], bad = [];
@@ -112,7 +129,7 @@ function startMembers(Admin) {
     if (!list.length) return tell("등록할 학생을 적어 주세요.");
     if (!early(list)) return;
     let got = {}, said = "";
-    if (await run(`${list.length}명을 등록하고 있어요.`, "add", { list }, r => (got = r, said = `${r.added}명을 등록했어요.${r.moved ? ` ${r.moved}명은 반과 번호를 고쳤어요.` : ""}${r.skipped ? ` 이미 있는 ${r.skipped}명은 건너뛰었어요.` : ""}${unsure(r)}${r.added ? " 안내장을 만들면 한 사람씩 임시 핀번호를 드릴 수 있어요. 그 전에는 0000으로 들어와요." : ""}`))) { $("sList").value = ""; await askTwins(got, said); }
+    if (await run(`${list.length}명을 등록하고 있어요.`, "add", { list }, r => (got = r, said = `${r.added}명을 등록했어요.${r.moved ? ` ${r.moved}명은 반과 번호를 고쳤어요.` : ""}${r.skipped ? ` 이미 있는 ${r.skipped}명은 건너뛰었어요.` : ""}${unsure(r)}${r.twins?.length ? "" : clash(r)}${r.added ? " 안내장을 만들면 한 사람씩 임시 핀번호를 드릴 수 있어요. 그 전에는 0000으로 들어와요." : ""}`))) { $("sList").value = ""; await askTwins(got, said); }
   };
   $("stuReset").onclick = () => {
     const list = chosen();
@@ -146,13 +163,14 @@ function startMembers(Admin) {
   }
   // 주소의 # 뒤에는 학년, 반, 번호만 넣음. 이름과 핀번호는 주소와 QR코드에 넣지 않음
   function forStudent(s, pin, until) {
-    const old = +s.grade > 3, code = pin ? { label: "임시 핀번호", value: pin, note: `${day(until)}까지 한 번만 써요` } : s.first_pin && !s.temp ? { label: "처음 핀번호", value: "0000", note: "들어가면 바로 바꿔요" } : null;
+    const old = +s.grade > 3, last = !old && s.fresh === false && +s.was === +s.grade - 1, code = // last : 새 반을 아직 모르는 학생은 지난 학년의 자리로 들어옴
+      pin ? { label: "임시 핀번호", value: pin, note: `${day(until)}까지 한 번만 써요` } : s.first_pin && !s.temp ? { label: "처음 핀번호", value: "0000", note: "들어가면 바로 바꿔요" } : null;
     return {
       kind: old ? "졸업생 안내장" : "학생 안내장", seat: seat(s), name: s.name, tail: old ? "선배님께" : "학생에게", once: Boolean(pin), code,
-      url: `${BASE}join/index.html${old ? `?mode=grad#${s.grad_year}` : s.fresh === false ? "" : `#${s.grade}-${s.class_no}-${s.student_no}`}`,
+      url: `${BASE}join/index.html${old ? `?mode=grad#${s.grad_year}` : s.fresh === false && !last ? "" : `#${last ? s.was : s.grade}-${s.class_no}-${s.student_no}`}`,
       side: s.temp === "ok" ? "전에 받은 임시 핀번호로 들어와요. 잃어버렸다면 두부쌤께 말씀해 주세요." : "내가 정한 핀번호로 들어와요. 잊었다면 두부쌤께 말씀해 주세요.",
       steps: old ? ["QR코드를 찍고 ‘졸업생’에서 졸업한 해를 골라요.", `이름과 ${code ? "위의 핀번호" : "내 핀번호"}를 적고 들어가요. 반과 번호는 비워 둬요.`, code ? "나만 아는 네 자리 번호로 바꿔요." : "소식마을에서 후배의 질문에 답해 줘요."]
-        : ["QR코드를 찍고 학년, 반, 번호가 맞는지 봐요.", `이름과 ${code ? "위의 핀번호" : "내 핀번호"}를 적고 들어가요.`, code ? "나만 아는 네 자리 번호로 바꾸면 여행 시작!" : "하던 활동을 이어서 해요."],
+        : [last ? "QR코드를 찍고 지난 학년의 학년, 반, 번호가 맞는지 봐요." : "QR코드를 찍고 학년, 반, 번호가 맞는지 봐요.", `이름과 ${code ? "위의 핀번호" : "내 핀번호"}를 적고 들어가요.`, code ? "나만 아는 네 자리 번호로 바꾸면 여행 시작!" : "하던 활동을 이어서 해요."],
       foot: "핀번호는 친구에게도 알려 주지 않아요. 학교 태블릿에서는 다 쓰고 로그아웃해요."
     };
   }
@@ -266,13 +284,13 @@ function startMembers(Admin) {
   $("gateCopy").onclick = async () => Journey.toast(await Journey.copy(`${BASE}guest/index.html`) ? "입구 주소를 복사했어요." : "복사하지 못했어요.");
 
   // ---------- 회원 종류 고르기 ----------
-  const ABOUT = { stu: "가입한 학생만 활동을 열 수 있어요. 미리 등록하고 안내장을 나눠 주거나, 학생이 직접 가입하게 할 수 있어요. 학년은 해마다 3월 1일에 저절로 올라가요.", grad: "3학년은 3월 1일에 저절로 졸업생으로 옮겨 와요. 재학생 때 가입하지 않은 졸업생은 선생님이 등록해야 들어올 수 있어요." };
+  const ABOUT = { stu: "가입한 학생만 활동을 열 수 있어요. 미리 등록하고 안내장을 나눠 주거나, 학생이 직접 가입하게 할 수 있어요. 학년은 해마다 2월 1일에 저절로 올라가요.", grad: "3학년은 2월 1일에 저절로 졸업생으로 옮겨 와요. 재학생 때 가입하지 않은 졸업생은 선생님이 등록해야 들어올 수 있어요." };
   function tabs() {
     const n = { stu: loaded && all.filter(s => +s.grade <= 3).length, grad: loaded && all.filter(s => +s.grade > 3).length, stf: staff && classes.length + (lesson.on ? 1 : 0) };
     $("kinds").querySelectorAll("button").forEach(b => { const k = b.dataset.kind; b.setAttribute("aria-pressed", String(k === kind)); if (b.querySelector("span")) b.querySelector("span").textContent = n[k] === false ? "" : n[k]; });
   }
   function pick(k) {
-    kind = k; tabs(); picked.clear(); tell("");
+    kind = k; only = false; tabs(); picked.clear(); tell("");
     $("stuPane").hidden = k !== "stu" && k !== "grad"; $("parPane").hidden = k !== "par"; $("stfPane").hidden = k !== "stf";
     if (k === "stf") { crewDraw(); if (!staff) crew(""); return; }
     if (k === "par") return void $("parForm").onchange();
@@ -281,7 +299,7 @@ function startMembers(Admin) {
     $("stuAbout").textContent = ABOUT[k]; $("fClassName").textContent = old ? "졸업한 해" : "반"; $("stuNewName").textContent = old ? "졸업생 등록하기" : "학생 등록하기"; $("stuNew").open = false;
     forms.sList(old ? 4 : 1, old ? 40 : 3); forms.s(); ["sClass", "sNo"].forEach(id => { $(id).closest("label").hidden = old; });
     $("sHow").textContent = old ? "엑셀에서 졸업한 해, 이름 두 칸을 복사해 붙여 넣으세요" : "엑셀에서 학년, 반, 번호, 이름 네 칸을 복사해 붙여 넣으세요";
-    $("sTip").textContent = old ? "한 줄에 한 명씩 적어요." : "3월에 새 명단을 넣으면 지난해 학생은 반과 번호만 바뀌고 여권은 그대로예요.";
+    $("sTip").textContent = old ? "한 줄에 한 명씩 적어요." : "2월 1일이 지나 새 반 명단을 넣으면 지난해 학생은 반과 번호만 바뀌고 여권은 그대로예요.";
     $("sList").placeholder = old ? "2025\t정바다\n2024\t한별" : "1\t3\t1\t김하늘\n1\t3\t2\t이바다";
     if (loaded) draw(); else start();
   }
