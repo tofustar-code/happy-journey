@@ -5,16 +5,16 @@ function startGames() {
   const $ = id => document.getElementById(id), esc = Journey.esc, box = $("games"), num = n => (+n).toLocaleString("ko-KR");
   // read : 읽는 기능, send : 고치는 기능의 앞부분, body : 함께 보낼 값, edit : 고칠 수 있는 것(점수의 가장 큰 값, 0이면 닉네임만), page : 게임 주소
   const mini = (game, hall) => ({ read: "mini", send: "admin/mini", body: hall ? { game, hall: true } : { game } });
-  const quiz = r => `${num(r.score)}개 맞힘, ${num(r.extra)}개 틀림`, dojang = r => `${num(r.score)}점, 최대 ${num(r.combo)}콤보`, run = r => `${num(r.score)}점, 꿈 글자 ${num(r.extra)}/15`;
+  const quiz = r => `${num(r.score)}개 맞힘, ${num(r.extra)}개 틀림`, dojang = r => `${num(r.score)}점, 최대 ${num(r.combo)}콤보`, run = r => `${num(r.score)}점, 꿈 글자 ${num(r.extra)}/20`;
   const BOARDS = {
     dojang: { name: "도장 팡팡 순위표", page: "dojang.html", read: "dojang", send: "admin/dojang", body: {}, point: dojang },
     hall: { name: "도장 팡팡 명예의 전당", page: "hall.html", read: "hall", send: "admin/hall", body: {}, point: dojang, edit: 10000 },
     quiz: { name: "스피드 퀴즈 순위표", page: "quiz.html", ...mini("quiz"), point: quiz },
     quizHall: { name: "퀴즈왕 명예의 전당", page: "quiz-hall.html", ...mini("quiz", true), point: quiz, edit: 100 },
     cards: { name: "카드 뒤집기 순위표", page: "cards.html", ...mini("cards"), point: r => `${(r.score / 10).toFixed(1)}초, ${num(r.extra)}번 뒤집음` },
-    words: { name: "단어 팡팡 순위표", page: "words.html", ...mini("words"), point: r => `${num(r.score)}개 없앰, 최대 ${num(r.extra)}콤보` },
+    words: { name: "진로 팡팡 순위표", page: "words.html", ...mini("words"), point: r => r.score > 100 ? `${num(r.score)}점, 레벨 ${num(r.extra)}` : `예전 단어 팡팡 ${num(r.score)}개, 최대 ${num(r.extra)}콤보` },
     run: { name: "달려라 여진 순위표", page: "run.html", ...mini("run"), point: run },
-    runHall: { name: "달려라 여진 명예의 전당", page: "run-hall.html", ...mini("run", true), point: run, edit: 50000 },
+    runHall: { name: "달려라 여진 명예의 전당", page: "run-hall.html", ...mini("run", true), point: run, edit: 90000 },
     mbti: { name: "성격 유형 친구 목록", page: "mbti-school.html", read: "mbti", send: "admin/mbti", body: {}, point: r => r.type, edit: 0 }
   };
   const tell = t => { $("gameTell").textContent = t; };

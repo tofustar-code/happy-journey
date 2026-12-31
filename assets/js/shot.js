@@ -73,8 +73,8 @@
 .shot-box::backdrop{background:rgba(29,36,64,.5)}.shot-box h2{margin:0;font-size:1.35rem;font-weight:800}.shot-box p{margin:4px 0 0;color:${SUB}}
 .shot-box img{display:block;width:100%;height:auto;margin:14px 0;border:1px solid ${LINE};border-radius:13px}
 .shot-box label{display:flex;gap:10px;align-items:center;min-height:44px;margin:8px 0 0;font-weight:700;cursor:pointer}.shot-box input{width:22px;height:22px;margin:0}
-.shot-box div{position:sticky;bottom:-22px;display:flex;gap:10px;margin:0 -22px -22px;padding:12px 22px 20px;background:#fff}.shot-box div>*{flex:1;display:grid;place-items:center;min-height:50px;border:1px solid #e6c3d0;border-radius:13px;background:#fff;color:${INK};font:700 16px/1.3 ${FACE};text-decoration:none;cursor:pointer}
-.shot-box div>a{background:${NAVY};border-color:${NAVY};color:#fff}`;
+.shot-box .tink{margin-top:30px}.shot-box div:not(.tink){position:sticky;bottom:-22px;display:flex;gap:10px;margin:0 -22px -22px;padding:12px 22px 20px;background:#fff}.shot-box div:not(.tink)>*{flex:1;display:grid;place-items:center;min-height:50px;border:1px solid #e6c3d0;border-radius:13px;background:#fff;color:${INK};font:700 16px/1.3 ${FACE};text-decoration:none;cursor:pointer}
+.shot-box div:not(.tink)>a{background:${NAVY};border-color:${NAVY};color:#fff}`;
 
   async function open(d) {
     if (!document.getElementById("shotCss")) document.head.append(Object.assign(document.createElement("style"), { id: "shotCss", textContent: css }));
@@ -90,6 +90,7 @@
     if (tick) tick.onchange = async () => { const mine = ++turn, blob = await draw(d, tick.checked ? J.me.name : ""); if (mine === turn && box.isConnected) show(blob); };
     box.querySelector("button").onclick = () => box.close();
     box.onclose = () => { box.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    if (window.Share) box.append(window.Share.tink()); // 게임에서는 맨 아래에 우리 반 띵커벨 단추
     document.body.append(box); box.showModal();
   }
   window.Shot = { open };
