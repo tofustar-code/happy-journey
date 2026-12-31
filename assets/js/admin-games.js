@@ -5,7 +5,7 @@ function startGames() {
   const $ = id => document.getElementById(id), esc = Journey.esc, box = $("games"), num = n => (+n).toLocaleString("ko-KR");
   // read : 읽는 기능, send : 고치는 기능의 앞부분, body : 함께 보낼 값, edit : 고칠 수 있는 것(점수의 가장 큰 값, 0이면 닉네임만), page : 게임 주소
   const mini = (game, hall) => ({ read: "mini", send: "admin/mini", body: hall ? { game, hall: true } : { game } });
-  const quiz = r => `${num(r.score)}개 맞힘, ${num(r.extra)}개 틀림`, dojang = r => `${num(r.score)}점, 최대 ${num(r.combo)}콤보`;
+  const quiz = r => `${num(r.score)}개 맞힘, ${num(r.extra)}개 틀림`, dojang = r => `${num(r.score)}점, 최대 ${num(r.combo)}콤보`, run = r => `${num(r.score)}점, 꿈 글자 ${num(r.extra)}/15`;
   const BOARDS = {
     dojang: { name: "도장 팡팡 순위표", page: "dojang.html", read: "dojang", send: "admin/dojang", body: {}, point: dojang },
     hall: { name: "도장 팡팡 명예의 전당", page: "hall.html", read: "hall", send: "admin/hall", body: {}, point: dojang, edit: 10000 },
@@ -13,13 +13,15 @@ function startGames() {
     quizHall: { name: "퀴즈왕 명예의 전당", page: "quiz-hall.html", ...mini("quiz", true), point: quiz, edit: 100 },
     cards: { name: "카드 뒤집기 순위표", page: "cards.html", ...mini("cards"), point: r => `${(r.score / 10).toFixed(1)}초, ${num(r.extra)}번 뒤집음` },
     words: { name: "단어 팡팡 순위표", page: "words.html", ...mini("words"), point: r => `${num(r.score)}개 없앰, 최대 ${num(r.extra)}콤보` },
+    run: { name: "달려라 여진 순위표", page: "run.html", ...mini("run"), point: run },
+    runHall: { name: "달려라 여진 명예의 전당", page: "run-hall.html", ...mini("run", true), point: run, edit: 50000 },
     mbti: { name: "성격 유형 친구 목록", page: "mbti-school.html", read: "mbti", send: "admin/mbti", body: {}, point: r => r.type, edit: 0 }
   };
   const tell = t => { $("gameTell").textContent = t; };
   const why = e => e.code === "GONE" ? "이미 지워진 기록이에요. 새로 고침을 눌러 주세요." : e.message;
   let at = "dojang", data = null, fixing = "", year = "", busy = false;
 
-  const isHall = () => at === "hall" || at === "quizHall";
+  const isHall = () => ["hall", "quizHall", "runHall"].includes(at);
   const rows = () => data ? data.top || data.list : [];
   const label = () => BOARDS[at].name + (at === "mbti" && data ? ` ${data.year}년` : "");
   // 일하는 동안에는 모든 단추를 막아 두 번 눌리지 않게 함
@@ -42,7 +44,7 @@ function startGames() {
     $("gameReset").textContent = `${label()} 초기화`; $("gameReset").disabled = !list.length;
     $("gameRows").innerHTML = list.map(r => {
       const head = `<p><b>${r.rank ? r.rank + "위 " : ""}${esc(r.name)}</b> · ${esc(b.point(r))}</p><small>${esc(r.by)}${r.at ? " · " + new Date(r.at).toLocaleDateString("ko-KR") : ""}</small>`;
-      if (r.id === fixing) return `<li>${head}<form data-id="${esc(r.id)}"><label class="field">닉네임<input name="nick" maxlength="12" autocomplete="off" required value="${esc(r.name)}"></label>${b.edit ? `<label class="field">${at === "hall" ? "점수" : "맞힌 수"}<input name="score" type="number" min="0" max="${b.edit}" step="1" required value="${r.score}"></label>` : ""}<div class="btns"><button class="btn main">저장</button><button class="btn" type="button" data-do="stop">그만두기</button></div></form></li>`;
+      if (r.id === fixing) return `<li>${head}<form data-id="${esc(r.id)}"><label class="field">닉네임<input name="nick" maxlength="12" autocomplete="off" required value="${esc(r.name)}"></label>${b.edit ? `<label class="field">${at === "quizHall" ? "맞힌 수" : "점수"}<input name="score" type="number" min="0" max="${b.edit}" step="1" required value="${r.score}"></label>` : ""}<div class="btns"><button class="btn main">저장</button><button class="btn" type="button" data-do="stop">그만두기</button></div></form></li>`;
       return `<li>${head}<div class="btns">${"edit" in b ? `<button class="btn" type="button" data-do="fix" data-id="${esc(r.id)}">고치기</button>` : ""}<button class="btn" type="button" data-do="remove" data-id="${esc(r.id)}">지우기</button></div></li>`;
     }).join("");
   }
@@ -54,7 +56,7 @@ function startGames() {
   $("gameYear").onchange = () => { year = $("gameYear").value; load(); };
   $("gameReset").onclick = () => {
     const name = label();
-    if (confirm(`${name}의 기록을 모두 지울까요?\n${at === "dojang" || at === "quiz" ? "명예의 전당 기록은 그대로 남아요.\n" : ""}지운 기록은 되돌릴 수 없어요.`)) send("지우고 있어요.", "reset", at === "mbti" ? { year: data.year } : {}, `${name} 초기화를 마쳤어요.`);
+    if (confirm(`${name}의 기록을 모두 지울까요?\n${["dojang", "quiz", "run"].includes(at) ? "명예의 전당 기록은 그대로 남아요.\n" : ""}지운 기록은 되돌릴 수 없어요.`)) send("지우고 있어요.", "reset", at === "mbti" ? { year: data.year } : {}, `${name} 초기화를 마쳤어요.`);
   };
   $("gameRows").onclick = e => {
     const b = e.target.closest("[data-do]"); if (!b) return;
