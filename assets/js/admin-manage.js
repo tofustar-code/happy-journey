@@ -1,4 +1,4 @@
-// 활동 관리 : 진진가 퀴즈방 문제를 보고 고치고 지우기, 점수판 새로 시작하기. 전시관 작품 관리는 펼칠 때 admin-works.js를 받음
+// 활동 관리 : 진진가 퀴즈방 문제를 보고 고치고 지우기, 점수판 새로 시작하기. 전시관 작품 관리는 admin-works.js, 미니게임 기록 관리는 admin-games.js를 펼칠 때 받음
 function startManage(Admin) {
   "use strict";
   const $ = id => document.getElementById(id), esc = Journey.esc, box = $("jin"), form = $("jinForm"), f = form.elements;
@@ -58,10 +58,22 @@ function startManage(Admin) {
   };
   works.ontoggle = () => { if (works.open) show(); };
   $("workOpen").onclick = () => { works.open = true; works.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  // 미니게임 기록 관리도 펼칠 때 admin-games.js를 받음
+  const games = $("games");
+  let scores = null;
+  const play = async () => {
+    if (!scores) {
+      $("gameTell").textContent = "화면을 준비하고 있어요.";
+      try { await Admin.need("admin-games"); scores ||= startGames(); } catch (e) { $("gameTell").textContent = e.message; return; }
+    }
+    scores.load();
+  };
+  games.ontoggle = () => { if (games.open) play(); };
+  $("gameOpen").onclick = () => { games.open = true; games.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return { open(go) {
-    const part = { jin: box, works }[go];
+    const part = { jin: box, works, games }[go];
     if (!part) return;
-    if (part.open) go === "jin" ? $("jinLoad").onclick() : show(); else part.open = true;
+    if (part.open) go === "jin" ? $("jinLoad").onclick() : go === "games" ? play() : show(); else part.open = true;
     setTimeout(() => part.scrollIntoView({ block: "start", behavior: "instant" }), 50);
   } };
 }

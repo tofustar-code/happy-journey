@@ -105,6 +105,7 @@
       <li><b>우리 모둠 고교 여행사</b><span>모둠 현황, 피드백, 평가 보기, 초기화</span><a class="btn main" href="../class/agency/pages/teacher.html">모둠 관리</a></li>
       <li><b>두근두근 투표소</b><span>후보 확정, 투표 시작, 당선인 발표, 새 투표 준비</span><a class="btn main" href="../class/vote/index.html">투표 관리</a></li>
       <li><b>나의 꿈이야기 전시관</b><span>작품 승인, 내용 고치기, 전시에서 내리기</span><button class="btn main" id="workOpen" type="button">작품 관리</button></li>
+      <li><b>미니게임 기록</b><span>순위 보기, 기록 지우기와 고치기, 점수 초기화</span><button class="btn main" id="gameOpen" type="button">기록 관리</button></li>
     </ul>
     <details class="fold" id="works" style="margin-top:20px"><summary><h3>나의 꿈이야기 전시관 관리</h3><p>작품 승인, 고치기, 내리기, 지우기</p></summary><div>
       <p id="workTell" role="status"></p>
@@ -117,6 +118,16 @@
         <ul class="town-list work-list" id="workRows"></ul><button class="btn" id="workMore" type="button" hidden>더 보기</button>
         <p class="note">예전 구글 시트에 남은 작품이 있으면 그 시트에서 승인한 뒤 <button class="link" id="workAgain" type="button">다시 가져오세요</button>. 이미 옮긴 작품은 건너뛰어요.</p>
       </div>
+    </div></details>
+    <details class="fold" id="games" style="margin-top:20px"><summary><h3>미니게임 기록 관리</h3><p>순위 보기, 기록 지우기와 고치기, 점수 초기화</p></summary><div>
+      <p id="gameTell" role="status" style="font-weight:700"></p>
+      <div class="chips" id="gameTabs" role="group" aria-label="게임 고르기" style="margin:12px 0"></div>
+      <div class="head-row" style="margin:18px 0 8px"><h3 id="gameHead"></h3><div class="btns"><button class="btn main" id="gameLoad" type="button">새로 고침</button><a class="btn" id="gameSee" href="../game/index.html">게임 화면 보기</a></div></div>
+      <label class="field" id="gameYearBox" style="max-width:12rem" hidden>연도<select class="input" id="gameYear"></select></label>
+      <p class="note" id="gameCount"></p>
+      <ul class="town-list" id="gameRows"></ul>
+      <div class="btns"><button class="btn" id="gameReset" type="button"></button></div>
+      <form class="box" id="gameAllForm" style="margin-top:24px"><h3>여러 게임 한꺼번에 초기화</h3><p class="note">새 학기나 새 반 수업을 시작할 때 써요. 고른 기록만 지워지고, 지운 기록은 되돌릴 수 없어요.</p><div id="gameAll" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:4px 16px;margin:10px 0"></div><div class="btns"><button class="btn">고른 기록 모두 초기화</button></div></form>
     </div></details>
     <details class="fold" id="jin"><summary><h3>진진가 퀴즈방 관리</h3><p>문제 보기, 고치기, 지우기, 점수판 새로 시작</p></summary><div>
       <p id="jinTell" role="status"></p><p id="jinTop"></p>
@@ -186,6 +197,6 @@
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="../counsel/booking/js/config.js"></script>
 <script src="../assets/js/teacher.js?v=15"></script>
-<script src="../assets/js/admin.js?v=15"></script>
+<script src="../assets/js/admin.js?v=16"></script>
 </body>
 </html>

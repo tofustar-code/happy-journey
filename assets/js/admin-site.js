@@ -19,7 +19,8 @@ function startSite() {
     { key: "boards", name: "반 게시판", about: "학생이 누르면 자기 반으로 바로 가요. 새 학년에는 주소만 바꿔 넣어요.", rows: [["room", "학년-반 (예: 1-3)", "ts", 5], ["tinker", "띵커벨 게시판", "uw"], ["quiz", "퀴즈 제작 방", "uw"]], fresh: { room: "", tinker: "", quiz: "" },
       read: () => [...new Set([...Object.keys(J.BOARDS.tinker), ...Object.keys(J.BOARDS.quiz)])].sort((a, b) => a.localeCompare(b, "ko", { numeric: true })).map(room => ({ room, tinker: J.BOARDS.tinker[room] || "", quiz: J.BOARDS.quiz[room] || "" })) },
     { key: "tools", name: "수업도구", about: "수업도구 탭과 첫 화면에 나오는 도구", rows: [["name", "이름", "t", 20], ["desc", "설명", "tw", 60], ["href", "주소 (반 게시판은 board:tinker 또는 board:quiz)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.tools || J.TOOLS.map(t => ({ name: t.name, desc: t.desc, href: t.board ? "board:" + t.board : t.href })) },
-    ...[["act", "활동 카드"], ["game", "게임 카드"], ["care", "상담 활동"]].map(([zone, name]) => ({ key: "stops", id: "stops-" + zone, zone, name, about: "이름과 설명, 순서를 바꾸거나 숨겨요. 숨기면 첫 화면에서도 빠지고, 받은 도장은 남아요.", fixed: true, rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["hide", "숨기기", "c"]], read: () => allStops().filter(v => zoneOf(v.id) === zone) })),
+    { key: "acts", name: "활동 카드", about: "카드를 넣고, 고치고, 순서를 바꾸고, 숨기거나 빼요. 도장 활동을 숨기거나 빼면 처음 화면에서도 빠지고, 받은 도장은 남아요.", rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["href", "주소 (https://…, 새 창으로 열려요)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => actRows().filter(v => !v.gone), gone: () => actRows().filter(v => v.gone), used: () => { const o = J.site.pages?.act || {}; return J.site.stops !== undefined || Boolean(o.order?.[ACT] || (o.adds || []).some(x => x.l === ACT) || fixedActs.some(x => o.items?.[x.id])); } },
+    ...[["game", "게임 카드"], ["care", "상담 활동"]].map(([zone, name]) => ({ key: "stops", id: "stops-" + zone, zone, name, about: "이름과 설명, 순서를 바꾸거나 숨겨요. 숨기면 첫 화면에서도 빠지고, 받은 도장은 남아요.", fixed: true, rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["hide", "숨기기", "c"]], read: () => allStops().filter(v => zoneOf(v.id) === zone) })),
     { key: "mini", name: "미니 게임", about: "진로게임 화면 아래쪽의 게임 링크", rows: [["name", "이름", "t", 30], ["desc", "설명", "tw", 80], ["href", "주소 (https://… 또는 game/파일.html)", "tw", 500], ["hide", "숨기기", "c"]], fresh: { name: "", desc: "", href: "" }, read: () => J.site.mini || J.MINI.map(m => ({ name: m.name, desc: m.desc, href: m.href })) },
     { key: "classes", name: "모둠 활동의 반 목록", about: "한 줄에 하나씩 적어요. 여러 학년이 쓰면 ‘2학년 1반’처럼 적어요.", lines: true, read: () => J.CLASSES.slice() },
     { key: "groups", name: "모둠 수", about: "우리 모둠 고교 여행사에서 고르는 모둠의 수 (1~10)", form: [["n", "모둠 수", "n"]], read: () => ({ n: J.GROUPS.length }), pack: v => +v.n },
@@ -33,21 +34,22 @@ function startSite() {
   const field = ([k, label, type, max], v) => type[0] === "c"
     ? `<label class="tick"><input type="checkbox" data-k="${k}"${v ? " checked" : ""}>${label}</label>`
     : `<label class="${type[1] || ""}">${label}<input class="input" data-k="${k}" type="${TYPE[type[0]]}" value="${esc(v)}"${max ? ` maxlength="${max}"` : ""}${type[0] === "u" ? ` placeholder="${URL_HINT}" maxlength="500"` : ""}></label>`;
-  const row = (p, v) => `<li${v.id ? ` data-id="${esc(v.id)}"` : ""}>${p.rows.map(f => field(f, v[f[0]] ?? "")).join("")}<button class="btn" type="button" data-up aria-label="위로">▲</button><button class="btn" type="button" data-down aria-label="아래로">▼</button>${p.fixed ? "" : '<button class="btn" type="button" data-cut>빼기</button>'}</li>`;
+  const row = (p, v) => `<li${v.id ? ` data-id="${esc(v.id)}"` : ""}${v.own ? " data-own" : ""}>${v.stamp ? '<span class="mark" style="align-self:center">도장 활동</span>' : ""}${p.rows.filter(f => !v.own || f[0] !== "href").map(f => field(f, v[f[0]] ?? "")).join("")}<button class="btn" type="button" data-up aria-label="위로">▲</button><button class="btn" type="button" data-down aria-label="아래로">▼</button>${p.fixed ? "" : '<button class="btn" type="button" data-cut>빼기</button>'}</li>`;
   const body = p => {
     const v = p.read();
     if (p.lines) return `<label class="field">${p.about}<textarea class="input" rows="${Math.min(12, v.length + 1)}" data-lines>${esc(v.join("\n"))}</textarea></label>`;
     if (p.form) return `<div class="rows"><li>${p.form.map(f => field(f, v[f[0]] ?? "")).join("")}</li></div>`.replace(/<(\/?)li>/g, "<$1div>").replace('class="rows"><div>', 'class="rows"><div style="display:flex;flex-wrap:wrap;gap:8px">');
     const list = p.key === "plan" ? v.rows : v;
-    return `<ul class="rows">${list.map(x => row(p, x)).join("")}</ul>${p.fixed ? "" : '<div><button class="btn" type="button" data-more>한 줄 더하기</button></div>'}${p.note ? `<label class="field">${p.note}<textarea class="input" rows="3" maxlength="400" data-note>${esc(v.note)}</textarea></label>` : ""}`;
+    return `<ul class="rows">${list.map(x => row(p, x)).join("")}</ul>${p.fixed ? "" : `<div><button class="btn" type="button" data-more>${p.gone ? "+ 카드 넣기" : "한 줄 더하기"}</button></div>`}${p.gone ? `<details class="gone"${p.gone().length ? "" : " hidden"}><summary>뺀 카드</summary><ul class="picks" data-gone>${p.gone().map(goneRow).join("")}</ul></details>` : ""}${p.note ? `<label class="field">${p.note}<textarea class="input" rows="3" maxlength="400" data-note>${esc(v.note)}</textarea></label>` : ""}`;
   };
-  const card = p => `<details class="fold" data-part="${p.id || p.key}" style="margin-bottom:14px"><summary><h3>${p.name}</h3><p>${p.lines ? "" : p.about}${J.site[p.key] === undefined ? "" : (p.lines ? "" : " · ") + "고친 내용을 쓰고 있어요"}</p></summary><div>${body(p)}<p role="status" data-say></p><div class="btns"><button class="btn main" type="button" data-save>저장하기</button>${J.site[p.key] === undefined ? "" : '<button class="btn" type="button" data-first>처음 값으로</button>'}</div></div></details>`;
+  const used = p => p.used ? p.used() : J.site[p.key] !== undefined;
+  const card = p => `<details class="fold" data-part="${p.id || p.key}" style="margin-bottom:14px"><summary><h3>${p.name}</h3><p>${p.lines ? "" : p.about}${!used(p) ? "" : (p.lines ? "" : " · ") + "고친 내용을 쓰고 있어요"}</p></summary><div>${body(p)}<p role="status" data-say></p><div class="btns"><button class="btn main" type="button" data-save>저장하기</button>${!used(p) ? "" : '<button class="btn" type="button" data-first>처음 값으로</button>'}</div></div></details>`;
 
   const pick = el => Object.fromEntries([...el.querySelectorAll("[data-k]")].map(i => [i.dataset.k, i.type === "checkbox" ? i.checked : i.type === "number" ? +i.value : i.value.trim()]));
   function value(p, box) {
     if (p.lines) return box.querySelector("[data-lines]").value.split("\n").map(t => t.trim()).filter(Boolean);
     if (p.form) { const v = pick(box); return p.pack ? p.pack(v) : v; }
-    const rows = [...box.querySelectorAll(".rows>li")].map(li => ({ ...(li.dataset.id ? { id: li.dataset.id } : {}), ...pick(li) })).filter(v => p.fixed || p.rows.some(f => f[2][0] !== "n" && f[2][0] !== "h" && v[f[0]]));
+    const rows = [...box.querySelectorAll(".rows>li")].map(li => ({ ...(li.dataset.id ? { id: li.dataset.id } : {}), ...pick(li) })).filter(v => p.fixed || (p.gone && isOwn(v.id)) || p.rows.some(f => f[2][0] !== "n" && f[2][0] !== "h" && v[f[0]]));
     return p.key === "plan" ? { rows, note: box.querySelector("[data-note]").value.trim() } : rows;
   }
   // 저장하기 전에 어느 칸이 잘못됐는지 알려 줌
@@ -55,10 +57,10 @@ function startSite() {
     const bad = (el, text) => { el.focus(); el.scrollIntoView({ block: "center" }); return text; };
     for (const i of box.querySelectorAll("[data-k]")) {
       const v = i.value.trim(), k = i.dataset.k, li = i.closest("li");
-      if (li && !p.fixed && ![...li.querySelectorAll("[data-k]")].some(x => !/number|time/.test(x.type) && x.value.trim())) continue; // 빈 줄은 저장할 때 빠짐
+      if (li && !p.fixed && !("own" in li.dataset) && ![...li.querySelectorAll("[data-k]")].some(x => !/number|time/.test(x.type) && x.value.trim())) continue; // 빈 줄은 저장할 때 빠짐
       if (!v && /^(name|room|when|what|end|start)$/.test(k) && p.key !== "meta") return bad(i, "빈칸을 채워 주세요.");
       if (i.type === "url" && v && !/^https:\/\/[^\s"'<>]+$/.test(v)) return bad(i, "주소는 https://로 시작해야 해요.");
-      if (k === "href" && !(/^https:\/\/[^\s"'<>]+$/.test(v) || (p.key === "tools" ? /^board:(tinker|quiz)$/ : /^game\/[\w-]+\.html$/).test(v))) return bad(i, "주소를 다시 확인해 주세요.");
+      if (k === "href" && p.gone ? v && !/^https?:\/\/[^\s"'<>]+$/.test(v) : k === "href" && !(/^https:\/\/[^\s"'<>]+$/.test(v) || (p.key === "tools" ? /^board:(tinker|quiz)$/ : /^game\/[\w-]+\.html$/).test(v))) return bad(i, "주소를 다시 확인해 주세요.");
       if (k === "room" && !/^[1-3]-([1-9]|1\d|20)$/.test(v)) return bad(i, "학년-반은 1-3처럼 적어 주세요.");
       if (i.type === "number" && !(k === "n" ? +v >= 1 && +v <= 10 : +v >= 5 && +v <= 180)) return bad(i, k === "n" ? "모둠 수는 1에서 10까지예요." : "상담 길이는 5분에서 180분까지예요.");
     }
@@ -73,13 +75,17 @@ function startSite() {
   const partOf = el => { const box = el.closest("[data-part]"); return [box, PARTS.find(p => (p.id || p.key) === box?.dataset.part)]; };
   async function send(p, box, v) {
     const reset = v === null, id = p.id || p.key;
+    const mine = p.gone && actPatch(v, box);
     if (p.zone) v = mixStops(p.zone, reset ? J.FIRST.STOPS.filter(x => x.zone === p.zone).map(x => ({ id: x.id, name: x.name, desc: x.desc, hide: false })) : v);
     const btns = [...box.querySelectorAll("button")], say = t => { box.querySelector("[data-say]").textContent = t; };
     btns.forEach(b => { b.disabled = true; }); say("저장하고 있어요.");
     try {
-      const r = await Teacher.ask("admin/site/save", { patch: { [p.key]: v } });
+      const r = await Teacher.ask("admin/site/save", { patch: mine ? mine.patch : { [p.key]: v } });
       dirty.delete(id);
+      const pageDirty = dirty.has("page");
       Season.keepSite(r.site);
+      // 같은 화면의 다른 구역을 고치던 중이면 그 내용은 두고 활동 카드 부분만 새 값으로 맞춤
+      if (mine && cur === "act" && tree) { if (pageDirty) { const next = actPage(d, mine.live, mine.gone); take(); d = next; bar(); } else { take(); paint(); } }
       // 다른 항목에 쓰던 내용은 그대로 두고 이 항목만 새로 그림
       const tmp = document.createElement("div"); tmp.innerHTML = card(p); const fresh = tmp.firstElementChild; fresh.open = true; box.replaceWith(fresh);
       fresh.querySelector("[data-say]").textContent = reset ? "처음 값으로 되돌렸어요." : "저장했어요. 학생 기기에는 길어도 10분 안에 나타나요.";
@@ -93,17 +99,52 @@ function startSite() {
     if ("first" in d) { if (confirm(`‘${p.name}’을 처음 값으로 되돌릴까요?\n지금 저장된 내용은 사라져요.`)) send(p, box, null); return; }
     dirty.add(p.id || p.key);
     if ("more" in d) { box.querySelector(".rows").insertAdjacentHTML("beforeend", row(p, p.fresh)); box.querySelector(".rows>li:last-child input").focus(); }
-    if ("cut" in d) li.remove();
+    if ("cut" in d) { if ("own" in li.dataset) { const g = box.querySelector("[data-gone]"); g.insertAdjacentHTML("beforeend", goneRow({ id: li.dataset.id, own: true, stamp: J.EVERY.some(x => x.id === li.dataset.id), ...pick(li) })); g.parentElement.hidden = false; } li.remove(); }
+    if ("back" in d) { const g = b.closest("[data-was]"), all = box.querySelector(".rows"), v = JSON.parse(g.dataset.was); all.insertAdjacentHTML("beforeend", row(p, { ...v, hide: false })); g.parentElement.parentElement.hidden = g.parentElement.children.length < 2; g.remove(); all.lastElementChild.querySelector("input").focus(); }
     if ("up" in d && li.previousElementSibling) { li.previousElementSibling.before(li); b.focus(); }
     if ("down" in d && li.nextElementSibling) { li.nextElementSibling.after(li); b.focus(); }
   };
   addEventListener("beforeunload", e => { if (dirty.size) e.preventDefault(); });
 
+  // ---------- 진로활동의 활동 카드 : 도장 활동(stops), 화면 파일에 적힌 카드, 새로 넣은 카드를 한 목록으로 다룸 ----------
+  // 도장 활동의 이름, 설명, 숨김은 stops에, 나머지와 전체 순서는 pages.act에 나누어 저장함. 뺀 것은 pages.act.items에 x로 남겨 되살릴 수 있게 함
+  const ACT = "act-more";
+  let fixedActs = []; // 화면 파일에 적힌 카드 (자기소개서, 공부법). scan이 채움
+  function actRows() {
+    const o = J.site.pages?.act || {}, items = o.items || {}, order = o.order?.[ACT] || [], at = v => { const i = order.indexOf(v.id); return i < 0 ? 999 : i; };
+    return [
+      ...allStops().filter(v => zoneOf(v.id) === "act").map(v => ({ ...v, own: true, stamp: true, gone: items[v.id]?.s === "x" })),
+      ...fixedActs.map(x => { const e = items[x.id] || {}; return { id: x.id, own: true, name: e.t || x.t, desc: e.b || x.b, hide: e.s === "h", gone: e.s === "x" }; }),
+      ...(o.adds || []).filter(x => x.l === ACT).map(x => ({ id: x.id, name: x.t, desc: x.b || "", href: x.h || "", hide: Boolean(x.s) }))
+    ].sort((a, b) => at(a) - at(b));
+  }
+  // base(진로활동 화면 설정)에서 활동 카드 부분만 바꾼 것. live가 null이면 처음 값
+  function actPage(base, live, gone) {
+    const o = copyOf(base), items = o.items ||= {}, order = o.order ||= {};
+    J.EVERY.filter(x => x.zone === "act").concat(fixedActs).forEach(x => { delete items[x.id]; });
+    o.adds = (o.adds || []).filter(x => x.l !== ACT); delete order[ACT];
+    if (live) {
+      fixedActs.forEach(x => { const v = live.find(r => r.id === x.id); if (v) items[x.id] = { t: v.name === x.t ? "" : v.name, b: v.desc === x.b ? "" : v.desc, s: v.hide ? "h" : "" }; });
+      gone.forEach(v => { items[v.id] = { s: "x" }; });
+      o.adds.push(...live.filter(v => !v.own).map(v => ({ id: v.id, l: ACT, t: v.name, b: v.desc, h: v.href, s: v.hide ? "h" : "" })));
+      order[ACT] = [...live, ...gone].map(v => v.id);
+    }
+    return tidy(o);
+  }
+  function actPatch(rows, box) {
+    const live = rows && rows.map(v => ({ ...v, id: v.id || newId("a"), own: isOwn(v.id) })), gone = rows ? goneOf(box) : [];
+    const stops = rows ? [...live, ...gone.map(v => ({ ...v, hide: true }))].filter(v => J.EVERY.some(x => x.id === v.id)) : J.FIRST.STOPS.filter(x => x.zone === "act");
+    return { live, gone, patch: { stops: mixStops("act", stops.map(v => ({ id: v.id, name: v.name, desc: v.desc, hide: Boolean(v.hide) }))), pages: { act: actPage(J.site.pages?.act, live, gone) } } };
+  }
+  const isOwn = id => J.EVERY.some(x => x.id === id) || fixedActs.some(x => x.id === id);
+  const goneOf = box => [...box.querySelectorAll("[data-gone]>li")].map(li => JSON.parse(li.dataset.was));
+  const goneRow = v => `<li data-was="${esc(JSON.stringify(v))}"><div class="what"><b>${esc(v.name)}</b><span class="mark off">뺌</span></div><button class="btn" type="button" data-back aria-label="${esc(v.name)} 되살리기">되살리기</button></li>`;
+
   // ---------- 화면 관리 : 고를 화면과 그 화면에 쓰이는 자료 ----------
   const VIEW = {
     home: { file: "index.html", who: "학생", data: ["meta"], tip: "위쪽 동그란 메뉴는 각 탭에서 숨기면 함께 빠져요. ‘지금 뭐가 궁금해?’의 카드는 진로활동, 진로게임, 진로상담 탭에서 고쳐요. ‘이웃 여행지’에 나올 사이트는 진로게임 탭에서 골라요. 고른 곳이 없으면 이 구역은 나오지 않아요. ‘활동 돌아보기’ 설문 단추의 주소는 설문조사 탭의 설문 카드에 넣어요. 주소를 넣은 설문만 나와요." },
     class: { file: "class/index.html", who: "학생", data: ["tools", "boards", "links"] },
-    act: { file: "activity/index.html", who: "학생", data: ["stops-act", "classes", "groups"] },
+    act: { file: "activity/index.html", who: "학생", data: ["acts", "classes", "groups"], tip: "카드를 넣고, 고치고, 숨기고, 빼는 일은 아래 ‘활동 카드’에서 해요. 저장하기도 그 안의 단추를 눌러요." },
     game: { file: "game/index.html", who: "학생", data: ["stops-game", "mini"], open: ["near"], tip: "다른 사이트를 넣으려면 아래 ‘이웃 여행지’에서 ‘+ 사이트 추가’를 눌러요. ‘메인에 보이기’를 누르면 처음 화면에도 나와요. 다 고친 뒤 ‘저장하기’를 눌러야 반영돼요." },
     care: { file: "counsel/index.html", who: "학생", data: ["stops-care", "topics", "periods", "schools"], tip: "다음에 상담 시간을 열 날이 정해지면 ‘다음 상담 시간은 언제 열리나요?’의 설명에 적어요. 예: 1월 5일 월요일 아침 8시에 열어요. 적었을 때만 진로상담과 상담 신청 화면에 나와요. 지난 안내는 지우거나 숨겨요." },
     town: { file: "town/index.html", who: "학생", data: [], tip: "학생이 쓴 글과 이달의 질문은 위쪽 ‘소식 관리’에서 다뤄요. 여기에서는 소식 종류를 숨길 수 있어요.", more: [["kinds", "소식 종류", [["k-news", "소식"], ["k-month", "이달의 질문"], ["k-ask", "선배에게 묻기"], ["k-story", "선배의 길"], ["k-letter", "두부쌤께 편지"]]]] },
@@ -128,6 +169,7 @@ function startSite() {
     const node = el => { const v = read(J.bits(el)); return { id: el.dataset.part, name: el.dataset.name || v.t, ...v, stay: "stay" in el.dataset, lists: [], kids: [] }; };
     doc.querySelectorAll("[data-part]").forEach(el => { const n = by[el.dataset.part] = node(el), up = el.parentElement.closest("[data-part]"); (up ? by[up.dataset.part].kids : parts).push(n); });
     doc.querySelectorAll("[data-list]").forEach(el => {
+      if (el.dataset.list === ACT) { fixedActs = [...el.children].filter(x => x.dataset.item).map(x => ({ id: x.dataset.item, ...read(J.bits(x)) })); return; } // 활동 카드는 아래 표에서 관리
       const up = el.closest("[data-part]"), l = { id: el.dataset.list, kind: el.dataset.kind, items: [...el.children].filter(x => x.dataset.item).map(x => ({ id: x.dataset.item, ...read(J.bits(x)) })) };
       if (up) by[up.dataset.part].lists.push(l); else parts.push({ id: "", name: "들어가는 문", can: {}, stay: true, lists: [l], kids: [] });
     });
@@ -189,8 +231,8 @@ function startSite() {
     const mine = ++turn; dirty.clear(); cur = k; openParts = new Set(VIEW[k].open); tree = null;
     document.querySelectorAll("#viewPick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === k)));
     $("pageHead").textContent = `${nameOf(k)} 화면`; $("pageSee").href = J.BASE + VIEW[k].file; $("pageBox").innerHTML = "<p>화면을 읽고 있어요.</p>"; $("pageSay").textContent = ""; $("pageSave").disabled = $("pageUndo").disabled = true;
-    data();
-    try { const t = await scan(k); if (mine !== turn) return; tree = t; take(); paint(); }
+    if (k === "act") { $("dataHead").hidden = true; $("dataBox").innerHTML = ""; } else data();
+    try { const t = await scan(k); if (mine !== turn) return; tree = t; take(); paint(); if (k === "act") data(); }
     catch (e) { if (mine === turn) $("pageBox").innerHTML = `<p>${esc(e.message.startsWith("화면을") ? e.message : "화면을 읽지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.")}</p>`; }
   }
   function take() { d = copyOf(J.site.pages?.[cur]); asIs = JSON.stringify(tidy(d)); $("pageFirst").hidden = asIs === "{}"; }
@@ -247,7 +289,7 @@ function startSite() {
       // 예전에 진로활동 탭에 넣어 둔 설문 주소는 설문조사 탭으로 옮겨 저장하고 그 자리에서 지움. 두 곳에 남으면 고쳐도 되살아남
       if (mine === "survey" && act?.items) { const rest = Object.fromEntries(Object.entries(act.items).filter(([id]) => !id.startsWith("record-"))); if (Object.keys(rest).length < Object.keys(act.items).length) { const next = tidy({ ...act, items: rest }); pages.act = Object.keys(next).length ? next : null; } }
       const r = await Teacher.ask("admin/site/save", { patch: { pages } });
-      Season.keepSite(r.site); if (mine === cur) { take(); paint(null, v ? "저장했어요. 학생과 보호자 기기에는 길어도 10분 안에 나타나요." : "처음 화면으로 되돌렸어요."); }
+      Season.keepSite(r.site); if (mine === cur) { take(); paint(null, v ? "저장했어요. 학생과 보호자 기기에는 길어도 10분 안에 나타나요." : "처음 화면으로 되돌렸어요."); if (mine === "act" && !dirty.has("acts")) data(); }
     } catch (e) { bar(e.code === "CHECK_INPUT" ? "저장하지 못했어요. 서버 코드가 최신인지 ‘오늘 할 일’의 알아 두기에서 확인해 주세요." : e.message); }
     finally { $("pageFirst").disabled = false; $("pageBox").inert = false; }
   }
