@@ -56,7 +56,7 @@
   }
 
   // 2단계 : 정보
-  const now = new Date(), schoolYear = now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear();
+  const schoolYear = window.Student.schoolYear(); // 새 학년은 2월 1일부터 (student.js)
   f.entry_year.append(...[1, 0, -1, -2, -3].map(n => h("option", { value: String(schoolYear + n) }, `${schoolYear + n}년`)));
   f.entry_year.value = String(schoolYear);
   f.grade.addEventListener("change", () => { // 학년을 고르면 입학연도를 자동으로 맞춤
