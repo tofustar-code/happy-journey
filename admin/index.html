@@ -7,9 +7,9 @@
 <script>if (window.top !== window) { document.documentElement.replaceChildren(); throw new Error("허용되지 않는 화면입니다."); }</script>
 <title>관리자 페이지 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<link rel="stylesheet" href="../assets/css/admin.css?v=15">
-<script src="../assets/js/season.js?v=15"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<link rel="stylesheet" href="../assets/css/admin.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
 </head>
 <body data-zone="admin">
 <main id="main">
@@ -24,7 +24,24 @@
   </div></section>
 
   <!-- 로그인한 뒤 고른 메뉴만 화면에 만들고, 그 메뉴의 스크립트도 그때 받음 (admin.js) -->
-  <template id="menu"><nav class="wrap jump" aria-label="관리자 메뉴"><a class="btn main talk" href="../counsel/booking/teacher.html">상담 관리 <b id="talkBadge" hidden></b></a><a class="btn" href="#home">오늘 할 일</a><a class="btn" href="#students">회원 관리</a><a class="btn" href="#town">소식 관리</a><a class="btn" href="#manage">활동 관리</a><a class="btn" href="record/index.html">설문조사</a><a class="btn" href="../lesson/index.html">수업 모드</a><a class="btn" href="#site">화면 관리</a><a class="btn" href="#setup">설정과 점검</a><button class="btn" id="leave" type="button">로그아웃</button></nav></template>
+  <template id="menu"><div class="wrap desk-bar">
+    <form id="finder" role="search"><label for="find">무엇을 하고 싶으세요?</label><input class="input" id="find" autocomplete="off" placeholder="예: 설문 주소, 활동 숨기기, 핀번호"><ul id="findList" hidden></ul></form>
+    <nav class="jump" aria-label="관리자 메뉴">
+      <div><h2>날마다</h2><a class="btn main talk" href="../counsel/booking/teacher.html">상담 관리 <b id="talkBadge" hidden></b></a><a class="btn" href="#home">오늘 할 일</a><a class="btn" href="#town">소식 관리</a><a class="btn" href="#students">회원 관리</a><a class="btn" href="../lesson/index.html">수업 모드</a></div>
+      <div><h2>활동과 화면</h2><a class="btn" href="#map">전체 활동</a><a class="btn" href="#manage">활동 관리</a><a class="btn" href="record/index.html">설문조사</a><a class="btn" href="#site">화면 관리</a></div>
+      <div><h2>설정</h2><a class="btn" href="#setup">설정과 점검</a><button class="btn" id="leave" type="button">로그아웃</button></div>
+    </nav></div></template>
+  <template id="t-map">
+  <section class="band" id="map"><div class="wrap">
+    <div class="band-head"><h2>전체 활동</h2><p>플랫폼의 모든 활동을 여기에서 켜고 끄고 옮겨요. 누르면 바로 저장되고, 실수해도 되돌릴 수 있어요. 숨겨도 학생이 받은 도장과 기록은 남아요.</p></div>
+    <p id="mapTell" role="status"></p>
+    <div class="box" id="mapCheck"></div>
+    <div id="mapBox"></div>
+    <div class="box" id="map-safe"><h3>되돌리기와 백업</h3><h4>최근에 바꾼 것</h4><ul class="fix" id="mapPast"></ul>
+      <h4>화면 설정 파일</h4><p>탭, 활동, 글, 주소처럼 이 관리자 화면에서 바꾼 것을 파일 하나로 내려받아요. 학생 명단과 기록은 들어 있지 않아요.</p>
+      <div class="btns"><button class="btn main" id="mapDown" type="button">설정 내려받기</button><button class="btn" id="mapUp" type="button">파일로 되돌리기</button><input id="mapFile" type="file" accept=".json,application/json" hidden></div></div>
+  </div></section>
+  </template>
   <template id="t-home">
   <section class="band" id="home"><div class="wrap">
     <a class="talk-card" href="../counsel/booking/teacher.html"><span class="t"><h2>상담 관리</h2><span>상담 신청 확인, 상담 시간 열기, 상담 기록</span></span><span class="n"><b id="talkNew">-</b>새 신청</span><span class="n"><b id="talkDay">-</b>오늘 상담</span><span class="btn main">상담 관리 열기</span></a>
@@ -99,7 +116,7 @@
   </template>
   <template id="t-manage">
   <section class="band" id="manage"><div class="wrap">
-    <div class="band-head"><h2>활동 관리</h2><p>지금 로그인한 그대로 바로 열려요. 상담은 맨 위의 ‘상담 관리’에서, 담임 등록과 안내장은 ‘회원 관리’에서 해요.</p></div>
+    <div class="band-head"><h2>활동 관리</h2><p>학생이 낸 작품, 모둠 자료, 투표, 게임 순위를 다뤄요. 활동을 켜고 끄는 일은 ‘전체 활동’에서 해요. 지금 로그인한 그대로 바로 열려요. 상담은 맨 위의 ‘상담 관리’에서, 담임 등록과 안내장은 ‘회원 관리’에서 해요.</p></div>
     <ul class="desk">
       <li><b>담임 선생님 소통</b><span>담임교사용 확인 화면</span><a class="btn" href="../counsel/booking/homeroom.html">담임 화면</a></li>
       <li><b>우리 모둠 고교 여행사</b><span>모둠 현황, 피드백, 평가 보기, 초기화</span><a class="btn main" href="../class/agency/pages/teacher.html">모둠 관리</a></li>
@@ -145,7 +162,7 @@
   </template>
   <template id="t-site">
   <section class="band" id="site"><div class="wrap">
-    <div class="band-head"><h2>화면 관리</h2><p>탭과 대상별로 무엇이 보이는지 확인하고, 항목을 넣거나 숨기거나 지워요. 누구나 볼 수 있는 화면이니 학생 이름 같은 개인정보는 적지 마세요. 숨긴 것은 화면에서만 빠지니 비밀 자료를 두는 곳으로 쓰지 마세요.</p></div>
+    <div class="band-head"><h2>화면 관리</h2><p>활동을 켜고 끄기만 하려면 <a href="#map">전체 활동</a>이 더 쉬워요. 여기에서는 탭과 대상별로 무엇이 보이는지 확인하고, 항목을 넣거나 숨기거나 지워요. 누구나 볼 수 있는 화면이니 학생 이름 같은 개인정보는 적지 마세요. 숨긴 것은 화면에서만 빠지니 비밀 자료를 두는 곳으로 쓰지 마세요.</p></div>
     <p id="siteTell" role="status"></p>
     <div id="viewPick"></div>
     <div class="box" id="pagePart">
@@ -193,10 +210,10 @@
   </div></section>
   </template>
 </main>
-<script src="../assets/js/student.js?v=15" data-page="join"></script>
-<script src="../assets/js/journey.js?v=15"></script>
-<script src="../counsel/booking/js/config.js"></script>
-<script src="../assets/js/teacher.js?v=15"></script>
-<script src="../assets/js/admin.js?v=17"></script>
+<script src="../assets/js/student.js?v=16" data-page="join"></script>
+<script src="../assets/js/journey.js?v=16"></script>
+<script src="../counsel/booking/js/config.js?v=16"></script>
+<script src="../assets/js/teacher.js?v=16"></script>
+<script src="../assets/js/admin.js?v=16"></script>
 </body>
 </html>

@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=15"></script>
+<script src="../assets/js/student.js?v=16"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진로활동 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<script src="../assets/js/season.js?v=15"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
 </head>
 <body data-zone="act" data-pg="act">
 <main id="main">
@@ -16,20 +16,34 @@
     <div class="say"><p class="sign">나를 찾아 떠나는 길</p><h1 class="lettering">진로<span class="r">활동</span></h1><p class="bubble">나를 알아보고, 직업을 만나고, 고등학교를 찾아가요. 카드를 누르면 바로 시작해요.</p></div>
     <img class="me" src="../assets/img/mega.webp" alt="확성기로 활동을 알려 주는 서여진">
   </div></section>
-  <section data-part="roads" data-name="활동 카드" class="band"><div class="wrap"><p class="tally" id="tally"></p><ul class="spots" id="roads" data-list="act-more" data-kind="spot"><li data-item="essay"><a class="spot act" href="../essay/index.html"><span class="pic"><img src="../assets/img/sit.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">글쓰기 연습</span><h3>자기소개서 미리 쓰기</h3><p>외고, 국제고, 자사고를 준비하는 친구가 자기소개서를 연습해요.</p></span></a></li><li data-item="study"><a class="spot act" href="../study/index.html"><span class="pic"><img src="../assets/img/power.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">공부법 읽기</span><h3>수능 만점자들이 말하는 공부법</h3><p>폰은 끄고, 교과서는 펴고, 친구에게 설명하라</p></span></a></li></ul></div></section>
+  <section data-part="roads" data-name="활동 카드" class="band"><div class="wrap"><p class="tally" id="tally"></p><div class="chips" id="steps" role="group" aria-label="걸음 고르기" style="margin-bottom:18px"></div><ul class="spots" id="roads" data-list="act-more" data-kind="spot"><li data-item="essay"><a class="spot act" href="../essay/index.html"><span class="pic"><img src="../assets/img/sit.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">글쓰기 연습</span><h3>자기소개서 미리 쓰기</h3><p>외고, 국제고, 자사고를 준비하는 친구가 자기소개서를 연습해요.</p></span></a></li><li data-item="study"><a class="spot act" href="../study/index.html"><span class="pic"><img src="../assets/img/power.webp" alt="" loading="lazy"></span><span class="txt"><span class="tag">공부법 읽기</span><h3>수능 만점자들이 말하는 공부법</h3><p>폰은 끄고, 교과서는 펴고, 친구에게 설명하라</p></span></a></li></ul><div id="also" hidden><h2 class="sub-title" style="margin:30px 0 12px">같은 걸음의 게임과 상담</h2><ul class="spots" id="alsoList"></ul></div></div></section>
+  <section class="band" data-part="goon" data-name="이어서 가면 좋은 곳" hidden><div class="wrap">
+    <div class="band-head"><h2>이어서 가면 좋은 곳</h2><p>활동에서 찾은 것을 다른 곳에서 이어 가요.</p></div><ul class="links" data-goon></ul>
+  </div></section>
 </main>
-<script src="../assets/js/journey.js?v=15"></script>
+<script src="../assets/js/journey.js?v=16"></script>
 <script>
 {
   const J = Journey;
-  const tags = { compass: "나를 찾기 · 6단계", library: "책 읽기 · 작품 등록", train: "모둠 활동 · 퀴즈 만들기", navi: "학교 찾기 · 4단계", agency: "모둠 활동 · 7단계", poster: "혼자 하기 · 4단계", vote: "학급 활동 · 선거" };
+  const tags = { compass: "나를 찾기 · 6단계", library: "책 읽기 · 작품 등록", train: "모둠 활동 · 퀴즈 만들기", navi: "학교 찾기 · 4단계", agency: "모둠 활동 · 7단계", poster: "혼자 하기 · 4단계", vote: "학급 활동 · 선거", compare: "혼자 하기 · 직업 비교", roadmap: "혼자 하기 · 계획 세우기" };
+  // 걸음 고르기 : 고른 걸음의 활동만 남기고, 같은 걸음의 게임과 상담을 아래에 함께 보여 줌. 화면 파일에 적힌 카드(자기소개서, 공부법)는 걸음이 정해져 있음
+  const FIXED = { essay: "path-school", study: "path-plan" };
+  let step = "";
+  const pick = () => {
+    const all = J.steps().filter(p => p.stops.some(s => s.zone === "act")), now = all.find(p => p.id === step); if (!now) step = "";
+    document.getElementById("steps").innerHTML = [["", "전체"], ...all.map(p => [p.id, J.esc(p.name)])].map(([id, t]) => `<button type="button" data-step="${id}" aria-pressed="${id === step}">${t}</button>`).join("");
+    [...document.getElementById("roads").children].forEach(li => li.classList.toggle("not-now", Boolean(now) && !now.stops.some(s => s.id === li.dataset.item) && FIXED[li.dataset.item] !== step));
+    const more = now ? now.stops.filter(s => s.zone !== "act") : [];
+    document.getElementById("also").hidden = !more.length; document.getElementById("alsoList").innerHTML = more.map(s => `<li>${J.spot(s)}</li>`).join("");
+  };
+  document.getElementById("steps").onclick = e => { const b = e.target.closest("[data-step]"); if (!b) return; step = b.dataset.step; pick(); document.querySelector(`[data-step="${step}"]`).focus({ preventScroll: true }); };
   const sum = () => { const t = J.tally("act"), all = J.tally(); document.getElementById("tally").innerHTML = `<b>활동 도장 ${t.n} / ${t.all}</b> 게임 ${J.tally("game").all}개, 상담 ${J.tally("care").all}개까지 여권의 도장은 모두 ${all.all}개예요.`; };
   sum(); ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, sum));
   // 도장 활동을 앞에 넣어 한 목록으로 만듦. 순서, 숨김, 새 카드는 journey.js가 관리자 페이지에서 저장한 대로 맞춤 (화면 관리 > 진로활동 > 활동 카드)
   const road = document.getElementById("roads"), acts = () => [...J.STOPS, ...J.EVERY.filter(s => s.hide)].filter(s => s.zone === "act");
   road.insertAdjacentHTML("afterbegin", acts().map(s => `<li data-item="${s.id}"></li>`).join(""));
   const draw = () => acts().forEach(s => { const li = road.querySelector(`[data-item="${s.id}"]`); li.hidden = Boolean(s.hide); li.innerHTML = J.spot(s, tags[s.id]); });
-  draw(); ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, draw)); // 화면을 연 뒤에 새 설정이 와도 바로 바뀜
+  draw(); pick(); ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, () => { draw(); pick(); })); // 화면을 연 뒤에 새 설정이 와도 바로 바뀜
 }</script>
 </body>
 </html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>나의 진로 로드맵 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
+<style>
+.found{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.found label,.found a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;height:100%;min-height:64px;padding:12px 16px;border:2px solid #f7d7e1;border-radius:20px;background:#fff;cursor:pointer;text-decoration:none}
+.found input{width:22px;height:22px;grid-row:span 2;accent-color:#c2386f}.found small{color:var(--navy);font-weight:700}.found label:has(:checked){background:var(--gold-soft);border-color:#ecc763}
+.found a{grid-template-columns:1fr;border-style:dashed;color:var(--sub)}
+.sheet{display:grid;gap:18px}.sheet .box{display:grid;gap:14px}
+.path4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;position:relative}
+.path4::before{content:"";position:absolute;left:8%;right:8%;top:21px;border-top:5px dotted #f7a3bd}
+.path4 li{position:relative;display:grid;gap:8px;align-content:start}.path4 i{justify-self:center;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--c,#ffc6d6);border:4px solid #fff;box-shadow:0 0 0 2px #f7a3bd;font:800 1.1rem var(--body)}
+.path4 li:nth-child(2){--c:#c3ebd1}.path4 li:nth-child(3){--c:#ffe07a}.path4 li:nth-child(4){--c:#d9d3f7}.path4 .field{text-align:left}
+.todo3{list-style:none;margin:0;padding:0;display:grid;gap:10px}.todo3 li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
+.todo3 [type=checkbox]{width:28px;height:28px;accent-color:#1c7a49}.todo3 li:has(:checked) .input{text-decoration:line-through;background:#eef9f1}
+.easy{display:flex;flex-wrap:wrap;gap:6px}.easy .btn{min-height:44px;padding:4px 14px;font-size:.94rem}
+@media(max-width:820px){.path4{grid-template-columns:minmax(0,1fr)}.path4::before{left:21px;right:auto;top:20px;bottom:40px;border-top:0;border-left:5px dotted #f7a3bd}.path4 li{grid-template-columns:46px minmax(0,1fr);align-items:start}}
+</style>
+</head>
+<body data-zone="act" class="play-page">
+<main id="main" class="band"><div class="wrap">
+  <div class="band-head"><h1>나의 진로 로드맵</h1><p>활동과 게임에서 찾은 답을 모아 앞으로의 길을 한 장으로 그려요. 정하지 못한 칸은 비워 두고, 생각이 바뀌면 언제든 고쳐요.</p></div>
+  <form class="sheet" id="sheet">
+    <section class="box"><h2>1. 지금의 나</h2><p>그동안 여권에 모인 답이에요. 로드맵에 넣을 것을 골라요.</p><ul class="found" id="found"></ul></section>
+    <section class="box"><h2>2. 앞으로의 길</h2><p>짧게 써도 좋아요. 떠오르는 대로 적어요.</p>
+      <ol class="path4">
+        <li><i aria-hidden="true">1</i><label class="field" for="now">지금, 중학교에서<textarea id="now" name="now" rows="3" maxlength="100" placeholder="예: 과학 동아리에서 실험을 더 해 보기"></textarea></label></li>
+        <li><i aria-hidden="true">2</i><label class="field" for="high">고등학교에서<textarea id="high" name="high" rows="3" maxlength="100" placeholder="예: 관심 있는 학교의 교육과정을 알아보고 가기"></textarea></label></li>
+        <li><i aria-hidden="true">3</i><label class="field" for="after">고등학교를 마치고<textarea id="after" name="after" rows="3" maxlength="100" placeholder="예: 간호학과에 가거나 병원에서 일해 보기"></textarea></label></li>
+        <li><i aria-hidden="true">4</i><label class="field" for="dream">내가 바라는 모습<textarea id="dream" name="dream" rows="3" maxlength="100" placeholder="예: 아픈 사람을 안심시키는 간호사"></textarea></label></li>
+      </ol></section>
+    <section class="box"><h2>3. 이번 학기에 실천할 일</h2><p>작고 분명할수록 해내기 쉬워요. 해낸 일은 나중에 돌아와 체크해요.</p>
+      <ul class="todo3" id="todo3"></ul><div class="easy" id="easy" role="group" aria-label="실천할 일 예시"></div><p id="doneSay" role="status"></p></section>
+    <section class="box"><h2>4. 도움이 필요한 것</h2><label class="field" for="help">누구에게 무엇을 물어볼까요?<textarea id="help" name="help" rows="2" maxlength="100" placeholder="예: 두부쌤께 특성화고와 일반고의 차이 물어보기"></textarea></label></section>
+    <div class="btns"><button class="btn main">여권에 저장하기</button><button class="btn" type="button" id="shotIt">이미지 저장</button><a class="btn" href="../counsel/index.html#prep">상담 짐 꾸리러 가기</a></div>
+    <p class="note" id="when">쓰는 동안에도 저절로 저장돼요. 내가 쓴 글은 나의여권에만 남고 담임 선생님 화면에는 나오지 않아요.</p>
+  </form>
+</div></main>
+<script src="../assets/js/journey.js?v=16"></script>
+<script src="../assets/js/data.js?v=16"></script>
+<script>
+{
+  const J = Journey, $ = id => document.getElementById(id), esc = J.esc, form = $("sheet"), TEXT = ["now", "high", "after", "dream", "help"];
+  const EASY = ["관심 직업 하나를 자세히 조사하기", "관심 고등학교 두 곳을 비교하기", "진로 책 한 권 읽기", "부모님과 진로 이야기 나누기", "두부쌤께 상담 신청하기"];
+  const read = () => J.load().roadmap || {};
+  let v = { todo: [], skip: [], ...read() }, timer = 0;
+  // 여권의 '내가 찾은 답'과 경매장 가치, 앨범의 관심 직업
+  function answers() {
+    const s = J.load(), likes = (s.likes || []).map(i => JourneyData.JOBS[i]?.name).filter(Boolean), more = [["소중한 가치", (s.values || []).join(", ")], ["관심 직업", likes.join(", ")]].filter(x => x[1]), seen = new Set();
+    return [...more, ...J.found().filter(a => !/^(roadmap|library)$/.test(a.id)).map(a => [a.k, a.v])].filter(([k]) => !seen.has(k) && seen.add(k));
+  }
+  const EMPTY = [["compass", "나의 꿈 동사"], ["auction", "소중한 가치"], ["album", "관심 직업"], ["navi", "관심 고등학교"]];
+  function found() {
+    const got = answers();
+    $("found").innerHTML = got.map(([k, t]) => `<li><label><input type="checkbox" data-k="${esc(k)}"${v.skip.includes(k) ? "" : " checked"}><small>${esc(k)}</small><b>${esc(t)}</b></label></li>`).join("")
+      + EMPTY.filter(([id, k]) => !got.some(g => g[0] === k) && !J.stop(id).hide).map(([id, k]) => `<li><a href="${J.url(J.stop(id).href)}"><b>${k}</b><span>${esc(J.stop(id).name)}에서 찾아오기</span></a></li>`).join("");
+  }
+  function todos() {
+    $("todo3").innerHTML = [0, 1, 2].map(i => { const t = v.todo[i] || {}; return `<li><input type="checkbox" data-done="${i}" aria-label="${i + 1}번째 실천을 해냈어요"${t.ok ? " checked" : ""}><input class="input" data-do="${i}" maxlength="60" aria-label="${i + 1}번째 실천할 일" placeholder="${["예: 관심 직업 하나를 자세히 조사하기", "두 번째 (없으면 비워 두세요)", "세 번째 (없으면 비워 두세요)"][i]}" value="${esc(t.t || "")}"></li>`; }).join("");
+    say();
+  }
+  function say() {
+    const list = v.todo.filter(t => t?.t), n = list.filter(t => t.ok).length;
+    $("doneSay").textContent = list.length && n ? n === list.length ? "실천을 모두 해냈어요! 새 목표를 세워 볼까요?" : `${list.length}개 가운데 ${n}개를 해냈어요.` : "";
+    $("easy").innerHTML = list.length < 3 ? EASY.filter(t => !list.some(x => x.t === t)).map(t => `<button class="btn" type="button" data-easy="${t}">+ ${t}</button>`).join("") : "";
+  }
+  const fill = () => { TEXT.forEach(k => { $(k).value = v[k] || ""; }); todos(); found(); };
+  function take() {
+    TEXT.forEach(k => { v[k] = $(k).value.trim(); });
+    v.todo = [0, 1, 2].map(i => ({ t: document.querySelector(`[data-do="${i}"]`).value.trim(), ok: document.querySelector(`[data-done="${i}"]`).checked })).map(t => ({ ...t, ok: Boolean(t.t && t.ok) }));
+    v.skip = [...document.querySelectorAll("[data-k]")].filter(b => !b.checked).map(b => b.dataset.k);
+    v.u = Date.now(); v.d = J.today();
+  }
+  const keep = () => { clearTimeout(timer); timer = 0; take(); J.save({ roadmap: v }); };
+  form.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => { keep(); say(); }, 900); });
+  addEventListener("pagehide", () => { if (timer) keep(); });
+  $("easy").onclick = e => { const b = e.target.closest("[data-easy]"); if (!b) return; const box = [...document.querySelectorAll("[data-do]")].find(x => !x.value.trim()); if (box) { box.value = b.dataset.easy; keep(); say(); } };
+  form.onsubmit = e => {
+    e.preventDefault(); keep(); say();
+    const list = v.todo.filter(t => t.t); if (!list.length) { document.querySelector("[data-do]").focus(); return J.toast("이번 학기에 실천할 일을 하나 적어 주세요."); }
+    if (!J.stamp("roadmap", `이번 학기 실천: ${list.map(t => t.t + (t.ok ? " (해냄)" : "")).join(", ")}`)) J.toast("로드맵을 여권에 저장했어요.");
+  };
+  $("shotIt").onclick = () => { keep(); const pick = answers().filter(([k]) => !v.skip.includes(k)); J.image({ from: "나의 진로 로드맵", title: v.dream || "나의 진로 로드맵", sub: J.today().replaceAll("-", "."), pose: "guide", rows: [...pick, ["지금, 중학교에서", v.now], ["고등학교에서", v.high], ["고등학교를 마치고", v.after], ["내가 바라는 모습", v.dream], ["이번 학기에 실천할 일", v.todo.filter(t => t.t).map(t => (t.ok ? "[해냄] " : "") + t.t).join("\n")], ["도움이 필요한 것", v.help]] }); };
+  addEventListener("journey:data", () => { if (form.contains(document.activeElement) || timer) return; v = { todo: [], skip: [], ...read() }; fill(); });
+  fill();
+}
+</script>
+</body>
+</html>

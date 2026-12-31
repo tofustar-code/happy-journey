@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=16"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>직업 비교 저울 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
+<style>
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+.side{display:grid;gap:12px;align-content:start;--c:#c2386f;border-top:8px solid var(--c)}.side.b{--c:#5a4bb0}
+.side h2{color:var(--c)}.side dl{margin:0;display:grid;gap:8px}.side dt{font-weight:700;font-size:.92rem;color:var(--sub)}.side dd{margin:0}
+.mine{display:flex;flex-wrap:wrap;gap:6px}.mine .btn{min-height:44px;padding:4px 14px;font-size:.95rem}
+.scale{display:block;width:min(100%,460px);margin:22px auto 0}.scale .beam{transition:transform .5s cubic-bezier(.3,1.5,.5,1);transform-origin:230px 60px}.scale .pan{transition:transform .5s}
+.scale text{font:700 17px var(--body);text-anchor:middle}
+.ask{display:grid;gap:14px;margin-top:22px}.ask fieldset{border:0;margin:0;padding:18px 20px;background:#fff;border-radius:22px;box-shadow:var(--lift);outline:1px solid #f7d7e1}
+.ask legend{float:left;width:100%;font-weight:700;margin-bottom:4px;padding:0}.ask .hint{clear:both;color:var(--sub);font-size:.94rem;margin-bottom:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.three label{position:relative}.three input{position:absolute;opacity:0;inset:0}
+.three span{display:grid;place-items:center;min-height:52px;padding:6px 8px;border:2px solid #e3b9c9;border-radius:16px;background:#fff;text-align:center;font-weight:600;line-height:1.3;cursor:pointer}
+.three input:checked+span{background:#c2386f;border-color:#c2386f;color:#fff}.three label:last-child input:checked+span{background:#5a4bb0;border-color:#5a4bb0}.three label:nth-child(2) input:checked+span{background:#6b4153;border-color:#6b4153}
+.three input:focus-visible+span{outline:3px solid #7a5be0;outline-offset:2px}
+.end{margin-top:22px;background:var(--gold-soft);display:grid;gap:14px}
+@media(max-width:639px){.pair{gap:10px}.side.box{padding:14px 12px}.side dd,.side dt{font-size:.92rem}}
+@media(prefers-reduced-motion:reduce){.scale .beam,.scale .pan{transition:none}}
+</style>
+</head>
+<body data-zone="act" class="play-page">
+<main id="main" class="band"><div class="wrap">
+  <div class="band-head"><h1>직업 비교 저울</h1><p>마음 가는 직업 두 개를 올려놓고 네 가지를 견주어요. 정답은 없어요. 지금 내 마음이 기우는 쪽을 찾아봐요.</p></div>
+  <div class="pair"><section class="box side" id="A"></section><section class="box side b" id="B"></section></div>
+  <svg class="scale" viewBox="0 0 460 210" role="img" aria-labelledby="scaleSay"><title id="scaleSay">아직 기울지 않은 저울</title>
+    <path d="M224 60h12v118h-12z" fill="#e3b9c9"/><path d="M160 186q70-26 140 0v8H160z" fill="#c2386f"/>
+    <g class="beam"><path d="M60 54h340a6 6 0 0 1 0 12H60a6 6 0 0 1 0-12z" fill="#98275a"/><g class="pan" style="transform-origin:66px 60px"><path d="M66 60 22 128M66 60l44 68" stroke="#e3b9c9" stroke-width="3"/><path d="M14 128h104q-8 26-52 26t-52-26z" fill="#ffc6d6"/><text x="66" y="120" id="nA" fill="#98275a"></text></g><g class="pan" style="transform-origin:394px 60px"><path d="m394 60-44 68M394 60l44 68" stroke="#cfc1fa" stroke-width="3"/><path d="M342 128h104q-8 26-52 26t-52-26z" fill="#cfc1fa"/><text x="394" y="120" id="nB" fill="#4b3a86"></text></g></g>
+    <path d="M230 50c-13-10-11-17-5-17 3 0 5 2 5 5 0-3 2-5 5-5 6 0 8 7-5 17z" fill="#d63f50"/></svg>
+  <form class="ask" id="ask"></form>
+  <section class="box end"><h2 id="endTitle">아직 저울이 비어 있어요</h2><p id="endText" role="status">네 가지를 모두 고르면 결과가 나와요.</p>
+    <label class="field" for="why">그렇게 고른 까닭<textarea id="why" rows="3" maxlength="150" placeholder="예: 간호사는 사람을 직접 돕는 점이 내 가치와 맞아서 더 마음이 가요."></textarea></label>
+    <div class="btns"><button class="btn main" type="button" id="done">여권에 저장하기</button><button class="btn" type="button" id="shotIt">이미지 저장</button><button class="btn" type="button" id="like" hidden>관심 직업으로 담기</button><a class="btn" href="roadmap.html">로드맵으로 이어 가기</a></div></section>
+</div></main>
+<script src="../assets/js/journey.js?v=16"></script>
+<script src="../assets/js/data.js?v=16"></script>
+<script>
+{
+  const J = Journey, { JOBS, TYPES } = JourneyData, $ = id => document.getElementById(id), esc = J.esc;
+  // 물어보는 것 네 가지. key는 저장할 때 쓰는 이름이라 바꾸지 않음
+  const ASK = [["fun", "하는 일이 더 재미있어 보이는 쪽은?", () => "위의 ‘하는 일’을 다시 읽어 봐요."], ["study", "내가 좋아하거나 잘하는 교과와 더 가까운 쪽은?", () => "두 직업의 ‘관련 교과’를 견주어 봐요."], ["value", "나에게 소중한 가치와 더 잘 맞는 쪽은?", () => { const v = J.load().values || []; return v.length ? `내가 경매장에서 고른 가치: ${v.join(", ")}` : "안정, 봉사, 창의, 자율처럼 일할 때 중요한 것을 떠올려요."; }], ["hard", "힘든 점이 있어도 해 보고 싶은 쪽은?", () => "위의 ‘알아 둘 점’을 읽고 골라요."]];
+  const old = J.load().compare || {}, likes = () => (J.load().likes || []).filter(i => JOBS[i]);
+  const s = { A: JOBS[old.A] ? old.A : likes()[0] ?? "", B: JOBS[old.B] ? old.B : likes()[1] ?? "", pick: { ...old.pick } };
+  $("why").value = old.why || "";
+  const other = k => k === "A" ? "B" : "A", job = k => JOBS[s[k]];
+  const side = k => {
+    const j = job(k), near = likes().filter(i => i !== s[other(k)]);
+    $(k).innerHTML = `<label class="field" for="pick${k}">${k === "A" ? "첫 번째" : "두 번째"} 직업<select class="input" id="pick${k}"><option value="">골라 주세요</option>${Object.entries(TYPES).map(([t, v]) => `<optgroup label="${v.name}">${JOBS.filter(x => x.type === t).map(x => `<option value="${x.id}"${x.id === s[k] ? " selected" : ""}${x.id === s[other(k)] ? " disabled" : ""}>${x.name}</option>`).join("")}</optgroup>`).join("")}</select></label>`
+      + (near.length && !j ? `<div><small>내 관심 직업에서 고르기</small><div class="mine">${near.map(i => `<button class="btn" type="button" data-job="${i}">${JOBS[i].name}</button>`).join("")}</div></div>` : "")
+      + (j ? `<h2>${j.name}</h2><dl><div><dt>하는 일</dt><dd>${j.clues[3]} ${j.clues[2]}</dd></div><div><dt>알아 둘 점</dt><dd>${j.clues[0]} ${j.clues[1]}</dd></div><div><dt>관련 교과</dt><dd>${j.subject}</dd></div><div><dt>꿈 동사</dt><dd>${j.verb}</dd></div></dl>` : "");
+  };
+  const score = () => ASK.reduce((n, [k]) => n + (s.pick[k] === "B") - (s.pick[k] === "A"), 0), full = () => job("A") && job("B") && ASK.every(([k]) => s.pick[k]);
+  const winner = () => { const n = score(); return n ? job(n < 0 ? "A" : "B") : null; };
+  function ask() {
+    const a = job("A")?.name || "첫 번째", b = job("B")?.name || "두 번째";
+    $("ask").innerHTML = ASK.map(([k, q, hint], i) => `<fieldset><legend>${i + 1}. ${q}</legend><p class="hint">${esc(hint())}</p><div class="three">${[["A", a], ["S", "비슷해요"], ["B", b]].map(([v, t]) => `<label><input type="radio" name="${k}" value="${v}"${s.pick[k] === v ? " checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>`).join("");
+  }
+  function weigh() {
+    const n = score(), turn = n * 3.4, w = winner(), ok = full();
+    document.querySelector(".beam").style.transform = `rotate(${turn}deg)`;
+    document.querySelectorAll(".pan").forEach(p => { p.style.transform = `rotate(${-turn}deg)`; });
+    const fit = (el, k) => { const t = job(k)?.name || "?"; el.textContent = t; el.style.fontSize = Math.min(17, 100 / Math.max(4, t.length)) + "px"; }; fit($("nA"), "A"); fit($("nB"), "B");
+    $("scaleSay").textContent = n ? `${job(n < 0 ? "A" : "B")?.name || (n < 0 ? "첫 번째" : "두 번째")} 쪽으로 기운 저울` : "수평을 이룬 저울";
+    $("endTitle").textContent = !job("A") || !job("B") ? "직업 두 개를 먼저 골라 주세요" : !ok ? "저울질하는 중이에요" : w ? `지금은 ‘${w.name}’ 쪽으로 기울었어요` : "두 직업 모두 비슷하게 마음이 가요";
+    $("endText").textContent = !ok ? `네 가지 가운데 ${ASK.filter(([k]) => s.pick[k]).length}가지를 골랐어요.` : w ? "마음은 바뀌어도 괜찮아요. 왜 그런지 까닭을 적어 두면 다음에 다시 비교할 때 도움이 돼요." : "둘 다 관심 직업으로 담아 두고 조금 더 알아봐요. 어떤 점이 비슷한지 적어 보세요.";
+    const add = (w ? [w] : ok ? [job("A"), job("B")] : []).filter(j => !likes().includes(j.id));
+    $("like").hidden = !add.length; $("like").onclick = () => { J.save({ likes: [...(J.load().likes || []), ...add.map(j => j.id)] }); J.toast(`${add.map(j => j.name).join(", ")}, 관심 직업에 담았어요.`); weigh(); };
+  }
+  const keep = () => J.save({ compare: { A: s.A, B: s.B, pick: s.pick, why: $("why").value.trim(), u: Date.now() } });
+  const all = () => { side("A"); side("B"); ask(); weigh(); };
+  const choose = (k, v) => { s[k] = v === "" ? "" : +v; s.pick = {}; all(); keep(); $("pick" + k).focus({ preventScroll: true }); };
+  ["A", "B"].forEach(k => { $(k).addEventListener("change", e => { if (e.target.id === "pick" + k) choose(k, e.target.value); }); $(k).addEventListener("click", e => { const b = e.target.closest("[data-job]"); if (b) choose(k, b.dataset.job); }); });
+  $("ask").addEventListener("change", e => { s.pick[e.target.name] = e.target.value; weigh(); keep(); });
+  $("ask").onsubmit = e => e.preventDefault();
+  $("why").onchange = keep;
+  $("done").onclick = () => {
+    if (!full()) return J.toast(!job("A") || !job("B") ? "직업 두 개를 먼저 골라 주세요." : "네 가지를 모두 골라 주세요.");
+    const why = $("why").value.replace(/\s+/g, " ").trim(); if (why.length < 5) { $("why").focus(); return J.toast("고른 까닭을 한 문장으로 적어 주세요."); }
+    keep(); if (!J.stamp("compare", `더 마음 가는 직업: ${winner()?.name || `${job("A").name}, ${job("B").name}`} / 까닭: ${why}`.slice(0, 300))) J.toast("비교한 결과를 여권에 저장했어요.");
+  };
+  $("shotIt").onclick = () => J.image({ from: "직업 비교 저울", title: job("A") && job("B") ? `${job("A").name}, ${job("B").name} 견주기` : "직업 비교", sub: full() ? (winner() ? `지금은 ${winner().name} 쪽으로 기울었어요` : "둘 다 비슷하게 마음이 가요") : "", pose: "calm", rows: full() ? [...ASK.map(([k, q]) => [q, s.pick[k] === "S" ? "비슷해요" : job(s.pick[k]).name]), ["그렇게 고른 까닭", $("why").value]] : [] });
+  all();
+}
+</script>
+</body>
+</html>
