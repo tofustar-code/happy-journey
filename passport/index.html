@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=15"></script>
+<script src="../assets/js/student.js?v=16"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>나의 진로 여권 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<script src="../assets/js/season.js?v=15"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
 <style>
 .book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);border:var(--edge);border-radius:var(--r);overflow:hidden;background:#fff}
 .idcard{background:var(--lilac);padding:28px;display:grid;gap:18px;align-content:start}
@@ -105,6 +105,7 @@
       </div>
       <div class="pages"><ol class="road" id="road" aria-label="나의 성장 길"></ol><h2 id="count"></h2><p class="zones" id="zones"></p><ul class="stamps" id="stamps"></ul><details class="when-stamp no-print"><summary>도장은 언제 받나요?</summary><dl id="whenStamp"></dl></details><ul class="badges" id="badges" aria-label="여행 배지"></ul><div class="won" id="won" hidden><p><b>도장을 모두 모았어요!</b><br><span id="wonText"></span></p><div class="btns no-print"><button class="btn main" id="medal" type="button">수료 배지 받기</button><button class="btn" id="award" type="button">상장 받기</button></div></div></div>
     </div>
+    <section class="diary no-print" id="goal" data-part="goal" data-name="이번 학기 실천" aria-labelledby="goalTitle" hidden><h2 id="goalTitle" class="sub-title">이번 학기 실천</h2><ul class="goals" id="goals"></ul><a class="btn" href="../activity/roadmap.html">로드맵 고치기</a></section>
     <section class="diary" data-part="answer" data-name="내가 찾은 답" aria-labelledby="answerTitle"><h2 id="answerTitle" class="sub-title">내가 찾은 답</h2><ul class="answers" id="answers"></ul></section>
     <section class="diary" data-part="memo" data-name="상담 준비 메모" id="memo" aria-labelledby="memoTitle" hidden><h2 id="memoTitle" class="sub-title">상담 준비 메모</h2><p class="note no-print">상담을 신청하면 저절로 붙어요. 담임 선생님 화면과 여권 그림에는 나오지 않아요.</p><div id="memos"></div></section>
     <section class="diary" data-part="talk" data-name="이달의 질문에 쓴 내 답" id="talk" aria-labelledby="talkTitle" hidden><h2 id="talkTitle" class="sub-title">이달의 질문에 쓴 내 답</h2><ol class="talks" id="talks"></ol></section>
@@ -131,8 +132,8 @@
   </div></section>
 </main>
 <dialog class="shot" id="shot" aria-labelledby="shotTitle"><h2 id="shotTitle">여권 이미지가 완성됐어요</h2><p>‘내려받기’를 누르세요. 아이패드나 휴대폰에서는 그림을 길게 눌러 사진에 저장할 수 있어요.</p><img id="shotImg" alt="나의 진로 여권 이미지"><div class="btns"><a class="btn main" id="down">내려받기</a><button class="btn" id="shotClose" type="button">닫기</button></div></dialog>
-<script src="../assets/js/journey.js?v=15"></script>
-<script src="../assets/js/data.js"></script>
+<script src="../assets/js/journey.js?v=16"></script>
+<script src="../assets/js/data.js?v=16"></script>
 <script>
 {
   const J = Journey, D = JourneyData, S = Student, me = J.me, $ = id => document.getElementById(id);
@@ -172,6 +173,12 @@
   $("memos").addEventListener("change", e => { const k = e.target.dataset.k; if (k) { J.memo(e.target.closest("[data-memo]").dataset.memo, { [k]: e.target.value.trim() }); J.toast("메모를 저장했어요."); } });
   $("memos").addEventListener("focusout", () => setTimeout(memos));
   $("memos").addEventListener("click", e => { if (!e.target.closest("[data-drop]") || !confirm("이 메모를 지울까요? 상담 예약은 그대로 남아요.")) return; const k = e.target.closest("[data-memo]").dataset.memo; document.activeElement?.blur(); J.save({ memos: (J.load().memos || []).filter(m => m.k !== k) }); memos(); });
+  // 로드맵에 적은 실천 : 여권에서 바로 체크할 수 있음
+  function goals() {
+    const list = (J.load().roadmap?.todo || []).filter(t => t?.t); $("goal").hidden = !list.length;
+    $("goals").innerHTML = list.map(t => `<li><label><input type="checkbox" value="${J.esc(t.t)}"${t.ok ? " checked" : ""}> <span>${J.esc(t.t)}</span></label></li>`).join("");
+  }
+  $("goals").onchange = e => { const r = J.load().roadmap; J.save({ roadmap: { ...r, u: Date.now(), todo: r.todo.map(t => t.t === e.target.value ? { ...t, ok: e.target.checked } : t) } }); if (e.target.checked) J.toast("해냈어요! 여진이가 박수를 보내요."); };
   function talks() {
     const list = [...(J.load().talks || [])].filter(t => inTerm(t.d)).reverse();
     $("talk").hidden = !list.length;
@@ -187,24 +194,24 @@
   $("award").onclick = $("medal").onclick = async e => {
     e.target.disabled = true; const kind = e.target.id;
     try {
-      if (!window.Award) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../assets/js/award.js?v=15", onload: ok, onerror: no })));
+      if (!window.Award) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../assets/js/award.js?v=16", onload: ok, onerror: no })));
       await window.Award.open({ name: S.me?.name || "진로 여행자", seat, date: J.load().award || J.today(), count: J.STOPS.length }, kind);
     } catch (x) { console.error(x); J.toast("그림을 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
     e.target.disabled = false;
   };
-  const YET = [["compass", "나의 꿈 동사"], ["compass", "고른 직업"], ["auction", "소중한 가치"], ["album", "관심 직업"], ["train", "2075년 미래 직업"], ["navi", "관심 고등학교"], ["agency", "꿈꾸는 고등학교"], ["poster", "홍보한 고등학교"]];
+  const YET = [["compass", "나의 꿈 동사"], ["compass", "고른 직업"], ["auction", "소중한 가치"], ["album", "관심 직업"], ["train", "2075년 미래 직업"], ["navi", "관심 고등학교"], ["agency", "꿈꾸는 고등학교"], ["poster", "홍보한 고등학교"], ["compare", "더 마음 가는 직업"], ["roadmap", "이번 학기 실천"]];
   function facts() {
     const s = J.load(), likes = (s.likes || []).map(i => D.JOBS[i]?.name).filter(Boolean);
     return [["소중한 가치", (s.values || []).join(", ") + (s.valueWhy ? `\n${s.valueWhy}` : "")], ["관심 직업", likes.join(", ")], ["모은 직업 카드", `${(s.cards || []).length}장`], ["쓴 엽서", `${posts().length}장`]].map(([k, v]) => [k, v || "아직 찾는 중"]);
   }
   function draw() {
     const s = J.load(), list = diary().filter(l => inTerm(l.d));
-    terms(); memos(); talks(); badges();
+    terms(); memos(); goals(); talks(); badges();
     seat = S.seatText(); road();
     $("who").textContent = S.me?.name || "선생님 미리 보기"; $("seat").textContent = seat || "학생이 로그인하면 이름과 번호가 나타나요.";
     $("facts").innerHTML = facts().map(([k, v]) => `<div><dt>${k}</dt><dd style="white-space:pre-wrap">${J.esc(v)}</dd></div>`).join("");
     const sum = J.tally(); $("count").textContent = `여행 도장 ${sum.n} / ${sum.all}`;
-    $("zones").textContent = Object.entries(J.ZONE).map(([z, name]) => [name, J.tally(z)]).filter(x => x[1].all).map(([name, t]) => `${name} ${t.n}/${t.all}`).join(" · ");
+    $("zones").innerHTML = J.steps().map(p => `<span>${J.esc(p.name)} <b>${p.stops.filter(x => J.stamped(x.id)).length}/${p.stops.length}</b></span>`).join(" · ");
     $("whenStamp").innerHTML = J.STOPS.map(x => `<div><dt>${x.name}${J.stamped(x.id) ? " (받았어요)" : ""}</dt><dd>${J.HOW[x.id]}</dd></div>`).join("");
     $("stamps").innerHTML = J.STOPS.map((x, i) => `<li><a class="${J.stamped(x.id) ? "on" : ""}" style="--c:${colors[x.zone]};--r2:${[-9, 6, -4, 10][i % 4]}deg" href="${J.url(x.href)}">${x.name} <small>${J.stamped(x.id) ? J.esc(full(s.stamps[x.id])) : "여행 전"}</small></a></li>`).join("");
     const got = answers();
@@ -258,7 +265,7 @@
   }
   async function editPhoto(from) {
     try {
-      if (!window.Photo) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../assets/js/photo.js?2", onload: ok, onerror: () => no(new Error("인터넷 연결을 확인하고 다시 해 주세요.")) })));
+      if (!window.Photo) await new Promise((ok, no) => document.head.append(Object.assign(document.createElement("script"), { src: "../assets/js/photo.js?v=16", onload: ok, onerror: () => no(new Error("인터넷 연결을 확인하고 다시 해 주세요.")) })));
       const p = await window.Photo(from); if (!p) return;
       // 저장 공간이 모자라면 다시 맞추기용 원본은 빼고 저장
       if (!S.setPhoto(p) && !S.setPhoto(p.v)) throw new Error("이 기기에 사진을 저장할 공간이 없어요. 시크릿 창이 아닌지 확인해 주세요.");

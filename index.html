@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="assets/js/student.js?v=15"></script>
+<script src="assets/js/student.js?v=16"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="행복한 진로 여행스케치. 서여진과 함께 나를 알아보고 직업과 고등학교를 찾아가는 수업도구, 진로활동, 게임, 상담 공간">
@@ -13,9 +13,9 @@
 <link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <meta name="apple-mobile-web-app-title" content="진로 여행">
 <link rel="manifest" href="manifest.webmanifest">
-<script defer src="assets/js/install.js" data-root="../../"></script>
-<link rel="stylesheet" href="assets/css/journey.css?v=15">
-<script src="assets/js/season.js?v=15"></script>
+<script defer src="assets/js/install.js?v=16" data-root="../../"></script>
+<link rel="stylesheet" href="assets/css/journey.css?v=16">
+<script src="assets/js/season.js?v=16"></script>
 <style>
 /* 첫 화면 : 얼굴이 종이 아래에서 올라오는 큰 그림 한 장 */
 .hero{--tall:clamp(110px,11.5vw,150px);--sx:200px}
@@ -48,6 +48,15 @@
 .grew{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:26px;padding:16px 22px;background:var(--gold);border-radius:var(--r);font-weight:700}
 #fresh small{display:block;color:var(--sub);font-weight:400;font-size:.88rem}
 #fresh a{display:block}#fresh a::before{display:none!important}
+/* 진로 여행 다섯 걸음 : 걸음마다 활동을 묶고, 다녀온 곳에 표시 */
+.way{margin-top:clamp(36px,5vw,64px)}
+.way-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;counter-reset:w}
+.way-list>li{counter-increment:w;position:relative;padding:20px 16px 16px;background:#fff;border:1px solid #f7d7e1;border-top:7px solid var(--c);border-radius:24px;box-shadow:var(--lift)}
+.way-list>li:nth-child(5n+1){--c:#ff9dba}.way-list>li:nth-child(5n+2){--c:#8fd6a9}.way-list>li:nth-child(5n+3){--c:#ffd451}.way-list>li:nth-child(5n+4){--c:#9db8f5}.way-list>li:nth-child(5n){--c:#bba9f0}
+.way-list b:first-child::before{content:counter(w) " ";color:var(--navy)}
+.way-list>li>b{display:block;font-size:1.14rem;font-weight:800;line-height:1.35}.way-list>li>p{margin:2px 0 8px;color:var(--sub);font-size:.92rem;line-height:1.45}
+.way-list ul{list-style:none;margin:0;padding:0}.way-list ul a{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border-top:1px solid #f9e6ed;font-weight:600;font-size:.98rem;line-height:1.35;text-decoration:none}.way-list ul a:hover{text-decoration:underline}
+.way-list ul a::before{content:"";flex:none;width:16px;height:16px;border:2px solid #e3b9c9;border-radius:50%}.way-list ul a.on::before{border-color:var(--red);background:var(--red);box-shadow:inset 0 0 0 3px #fff}.way-list ul a.go::before{border:0;border-radius:0;width:9px;height:9px;margin:0 4px;border-right:2.5px solid var(--navy);border-top:2.5px solid var(--navy);rotate:45deg}
 .go-on{padding-block:clamp(28px,4vw,44px) 0}.go-on .btns{margin-bottom:18px}.go-on .btns .btn{white-space:normal}
 .meet{margin-bottom:16px;padding:12px 18px;background:var(--gold-soft);border-radius:16px}.go-on .rule>header{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline}
 /* 활동 돌아보기 : 구글 설문 네 개로 가는 큰 단추 */
@@ -59,6 +68,7 @@
 .survey b{display:block;font-size:1.28rem;font-weight:800;line-height:1.35;letter-spacing:-.03em}
 .survey small{display:block;font-size:.92rem;line-height:1.45}
 .survey .btn{grid-column:1/-1;margin-top:8px}
+@media(min-width:640px) and (max-width:1023px){.way-list{grid-template-columns:repeat(6,minmax(0,1fr))}.way-list>li{grid-column:span 2}.way-list>li:nth-child(n+4){grid-column:span 3}}
 @media(min-width:640px) and (max-width:959px){.meta{grid-template-columns:auto minmax(0,1fr);padding-bottom:18px}.meta .btn{grid-column:1/-1}}
 @media(max-height:480px) and (min-width:640px){.hero .me{width:300px}.hero .say{gap:8px;padding-bottom:24px}.hero h1{font-size:2.5rem}}
 @media(max-width:639px){
@@ -73,6 +83,7 @@
   .route .round{width:min(72px,100%);border-width:5px;outline:0;margin-bottom:8px}.route b{font-size:1rem}
   .route small{font-size:.8rem}
   .today{grid-template-columns:minmax(0,1fr)}
+  .way-list{grid-template-columns:minmax(0,1fr)}
   .meta{grid-template-columns:auto minmax(0,1fr);padding:0 14px 14px}.meta img{height:92px}.meta .btn{grid-column:1/-1}
 }
 </style></head>
@@ -108,6 +119,14 @@
       <li data-tab="survey"><a href="survey/index.html"><span class="round" style="--bg:#f6d3ea"><img src="assets/img/thumb.webp" alt=""></span><b>설문조사</b><small>활동 돌아보기</small></a></li>
       <li data-tab="pass"><a href="passport/index.html"><span class="round" style="--bg:#d9d3f7"><img src="assets/img/star.webp" alt=""></span><b>나의여권</b><small>도장과 기록</small></a></li>
     </ul></nav>
+    <div class="way" data-part="way" data-name="진로 여행 다섯 걸음"><div class="band-head"><h2>진로 여행 다섯 걸음</h2><p>활동, 게임, 상담이 한 길로 이어져요. 어느 걸음부터 시작해도 좋아요.</p></div>
+      <ol class="way-list" data-list="path" data-kind="link">
+        <li data-item="path-me"><b>나를 알아보기</b><p>좋아하는 것과 소중한 것을 찾아요.</p></li>
+        <li data-item="path-job"><b>직업 만나기</b><p>여러 직업을 알아보고 견주어 봐요.</p></li>
+        <li data-item="path-school"><b>고등학교 찾기</b><p>나에게 맞는 학교를 찾아봐요.</p></li>
+        <li data-item="path-talk"><b>함께 이야기하기</b><p>친구, 선배, 두부쌤과 생각을 나눠요.</p></li>
+        <li data-item="path-plan"><b>나의 길 그리기</b><p>찾은 답을 모아 계획을 세워요.</p></li>
+      </ol></div>
     <div class="grew" id="grew" hidden><span id="grewText"></span><a class="btn" href="passport/index.html#mygrade">학년 확인하기</a></div>
     <div class="today">
       <section class="rule" aria-labelledby="planTitle" data-part="plan" data-name="처음 왔다면 이 순서로"><header><h2 id="planTitle">처음 왔다면 이 순서로</h2><p id="planNote">나를 알아보고, 소중한 가치를 고른 뒤, 두부쌤과 이야기해요.</p></header><ol id="planList"></ol></section>
@@ -135,7 +154,7 @@
     </a>
   </div></section>
 </main>
-<script src="assets/js/journey.js?v=15"></script>
+<script src="assets/js/journey.js?v=16"></script>
 <script>
 {
   const J = Journey, $ = id => document.getElementById(id);
@@ -150,8 +169,16 @@
     $("survey").hidden = !list.length; $("surveyGo").hidden = !list.length || Boolean(off);
   };
   survey(); addEventListener("journey:data", survey);
-  // 다음에 가면 좋은 곳 : 처음 순서(나 → 가치 → 상담)를 먼저, 그다음은 화면 순서대로 아직 도장이 없는 곳
-  const next = () => { const all = [...new Set(["compass", "auction", "prep"].map(J.stop).filter(s => !s.hide).concat(J.STOPS))], left = all.filter(s => !J.stamped(s.id)); return left.length ? left : all; };
+  // 진로 여행 다섯 걸음 : 활동은 journey.js의 steps가 정함. 숨긴 활동과 탭은 빠짐
+  const WAY = { "path-talk": [["town", "town/index.html#ask", "소식마을에서 선배에게 묻기"]], "path-plan": [["survey", "survey/index.html", "활동 돌아보기 쓰기"], ["pass", "passport/index.html", "나의여권 펼치기"]] };
+  const way = () => J.steps().forEach(p => {
+    const li = document.querySelector(`[data-item="${p.id}"]`); if (!li) return;
+    const ul = li.querySelector("ul") || li.appendChild(document.createElement("ul"));
+    ul.innerHTML = p.stops.map(s => `<li><a href="${s.href}"${J.stamped(s.id) ? ' class="on"' : ""}>${s.name}${J.stamped(s.id) ? '<span class="sr"> (도장 받음)</span>' : ""}</a></li>`).join("") + (WAY[p.id] || []).filter(([k]) => !J.site.pages?.[k]?.menu?.hide && !(Student.lesson && k !== "survey")).map(([, u, t]) => `<li><a class="go" href="${u}">${t}</a></li>`).join("");
+  });
+  way(); ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, way));
+  // 다음에 가면 좋은 곳 : 처음 순서(나 → 가치 → 상담)를 먼저, 그다음은 다섯 걸음의 순서대로 아직 도장이 없는 곳
+  const next = () => { const all = [...new Set(["compass", "auction", "prep"].map(J.stop).filter(s => !s.hide).concat(J.steps().flatMap(p => p.stops), J.STOPS))], left = all.filter(s => !J.stamped(s.id)); return left.length ? left : all; };
   const planned = () => $("planTitle").closest("section").hidden ? [] : [...$("planList").querySelectorAll("a")].map(a => a.getAttribute("href")); // 바로 위 '처음 왔다면'에 나온 활동은 추천에서 뺌
   const meta = () => { $("metaverse").href = J.LINKS.zep; $("metaName").textContent = J.META.name; $("metaDesc").textContent = J.META.desc; };
   meta(); addEventListener("journey:site", () => { meta(); draw(); });

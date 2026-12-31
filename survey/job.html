@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=15"></script>
+<script src="../assets/js/student.js?v=16"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진로희망(희망직업) 입력하기 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<script src="../assets/js/season.js?v=15"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
 <style>
 .job{max-width:760px;margin-inline:auto;font-size:1.1rem}.job h1{font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.35}.job .box{margin-top:18px;padding:clamp(18px,4vw,28px);background:#fff;border:var(--edge);border-radius:var(--r);box-shadow:var(--lift)}
 .job h2{font-size:1.3rem;margin:0 0 8px}.job ol{margin:0;padding-left:1.5em}.job li{margin:6px 0}.job p{margin:8px 0 0}.job .eg{color:var(--sub)}
@@ -28,6 +28,7 @@
     <p style="margin-top:0">희망 직업은 학교생활기록부의 '특기사항' 내 '희망분야'에 입력될 수 있으니, <b>학기별로 한 번씩</b> 기재하기 바랍니다.</p>
     <form id="form" style="margin-top:18px"><label for="job">나의 희망 직업</label><input id="job" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="직업명 하나만 써요" aria-describedby="eg">
       <p class="eg" id="eg">예: 간호사, 건축사, 소방관, 수의사, 웹툰작가</p><button class="btn main" type="submit">검토하기</button></form>
+    <div id="hint" hidden><p class="eg">활동에서 찾은 직업이에요. 눌러서 바로 넣을 수 있어요.</p><div class="picks" id="hintList"></div></div>
     <div id="out" role="status" tabindex="-1"></div>
     <a class="btn" href="https://www.career.go.kr/" target="_blank" rel="noopener noreferrer">커리어넷에서 직업 찾아보기</a>
     <p class="eg">커리어넷(www.career.go.kr)의 <b>직업정보</b>에서 직업명을 찾아 그대로 써요. 새 창으로 열려요.</p>
@@ -36,7 +37,8 @@
     <div class="where"><a href="../class/compass/index.html"><b>꿈 동사 나침반</b><span>좋아하는 동사로 직업 찾기</span></a><a href="../game/detective.html"><b>직업 탐정 사무소</b><span>단서로 어떤 직업인지 맞히기</span></a><a href="../game/album.html"><b>직업 수집 앨범</b><span>직업 카드를 모으고 관심 유형 보기</span></a><a href="../counsel/booking/index.html"><b>두부쌤 상담 정류장</b><span>선생님과 이야기하기</span></a></div>
     <button class="btn" type="button" id="open">'진로탐색 중임.'으로 입력하기</button><button class="btn" type="button" id="none">'현재 진로희망 없음.'으로 입력하기</button></div>
 </div></section></main>
-<script src="../assets/js/journey.js?v=15"></script>
+<script src="../assets/js/journey.js?v=16"></script>
+<script src="../assets/js/data.js?v=16"></script>
 <script type="module">
 import { NONE, OPEN, formLink, review } from "../assets/js/job-check.js?v=20261230g";
 const $ = id => document.getElementById(id), job = $("job"), out = $("out");
@@ -64,6 +66,13 @@ $("form").onsubmit = e => { e.preventDefault(); check(); };
 job.oninput = () => { seen = null; draw(); };
 $("open").onclick = () => { job.value = OPEN; check(); };
 $("none").onclick = () => { job.value = NONE; check(); };
+// 나침반, 비교 저울, 앨범에서 찾은 직업을 단추로 보여 줌
+function hint() {
+  const J = Journey, names = [...new Set([...J.found().filter(a => (a.id === "compass" && a.k === "고른 직업") || a.id === "compare").flatMap(a => a.v.split(", ")), ...(J.load().likes || []).map(i => JourneyData.JOBS[i]?.name)].filter(Boolean))].slice(0, 8);
+  $("hint").hidden = !names.length;
+  $("hintList").replaceChildren(...names.map(n => el("button", { type: "button", className: "btn", textContent: n, onclick: () => { job.value = n; check(); } })));
+}
+hint(); addEventListener("journey:data", hint);
 addEventListener("journey:data", draw);
 </script>
 </body>

@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=15"></script>
+<script src="../assets/js/student.js?v=16"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>진로상담 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<script src="../assets/js/season.js?v=15"></script>
+<link rel="stylesheet" href="../assets/css/journey.css?v=16">
+<script src="../assets/js/season.js?v=16"></script>
 <style>
 .station{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center}
 .station img{width:clamp(84px,14vw,130px);mix-blend-mode:multiply}
@@ -55,6 +55,7 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
         <fieldset><legend>요즘 내 마음 날씨는?</legend><div class="chips" data-name="mood"></div></fieldset>
         <fieldset><legend>두부쌤과 나누고 싶은 이야기는? (여러 개 가능)</legend><div class="chips" data-name="topic"></div></fieldset>
         <fieldset><legend>상담이 끝나면 어떻게 되면 좋겠어?</legend><div class="chips" data-name="goal"></div></fieldset>
+        <fieldset id="mineBox" hidden><legend>여권에서 가져올 답 (보여 드리고 싶은 것만)</legend><div class="chips" id="mine"></div></fieldset>
         <label class="field" for="more">더 하고 싶은 말<textarea id="more" rows="3" maxlength="300" placeholder="예: 부모님과 생각이 달라서 고민이에요."></textarea></label>
       </form>
       <aside class="case" aria-live="polite">
@@ -77,8 +78,11 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     </div>
     <div class="box help" data-part="help" data-name="마음이 많이 힘들 때는 (1388)"><img src="../assets/img/bunny.webp" alt="토끼 인형을 안은 서여진"><div><h3>마음이 많이 힘들 때는</h3><p>기다리지 말고 청소년상담전화 <a href="tel:1388"><b>1388</b></a>에 전화해요. 하루 24시간 열려 있어요. 가까운 선생님께 바로 말해도 좋아요.</p></div></div>
   </div></section>
+  <section class="band" data-part="goon" data-name="이어서 가면 좋은 곳" hidden><div class="wrap">
+    <div class="band-head"><h2>이어서 가면 좋은 곳</h2><p>상담 앞뒤로 함께 하면 좋아요.</p></div><ul class="links" data-goon></ul>
+  </div></section>
 </main>
-<script src="../assets/js/journey.js?v=15"></script>
+<script src="../assets/js/journey.js?v=16"></script>
 <script>
 {
   const J = Journey, $ = id => document.getElementById(id);
@@ -97,9 +101,18 @@ legend{font:700 1.08rem var(--body);padding:0;margin-bottom:10px}
     `<label><input type="${name === "topic" ? "checkbox" : "radio"}" name="${name}" id="${name}${i}" value="${v}"><span>${v}</span></label>`).join("");
   // 다음에 열리는 때 : 관리자가 [화면 관리 > 진로상담]에서 설명 글을 적었을 때만 보임
   const soon = () => { $("soon").hidden = !J.soon(); }; soon(); addEventListener("journey:site", soon);
+  // 여권에서 가져오기 : 학생이 고른 답만 상담 가방에 담음
+  const picked = new Set();
+  const mine = () => {
+    const seen = new Set(), all = J.found().filter(a => a.id !== "library" && !seen.has(a.k) && seen.add(a.k)).slice(0, 8);
+    $("mineBox").hidden = !all.length;
+    $("mine").innerHTML = all.map((a, i) => { const v = `${a.k}: ${a.v}`.slice(0, 120); return `<label><input type="checkbox" name="mine" id="mine${i}" value="${J.esc(v)}"${picked.has(v) ? " checked" : ""}><span>${J.esc(v)}</span></label>`; }).join("");
+  };
+  $("mine").addEventListener("change", e => { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); });
+  mine(); addEventListener("journey:data", mine);
   const read = () => {
     const f = new FormData($("packForm")), topics = f.getAll("topic");
-    return [["마음 날씨", f.get("mood")], ["나누고 싶은 이야기", topics.join(", ")], ["물어볼 질문", topics.map(t => ask[t]).join("\n")], ["바라는 것", f.get("goal")], ["더 하고 싶은 말", $("more").value.trim()]].filter(r => r[1]);
+    return [["마음 날씨", f.get("mood")], ["나누고 싶은 이야기", topics.join(", ")], ["물어볼 질문", topics.map(t => ask[t]).join("\n")], ["바라는 것", f.get("goal")], ["내가 찾은 답", f.getAll("mine").join("\n")], ["더 하고 싶은 말", $("more").value.trim()]].filter(r => r[1]);
   };
   const draw = () => {
     const rows = read();
