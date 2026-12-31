@@ -40,5 +40,19 @@
   // 순위 목록. mine : 내 기록인지 알려 주는 함수, point : 오른쪽에 쓰는 기록, fix : 관리 단추(서버가 관리자라고 확인해 준 창에만 넘김)
   const list = (top, { mine = () => "", small = () => "", point = r => num(r.score) + "점", fix = null } = {}) => `<ol class="ranks">${top.map(r => `<li class="${r.rank < 4 ? "r" + r.rank : ""}${mine(r) ? " me" : ""}"><span class="no">${r.rank < 4 ? medal(r.rank) : r.rank + "위"}</span><span class="name">${esc(r.name)}${esc(mine(r))}<small>${esc(small(r))}</small></span><span class="point">${esc(point(r))}</span>${fix ? tools(r, fix) : ""}</li>`).join("")}</ol>`;
   const tools = (r, fix) => `<span class="fix"><span>${esc(r.by)}</span>${fix.edit ? `<button type="button" data-fix="edit" data-id="${esc(r.id)}">고치기</button>` : ""}<button type="button" class="del" data-fix="del" data-id="${esc(r.id)}">지우기</button></span>`;
-  window.Mini = { FACE, face, crown, medal, draw, ask, list, tools, esc, num };
+  // 눌러서 맞힌 자리에 하트와 별이 톡 터짐. at : 요소 또는 [x, y]. 움직임을 줄인 기기에서는 나오지 않음
+  const still = matchMedia("(prefers-reduced-motion:reduce)");
+  function burst(at, n = 12, marks = ["♥", "✦", "●"]) {
+    if (still.matches || !at || !document.body.animate) return;
+    const r = Array.isArray(at) ? { left: at[0], top: at[1], width: 0, height: 0 } : at.getBoundingClientRect(), box = document.createElement("div");
+    box.setAttribute("aria-hidden", "true"); box.style.cssText = `position:fixed;z-index:70;left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;width:0;height:0;pointer-events:none`;
+    for (let i = 0; i < n; i++) {
+      const x = document.createElement("i"), a = i / n * 6.283 + Math.random() * .5, d = 46 + Math.random() * 58;
+      x.textContent = marks[i % marks.length]; x.style.cssText = `position:absolute;font-style:normal;line-height:1;font-size:${13 + Math.random() * 13}px;color:${["#f0709c", "#a78bfa", "#ffbf2e", "#5cc89a"][i % 4]}`;
+      x.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d - 14}px) scale(1.15)`, opacity: 1, offset: .6 }, { transform: `translate(${Math.cos(a) * d * 1.15}px,${Math.sin(a) * d + 26}px) scale(.5)`, opacity: 0 }], { duration: 620 + Math.random() * 260, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards" });
+      box.append(x);
+    }
+    document.body.append(box); setTimeout(() => box.remove(), 950);
+  }
+  window.Mini = { burst, still, FACE, face, crown, medal, draw, ask, list, tools, esc, num };
 })();

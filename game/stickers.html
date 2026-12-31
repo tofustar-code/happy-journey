@@ -8,10 +8,11 @@
 <title>여진이와 나의 강점 스티커 모으기 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<link rel="stylesheet" href="mini.css?v=20261231c">
-<link rel="stylesheet" href="play.css?v=20261231c">
+<link rel="stylesheet" href="mini.css?v=20261231e">
+<link rel="stylesheet" href="play.css?v=20261231e">
 <script src="../assets/js/season.js?v=15"></script>
 <style>
+#main{overflow-x:clip}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0;padding:0;list-style:none}
 .slots li{display:grid;place-content:center;justify-items:center;min-height:104px;border:3px dashed #e3b9c9;border-radius:24px;color:#7a6070;font-weight:700;font-size:clamp(.78rem,3.5vw,.92rem);letter-spacing:-.04em;text-align:center;line-height:1.35}
 .slots li.on{border:4px solid #fff;background:var(--c);color:#23262f;box-shadow:0 0 0 2px #e9b7c7,0 8px 14px -8px #98275a80;transform:rotate(var(--r));animation:stick .35s ease-out}
@@ -21,6 +22,13 @@
 .pickers b{display:block;font-size:clamp(.92rem,4vw,1.08rem);letter-spacing:-.02em}.pickers small{display:block;font-size:.82rem;color:#4a4350;word-break:keep-all}
 .pickers button[aria-pressed=true]{border-color:#c2386f;box-shadow:0 0 0 2px #c2386f}
 .pickers button:disabled{opacity:.45}
+.vs{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vs button{display:grid;align-content:center;justify-items:center;gap:8px;min-height:clamp(230px,44vh,320px);padding:16px 10px;border:5px solid #fff;border-radius:32px;background:var(--c);box-shadow:0 0 0 2px #f0d3dd,0 12px 20px -14px #98275a;text-align:center;line-height:1.4;animation:come .3s ease-out both;transition:transform .2s,opacity .2s}
+.vs button:nth-child(2){animation-delay:.06s}.vs i{font-style:normal;font-size:clamp(3.4rem,17vw,5.4rem);line-height:1.1}.vs b{font-size:clamp(1.15rem,5.2vw,1.6rem);font-weight:800;word-break:keep-all}.vs small{font-size:clamp(.88rem,3.7vw,1.02rem);color:#4a4350;word-break:keep-all}
+.vs button.win{transform:scale(1.05);border-color:#c2386f}.vs button.lose{opacity:.35;transform:scale(.92)}
+.vs em{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#c2386f;color:#fff;font-style:normal;font-weight:800;line-height:58px;text-align:center;border:4px solid #fff;box-sizing:content-box;margin:-33px;pointer-events:none}
+.road{height:11px;margin:10px 0 14px;border-radius:99px;background:#f6e4ea;overflow:hidden}.road i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f08bad,#c2386f);transition:width .3s}
+@keyframes come{from{transform:translateY(24px) scale(.9);opacity:0}}@media(prefers-reduced-motion:reduce){.vs button{animation:none;transition:none}}
 .fits{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .fits li{border-radius:22px;background:var(--c);padding:14px 16px;line-height:1.6;word-break:keep-all}.fits b{font-size:1.1rem}.fits p{font-size:.95rem}
 .both{background:var(--gold);border-radius:22px;padding:14px 16px;line-height:1.6;word-break:keep-all}.both b{color:var(--game)}
@@ -40,10 +48,10 @@
   <section class="box" id="book" aria-label="내 스티커북"></section>
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
-<script src="mini.js?v=20261231c"></script>
-<script src="play.js?v=20261231c"></script>
+<script src="mini.js?v=20261231e"></script>
+<script src="play.js?v=20261231e"></script>
 <script>
-// 여진이와 나의 강점 스티커 모으기 : 강점 11가지 중 세 가지를 고르면 어울리는 직업군을 보여 줍니다. 고른 것은 서버로 보내지 않고 이 기기에만 남습니다.
+// 여진이와 나의 강점 스티커 모으기 : 강점 11가지를 월드컵처럼 둘씩 견주거나 직접 골라 세 가지를 남기면 어울리는 직업군을 보여 줍니다. 고른 것은 서버로 보내지 않고 이 기기에만 남습니다.
 // 강점 이름과 뜻, 관련 직업군, 예로 든 직업은 커리어넷 직업백과의 '적성' 분류를 그대로 따랐습니다(2026-12-31 확인). 고칠 때도 커리어넷에서 확인한 것만 적습니다.
 {
   const $ = id => document.getElementById(id), { sound, shuffle } = Play, esc = Mini.esc, keep = Play.store("stickers"), NEED = 3;
@@ -75,13 +83,38 @@
   }
   function home() {
     sound.stop(); $("book").hidden = false; book();
-    show(`<section class="box hero"><div class="say"><small>1분 강점 찾기</small><h2>내 강점 스티커를 세 개 골라 봐!</h2></div><div class="portrait">${Mini.face("star", "별을 든 여진이")}</div></section>
-      <section class="box"><button class="btn main big" id="go" type="button">스티커 고르기</button><p class="tip">강점 카드 11장 중에서 나와 닮은 세 장을 골라 붙이면, 어울리는 직업군을 알려 줘요. 결과 카드는 그림으로 저장할 수 있어요. 시작하면 음악이 나와요.</p>
+    show(`<section class="box hero"><div class="say"><small>1분 강점 찾기</small><h2>강점 월드컵! 나와 더 닮은 쪽은?</h2></div><div class="portrait">${Mini.face("star", "별을 든 여진이")}</div></section>
+      <section class="box"><div style="display:grid;gap:10px"><button class="btn main big" id="cup" type="button">강점 월드컵 시작</button><button class="btn" id="go" type="button">한눈에 보고 직접 고르기</button></div><p class="tip">두 강점 가운데 나와 더 닮은 쪽을 여덟 번 고르면 마지막에 세 장이 남아요. 스티커가 모이면 어울리는 직업군을 알려 줘요. 결과 카드는 그림으로 저장할 수 있어요. 시작하면 음악이 나와요.</p>
       <p class="src">강점의 뜻과 직업군은 커리어넷 직업백과(한국직업능력연구원)의 적성 분류를 따랐어요. 2026년 12월 31일에 확인했어요.</p></section>`);
-    $("go").onclick = pick;
+    $("go").onclick = () => pick(); $("cup").onclick = cup;
   }
-  function pick() {
-    chosen = []; $("book").hidden = true; sound.start("stickers");
+  // 강점 월드컵 : 11장 → 6장(한 장은 부전승) → 3장. 모두 여덟 번 고름
+  function cup() {
+    $("book").hidden = true; sound.start("stickers");
+    let past = [], now = { list: shuffle(POWER), win: [], i: 0, n: 0 };
+    const draw = () => {
+      if (now.i + 1 >= now.list.length) { // 한 라운드가 끝남. 짝이 없는 한 장은 그대로 올라감
+        const next = [...now.win, ...now.list.slice(now.i)];
+        if (next.length <= NEED) { chosen = next; return result(); }
+        now = { list: shuffle(next), win: [], i: 0, n: now.n };
+      }
+      const two = now.list.slice(now.i, now.i + 2), first = now.list.length > 6;
+      show(`<section class="box"><h2 class="t">${first ? "예선" : "결선"} ${now.i / 2 + 1}/${Math.floor(now.list.length / 2)} · 나와 더 닮은 강점은?</h2><div class="road" role="img" aria-label="여덟 번 중 ${now.n}번 골랐어요"><i style="width:${now.n / 8 * 100}%"></i></div>
+        <div class="vs" id="vs">${two.map((p, i) => `<button type="button" data-i="${i}" style="--c:${p.c}"><i aria-hidden="true">${p.e}</i><b>${p.n}</b><small>${p.s}</small></button>`).join("")}<em aria-hidden="true">VS</em></div>
+        <div class="btns" style="margin-top:14px"><button class="btn" id="undo" type="button"${past.length ? "" : " disabled"}>하나 되돌리기</button><button class="btn" id="quit" type="button">처음</button></div></section>`);
+      $("quit").onclick = home; $("undo").onclick = () => { now = past.pop(); draw(); };
+      let done = false;
+      $("vs").onclick = e => {
+        const b = e.target.closest("button"); if (!b || done) return; done = true;
+        const i = +b.dataset.i, me = $("vs"); [...me.querySelectorAll("button")].forEach((x, k) => x.classList.add(k === i ? "win" : "lose")); $("undo").disabled = true;
+        Mini.burst(b, 16, [two[i].e, "♥", "✦"]); sound.good(now.n * 2);
+        setTimeout(() => { if (!me.isConnected) return; past.push(now); now = { ...now, win: [...now.win, two[i]], i: now.i + 2, n: now.n + 1 }; draw(); }, 480);
+      };
+    };
+    draw();
+  }
+  function pick(keepOn) {
+    chosen = keepOn === true ? chosen : []; $("book").hidden = true; sound.start("stickers");
     const cards = shuffle(POWER);
     show(`<section class="box"><h2 class="t">나와 닮은 강점은?</h2><ul class="slots" id="slots" aria-live="polite"></ul></section>
       <section class="box"><div class="pickers" id="pickers">${cards.map(p => `<button type="button" aria-pressed="false" data-n="${p.n}" style="--c:${p.c}"><i aria-hidden="true">${p.e}</i><span><b>${p.n}</b><small>${p.s}</small></span></button>`).join("")}</div>
@@ -94,7 +127,7 @@
     $("pickers").onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
       const p = POWER.find(x => x.n === b.dataset.n), i = chosen.indexOf(p);
-      if (i >= 0) { chosen.splice(i, 1); sound.tap(); } else if (chosen.length < NEED) { chosen.push(p); sound.good(chosen.length * 4); }
+      if (i >= 0) { chosen.splice(i, 1); sound.tap(); } else if (chosen.length < NEED) { chosen.push(p); sound.good(chosen.length * 4); Mini.burst(b, 10, [p.e, "♥", "✦"]); }
       paint();
     };
     $("done").onclick = result; paint();
@@ -106,9 +139,9 @@
       ${meet.length ? `<div class="both"><b>강점이 만나는 직업군</b><br>${meet.slice(0, 4).map(x => `${x.g} <small>(${x.by.map(p => p.n).join(" + ")})</small>`).join("<br>")}</div>` : ""}
       <ul class="fits">${chosen.map(p => `<li style="--c:${p.c}"><b>${p.e} ${p.n}</b><p>${p.s}.</p><p><b style="font-size:1em">어울리는 직업군</b> ${p.g.slice(0, 5).join(", ")}${p.g.length > 5 ? " 등" : ""}</p><p><b style="font-size:1em">이런 직업이 있어요</b> ${p.j.join(", ")}</p></li>`).join("")}</ul>
       <div><label for="nick"><b>결과 카드에 넣을 닉네임</b> <small>(안 적어도 돼요)</small></label><input class="input" id="nick" maxlength="12" autocomplete="off" placeholder="닉네임 (12자까지)" style="margin-top:6px"><p class="note" style="margin-top:6px">그림에만 들어가고 저장되지 않아요. 진짜 이름 대신 별명을 써요.</p></div>
-      <div class="btns"><button class="btn gold" id="save" type="button" style="flex:1 1 100%">결과 카드 저장</button><button class="btn main" id="go" type="button" style="flex:2 1 160px">다시 고르기</button><button class="btn" id="back" type="button">처음</button></div><p class="err" id="say" role="status"></p><p class="src">${NOTE}</p></section>`);
+      <div class="btns"><button class="btn gold" id="save" type="button" style="flex:1 1 100%">결과 카드 저장</button><button class="btn main" id="go" type="button" style="flex:2 1 160px">월드컵 다시 하기</button><button class="btn" id="swap" type="button">스티커 바꾸기</button><button class="btn" id="back" type="button">처음</button></div><p class="err" id="say" role="status"></p><p class="src">${NOTE}</p></section>`);
     $("book").hidden = false; book(); Play.confetti(); $("final").focus({ preventScroll: true });
-    $("go").onclick = pick; $("back").onclick = home;
+    $("go").onclick = cup; $("swap").onclick = () => pick(true); $("back").onclick = home;
     const list = [...chosen];
     $("save").onclick = e => Play.save(e.currentTarget, () => card(list, $("nick").value.trim()), "강점스티커_결과카드", t => { $("say").textContent = t; });
   }

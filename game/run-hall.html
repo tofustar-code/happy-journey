@@ -8,7 +8,7 @@
 <title>달려라 여진 명예의 전당 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<link rel="stylesheet" href="mini.css?v=20261231d">
+<link rel="stylesheet" href="mini.css?v=20261231e">
 <script src="../assets/js/season.js?v=15"></script>
 <style>
 #main{padding-block:clamp(14px,3vw,36px)}
@@ -40,7 +40,7 @@
   <section class="box manage" id="manage" hidden><h2>관리자</h2><p class="tip">기록마다 있는 ‘고치기’로 닉네임과 점수를, ‘지우기’로 한 줄을 지워요. 순위표를 초기화해도 이 기록은 남아요.</p><div class="btns"><button class="btn" id="reset" type="button">명예의 전당 초기화</button></div></section>
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
-<script src="mini.js?v=20261231d"></script>
+<script src="mini.js?v=20261231e"></script>
 <script>
 // 달려라 여진 명예의 전당 : 학생마다 역대 최고 기록 하나(구글 시트의 '미니명예'). 순위표를 초기화해도 남습니다.
 {
@@ -53,7 +53,7 @@
     const fix = admin ? { edit: true } : null, me = r => r.me ? " (나)" : "";
     $("say").textContent = say || (top.length ? "" : "아직 기록이 없어요. 끝까지 달리고 순위표에 등록하면 첫 번째 주인공이 돼요!"); $("say").hidden = !$("say").textContent;
     $("hall").innerHTML = (top.length ? `<ol class="podium">${top.slice(0, 3).map(r => `<li class="r${r.rank}">${M.face(POSE[r.rank], `${COLOR[r.rank]} 왕관을 쓴 여진이`, r.rank)}<span class="place">${r.rank}위</span><span class="name">${M.esc(r.name)}${me(r)}</span><span class="point">${M.num(r.score)}점</span><time>${day(r.at)}</time>${fix ? M.tools(r, fix) : ""}</li>`).join("")}</ol>` : "")
-      + (top.length > 3 ? `<section class="box" style="margin-top:14px">${M.list(top.slice(3), { mine: me, small: r => `꿈 글자 ${r.extra}/15 · ${day(r.at)}`, point: r => `${M.num(r.score)}점`, fix })}</section>` : "")
+      + (top.length > 3 ? `<section class="box" style="margin-top:14px">${M.list(top.slice(3), { mine: me, small: r => `꿈 글자 ${r.extra}/20 · ${day(r.at)}`, point: r => `${M.num(r.score)}점`, fix })}</section>` : "")
       + (top.length ? '<p class="tip" style="margin-top:12px">한 사람의 가장 높은 기록 하나만 올라가요. 점수가 같으면 꿈 글자를 많이 모은 사람이 앞이에요.</p>' : "");
     $("manage").hidden = !admin; $("reset").disabled = !top.length;
   }

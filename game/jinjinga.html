@@ -34,6 +34,8 @@
 .ask legend{font-weight:800;font-size:1.3rem;padding:0;margin-bottom:12px}
 .ask .btn{justify-content:flex-start;text-align:left;min-height:66px;padding:13px 18px;font-size:1.08rem;font-weight:600;line-height:1.5}
 .ask .btn[aria-pressed=true]{background:#ffe48f;border-color:var(--game)}
+.road{height:11px;border-radius:99px;background:#f6e4ea;overflow:hidden}.road i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f08bad,#c2386f)}
+.ask{counter-reset:n}.ask .btn{gap:12px;border-radius:22px;border-width:3px;transition:transform .15s}.ask .btn::before{counter-increment:n;content:counter(n);flex:none;width:36px;height:36px;border-radius:50%;background:#fff0f5;color:#98275a;font-weight:800;line-height:36px;text-align:center}.ask .btn:nth-of-type(2)::before{background:#efe8ff;color:#5b3fb5}.ask .btn:nth-of-type(3)::before{background:#d8f5e3;color:#1d6b43}.ask .btn[aria-pressed=true]{transform:scale(1.02)}
 .done{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .done li{border:var(--edge);border-radius:16px;padding:16px 18px;display:grid;gap:5px;background:#fff}
 .done li.ok{background:var(--grass);border-color:transparent}
@@ -51,6 +53,7 @@
 <main id="main" class="band"><div class="wrap" id="app"><p role="status">퀴즈방 문을 열고 있어요.</p></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="../assets/js/live.js"></script>
+<script src="mini.js?v=20261231e"></script>
 <script>
 // 진진가 퀴즈방 : 세 문장 가운데 가짜 하나 찾기. 정답과 점수는 구글 서버가 셈하고, 풀기 전에는 정답을 보내지 않습니다.
 {
@@ -106,12 +109,12 @@
   function start() { g = { list: d.next.map(q => ({ ...q, order: shuffle([1, 2, 3]), pick: 0 })), i: 0 }; question(); }
   function question() {
     const q = g.list[g.i], last = g.i + 1 === g.list.length;
-    show(`<div class="quiz box"><div class="bar"><span>문제 ${g.i + 1} / ${g.list.length}</span><span>${esc(q.by)}의 문제</span></div>
+    show(`<div class="quiz box"><div class="bar"><span>문제 ${g.i + 1} / ${g.list.length}</span><span>${esc(q.by)}의 문제</span></div><div class="road" aria-hidden="true"><i style="width:${(g.i + 1) / g.list.length * 100}%"></i></div>
       <fieldset class="ask"><legend tabindex="-1">가짜 문장은 무엇일까요?</legend>${q.order.map(n => `<button class="btn" type="button" data-n="${n}" aria-pressed="${q.pick === n}">${esc(q.lines[n - 1])}</button>`).join("")}</fieldset>
       <div class="btns"><button class="btn main" id="next" type="button"${q.pick ? "" : " disabled"}>${last ? "결과 보기" : "다음 문제"}</button>${g.i ? '<button class="btn" id="prev" type="button">앞 문제</button>' : ""}<button class="btn" id="quit" type="button">그만두기</button></div></div>`);
     app.querySelector(".ask").onclick = e => {
       const b = e.target.closest("[data-n]"); if (!b) return;
-      q.pick = +b.dataset.n; $("next").disabled = false;
+      q.pick = +b.dataset.n; Mini.burst(b, 8); $("next").disabled = false;
       app.querySelectorAll("[data-n]").forEach(x => x.setAttribute("aria-pressed", x === b));
     };
     $("next").onclick = async e => {
@@ -129,6 +132,7 @@
     show(top(`${list.length}문제 중 ${ok}문제 정답, ${point}점!`, ok === list.length ? "가짜를 모두 찾았어요. 대단해요!" : ok ? "잘 찾았어요. 다음 판에서 더 찾아봐요." : "감쪽같이 속았네요. 다음엔 꼭 찾아봐요!", "", ok * 2 >= list.length ? "cheer" : "calm")
       + `<ol class="done">${list.map(a => a.gone ? "<li><b>지워진 문제예요</b></li>" : `<li class="${a.pick === a.lie ? "ok" : ""}"><b>${a.pick === a.lie ? `정답! +${r.right}점` : "속았어요"}</b><span class="lie">가짜: ${esc(a.lines[a.lie - 1])}</span>${a.pick === a.lie ? "" : `<span>내가 고른 문장: ${esc(a.lines[a.pick - 1])}</span>`}${a.why ? `<span>${esc(a.why)}</span>` : ""}<small class="note">${esc(a.by)}의 문제</small></li>`).join("")}</ol>
       <div class="btns" style="margin-top:20px"><button class="btn main" id="back" type="button">순위 보고 한 판 더</button><button class="btn gold" id="new" type="button">문제 내기</button><button class="btn" id="shot" type="button">이미지 저장</button></div>`);
+    if (ok) Mini.burst([innerWidth / 2, 220], ok === list.length ? 34 : 16);
     $("back").onclick = e => { e.target.disabled = true; home(r.home); };
     $("new").onclick = () => { d = r.home || d; make(); };
     $("shot").onclick = () => J.image({ from: "진진가 퀴즈방", title: `가짜 찾기 ${point}점`, sub: `${list.length}문제 중 ${ok}문제 정답`, pose: "cheer", rows: list.filter(a => !a.gone).map(a => [a.pick === a.lie ? "찾아낸 가짜" : "나를 속인 가짜", a.lines[a.lie - 1] + (a.why ? `\n${a.why}` : "")]) });

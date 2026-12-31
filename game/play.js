@@ -117,8 +117,8 @@
   //       rank 순위표(board의 o + better(a, b) 더 좋은 기록인지 + mine(기록) 내 최고 기록 글),
   //       stage(g) 놀이 화면 html, show(g, on) 미리 보여 주기, begin(g), tick(g), end(g) 결과 { big, face, word, sum, put:{score,extra}|null, why, more, after() } }
   function game(o) {
-    const app = $("app"), keep = store(o.key), total = o.seconds * 1000, rank = o.rank && board($("board"), { key: o.key, ...o.rank });
-    let mode = "home", loop = 0, g = null, startAt = 0, stopAt = 0;
+    const app = $("app"), keep = store(o.key), base = o.seconds * 1000, rank = o.rank && board($("board"), { key: o.key, ...o.rank });
+    let mode = "home", loop = 0, g = null, startAt = 0, stopAt = 0, total = base;
     const playing = v => { document.body.classList.toggle("playing", v); if (rank) $("board").hidden = v; $("pause").hidden = true; };
     const show = html => { app.innerHTML = html; scrollTo({ top: 0, behavior: "instant" }); };
     soundButton($("sound"));
@@ -132,11 +132,12 @@
       if (rank?.top) rank.draw();
     }
     function ready(choice) {
-      clearInterval(loop); mode = "count"; rank?.clear(); playing(true);
+      clearInterval(loop); mode = "count"; total = base; rank?.clear(); playing(true);
       const queue = [];
       g = {
-        choice, t: 0, total, get left() { return Math.max(0, total - this.t); }, get live() { return mode === "play" && this === g; },
+        choice, t: 0, get total() { return total; }, get left() { return Math.max(0, total - this.t); }, get live() { return mode === "play" && this === g; },
         after(ms, f) { queue.push({ at: this.t + ms, f }); }, queue, over() { if (this.live) finish(); },
+        more(ms, cap = base) { total = Math.max(total, Math.min(total + ms, this.t + cap)); }, // 시간 더하기. 남은 시간은 cap을 넘지 않음
         num(v) { write($("point"), String(v)); }, mid(a, b = "") { write($("mid"), a); write($("midS"), b); }, goal(v) { write($("goal"), v); },
         pop(text, bad) { const s = $("stage"); if (!s) return; s.querySelectorAll(":scope>.pop").forEach(x => x.remove()); const p = el("span", text, "pop" + (bad ? " bad" : "")); s.append(p); setTimeout(() => p.remove(), 820); }
       };
@@ -165,7 +166,7 @@
       o.tick?.(g); if (mode === "play") paint();
     }
     function paint() {
-      const s = Math.ceil(g.left / 1000), e = $("left"); write(e, String(s)); e.classList.toggle("hot", s <= 5); $("time").style.transform = `scaleX(${g.left / total})`;
+      const s = Math.ceil(g.left / 1000), e = $("left"); write(e, String(s)); e.classList.toggle("hot", s <= 5); $("time").style.transform = `scaleX(${Math.min(1, g.left / base)})`;
     }
     function stop() {
       if (mode !== "play") return;

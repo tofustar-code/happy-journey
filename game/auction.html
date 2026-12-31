@@ -19,6 +19,12 @@
 .lot p{font-size:1.15rem}
 .lot img{height:170px;width:auto;margin-bottom:-28px}
 .desk{padding:24px;display:grid;gap:16px}
+.lot .wish{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:99px;background:var(--navy);color:#fff;font-weight:800;font-size:1rem}
+.lot .bang{position:absolute;right:24px;top:18px;padding:8px 20px;border:5px solid var(--red);border-radius:18px;background:#ffffffe6;color:var(--red-dark);font-weight:800;font-size:clamp(1.3rem,4vw,2.1rem);transform:rotate(9deg);animation:bang .35s ease-out}
+@keyframes bang{from{transform:rotate(9deg) scale(2.2);opacity:0}}@media(prefers-reduced-motion:reduce){.lot .bang,.price strong{animation:none!important}}
+.price strong{animation:tick .22s}@keyframes tick{40%{transform:scale(1.14)}}
+.purse{display:block;height:9px;margin-top:6px;border-radius:99px;background:#f6e4ea;overflow:hidden}.purse i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.last{background:var(--gold);border-radius:14px;padding:10px 14px;font-weight:800}
 .price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
 .price strong{font:800 2.3rem/1 var(--display)}
 .log{min-height:3.2em;font-weight:500}
@@ -40,6 +46,7 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="../assets/js/data.js"></script>
+<script src="mini.js?v=20261231e"></script>
 <script>
 {
   const J = Journey, VALUES = JourneyData.VALUES, app = document.getElementById("app"), $ = id => document.getElementById(id);
@@ -55,19 +62,27 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
         <section class="box"><h2>모둠 대항</h2><p>큰 화면에 띄우고 선생님이 경매사가 되어 진행해요. 손을 들어 가격을 부르면, 낙찰된 모둠과 금액을 입력해요.</p>
           <label class="field" for="teamCount">모둠 수<select id="teamCount">${[2, 3, 4, 5, 6, 7, 8].map(n => `<option${n === 5 ? " selected" : ""}>${n}</option>`).join("")}</select></label><div><button class="btn gold" id="team">모둠 경매 열기</button></div></section>
       </div>`;
-    $("solo").onclick = soloStart;
+    $("solo").onclick = wishes;
     $("team").onclick = () => teamStart(+$("teamCount").value);
   }
 
   // ---------- 혼자 하기 ----------
-  function soloStart() {
+  // 시작하기 전에 꼭 갖고 싶은 보물 세 개를 찜함. 끝난 뒤 몇 개를 낙찰받았는지 보여 줌
+  function wishes() {
+    app.innerHTML = `<div class="band-head"><h1>꼭 갖고 싶은 보물 세 개를 찜해요</h1><p>경매는 뒤로 갈수록 치열해져요. 찜한 보물이 나올 때까지 돈을 아껴 두세요!</p></div><div class="result-list">${VALUES.map(v => `<label for="w${v.id}"><input type="checkbox" id="w${v.id}" value="${v.id}"><span><b>${v.name}</b><br>${v.desc}</span></label>`).join("")}</div><div class="btns"><button class="btn main" id="ready" disabled>세 개를 골라 주세요</button><button class="btn" id="back">돌아가기</button></div>`;
+    scrollTo({ top: 0, behavior: "instant" });
+    const boxes = [...app.querySelectorAll("[type=checkbox]")];
+    boxes.forEach(b => { b.onchange = () => { const n = boxes.filter(x => x.checked).length; boxes.forEach(x => { x.disabled = !x.checked && n >= 3; }); $("ready").disabled = n < 3; $("ready").textContent = n < 3 ? `${3 - n}개 더 골라 주세요` : "경매 시작!"; }; });
+    $("back").onclick = home; $("ready").onclick = () => soloStart(new Set(boxes.filter(b => b.checked).map(b => VALUES[b.value].id)));
+  }
+  function soloStart(wish) {
     const who = ([name, color]) => ({ name, color, money: START, won: [], love: shuffle(VALUES).map(v => v.id) });
-    g = { lots: shuffle(VALUES), i: -1, me: { name: "나", me: true, money: START, won: [] }, bots: [["바람이", "#2f7d4f"], ["하늘이", "#2f6fd0"], ["노을이", "#8b3fa0"]].map(who) };
+    g = { wish, lots: shuffle(VALUES), i: -1, me: { name: "나", me: true, money: START, won: [] }, bots: [["바람이", "#2f7d4f"], ["하늘이", "#2f6fd0"], ["노을이", "#8b3fa0"]].map(who) };
     nextLot();
   }
   const limit = (b, v) => { // 좋아하는 가치일수록 높은 가격까지 부름
     const r = b.love.indexOf(v.id), max = r < 2 ? 420 : r < 5 ? 260 : r < 8 ? 130 : 60;
-    return Math.min(b.money, Math.round((max * (.75 + Math.random() * .5)) / 10) * 10);
+    return Math.min(b.money, Math.round((max * (.75 + Math.random() * .5) * (.75 + .5 * g.i / (g.lots.length - 1))) / 10) * 10); // 처음에는 낮게, 뒤로 갈수록 높게 부름
   };
   function nextLot() {
     clearTimeout(timer);
@@ -97,28 +112,29 @@ th,td{border-bottom:1.5px solid var(--line);padding:10px;text-align:left}
     const p = g.price + add;
     if (g.over || g.top === g.me || p > g.me.money) return;
     g.waited = false; g.price = p; g.top = g.me; g.log = `나: "${p}냥!" 다른 여행자들이 고민하고 있어요.`;
-    drawSolo(); schedule();
+    drawSolo(); Mini.burst(app.querySelector(".price strong"), 9, ["●", "✦"]); schedule();
   }
   function sold() {
     g.over = true; g.waited = false; g.top.money -= g.price; g.top.won.push({ ...g.lots[g.i], price: g.price });
     g.log = g.top === g.me ? `낙찰! '${g.lots[g.i].name}'의 주인은 나예요.` : `${g.top.name}에게 ${g.price}냥에 낙찰됐어요.`;
-    drawSolo();
+    drawSolo(); if (g.top === g.me) Mini.burst(app.querySelector(".bang"), 24);
   }
   function pass() { g.over = true; g.waited = false; g.log = "아무도 부르지 않아 유찰됐어요."; drawSolo(); }
   function drawSolo() {
     const v = g.lots[g.i], focus = document.activeElement?.id;
-    app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p></div><img src="../assets/img/${g.over ? (g.top === g.me ? "cheer" : "calm") : "mega"}.webp" alt=""></div>
-      <div class="desk"><div class="price"><strong>${g.price}냥</strong><span>${g.top ? `최고가: ${g.top.name}` : "아직 아무도 부르지 않았어요"}</span></div><p class="log" aria-live="polite">${g.log}</p>
+    app.innerHTML = `<div class="play"><section class="stage"><div class="lot"><div><p>${g.i + 1}번째 보물 / ${g.lots.length}</p><b>${v.name}</b><p>${v.desc}</p>${g.wish.has(v.id) ? '<span class="wish">내가 찜한 보물!</span>' : ""}</div>${g.over && g.top ? `<span class="bang">${g.top === g.me ? "내가 낙찰!" : "낙찰!"}</span>` : ""}<img src="../assets/img/${g.over ? (g.top === g.me ? "cheer" : "calm") : "mega"}.webp" alt=""></div>
+      <div class="desk"><div class="price"><strong>${g.price}냥</strong><span>${g.top ? `최고가: ${g.top.name}` : "아직 아무도 부르지 않았어요"}</span></div><p class="log${g.waited ? " last" : ""}" aria-live="polite">${g.log}</p>
       <div class="btns">${g.over ? `<button class="btn main" id="go">${g.i + 1 < g.lots.length ? "다음 보물 보기" : "경매 결과 보기"}</button>` : [10, 50, 100].map(n => `<button class="btn ${n === 50 ? "gold" : ""}" id="b${n}" ${g.top === g.me || g.price + n > g.me.money ? "disabled" : ""}>+${n}냥</button>`).join("")}</div></div></section>
-      <aside class="box"><h2>여행자 지갑</h2><ul class="rank">${[g.me, ...g.bots].map(p => `<li><div><span><i class="face" aria-hidden="true" style="${p.me ? "background-image:url(../assets/img/face.webp)" : `background:${p.color}`}">${p.me ? "" : p.name[0]}</i>${p.name}</span><span>${p.money}냥</span></div><small>${p.won.map(w => w.name).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;
+      <aside class="box"><h2>여행자 지갑</h2><ul class="rank">${[g.me, ...g.bots].map(p => `<li><div><span><i class="face" aria-hidden="true" style="${p.me ? "background-image:url(../assets/img/face.webp)" : `background:${p.color}`}">${p.me ? "" : p.name[0]}</i>${p.name}</span><span>${p.money}냥</span></div><span class="purse" aria-hidden="true"><i style="width:${p.money / START * 100}%;--c:${p.color || "var(--navy)"}"></i></span><small>${p.won.map(w => w.name).join(", ") || "아직 없음"}</small></li>`).join("")}</ul></aside></div>`;
     if (g.over) { $("go").onclick = nextLot; $("go").focus({ preventScroll: true }); } else { [10, 50, 100].forEach(n => { $("b" + n).onclick = () => bid(n); }); if (focus) $(focus)?.focus({ preventScroll: true }); }
   }
   function soloEnd() {
     const mine = g.me.won, need = Math.min(3, mine.length || 3), list = mine.length ? mine : VALUES;
-    app.innerHTML = `<div class="band-head"><h1>경매가 끝났어요</h1><p>${mine.length ? `보물 ${mine.length}개를 낙찰받고 ${g.me.money}냥이 남았어요. 이 가운데` : "낙찰받은 보물이 없네요. 괜찮아요, 전체 보물 가운데"} 나에게 정말 소중한 가치를 ${need}개까지 골라 주세요.</p></div>
+    app.innerHTML = `<div class="band-head"><h1>경매가 끝났어요</h1><p>${mine.length ? `찜한 보물 세 개 가운데 ${mine.filter(v => g.wish.has(v.id)).length}개를 얻었어요! 모두 ${mine.length}개를 낙찰받고 ${g.me.money}냥이 남았어요. 이 가운데` : "낙찰받은 보물이 없네요. 괜찮아요, 전체 보물 가운데"} 나에게 정말 소중한 가치를 ${need}개까지 골라 주세요.</p></div>
       <div class="result-list">${list.map(v => `<label for="v${v.id}"><input type="checkbox" id="v${v.id}" value="${v.id}"><span><b>${v.name}</b>${v.price ? ` · ${v.price}냥` : ""}<br>${v.desc}<br><small>어울리는 직업 예: ${v.jobs}</small></span></label>`).join("")}</div>
       <label class="field" for="why">왜 이 가치가 소중한가요?<textarea id="why" rows="3" maxlength="300" placeholder="예: 나는 새로운 걸 만들 때 가장 행복해서"></textarea></label>
       <div class="btns" style="margin-top:20px"><button class="btn main" id="keep" disabled>여권에 기록하기</button><button class="btn" id="shot">이미지 저장</button><button class="btn" id="again">다시 하기</button></div>`;
+    if (mine.filter(v => g.wish.has(v.id)).length === 3) Mini.burst([innerWidth / 2, innerHeight / 3], 30);
     const boxes = [...app.querySelectorAll("[type=checkbox]")];
     const sync = () => { const n = boxes.filter(b => b.checked).length; boxes.forEach(b => { b.disabled = !b.checked && n >= need; }); $("keep").disabled = !n; };
     boxes.forEach(b => { b.onchange = sync; });

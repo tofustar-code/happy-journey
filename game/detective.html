@@ -22,44 +22,54 @@
 .answers .no{background:#eceff5;text-decoration:line-through}
 .answers .yes{background:var(--mint);opacity:1}
 @media(max-width:700px){.case.hi{grid-template-columns:minmax(0,1fr)!important}}
+.dots{display:flex;gap:7px;flex-wrap:wrap;list-style:none;margin:0;padding:0}.dots li{width:34px;height:34px;border-radius:50%;border:2px dashed var(--line-strong);text-align:center;font-weight:800;font-size:.95rem;line-height:30px}.dots .ok{background:var(--mint);border-style:solid}.dots .no{background:#eceff5;border-style:solid}.dots .now{background:var(--gold);border:3px solid var(--navy);line-height:28px}
+.clues li.new{animation:open .4s ease-out}@keyframes open{from{transform:rotateX(80deg);opacity:0}}
+.prize{display:grid;justify-items:center;align-content:center;gap:4px;width:150px;height:190px;padding:12px;border-radius:20px;border:4px solid #fff;background:linear-gradient(135deg,var(--c),#ffffffb0 50%,var(--c));box-shadow:0 0 0 2px var(--c),0 14px 22px -14px #000;text-align:center;font-weight:800;font-size:1.02rem;line-height:1.35;letter-spacing:-.03em;animation:flip .6s ease-out;word-break:keep-all}.prize b{font-size:2.6rem;line-height:1.1}.prize span{background:#fff;border-radius:10px;padding:2px 10px}.prize small{background:#ffffffe0;border-radius:10px;padding:1px 8px;font-size:.82rem}
+@keyframes flip{from{transform:rotateY(180deg) scale(.6)}}@media(prefers-reduced-motion:reduce){.prize,.clues li.new{animation:none}}
 .found{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:0;list-style:none;margin:20px 0}
 .found li{background:#fff;border:var(--edge);border-radius:12px;padding:12px;font-weight:700}
-@media(max-width:700px){.answers{grid-template-columns:repeat(2,minmax(0,1fr))}.case{grid-template-columns:auto minmax(0,1fr);gap:12px}.case>img{height:104px!important}.clues li{padding:9px 12px}}
+@media(max-width:700px){.answers{grid-template-columns:repeat(2,minmax(0,1fr))}.case{grid-template-columns:auto minmax(0,1fr);gap:12px}.case>img{height:104px!important}.prize{width:112px;height:150px;font-size:1rem}.dots li{width:29px;height:29px;line-height:25px}.clues li{padding:9px 12px}}
 </style>
 </head>
 <body data-zone="game" class="play-page">
 <main id="main" class="band"><div class="wrap" id="app"></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
 <script src="../assets/js/data.js"></script>
+<script src="mini.js?v=20261231e"></script>
 <script>
 {
   const J = Journey, { JOBS, TYPES } = JourneyData, app = document.getElementById("app"), $ = id => document.getElementById(id);
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const N = 8;
+  // 모은 카드 수에 따른 탐정 등급
+  const RANK = [[0, "수습 탐정"], [6, "새내기 탐정"], [15, "솜씨 좋은 탐정"], [26, "명탐정"], [36, "전설의 탐정"]];
+  const rank = n => RANK.filter(r => n >= r[0]).pop()[1], more = n => { const r = RANK.find(x => x[0] > n); return r ? `${r[0] - n}장 더 모으면 ‘${r[1]}’` : "모든 카드를 모았어요!"; };
   let g;
   function home() {
     const have = (J.load().cards || []).length;
-    app.innerHTML = `<div class="case hi"><div class="duo"><img src="../assets/img/peek.webp" alt="벽 뒤에서 살펴보는 서여진"></div><div class="band-head" style="margin:0"><h1>직업 탐정 사무소</h1><p>단서는 네 개. 적게 보고 맞힐수록 점수가 높아요. 맞힌 직업은 카드가 되어 직업 수집 앨범에 들어가요.</p><p><b>지금까지 모은 카드 ${have} / ${JOBS.length}장</b></p><div class="btns"><button class="btn main" id="go">사건 맡기</button><a class="btn" href="album.html">앨범 보기</a></div></div></div>`;
+    app.innerHTML = `<div class="case hi"><div class="duo"><img src="../assets/img/peek.webp" alt="벽 뒤에서 살펴보는 서여진"></div><div class="band-head" style="margin:0"><h1>직업 탐정 사무소</h1><p>단서는 네 개. 적게 보고 맞힐수록 점수가 높고, 연속으로 해결하면 보너스가 붙어요. 뒤로 갈수록 비슷한 직업이 섞여 어려워져요. 맞힌 직업은 카드가 되어 직업 수집 앨범에 들어가요.</p><p><b>나의 등급 : ${rank(have)}</b> · 카드 ${have} / ${JOBS.length}장 · ${more(have)}</p><div class="btns"><button class="btn main" id="go">사건 맡기</button><a class="btn" href="album.html">앨범 보기</a></div></div></div>`;
     $("go").onclick = () => {
       const got = new Set(J.load().cards || []), s = shuffle(JOBS); // 아직 못 찾은 직업부터 출제
-      g = { jobs: shuffle([...s.filter(j => !got.has(j.id)), ...s.filter(j => got.has(j.id))].slice(0, N)), i: 0, score: 0, hit: [] };
+      g = { jobs: shuffle([...s.filter(j => !got.has(j.id)), ...s.filter(j => got.has(j.id))].slice(0, N)), i: 0, score: 0, streak: 0, bonus: 0, log: [], hit: [] };
       ask();
     };
   }
   function ask() {
     const j = g.jobs[g.i];
-    const near = shuffle(JOBS.filter(x => x.type === j.type && x !== j)).slice(0, 2), far = shuffle(JOBS.filter(x => x.type !== j.type)).slice(0, 3);
-    Object.assign(g, { open: 1, wrong: new Set(), done: false, opts: shuffle([j, ...near, ...far]) });
+    const [a, b] = g.i < 2 ? [0, 3] : g.i < 5 ? [2, 3] : [4, 1]; // 비슷한 직업과 다른 직업의 수. 처음 두 사건은 보기가 네 개
+    const near = shuffle(JOBS.filter(x => x.type === j.type && x !== j)).slice(0, a), far = shuffle(JOBS.filter(x => x.type !== j.type)).slice(0, b);
+    Object.assign(g, { open: 1, seen: 0, wrong: new Set(), done: false, opts: shuffle([j, ...near, ...far]) });
     draw();
   }
   const points = () => (5 - g.open) * 10;
   function draw(msg) {
     const j = g.jobs[g.i];
-    app.innerHTML = `<div class="board"><div class="bar"><span>사건 ${g.i + 1} / ${N}</span><span>점수 ${g.score}점</span></div>
-      <div class="case"><img src="../assets/img/${g.done ? (g.hit.includes(j.id) ? "cheer" : "calm") : "peek"}.webp" alt=""><ul class="clues">${j.clues.map((c, i) => i < g.open || g.done ? `<li class="open">${c}</li>` : `<li>아직 잠긴 단서</li>`).join("")}</ul></div>
+    app.innerHTML = `<div class="board"><div class="bar"><span>사건 ${g.i + 1} / ${N} · ${g.i < 2 ? "쉬움" : g.i < 5 ? "보통" : "어려움"}</span><span>${g.streak > 1 ? `${g.streak}연속 해결! · ` : ""}점수 ${g.score}점</span></div><ol class="dots" aria-hidden="true">${g.jobs.map((_, i) => `<li class="${i < g.log.length ? g.log[i] ? "ok" : "no" : i === g.i ? "now" : ""}">${i < g.log.length ? g.log[i] ? "★" : "·" : i + 1}</li>`).join("")}</ol>
+      <div class="case">${g.done && g.log[g.i] ? `<div class="prize" id="prize" style="--c:${TYPES[j.type].color}"><b aria-hidden="true">★</b><span>${j.name}</span><small>${TYPES[j.type].name}</small></div>` : `<img src="../assets/img/${g.done ? "calm" : "peek"}.webp" alt="">`}<ul class="clues">${j.clues.map((c, i) => i < g.open || g.done ? `<li class="open${i >= g.seen ? " new" : ""}">${c}</li>` : `<li>아직 잠긴 단서</li>`).join("")}</ul></div>
       <p aria-live="polite" style="font-weight:700">${msg || `지금 맞히면 ${points()}점! 이 사람의 직업은 무엇일까요?`}</p>
       <div class="answers">${g.opts.map((o, i) => `<button class="btn ${g.wrong.has(o.id) ? "no" : g.done && o === j ? "yes" : ""}" data-i="${i}" ${g.done || g.wrong.has(o.id) ? "disabled" : ""}>${o.name}</button>`).join("")}</div>
       <div class="btns">${g.done ? `<button class="btn main" id="next">${g.i + 1 < N ? "다음 사건" : "수사 결과 보기"}</button>` : `<button class="btn gold" id="more" ${g.open > 3 ? "disabled" : ""}>단서 하나 더 보기</button>`}</div></div>`;
+    g.seen = g.done ? 4 : g.open; if ($("prize")) Mini.burst($("prize"), 22);
     app.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => pick(g.opts[b.dataset.i]); });
     if (g.done) { $("next").onclick = () => { ++g.i < N ? ask() : end(); }; $("next").focus({ preventScroll: true }); }
     else $("more").onclick = () => { g.open++; draw(); };
@@ -67,19 +77,19 @@
   function pick(o) {
     const j = g.jobs[g.i], info = `꿈 동사는 '${j.verb}', 관련 교과는 ${j.subject}이에요.`;
     if (o === j) {
-      const p = points(); g.score += p; g.hit.push(j.id); g.done = true;
+      g.streak++; const extra = Math.min(20, (g.streak - 1) * 5), p = points() + extra; g.score += p; g.bonus += extra; g.hit.push(j.id); g.log.push(true); g.done = true;
       J.save({ cards: [...new Set([...(J.load().cards || []), j.id])] });
-      return draw(`정답! ${j.name} 카드를 얻었어요. +${p}점. ${info}`);
+      return draw(`정답! ${j.name} 카드를 얻었어요. +${p}점${extra ? ` (연속 해결 보너스 ${extra}점)` : ""}. ${info}`);
     }
     g.wrong.add(o.id);
     if (g.open < 4) { g.open++; draw(`${o.name}은(는) 아니에요. 단서가 하나 더 열렸어요. 지금 맞히면 ${points()}점!`); }
-    else { g.done = true; draw(`아쉬워요. 정답은 ${j.name}! ${info}`); }
+    else { g.done = true; g.streak = 0; g.log.push(false); draw(`아쉬워요. 정답은 ${j.name}! ${info}`); }
   }
   function end() {
     J.stamp("detective", `사건 ${N}건 가운데 ${g.hit.length}건 해결, ${g.score}점`);
     const max = N * 40;
-    app.innerHTML = `<div class="band-head"><h1>${g.score}점, ${g.score >= max * .75 ? "명탐정이네요!" : g.score >= max * .4 ? "훌륭한 수사였어요!" : "다음엔 더 잘할 수 있어요!"}</h1><p>${N}건 가운데 ${g.hit.length}건을 해결했어요. 이번에 만난 직업 중 더 알아보고 싶은 것이 있나요?</p></div>
-      <ul class="found">${g.jobs.map(j => `<li>${j.name}<br><small style="font-weight:400">${TYPES[j.type].name}</small></li>`).join("")}</ul><div class="btns"><a class="btn main" href="album.html">앨범에서 확인하기</a><button class="btn" id="shot">이미지 저장</button><button class="btn" id="again">한 판 더</button></div>`;
+    app.innerHTML = `<div class="band-head"><h1>${g.score}점, ${g.score >= max * .75 ? "명탐정이네요!" : g.score >= max * .4 ? "훌륭한 수사였어요!" : "다음엔 더 잘할 수 있어요!"}</h1><p>${N}건 가운데 ${g.hit.length}건을 해결했어요.${g.bonus ? ` 연속 해결 보너스는 ${g.bonus}점!` : ""} 나의 등급은 <b>${rank((J.load().cards || []).length)}</b>이에요. 이번에 만난 직업 중 더 알아보고 싶은 것이 있나요?</p></div>
+      <ul class="found">${g.jobs.map(j => `<li${g.hit.includes(j.id) ? ' style="background:var(--mint)"' : ""}>${g.hit.includes(j.id) ? "★ " : ""}${j.name}<br><small style="font-weight:400">${TYPES[j.type].name}</small></li>`).join("")}</ul><div class="btns"><a class="btn main" href="album.html">앨범에서 확인하기</a><button class="btn" id="shot">이미지 저장</button><button class="btn" id="again">한 판 더</button></div>`;
     $("shot").onclick = () => { const names = ok => g.jobs.filter(j => g.hit.includes(j.id) === ok).map(j => j.name).join(", "); J.image({ from: "직업 탐정 사무소", title: `수사 결과 ${g.score}점`, sub: `사건 ${N}건 가운데 ${g.hit.length}건 해결`, pose: "cheer", rows: [["내가 찾아낸 직업", names(true)], ["다음에 다시 만날 직업", names(false)]] }); };
     $("again").onclick = home;
   }

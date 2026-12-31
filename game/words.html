@@ -5,81 +5,25 @@
 <script src="../assets/js/student.js?v=15"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>여진이와 진로 단어 팡팡 | 두부쌤 진로 플랫폼</title>
+<title>여진이와 진로 팡팡 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
 <link rel="stylesheet" href="../assets/css/journey.css?v=15">
-<link rel="stylesheet" href="mini.css?v=20261231c">
-<link rel="stylesheet" href="play.css?v=20261231c">
+<link rel="stylesheet" href="mini.css?v=20261231e">
+<link rel="stylesheet" href="play.css?v=20261231e">
+<link rel="stylesheet" href="pang.css?v=20261231e">
 <script src="../assets/js/season.js?v=15"></script>
-<style>
-.sky{position:relative;height:max(320px,min(600px,100vh - 330px));height:max(320px,min(600px,100svh - 330px));border-radius:28px;border:3px solid #fff;box-shadow:0 0 0 2px #e3d9ff;overflow:hidden;background:radial-gradient(circle at 18% 22%,#ffffffd9 0 26px,#fff0 27px),radial-gradient(circle at 27% 19%,#ffffffd9 0 18px,#fff0 19px),radial-gradient(circle at 78% 34%,#ffffffc9 0 24px,#fff0 25px),radial-gradient(circle at 87% 37%,#ffffffc9 0 16px,#fff0 17px),linear-gradient(#e6dcff,#ffe6f0 62%,#fff3cf);touch-action:none}
-.stage .word{position:absolute;top:0;width:calc(33.333% - 6px);min-height:52px;padding:4px 2px;border:3px solid #fff;border-radius:99px;font-weight:800;font-size:clamp(.88rem,4vw,1.15rem);letter-spacing:-.03em;white-space:nowrap;color:#23262f;box-shadow:0 5px 10px -5px #98275a80;touch-action:none;will-change:transform}
-.word.c0{background:#ffc3d6}.word.c1{background:#d6c8ff}.word.c2{background:#bfe8d0}.word.c3{background:#ffe28f}
-.bang{position:absolute;z-index:3;width:33.333%;text-align:center;font-weight:800;font-size:1.3rem;color:var(--navy);pointer-events:none;text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff;animation:bang .45s ease-out both}
-@keyframes bang{0%{transform:scale(.6)}40%{transform:scale(1.25)}100%{transform:scale(1.1);opacity:0}}
-</style>
 </head>
 <body data-zone="game" class="play-page">
 <main id="main" class="band"><div class="wrap"><div class="game">
-  <div class="bar"><h1 tabindex="-1">진로 단어 팡팡</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
+  <div class="bar"><h1 tabindex="-1">여진이와 진로 팡팡</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
   <div id="app"></div>
   <section class="box" id="board" aria-label="순위표"></section>
 </div></div></main>
 <script src="../assets/js/journey.js?v=15"></script>
-<script src="mini.js?v=20261231c"></script>
-<script src="play.js?v=20261231c"></script>
-<script>
-// 여진이와 진로 단어 팡팡 : 30초 동안 떨어지는 진로 단어를 눌러 없앱니다. 없앤 단어 수로 순위를 정하고, 같으면 최대 콤보가 큰 사람이 앞입니다.
-{
-  const $ = id => document.getElementById(id), { shuffle, sound } = Play, LANES = 3;
-  const WORDS = ["꿈", "적성", "흥미", "직업", "진학", "강점", "가치관", "자격증", "면접", "포트폴리오", "자기소개서", "진로상담", "직업체험", "학과", "전공", "창업", "협업", "도전", "목표", "계획", "탐색", "관심", "재능", "성장", "경험", "봉사", "동아리", "독서", "멘토", "직업인", "고등학교", "대학교", "특성화고", "마이스터고", "진로체험", "리더십", "소통", "창의력", "책임감", "끈기", "배려", "진로수업", "학교생활", "미래"];
-  let live = [], bag = [], hits = 0, miss = 0, combo = 0, best = 0, lastAt = 0, gap = 0, seq = 0;
-  function drop(g) {
-    const H = $("sky").clientHeight, free = [0, 1, 2].filter(l => live.every(w => w.lane !== l || w.y > 62));
-    if (!free.length) return;
-    const p = g.t / g.total, lane = free[Math.floor(Math.random() * free.length)], b = Play.el("button", bag.pop() || (bag = shuffle(WORDS)).pop(), `word c${seq % 4}`);
-    b.type = "button"; b.dataset.id = ++seq; b.style.left = `calc(${lane * 100 / LANES}% + 3px)`; b.style.transform = "translateY(-60px)";
-    $("sky").append(b); live.push({ id: String(seq), b, lane, y: -60, at: g.t, life: 3300 - p * 1500, H });
-    lastAt = g.t; gap = (640 - p * 270) * (.8 + Math.random() * .4);
-  }
-  function hit(g, id) {
-    const i = live.findIndex(w => w.id === id);
-    if (i < 0 || !g.live) return;
-    const [w] = live.splice(i, 1), pop = Play.el("span", "팡!", "bang"); hits++; combo++; best = Math.max(best, combo);
-    pop.style.left = `${w.lane * 100 / LANES}%`; pop.style.top = `${Math.max(4, w.y)}px`; w.b.remove(); $("sky").append(pop); setTimeout(() => pop.remove(), 450);
-    sound.good(combo); g.num(hits); g.mid(combo > 1 ? `${combo} 콤보` : "콤보", `놓친 단어 ${miss}개`);
-    if (combo % 10 === 0) g.pop(`${combo}콤보! 반짝반짝`);
-  }
-  Play.game({
-    key: "words", tag: "30초 단어 팡팡", line: "떨어지는 진로 단어를 톡톡 눌러!", face: "power", seconds: 30, left: "없앤 단어",
-    how: "하늘에서 내려오는 진로 단어를 바닥에 닿기 전에 눌러요. 갈수록 빨라져요. 30초 동안 많이 없앤 순서로 순위가 정해지고, 수가 같으면 콤보가 긴 사람이 앞이에요. 시작하면 음악이 나와요.",
-    rank: { title: "단어 팡팡 순위표", point: r => `${r.score}개`, small: r => `최대 ${r.extra}콤보`, mine: r => `${r.score}개`, better: (a, b) => a.score > b.score || (a.score === b.score && a.extra > b.extra) },
-    stage: () => '<div class="sky" id="sky"></div>',
-    build(g) {
-      live = []; bag = shuffle(WORDS); hits = miss = combo = best = lastAt = gap = 0; g.mid("콤보", "놓친 단어 0개"); g.goal("진로 단어가 내려와요!");
-      $("sky").onpointerdown = e => { const b = e.target.closest(".word"); if (b) { e.preventDefault(); hit(g, b.dataset.id); } };
-      $("sky").onclick = e => { if (e.detail === 0) { const b = e.target.closest(".word"); if (b) hit(g, b.dataset.id); } }; // 키보드로 누를 때
-      $("sky").oncontextmenu = e => e.preventDefault();
-    },
-    begin(g) { drop(g); },
-    tick(g) {
-      for (const w of [...live]) {
-        const p = (g.t - w.at) / w.life; w.y = -60 + p * (w.H + 60);
-        if (p >= 1) { live.splice(live.indexOf(w), 1); w.b.remove(); miss++; if (combo >= 5) g.pop("콤보 끊김!", true); combo = 0; g.mid("콤보", `놓친 단어 ${miss}개`); }
-        else w.b.style.transform = `translateY(${w.y.toFixed(1)}px)`;
-      }
-      if (g.t - lastAt >= gap && g.left > 900) drop(g);
-      if (g.left < 10000) g.goal("남은 10초! 더 빨라졌어요");
-    },
-    end() {
-      return {
-        big: `${hits}개 팡!`, face: hits >= 25 ? "cheer" : "happy", party: hits >= 35, word: hits >= 45 ? "번개 손가락! 진로 단어를 싹쓸이했어요." : hits >= 25 ? "멋져요! 진로 단어와 많이 친해졌어요." : "좋아요! 아래쪽 단어부터 누르면 더 많이 없앨 수 있어요.",
-        sum: [["없앤 단어", `${hits}개`], ["최대 콤보", best], ["놓친 단어", `${miss}개`]],
-        put: hits ? { score: Math.min(100, hits), extra: Math.min(100, best, hits) } : null, why: "단어를 하나 이상 없애면 순위표에 등록할 수 있어요."
-      };
-    }
-  });
-}
-</script>
+<script src="mini.js?v=20261231e"></script>
+<script src="play.js?v=20261231e"></script>
+<script src="jobs.js?v=20261231e"></script>
+<script src="yeojin.js?v=20261231e"></script>
+<script src="pang.js?v=20261231e"></script>
 </body>
 </html>

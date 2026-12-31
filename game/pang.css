@@ -1,0 +1,42 @@
+/* 여진이와 진로 팡팡의 꾸밈 (words.html, pang.js와 짝). 함께 쓰는 꾸밈은 mini.css와 play.css에 있습니다. */
+.guest{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:center;height:76px;margin-bottom:8px;padding:0 10px 0 0;border-radius:24px;border:3px solid #fff;box-shadow:0 0 0 2px #ffd0de;background:linear-gradient(100deg,#ffe3ee,#f1eaff);overflow:hidden}
+.guest canvas{display:block;width:76px;height:76px}
+.guest p{font-size:.84rem;font-weight:700;color:#5a606e;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.guest p b{color:#98275a}
+.want{display:flex;gap:10px;margin-top:2px}
+.want span{display:flex;align-items:center;gap:3px;font-weight:800;font-size:1.12rem;font-variant-numeric:tabular-nums}
+.want svg{width:30px;height:30px}
+.want .ok{color:#1f8a55}
+#chance{position:relative;width:62px;height:58px;padding:0;border:0;border-radius:20px;background:linear-gradient(#ffd96b,#ffb93c);box-shadow:0 4px 0 #d98f14;color:#5c3500;font-weight:800;font-size:.8rem;line-height:1.25}
+#chance i{display:block;font-style:normal;font-size:1.15rem}
+#chance:disabled{background:#e9e2ea;box-shadow:0 4px 0 #cfc4d2;color:#6d6270}
+#chance:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #d98f14}
+.pang{position:relative;width:min(100%,max(272px,100vh - 436px));width:min(100%,max(272px,100svh - 436px));aspect-ratio:1;margin-inline:auto;padding:7px;border-radius:30px;border:4px solid #fff;box-shadow:0 0 0 3px #d9c8ff,0 14px 26px -16px #6b3fb5;background:linear-gradient(135deg,#ffd9e8,#e2d6ff 55%,#d5ecff);touch-action:none;outline-offset:4px}
+.pang.fever{animation:fever 1s linear infinite;box-shadow:0 0 0 3px #ffc93c,0 0 26px 4px #ffb3d1}
+.grid{position:absolute;inset:7px;border-radius:22px;overflow:hidden;background:repeating-conic-gradient(#ffffff80 0 25%,#ffffff40 0 50%) 0 0/calc(200%/7) calc(200%/7)}
+.tile{position:absolute;left:0;top:0;width:calc(100%/7);height:calc(100%/7);display:grid;place-items:center;transition:transform .19s cubic-bezier(.3,.9,.4,1.08);will-change:transform}
+.tile>svg{grid-area:1/1;width:92%;height:92%;pointer-events:none}
+.tile.sel>svg{animation:sel .5s ease-in-out infinite alternate}
+.tile.hint>svg{animation:hint .7s ease-in-out infinite}
+.tile.gone>svg{animation:gone .2s ease-in both}
+.tile .sp{animation:glow .8s ease-in-out infinite alternate}
+.tile .fog{width:100%;height:100%}
+.pang canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.heat{display:flex;align-items:center;gap:8px;width:min(100%,max(272px,100svh - 436px));margin:9px auto 0;font-weight:800;font-size:.86rem;color:#98275a;white-space:nowrap}
+.heat div{flex:1;height:14px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 2px #ffd0de;background:#fff0f5;overflow:hidden}
+.heat i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8fb4,#ffc93c,#8fdcb8,#a9b8ff);transform-origin:0 50%;transform:scaleX(0)}
+.meet{position:absolute;z-index:5;inset:0;display:grid;align-content:center;justify-items:center;gap:4px;padding:16px;border-radius:26px;background:#fff8fcf2;text-align:center;word-break:keep-all;animation:meet .3s ease-out}
+.meet svg{width:74px;height:74px}.meet small{font-weight:700;color:#98275a}.meet b{font-size:1.5rem;line-height:1.3}.meet p{font-size:1rem;line-height:1.5}.meet em{font-style:normal;font-weight:800;color:#5b3fb5}
+.how3{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.how3 li{background:#fff;border:2px solid #ffd9e6;border-radius:20px;padding:12px 14px;line-height:1.5;word-break:keep-all}.how3 li:nth-child(2){border-color:#dccfff}.how3 li:nth-child(3){border-color:#ffe39a}
+.how3 b{display:block;font-size:1.06rem}.how3 svg{width:34px;height:34px;margin-right:2px;vertical-align:middle}
+.dex{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;text-align:center}
+.dex li{border-radius:18px;padding:8px 3px;background:#f6f1f4;color:#6d6270;font-size:.8rem;font-weight:700;line-height:1.3;letter-spacing:-.03em;word-break:keep-all}.dex li.on{background:linear-gradient(#ffeaf2,#efe8ff);color:#23262f}.dex i{display:block;font-style:normal;font-size:1.6rem}
+@keyframes sel{to{transform:scale(1.12) rotate(4deg)}}
+@keyframes hint{25%{transform:rotate(-8deg) scale(1.06)}75%{transform:rotate(8deg) scale(1.06)}}
+@keyframes gone{40%{transform:scale(1.18)}100%{transform:scale(0) rotate(40deg);opacity:0}}
+@keyframes glow{to{opacity:.55}}
+@keyframes meet{from{transform:scale(.8);opacity:0}}
+@keyframes fever{50%{filter:saturate(1.35) brightness(1.04)}}
+@media(max-width:639px){.guest{margin-bottom:6px;height:68px;grid-template-columns:68px minmax(0,1fr) auto}.guest canvas{width:68px;height:68px}.heat{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){.pang.fever,.tile .sp{animation:none}}
