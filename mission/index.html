@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=19"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>오늘의 3분 미션 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=19">
+<script src="../assets/js/season.js?v=19"></script>
+<style>
+.go3{display:grid;justify-items:center;gap:12px;max-width:640px;margin:0 auto clamp(20px,3vw,32px);padding:clamp(22px,4vw,38px);border:4px solid #ffb3c9;border-radius:34px;background:#fff;box-shadow:var(--lift);text-align:center;word-break:keep-all}
+.go3 .round{width:clamp(120px,26vw,170px);--bg:#ffe07a}.go3 h1{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:800;line-height:1.3}.go3 .sign{padding:6px 18px;border-radius:99px;background:var(--gold);color:#7a5000;font-weight:800}
+.go3 .btn.main{min-height:62px;padding-inline:38px;font-size:1.2rem}.go3 .did{padding:10px 20px;border-radius:99px;background:var(--mint);font-weight:800}
+.go3 ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.go3 li{padding:6px 14px;border-radius:99px;background:var(--sky-soft);font-weight:700;font-size:.95rem}
+</style>
+</head>
+<body data-zone="act">
+<main id="main"><section class="band"><div class="wrap">
+  <section class="go3" aria-labelledby="mName">
+    <p class="sign" id="mSign">오늘의 3분 미션</p>
+    <span class="round"><img id="mPic" src="../assets/img/cheer.webp" alt=""></span>
+    <h1 id="mName"></h1><p id="mText"></p>
+    <p class="did" id="mDid" role="status" hidden></p>
+    <a class="btn main" id="mGo" href="../activity/index.html">미션 시작하기</a>
+    <ol><li>1. 시작하기 누르기</li><li>2. 3분 동안 활동하기</li><li>3. 출석도장 받기</li></ol>
+  </section>
+  <div class="fun-row"><section id="cookie" style="--bg:#fff6dc" hidden></section><section id="tofu" style="--bg:#e6f6ec" hidden></section></div>
+  <div class="btns" style="justify-content:center;margin-top:22px"><a class="btn" href="../stamp/index.html" id="toStamp">도장팡팡 보기</a><a class="btn" href="../index.html">처음 화면으로</a></div>
+</div></section></main>
+<script src="../assets/js/journey.js?v=19"></script>
+<script src="../assets/js/fun.js?v=19"></script>
+<script>
+{
+  // 수업 QR로 들어오는 화면. ?m=활동 이면 선생님이 고른 미션, 없으면 날마다 바뀌는 오늘의 미션
+  const J = Journey, S = Student, $ = id => document.getElementById(id), want = new URLSearchParams(location.search).get("m") || "";
+  let day = "";
+  const draw = () => {
+    if (!day) return;
+    const m = Fun.missionOf(day, want), done = S.me && S.fun.m === day, on = S.me && S.board.last === day;
+    if (m) { Fun.aim(day, m); $("mSign").textContent = m.id === want ? "수업 첫 3분 미션" : "오늘의 3분 미션"; $("mName").textContent = m.name; $("mText").textContent = m.text; $("mGo").href = J.BASE + m.href; $("mPic").src = `${J.BASE}assets/img/${m.pose}.webp`; }
+    else $("mName").textContent = "하고 싶은 활동을 하나 골라 봐요";
+    $("mDid").hidden = !(done || on); $("mDid").textContent = done ? `미션 성공! 지금까지 ${S.fun.mn || 1}번 해냈어요.` : on ? "오늘의 도장을 받았어요. 미션에도 도전해 봐요!" : "";
+    $("mGo").textContent = done ? "한 번 더 하기" : "미션 시작하기";
+    $("toStamp").hidden = !S.me; $("cookie").hidden = !S.me; if (S.me) Fun.paintCookie($("cookie"), day);
+    Fun.paintTofu($("tofu"), day);
+  };
+  S.todayOf().then(t => { day = t; draw(); });
+  ["journey:data", "pageshow"].forEach(e => addEventListener(e, draw));
+}
+</script>
+</body>
+</html>

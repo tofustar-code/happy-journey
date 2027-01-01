@@ -2,15 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<script src="../assets/js/student.js?v=17"></script>
+<script src="../assets/js/student.js?v=19"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>여진이 옷장 코디 챌린지 | 두부쌤 진로 플랫폼</title>
 <link rel="icon" href="../assets/img/face.webp">
-<link rel="stylesheet" href="../assets/css/journey.css?v=17">
+<link rel="stylesheet" href="../assets/css/journey.css?v=19">
 <link rel="stylesheet" href="mini.css?v=20261231e">
 <link rel="stylesheet" href="play.css?v=20261231e">
-<script src="../assets/js/season.js?v=17"></script>
+<script src="../assets/js/season.js?v=19"></script>
 <style>
 /* 여진이 인형 : 몸과 옷 → 머리 → 모자. 머리 크기는 늘 같음 */
 .doll{position:relative;width:min(100%,var(--h)*.625);aspect-ratio:300/480;margin-inline:auto}
@@ -45,12 +45,12 @@
   <div class="bar"><h1 tabindex="-1">옷장 코디 챌린지</h1><div class="btns"><button class="btn" id="pause" type="button" hidden>멈춤</button><button class="btn" id="sound" type="button"></button></div></div>
   <div id="app"></div>
 </div></div></main>
-<script src="../assets/js/journey.js?v=17"></script>
+<script src="../assets/js/journey.js?v=19"></script>
 <script src="mini.js?v=20261231e"></script>
 <script src="play.js?v=20270101b"></script>
 <script src="share.js?v=20270101b"></script>
 <script src="jobs.js?v=20261231e"></script>
-<script src="closet.js?v=20270101b"></script>
+<script src="closet.js?v=20270101c"></script>
 <script>
 // 여진이 옷장 코디 챌린지 : 직업을 고르고 1분 안에 옷, 도구, 소품을 골라 입힙니다. 순위표는 없고, 완성한 모습을 그림으로 저장합니다. 서버로 보내는 것은 없습니다.
 // d는 커리어넷 직업백과(2026-12-31 확인)의 하는 일을 짧게 줄인 것입니다.
@@ -152,7 +152,7 @@
   Play.game({
     key: "closet", tag: "1분 직업 코디", line: "오늘 여진이는 어떤 직업일까?", face: "cheer", seconds: 60, left: "고른 것", count: false,
     how: "직업을 고르면 옷장이 열려요. 1분 안에 그 직업에 어울리는 옷, 도구, 소품을 하나씩 골라 주세요. 다 맞히면 별을 받아요. 완성하면 직업인이 된 내 모습을 카드로 저장할 수 있어요. 시작하면 음악이 나와요.",
-    extra: `<p class="src">하는 일은 커리어넷 직업백과(한국직업능력연구원)의 설명을 짧게 줄인 것이에요. 2026년 12월 31일에 확인했어요. ${NOTE}</p>`,
+    extra: `<p class="src">하는 일은 커리어넷 직업백과(한국직업능력연구원)의 설명을 짧게 줄인 것이에요. 2026년 12월 31일에 확인했어요. ${NOTE}</p>${window.Student?.me ? '<p class="src"><a href="../stamp/index.html#gift">도장팡팡에서 도장 10개를 모으면 여진이의 한정 옷이 열려요.</a></p>' : ""}`,
     pick: () => { const s = stars(), all = Object.keys(JOB), n = all.filter(k => s[k]).length; return `<h2 class="t">직업을 골라 주세요</h2><p class="tip" style="margin:4px 0 12px">완벽한 코디 ${n}/${all.length} ${n === all.length ? "모두 모았어요!" : "빨리 맞추면 별 세 개!"}</p><button class="btn gold big" id="lucky" type="button" style="margin-bottom:12px">깜짝 손님 만나기</button><div id="choose">${GROUP.map(([, title, ids]) => `<h3 class="kind">${title}</h3><div class="choose">${ids.map(id => [id, JOB[id]]).map(([id, j]) => `<button type="button" data-id="${id}" class="${s[id] ? "got" : ""}"><i aria-hidden="true">${j.e}</i>${j.n}<small aria-label="모은 별 ${s[id] || 0}개">${"★".repeat(s[id] || 0)}<u>${"★".repeat(3 - (s[id] || 0))}</u></small></button>`).join("")}</div>`).join("")}</div>`; },
     picked(app, start) { $("choose").onclick = e => { const b = e.target.closest("button"); if (b) start(b.dataset.id); }; $("lucky").onclick = () => { const s = stars(), left = Object.keys(JOB).filter(k => !s[k]), from = left.length ? left : Object.keys(JOB); start(from[Math.floor(Math.random() * from.length)]); }; },
     stage: () => `<div class="tabs" id="tabs" role="tablist" aria-label="옷장">${Object.keys(KIND).map(k => `<button type="button" role="tab" data-t="${k}"></button>`).join("")}</div><div class="dress"><div class="room" id="room"></div><div class="items" id="items"></div></div><button class="btn main big finish" id="finish" type="button"></button>`,

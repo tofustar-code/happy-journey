@@ -179,6 +179,19 @@ window.Closet = (() => {
     rescue: ["", glove(84) + glove(216)],
     weather: [`<g transform="translate(172 262)">${ink([0, 45, 90, 135, 180, 225, 270, 315].map(a => { const q = a * Math.PI / 180; return `M${(Math.cos(q) * 16).toFixed(1)} ${(Math.sin(q) * 16).toFixed(1)}L${(Math.cos(q) * 21).toFixed(1)} ${(Math.sin(q) * 21).toFixed(1)}`; }).join(""), "#ff9d3c", 5)}<circle r="13" fill="#ffd451" stroke="${LINE}" stroke-width="2.400"/><circle cx="-4.500" cy="-2" r="1.800" fill="${LINE}"/><circle cx="4.500" cy="-2" r="1.800" fill="${LINE}"/>${ink("M-4 3q4 4 8 0", LINE, 2)}</g>`, ""]
   });
+  // 도장팡팡 깜짝 선물로만 받는 한정 옷. 직업 코디에는 나오지 않음 (이름과 받는 순서는 assets/js/fun.js의 WEARS)
+  Object.assign(WEAR, {
+    tofu: legs("#fff4dc", "#ffc9d8") + arms("#fffaf0", .95) + at("M104 224Q150 212 196 224L204 350Q150 360 96 350Z", "#fffaf0") + ink("M96 318Q150 328 204 318", "#ff9dba", 9) + dots([[136, 262], [164, 262]], 4, LINE) + ink("M143 271q7 7 14 0", LINE, 3) + dots([[125, 271], [175, 271]], 5, "#ffb0bf") + heart(150, 300, 1.6, "#ff9dba"),
+    cherry: arms("#ffd9e5", .95) + ink("M100 264L88 288M200 264L212 288", "#fff", 4) + at("M122 262Q150 252 178 262L222 398Q150 416 78 398Z", "#f57fa6") + ink("M132 274L112 398M150 272V404M168 274L188 398", "#e0588f", 2.2) + bloom(112, 372, 7, "#fff") + bloom(150, 384, 6, "#ffe3ec") + bloom(190, 370, 7, "#fff") + at("M114 222Q150 208 186 222L184 266Q150 274 116 266Z", "#ffe9f0") + ink("M138 214L156 256M164 214L148 240", "#fff", 7) + ink("M138 214L156 256M164 214L148 240", "#e0588f", 1.6) + at("M150 250l8 4-4 52-11-2zM152 250l12 4 4 40-10 2z", "#e0588f"),
+    night: legs("#3b4580", "#ffd451") + arms("#4a559c", .9) + at(TORSO, "#4a559c") + at("M110 220Q150 236 190 220L222 356Q186 372 170 352L176 250Q150 262 124 250L130 352Q114 372 78 356Z", "#313a72") + star(98, 322, 7, "#ffe27a") + star(200, 318, 8, "#ffe27a") + star(106, 276, 5, "#fff") + star(194, 272, 5, "#fff") + star(150, 292, 11, "#ffd451", `stroke="${LINE}" stroke-width="1.800"`) + star(150, 236, 8, "#ffd451", `stroke="${LINE}" stroke-width="1.800"`),
+    rabbit: legs("#fff", "#ffc2d6") + arms("#fff", .98) + at("M108 222Q150 208 192 222L200 348Q150 360 100 348Z", "#fff") + at("M124 250Q150 240 176 250L180 330Q150 342 120 330Z", "#ffdbe6") + heart(150, 290, 2.6, "#ff9dba") + button(150, 228, "#ff9dba", 4.5)
+  });
+  Object.assign(EXTRA, {
+    tofu: ["", at("M96 34L118 14H220L204 34Z", "#fff") + at("M204 34L220 14V-26L204-8Z", "#f3e7d3") + at("M96-8H204V34H96Z", "#fffaf0") + at("M96-8L116-26H220L204-8Z", "#fff") + dots([[136, 10], [164, 10]], 3.6, LINE) + ink("M145 17q5 5 10 0", LINE, 2.6) + dots([[126, 17], [174, 17]], 4.5, "#ffb0bf") + ink("M158-18Q156-34 166-42", "#5fb37e", 5)],
+    cherry: ["", bloom(206, 40, 13, "#ffb3cd", "#fff") + bloom(184, 26, 9, "#fff", "#ffd451") + bloom(224, 60, 8, "#fff", "#ffd451") + ink("M214 54Q222 78 216 96", "#e0588f", 4) + dots([[216, 100]], 5, "#ffd451")],
+    night: ["", ink("M68 74Q150 14 232 74", LINE, 9) + ink("M68 74Q150 14 232 74", "#ffd451", 5) + ink("M116 42L106 2M184 42L194 2", LINE, 4) + star(106, -6, 15, "#ffe27a", `stroke="${LINE}" stroke-width="2.400"`) + star(194, -6, 15, "#ffe27a", `stroke="${LINE}" stroke-width="2.400"`)],
+    rabbit: ["", at("M104 44Q82-44 104-48 128-48 132 34Z", "#fff") + at("M196 44Q218-44 196-48 172-48 168 34Z", "#fff") + ink("M112 24Q102-22 108-32M188 24Q198-22 192-32", "#ffb3cd", 9) + ink("M76 70Q150 16 224 70", LINE, 12) + ink("M76 70Q150 16 224 70", "#ffc2d6", 7)]
+  });
   // 옷감의 빛과 그늘. 같은 화면에 여러 번 들어가도 내용이 같아 겹쳐도 괜찮음
   const DEFS = '<defs><linearGradient id="cl-shade" x1=".1" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".58" stop-color="#5b2a68" stop-opacity="0"/><stop offset="1" stop-color="#5b2a68" stop-opacity=".24"/></linearGradient></defs>';
   const svg = (inner, box, w = "", h = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}"${w ? ` width="${w}" height="${h}"` : ""} fill="none" aria-hidden="true">${DEFS}${inner}</svg>`;
@@ -194,7 +207,7 @@ window.Closet = (() => {
   const load = text => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(text); });
   // 저장할 그림에 같은 모습으로 그리기 : x, y 왼쪽 위, h 높이
   async function draw(c, look, x, y, h) {
-    const k = h / 480, w = 300 * k, face = await Play.picture("../assets/img/face.webp");
+    const k = h / 480, w = 300 * k, face = await (window.Play ? Play.picture("../assets/img/face.webp") : new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = "../assets/img/face.webp"; }));
     const [a, b] = await Promise.all([load(back(look, w, h)), load(front(look, w, h))]);
     c.drawImage(a, x, y, w, h); if (face) c.drawImage(face, x + HEAD.x * k, y + (HEAD.y + 50) * k, HEAD.w * k, HEAD.h * k); c.drawImage(b, x, y, w, h);
   }

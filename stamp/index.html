@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script src="../assets/js/student.js?v=19"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>도장팡팡 | 두부쌤 진로 플랫폼</title>
+<link rel="icon" href="../assets/img/face.webp">
+<link rel="stylesheet" href="../assets/css/journey.css?v=19">
+<script src="../assets/js/season.js?v=19"></script>
+<style>
+.fun-row{margin-top:22px}
+.gift{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(18px,3vw,34px);align-items:start}.room{--h:420px;padding:12px 0;border-radius:28px;background:radial-gradient(ellipse 68px 13px at 50% calc(100% - 18px),#e6c8f0 97%,#e6c8f000),linear-gradient(#ffe3ee,#efe6ff)}
+.doll{position:relative;width:min(100%,var(--h)*.625);aspect-ratio:300/480;margin-inline:auto}.doll svg{position:absolute;inset:0;width:100%;height:100%}.doll img{position:absolute;left:18.33%;top:15.83%;width:63.33%;height:auto;max-width:none}
+.gifts{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.gifts button,.gifts .wait{display:grid;justify-items:center;align-content:center;gap:4px;width:100%;min-height:118px;padding:14px;border:3px solid #ffd0de;border-radius:24px;background:#fff;font-weight:800;text-align:center;color:var(--ink)}.gifts .wait{border-style:dashed;background:#fffafb;color:#8b5a6b}.gifts button[aria-pressed=true]{border-color:#c2386f;background:#fff0f5}.gifts .new{border-color:#e6b422;background:var(--gold-soft)}.gifts i{font-style:normal;font-size:2rem;line-height:1.2}
+.season{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.season li{display:grid;justify-items:center;text-align:center;gap:2px;padding:16px 10px;border-radius:24px;background:var(--sky-soft)}.season canvas{width:min(100%,150px);height:auto}.season .no canvas{filter:grayscale(1);opacity:.38}.season .now{outline:3px solid #ffd451}
+.past{list-style:none;margin:0;padding:0;display:grid;gap:8px}.past li{padding:10px 14px;border-radius:14px;background:#fffaf0}.past small{color:var(--sub);margin-right:8px}
+@media(max-width:639px){.gift{grid-template-columns:minmax(0,1fr)}.room{--h:340px}.season{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.top h2{font-size:clamp(1.5rem,3.4vw,2rem)}.top h2 b{color:var(--navy);font-weight:800}
+.today-is{padding:8px 18px;border-radius:99px;background:var(--gold);color:var(--game);font-weight:700}.today-is.on{background:var(--mint);color:var(--act)}
+.gauge{height:14px;border-radius:99px;background:#f9e6ed;overflow:hidden}.gauge i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff9dba,#bba9f0)}
+.sheet{list-style:none;margin:20px 0 0;padding:clamp(10px,2.4vw,24px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.4vw,14px);border-radius:22px;background:repeating-linear-gradient(90deg,#ffffff80 0 22px,#fff0 22px 44px),repeating-linear-gradient(#ffffff80 0 22px,#fff0 22px 44px),#ffe3ec}
+.sheet canvas{display:block;width:100%;aspect-ratio:1}
+.sheet .just canvas{animation:thump .5s ease-out both}@keyframes thump{0%{transform:scale(1.7);opacity:0}60%{transform:scale(.93);opacity:1}100%{transform:none}}
+.full{margin-bottom:28px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px clamp(18px,3vw,36px);align-items:center;padding:clamp(18px,3vw,30px);border:3px solid #ff9dba;border-radius:var(--r);background:#fff}
+.full img{display:block;width:100%;border-radius:14px;border:var(--edge)}.full>div{display:grid;gap:14px}
+.warn{padding:12px 16px;border-radius:16px;background:var(--pink-soft);color:var(--red-dark);font-weight:700}
+.agree{display:flex;gap:12px;align-items:center;min-height:56px;padding:10px 16px;border:2px solid #d9a3b6;border-radius:16px;font-weight:700;cursor:pointer}.agree input{flex:none;width:26px;height:26px;accent-color:var(--navy)}
+.how4{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;counter-reset:h}
+.how4 li{counter-increment:h;padding:20px;border-radius:24px;background:var(--bg)}.how4 h3::before{content:counter(h) ". "}.how4 p{margin-top:4px}
+.coupon{margin-top:16px;padding:18px 22px;border:3px dashed #e6b422;border-radius:24px;background:var(--gold-soft)}.coupon b{color:var(--game);font-size:1.12rem}
+.prev{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:14px 20px;border-radius:20px;background:var(--lilac-soft)}.prev p{flex:1 1 260px}
+#done,#pic{width:min(94vw,480px);max-height:94vh;max-height:94dvh;margin:auto;padding:22px;border:0;border-radius:26px;overflow:auto}#done::backdrop,#pic::backdrop{background:#1d244099}
+#done img,#pic img{display:block;width:auto;max-width:100%;max-height:44vh;margin:12px auto;border-radius:14px;border:var(--edge)}#done .btns,#pic .btns{margin-top:12px}#done .btn,#pic .btn{flex:1 1 140px}
+@media(max-width:639px){.sheet{grid-template-columns:repeat(5,minmax(0,1fr))}.full{grid-template-columns:minmax(0,1fr)}.full img{max-width:230px;margin:auto}}
+</style>
+</head>
+<body data-zone="stamp" data-pg="stamp">
+<main id="main">
+  <section class="hero fest sub" data-part="hero" data-name="맨 위 인사" data-stay><div class="wrap">
+    <div class="say"><p class="sign">하루에 하나, 출석도장</p><h1 class="lettering">도장<span class="r">팡팡</span></h1><p class="bubble">활동을 하나라도 하면 오늘의 도장을 쾅! 30개를 모아 봐요.</p></div>
+    <img class="me" src="../assets/img/happy.webp" alt="두 손을 볼에 대고 활짝 웃는 서여진">
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <section class="full" id="full" aria-labelledby="fullTitle" hidden>
+      <img id="preview" alt="도장팡팡 완성판 미리 보기">
+      <div>
+        <h2 id="fullTitle">도장 30개를 모두 모았어요!</h2>
+        <p>완성판에는 학번(<b id="myNo"></b>), 이름(<b id="myName"></b>), 제출일이 들어가요. 제출일은 이미지를 내려받는 오늘이에요.</p>
+        <p class="note" id="seatNote" hidden>아직 새 반을 저장하지 않아 학번 대신 학년이 들어가요. <a href="../passport/index.html">내 학년과 반 고치기</a>를 먼저 하면 학번이 나와요.</p>
+        <p class="warn">이미지를 내려받으면 도장팡팡 판이 초기화돼요. 모은 도장 30개가 비워지고 새 판이 시작돼요.</p>
+        <label class="agree"><input type="checkbox" id="agree"><span>초기화되는 것을 확인했어요.</span></label>
+        <button class="btn main" type="button" id="take" disabled>이미지 내려받고 새 판 시작하기</button>
+      </div>
+    </section>
+
+    <section class="box" aria-labelledby="boardTitle">
+      <div class="top"><h2 id="boardTitle"></h2><p class="today-is" id="todayIs" role="status"></p></div>
+      <div class="gauge" aria-hidden="true"><i id="gauge"></i></div>
+      <ol class="sheet" id="sheet"></ol>
+      <div class="btns" id="goBtns" style="margin-top:18px"></div>
+    </section>
+
+    <div class="fun-row"><section id="cookie" style="--bg:#fff6dc"></section><section id="tofu" style="--bg:#e6f6ec" hidden></section></div>
+    <details class="fold" id="past" style="margin-top:16px" hidden><summary><h2>이번 판에서 받은 쿠키</h2></summary><div><ul class="past" id="pastList"></ul></div></details>
+
+    <div class="prev" id="prev" hidden><p id="prevText"></p><div class="btns"><button class="btn" type="button" id="again">완성판 다시 받기</button><a class="btn gold" id="prevGo">띵커벨에 올리기</a></div></div>
+  </div></section>
+
+  <section class="band" id="gift" style="padding-top:0"><div class="wrap">
+    <div class="band-head"><h2>깜짝 선물</h2><p>도장 10개와 20개를 모을 때마다 선물이 하나씩 열려요. 판마다 선물이 달라요.</p></div>
+    <div class="gift"><div><div class="room" id="room"></div><div class="btns" style="margin-top:12px"><button class="btn" type="button" id="wearSave">여진이 그림 저장</button></div></div>
+      <div><ul class="gifts" id="gifts"></ul><p class="note" id="giftTell" role="status"></p></div></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="band-head"><h2>계절 한정 도장</h2><p>정해진 기간에 도장을 받으면 특별한 모양으로 찍혀요.</p></div>
+    <ul class="season" id="season"></ul>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="band-head"><h2>도장팡팡은 이렇게 해요</h2></div>
+    <ol class="how4">
+      <li style="--bg:#ffe3ec"><h3>활동하고 도장 받기</h3><p>진로활동, 진로게임, 상담 신청, 소식마을 글쓰기, 설문 가운데 하나만 해도 돼요. 도장은 하루에 하나만 찍혀요.</p></li>
+      <li style="--bg:#ebe5ff"><h3>30개 모으기</h3><p>날마다 이어서 하지 않아도 괜찮아요. 빠진 날이 있어도 모은 도장은 그대로 있어요.</p></li>
+      <li style="--bg:#d8f1e2"><h3>완성판 내려받기</h3><p>학번, 이름, 제출일이 들어간 이미지가 나와요. 내려받으면 판이 초기화되고 새 판이 시작돼요.</p></li>
+      <li style="--bg:#fff1c4"><h3>띵커벨에 올리기</h3><p>제출일부터 일주일 안에 우리 반 띵커벨에 완성판을 올려요.</p></li>
+    </ol>
+    <p class="coupon"><b>두부쿠폰 뽑기 기회!</b><br>띵커벨에 내 도장팡팡 완성판을 제출하면 두부쌤이 ‘두부쿠폰’을 뽑을 기회를 줘요. 단, 완성판에 적힌 제출일부터 일주일 안에 올려야 해요.</p>
+    <details class="fold" style="margin-top:16px"><summary><h2>도장이 안 찍혔나요?</h2></summary><div><ul>
+      <li>화면을 열어 보기만 하면 찍히지 않아요. 활동을 마치거나, 활동 화면에서 1분 넘게 직접 해 봐요.</li>
+      <li>‘자기소개서 미리 쓰기’와 ‘수능 만점자 공부법’, 새 창으로 열리는 다른 사이트는 로그인과 이어지지 않아 도장이 찍히지 않아요.</li>
+      <li>30개를 다 모은 뒤에는 완성판을 내려받아야 새 도장이 찍혀요.</li></ul></div></details>
+  </div></section>
+</main>
+<dialog id="done" aria-labelledby="doneTitle"><h2 id="doneTitle">완성판이 나왔어요!</h2><p id="doneText"></p><img id="doneImg" alt="도장팡팡 완성판"><p class="note">아이패드나 휴대폰에서 저장되지 않았다면 그림을 길게 눌러 사진에 저장해요.</p><div class="btns"><a class="btn gold" id="doneGo">띵커벨에 올리기</a><a class="btn" id="doneAgain">한 번 더 받기</a><button class="btn" type="button" id="doneClose">닫기</button></div></dialog>
+<dialog id="pic" aria-labelledby="picTitle"><h2 id="picTitle"></h2><img id="picImg" alt=""><p class="note">저장되지 않았다면 그림을 길게 눌러 사진에 저장해요.</p><div class="btns"><a class="btn gold" id="picSave">저장하기</a><button class="btn" type="button" id="picClose">닫기</button></div></dialog>
+<script src="../assets/js/journey.js?v=19"></script>
+<script src="../assets/js/stamp.js?v=19"></script>
+<script src="../assets/js/fun.js?v=19"></script>
+<script src="../game/closet.js?v=20270101c"></script>
+<script>
+{
+  const J = Journey, S = Student, T = Stamp, $ = id => document.getElementById(id), FULL = S.FULL;
+  let today = "", shown = -1, url = "", previewOf = "", busy = false;
+  // 학번 : 학년, 반, 번호 두 자리를 이어 씀 (1학년 2반 3번은 1203). 졸업생과 새 반을 저장하지 않은 학생은 소속을 그대로 씀
+  const who = () => { const m = S.me || {}, seat = !S.grad && m.fresh !== false && m.class_no; return { name: m.name || "", no: seat ? `${m.grade}${+m.class_no}${String(+m.student_no).padStart(2, "0")}` : S.seatText(), noLabel: seat ? "학번" : "소속", seat }; };
+  const tinker = el => { const box = document.createElement("div"); box.innerHTML = `<a ${J.toolLink({ board: "tinker" })}></a>`; ["href", "target", "rel", "data-board"].forEach(k => { const v = box.firstChild.getAttribute(k); v === null ? el.removeAttribute(k) : el.setAttribute(k, v); }); };
+  const fileName = d => `도장팡팡_${who().no}_${who().name}_${d}.png`.replace(/[\\/:*?"<>|\s]+/g, " ");
+  const save = (blob, name) => { const u = URL.createObjectURL(blob), a = Object.assign(document.createElement("a"), { href: u, download: name }); document.body.append(a); a.click(); a.remove(); return u; };
+  async function draw() {
+    const b = S.board, n = b.days.length, full = n >= FULL, on = b.last === today && today;
+    $("boardTitle").innerHTML = `${b.r}번째 판 <b>${n}</b> / ${FULL}`; $("gauge").style.width = n / FULL * 100 + "%";
+    $("todayIs").className = "today-is" + (on ? " on" : ""); $("todayIs").textContent = full ? "30개를 모두 모았어요!" : on ? "오늘의 도장을 찍었어요" : "오늘의 도장이 기다려요";
+    const next = [...J.steps().flatMap(p => p.stops)].find(s => !J.stamped(s.id)) || J.STOPS[0];
+    $("goBtns").innerHTML = full ? "" : `${next ? `<a class="btn main" href="${J.BASE + next.href}">추천 활동 : ${next.name}</a>` : ""}<a class="btn" href="../game/index.html">진로게임 하러 가기</a>`;
+    $("full").hidden = !full; $("myNo").textContent = who().no; $("myName").textContent = who().name; $("seatNote").hidden = Boolean(who().seat) || S.grad;
+    // 바로 앞 판 : 올릴 수 있는 일주일 동안만 다시 받게 함
+    const p = b.prev, end = p && T.addDays(p.d, 7), open = Boolean(p && today && today <= end);
+    $("prev").hidden = !open; if (open) { $("prevText").innerHTML = `<b>${p.r}번째 완성판을 띵커벨에 올렸나요?</b><br>${T.long(end)}까지 올려야 두부쿠폰을 뽑을 수 있어요.`; tinker($("prevGo")); }
+    // 도장판 : 바뀌었을 때만 다시 그림
+    const tiny = innerWidth < 640, size = tiny ? 180 : 280, key = b.r + ":" + b.days.join() + tiny;
+    if (key !== shown) {
+      const fresh = shown !== -1 || on; shown = key;
+      const set = await T.ready(); await T.fonts("0123456789월일." + T.WORDS); if (key !== shown) return;
+      $("sheet").replaceChildren(...Array.from({ length: FULL }, (_, i) => {
+        const li = document.createElement("li"), cv = document.createElement("canvas"), c = cv.getContext("2d"), day = b.days[i], say = document.createElement("span");
+        cv.width = cv.height = size; cv.setAttribute("aria-hidden", "true"); say.className = "sr"; say.textContent = day ? `${i + 1}번째 도장, ${T.long(day)}` : `${i + 1}번째 자리, 비어 있음`;
+        if (day) T.stamp(c, size / 2, size / 2, size * .443, i, day, set, tiny); else T.empty(c, size / 2, size / 2, size * .443, i);
+        if (fresh && i === n - 1) li.className = "just"; li.append(cv, say); return li;
+      }));
+    }
+    const want = full && today ? b.r + b.days.join() + today + who().no + who().name : "";
+    if (want && want !== previewOf) { previewOf = want; try { const u = URL.createObjectURL(await T.sheet({ ...who(), r: b.r, days: b.days, date: today })); if (url) URL.revokeObjectURL(url); $("preview").src = url = u; } catch { previewOf = ""; } }
+  }
+  // 완성판을 보여 주는 창. 이미 내려받은 그림을 한 번 더 받을 수 있음
+  function show(blob, d) {
+    const u = save(blob, fileName(d)), end = T.addDays(d, 7);
+    $("doneText").innerHTML = `<b>${T.long(end)}까지</b> 우리 반 띵커벨에 올리면 두부쌤이 두부쿠폰 뽑기 기회를 줘요.`;
+    $("doneImg").src = $("doneAgain").href = u; $("doneAgain").download = fileName(d); tinker($("doneGo"));
+    $("done").onclose = () => setTimeout(() => URL.revokeObjectURL(u), 1000); $("done").showModal();
+  }
+  $("doneClose").onclick = () => $("done").close();
+  $("doneGo").addEventListener("click", () => { if ($("doneGo").dataset.board) $("done").close(); });
+  $("agree").onchange = () => { $("take").disabled = !$("agree").checked; };
+  $("take").onclick = async () => {
+    if (busy || !$("agree").checked) return; busy = true; $("take").disabled = true;
+    try {
+      // 그림이 만들어진 뒤에만 판을 비움
+      const d = await S.todayOf(), b = S.board, blob = await T.sheet({ ...who(), r: b.r, days: b.days, date: d });
+      if (!S.newBoard(d)) throw new Error("save");
+      $("agree").checked = false; show(blob, d);
+    } catch (e) { console.error(e); J.toast("이미지를 만들지 못했어요. 도장은 그대로 있으니 잠시 뒤 다시 해 주세요."); $("take").disabled = !$("agree").checked; }
+    busy = false;
+  };
+  $("again").onclick = async () => { const p = S.board.prev; try { show(await T.sheet({ ...who(), r: p.r, days: p.days, date: p.d }), p.d); } catch { J.toast("이미지를 만들지 못했어요. 잠시 뒤 다시 해 주세요."); } };
+  // ---------- 포춘쿠키, 반 두부, 깜짝 선물, 계절 도장 ----------
+  let wear = null, tell = "", pastOf = "", seasonOf = "";
+  function pic(blob, title, name) {
+    const u = URL.createObjectURL(blob); $("picTitle").textContent = title; $("picImg").src = $("picSave").href = u; $("picImg").alt = title; $("picSave").download = name;
+    $("pic").onclose = () => setTimeout(() => URL.revokeObjectURL(u), 1000); $("pic").showModal();
+  }
+  $("picClose").onclick = () => $("pic").close();
+  const openCard = async k => { try { pic(await T.cheerCard(Fun.CARDS[k], who().name), "응원 카드", "응원카드.png"); } catch { J.toast("그림을 만들지 못했어요. 잠시 뒤 다시 해 주세요."); } };
+  $("wearSave").onclick = async () => {
+    try {
+      const cv = document.createElement("canvas"), c = cv.getContext("2d"); cv.width = 900; cv.height = 1200;
+      const g = c.createLinearGradient(0, 0, 0, 1200); g.addColorStop(0, "#ffd9e8"); g.addColorStop(1, "#e6dcff"); c.fillStyle = g; c.fillRect(0, 0, 900, 1200); c.fillStyle = "#ffffff80"; c.beginPath(); c.ellipse(450, 1090, 260, 44, 0, 0, 7); c.fill();
+      await Closet.draw(c, { wear: wear || "none", extra: wear || "none" }, 120, 60, 1056);
+      pic(await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error()), "image/png")), wear ? Fun.WEARS.find(w => w[0] === wear)[1] : "여진이", "여진이_한정옷.png");
+    } catch { J.toast("그림을 만들지 못했어요. 잠시 뒤 다시 해 주세요."); }
+  };
+  function drawGift() {
+    const all = Fun.gifts(), seen = Math.min(S.fun.g || 0, all.length), mine = all.slice(0, seen), b = S.board, own = mine.filter((x, i) => mine.findIndex(y => y.kind === x.kind && y.id === x.id) === i);
+    if (wear === null) wear = own.filter(x => x.kind === "wear").at(-1)?.id || ""; // 처음 열면 가장 나중에 받은 옷
+    if (wear && !own.some(x => x.id === wear)) wear = "";
+    $("room").innerHTML = Closet.html({ wear: wear || "none", extra: wear || "none" });
+    $("gifts").innerHTML = (all.length > seen ? '<li><button type="button" class="new" data-open><i aria-hidden="true">🎁</i>새 선물 열기</button></li>' : "")
+      + own.map(x => x.kind === "wear" ? `<li><button type="button" data-wear="${x.id}" aria-pressed="${wear === x.id}"><i aria-hidden="true">👗</i>${x.name}</button></li>` : `<li><button type="button" data-card="${x.id}"><i aria-hidden="true">💌</i>${x.name}</button></li>`).join("")
+      + [10, 20].filter(n => b.days.length < n).map(n => `<li><div class="wait"><i aria-hidden="true">🔒</i>${n === 10 ? "여진이 한정 옷" : "응원 카드"}<small>${n - b.days.length}개 더 모으면 열려요</small></div></li>`).join("");
+    $("giftTell").textContent = tell;
+  }
+  $("gifts").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.card) return openCard(+b.dataset.card);
+    if (b.dataset.wear) { wear = wear === b.dataset.wear ? "" : b.dataset.wear; tell = ""; return drawGift(); }
+    const all = Fun.gifts(), i = Math.min(S.fun.g || 0, all.length), x = all[i]; if (!x) return;
+    if (x.kind === "wear") wear = x.id;
+    tell = `${x.kind === "wear" ? "‘" + x.name + "’을 받았어요! 여진이에게 입혀 봤어요." : "응원 카드를 받았어요! 저장해서 간직해요."}`;
+    S.putFun({ g: i + 1 }); if (x.kind === "card") openCard(x.id);
+  };
+  async function drawFun() {
+    if (!S.me) return ["cookie", "gift", "past"].forEach(id => { $(id).hidden = true; });
+    drawGift(); if (!today) return;
+    Fun.paintCookie($("cookie"), today); Fun.paintTofu($("tofu"), today);
+    const days = S.board.days.filter(d => d !== today || S.fun.c === today), key = days.join();
+    if (key !== pastOf) { pastOf = key; const list = await Promise.all(days.map(async d => [d, await Fun.cookie(d)])); if (key === pastOf) { $("past").hidden = !list.length; $("pastList").innerHTML = list.reverse().map(([d, c]) => `<li><small>${T.short(d)}</small>${c.icon} ${J.esc(c.text)}</li>`).join(""); } }
+    // 계절 도장 : 판을 비워도 모은 것이 남게 따로 적어 둠
+    const have = new Set(S.fun.s || []), size = have.size; [...S.board.days, ...(S.board.prev?.days || [])].forEach(d => { const s = T.seasonOf(d); if (s) have.add(s.id + d.slice(0, 4)); });
+    if (have.size > size) return void S.putFun({ s: [...have].sort() });
+    const sk = [...have].join() + today; if (sk === seasonOf) return; seasonOf = sk;
+    const set = await T.ready(); await T.fonts(T.WORDS + "0123456789월일");
+    $("season").replaceChildren(...T.SEASON.map(s => {
+      const got = [...have].filter(x => x.startsWith(s.id)).map(x => x.slice(-4) + "년"), now = T.seasonOf(today) === s, li = document.createElement("li"), cv = document.createElement("canvas"); cv.width = cv.height = 300;
+      T.stamp(cv.getContext("2d"), 150, 150, 122, 0, "2027-" + s.from, set); li.className = [got.length ? "" : "no", now ? "now" : ""].join(" ").trim(); li.append(cv); cv.setAttribute("aria-hidden", "true");
+      li.insertAdjacentHTML("beforeend", `<b>${s.name}</b><small>${T.short("2027-" + s.from)} ~ ${T.short("2027-" + s.to)}</small><small><b>${got.length ? got.join(", ") + "에 받았어요" : now ? "지금 받을 수 있어요!" : "아직 받지 못했어요"}</b></small>`); return li;
+    }));
+  }
+  drawFun(); addEventListener("journey:data", drawFun);
+  draw(); S.todayOf().then(t => { today = t; draw(); drawFun(); });
+  ["journey:data", "journey:stamp"].forEach(e => addEventListener(e, draw));
+  matchMedia("(max-width:639px)").addEventListener("change", draw);
+  addEventListener("visibilitychange", () => { if (!document.hidden) S.todayOf().then(t => { today = t; draw(); drawFun(); }); });
+}
+</script>
+</body>
+</html>
