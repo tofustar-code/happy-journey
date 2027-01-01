@@ -213,6 +213,7 @@ main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 .travel-menu{display:flex;flex-wrap:wrap;gap:0 4px;margin:0;padding:0 max(16px,env(safe-area-inset-right),calc(50% - 560px)) 6px max(16px,env(safe-area-inset-left),calc(50% - 560px));background:#fff;font-family:var(--j-display)}
 .travel-menu a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;color:#5a606e;font-size:1rem;font-weight:600;text-decoration:none;white-space:nowrap}
 .travel-menu a:hover{background:#fff7f9;color:#23262f}.travel-menu a[aria-current]{background:#ffe0ea;color:#8b2350}
+.travel-menu .hue-pass{background:#ebe5ff;color:#4b3a86}.travel-menu .hue-stamp{background:#fff0b8;color:#7a5000}
 .travel-menu a:focus-visible{outline:3px solid #7a5be0;outline-offset:-2px}
 .travel-bar .menu-btn{display:none}
 @media(max-width:639px){
@@ -247,3 +248,4 @@ main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 }
 [data-stop=compass] footer a,[data-stop=compass] .footer a{color:#98275a}
 /* 직업 비교 저울과 로드맵은 진로게임처럼 journey.css를 씀 */
+@media(min-width:640px) and (max-width:839px){.travel-menu a{padding:0 7px;font-size:.92rem}}

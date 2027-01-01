@@ -310,6 +310,7 @@
     const t = String(text).trim().slice(0, 120), d = today(), list = load().log || [];
     if (!stop(id) || list.some(l => l.s === id && l.d === d && l.t === t)) return false;
     save({ log: [...list, { k: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), s: id, d, t }].slice(-150) });
+    window.Student?.attend?.(); // 도장팡팡 출석도장 (하루에 하나)
     return true;
   }
   // 활동을 마친 것 : 이때부터 '도장 받기'를 누를 수 있음. text는 여권의 '내가 찾은 답'에 남길 결과 (활동마다 가장 최근 것 하나)
@@ -319,7 +320,7 @@
     const d = load(), patch = {}, t = String(text).trim().slice(0, 300);
     if (!(d.ready || {})[id]) patch.ready = { ...d.ready, [id]: today() };
     if (t && d.results?.[id]?.t !== t) patch.results = { ...d.results, [id]: { d: today(), t } };
-    if (Object.keys(patch).length) { save(patch); dispatchEvent(new Event("journey:stamp")); }
+    if (Object.keys(patch).length) { save(patch); window.Student?.attend?.(); dispatchEvent(new Event("journey:stamp")); }
   }
   // 여권의 '내가 찾은 답' : 저장한 결과가 없으면(예전에 활동한 학생) 활동 기록의 글에서 찾음
   const FIND = [["compass", "나의 꿈 동사", /^핵심 동사: (.+?) \/ 고른 직업: /], ["compass", "고른 직업", /고른 직업: (.+)$/], ["navi", "관심 고등학교", /^관심 고등학교: (.+)$/], ["agency", "꿈꾸는 고등학교", /^꿈꾸는 고등학교: (.+)$/], ["poster", "홍보한 고등학교", /^홍보한 고등학교: (.+)$/], ["auction", "소중한 가치", /^소중한 가치: (.+)$/], ["album", "관심 직업", /^관심 직업: (.+)$/], ["train", "2075년 미래 직업", /^고른 미래 직업: (.+)$/], ["compare", "더 마음 가는 직업", /^더 마음 가는 직업: (.+?)(?: \/ 까닭: .*)?$/], ["roadmap", "이번 학기 실천", /이번 학기 실천: (.+)$/], ["library", "등록한 전자책", /^전자책 등록: (.+)$/], ["library", "읽은 작품", /^읽은 작품: (.+)$/]];
@@ -345,6 +346,7 @@
   function stamp(id, text = "") { ready(id, text); return mark(id, text); }
   function mark(id, text = "") {
     if (!stop(id)) return false;
+    window.Student?.attend?.();
     const first = !stamped(id);
     if (first) save({ stamps: { ...load().stamps, [id]: today() } });
     if (first || text) log(id, text);
@@ -408,7 +410,7 @@
   }
 
   // 상단 메뉴의 순서와 이름. 이름은 모두 붙여 쓰고, 맨 뒤 칸은 휴대폰 아래쪽 메뉴에 나오는 짧은 이름
-  const MENU = [["home", "처음", "index.html", "처음"], ["class", "수업도구", "class/index.html", "도구"], ["act", "진로활동", "activity/index.html", "활동"], ["game", "진로게임", "game/index.html", "게임"], ["care", "진로상담", "counsel/index.html", "상담"], ["town", "소식마을", "town/index.html", "마을"], ["survey", "설문조사", "survey/index.html", "설문"], ["pass", "나의여권", "passport/index.html", "여권"]];
+  const MENU = [["home", "처음", "index.html", "처음"], ["class", "수업도구", "class/index.html", "도구"], ["act", "진로활동", "activity/index.html", "활동"], ["game", "진로게임", "game/index.html", "게임"], ["care", "진로상담", "counsel/index.html", "상담"], ["town", "소식마을", "town/index.html", "마을"], ["survey", "설문조사", "survey/index.html", "설문"], ["pass", "나의여권", "passport/index.html", "여권"], ["stamp", "도장팡팡", "stamp/index.html", "도장"]];
   let paintMenu = () => {}; // 메뉴를 그리는 일은 siteFrame에서 맡음
   // 도장 수 : 화면마다 따로 세지 않고 STOPS 하나로 셈. zone을 넣으면 그 갈래만
   const tally = zone => { const all = STOPS.filter(s => !zone || s.zone === zone); return { n: all.filter(s => stamped(s.id)).length, all: all.length }; };
@@ -431,10 +433,12 @@
     care: '<path d="M12 4.500c-5 0-8.500 3-8.500 6.800 0 2.300 1.200 4.200 3.200 5.400L6 20.500l4.300-2.600c.6.1 1.100.1 1.700.1 5 0 8.500-3 8.500-6.700S17 4.500 12 4.500z"/>',
     survey: '<rect x="5" y="4.500" width="14" height="16" rx="2.500"/><path d="M9 3v3M15 3v3M8.500 13.500l2.300 2.300 4.700-5"/>',
     town: '<path d="M4 10v4a1 1 0 0 0 1 1h3l8 4.500V4.500L8 9H5a1 1 0 0 0-1 1z"/><path d="M19 9.500a4 4 0 0 1 0 5"/>',
-    pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>'
+    pass: '<rect x="5" y="3.500" width="14" height="17" rx="2.500"/><circle cx="12" cy="10.500" r="3"/><path d="M9 16.800h6"/>',
+    stamp: '<path d="M9.800 13.500c.3-2.200-1.600-3.200-1.600-5.600a3.800 3.800 0 0 1 7.600 0c0 2.400-1.900 3.400-1.600 5.600"/><path d="M6.500 13.500h11a2 2 0 0 1 2 2v1.500h-15v-1.500a2 2 0 0 1 2-2zM5.500 20.500h13"/>'
   };
+  const POP = { pass: ' class="hue hue-pass"', stamp: ' class="hue hue-stamp"' }; // 옅은 파스텔색 단추로 돋보이게 하는 메뉴
   const lesson = Boolean(window.Student?.lesson);
-  const menu = () => MENU.filter(m => !lesson || !/^(town|pass)$/.test(m[0])).filter(m => !own(m[0]).menu?.hide).map(([k, name, to, short]) => { const mine = own(k).menu?.name; return [k, esc(mine || name), to, mine ? esc(mine.split(" ").pop()) : short]; });
+  const menu = () => MENU.filter(m => !lesson || !/^(town|pass|stamp)$/.test(m[0])).filter(m => !own(m[0]).menu?.hide).map(([k, name, to, short]) => { const mine = own(k).menu?.name; return [k, esc(mine || name), to, mine ? esc(mine.split(" ").pop()) : short]; });
   // 선생님이 쓰는 작은 문 : 화면 맨 아래 오른쪽 구석에 옅은 글씨로 둠. 숨긴 것이 아니라 눈에 덜 띄게 한 것이고, 들어가려면 수업용 번호나 관리자 비밀번호가 있어야 함
   // 수업 모드로 보는 동안에는 큰 화면에 비치므로 두지 않음
   const corner = () => { const p = document.createElement("p"); p.className = "corner"; p.innerHTML = `<a href="${BASE}lesson/index.html" title="수업 모드">수업</a><a href="${BASE}admin/index.html" title="관리자 페이지">관리</a>`; return p; };
@@ -451,7 +455,7 @@
   function siteFrame(zone) {
     const plain = zone === "join" || zone === "guest" || zone === "lesson"; // 메뉴가 없는 화면
     const top1 = zone === "guest" ? "guest/" : zone === "lesson" || lesson ? "lesson/" : "";
-    const link = (m, inner) => `<a href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
+    const link = (m, inner) => `<a${POP[m[0]] || ""} href="${BASE + m[2]}"${m[0] === zone ? ' aria-current="page"' : ""}>${inner}</a>`;
     const top = document.createElement("header");
     top.className = "site-top";
     top.innerHTML = `<a class="skip" href="#main">본문으로 건너뛰기</a><div class="wrap"><a class="brand" href="${BASE}${top1}index.html">${zone === "admin" ? "" : `<img src="${BASE}assets/img/face.webp" alt="">`}<span>두부쌤 진로 플랫폼 <small>행복한 진로 여행스케치</small></span></a><nav aria-label="주요 메뉴"></nav>${plain ? "" : `<a class="signed" hidden></a>`}</div>`;
@@ -562,7 +566,7 @@
       nav.className = "travel-menu"; nav.id = "travelMenu"; nav.setAttribute("aria-label", "전체 메뉴");
       open.type = "button"; open.className = "menu-btn"; open.textContent = "메뉴"; open.setAttribute("aria-controls", "travelMenu"); open.setAttribute("aria-expanded", "false");
       open.onclick = () => open.setAttribute("aria-expanded", String(nav.classList.toggle("open")));
-      paintMenu = () => { nav.innerHTML = menu().map(m => `<a href="${BASE + m[2]}"${m[0] === s.zone ? ' aria-current="true"' : ""}>${m[1]}</a>`).join(""); };
+      paintMenu = () => { nav.innerHTML = menu().map(m => `<a${POP[m[0]] || ""} href="${BASE + m[2]}"${m[0] === s.zone ? ' aria-current="true"' : ""}>${m[1]}</a>`).join(""); };
       paintMenu(); bar.children[1].after(open); bar.after(nav); strip.after(memoLine(id), howLine(id)); paintHow(); paintMemo();
     }
     if (!window.Season) document.head.append(Object.assign(document.createElement("script"), { src: BASE + "assets/js/season.js" + VER }));
@@ -578,7 +582,7 @@
   };
   const goon = () => document.querySelectorAll("[data-goon]").forEach(el => {
     const hid = u => EVERY.some(s => s.href === u && s.hide);
-    const list = (GOON[document.body.dataset.zone] || []).filter(([k, u]) => !own(k).menu?.hide && !hid(u) && !(lesson && /^(town|pass)$/.test(k)));
+    const list = (GOON[document.body.dataset.zone] || []).filter(([k, u]) => !own(k).menu?.hide && !hid(u) && !(lesson && /^(town|pass|stamp)$/.test(k)));
     el.innerHTML = list.map(([, u, t, b]) => `<li><a href="${BASE + u}"><b>${t}</b><span>${b}</span></a></li>`).join("");
     el.closest("section").hidden = !list.length;
   });
@@ -604,7 +608,7 @@
     if (document.readyState !== "loading") goon(); else document.addEventListener("DOMContentLoaded", goon);
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { fillRooms(); arrange(); paintHow(); }); else { fillRooms(); arrange(); paintHow(); }
     const { zone, stop: id } = document.body.dataset;
-    if (window.Student?.lesson && /^(town|pass)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식마을과 여권은 학생 것이라 수업 모드에서 열지 않음
+    if (window.Student?.lesson && /^(town|pass|stamp)$/.test(zone)) return location.replace(BASE + "lesson/index.html"); // 소식마을과 여권은 학생 것이라 수업 모드에서 열지 않음
     if (id) travelBar(id); else if (zone) siteFrame(zone);
     // 활동 화면이면 이 기기에 '마지막으로 연 활동'을 적어 두고(메인의 이어서 하기), 맨 아래에 다음으로 갈 곳을 붙임
     const play = document.body.classList.contains("play-page"), here = id ? stop(id) : play ? EVERY.find(s => location.pathname.endsWith("/" + s.href)) : null;

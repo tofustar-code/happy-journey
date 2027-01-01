@@ -22,7 +22,7 @@ function startManage(Admin) {
     const key = $("jinFind").value.replace(/\s/g, ""), some = list.filter(q => !key || (q.by + q.lines.join("") + q.why).replace(/\s/g, "").includes(key));
     $("jinCount").textContent = `문제 ${some.length}개`;
     $("jinSample").hidden = list.length > 0;
-    $("jinRows").innerHTML = some.slice(0, size).map(q => `<li><small>${esc(q.by)} · ${new Date(q.at).toLocaleDateString("ko-KR")} · ${q.tried}명이 풀고 ${q.fooled}명이 속음</small><p>${q.lines.map((t, i) => (i + 1 === q.lie ? "[가짜] " : "[진짜] ") + esc(t)).join("\n")}</p>${q.why ? `<p class="note">${esc(q.why)}</p>` : ""}<div class="btns"><button class="btn" type="button" data-do="fix" data-id="${q.id}">고치기</button><button class="btn" type="button" data-do="remove" data-id="${q.id}">지우기</button></div></li>`).join("");
+    $("jinRows").innerHTML = some.slice(0, size).map(q => `<li><small>${esc(q.by)} · ${new Date(q.at).toLocaleDateString("ko-KR")} · ${q.tried}명이 풀고 ${q.fooled}명이 속음</small><p>${q.lines.map((t, i) => (i + 1 === q.lie ? "[가짜] " : "[진짜] ") + esc(t)).join("\n")}</p>${q.why ? `<p class="note">${esc(q.why)}</p>` : ""}${q.week ? '<p class="note"><b>이주의 친구 문제로 처음 화면에 나오고 있어요.</b></p>' : ""}<div class="btns"><button class="btn${q.week ? "" : " gold"}" type="button" data-do="week" data-id="${q.id}">${q.week ? "처음 화면에서 내리기" : "이주의 문제로 고르기"}</button><button class="btn" type="button" data-do="fix" data-id="${q.id}">고치기</button><button class="btn" type="button" data-do="remove" data-id="${q.id}">지우기</button></div></li>`).join("");
     $("jinMore").hidden = some.length <= size;
   }
   function fix(q) {
@@ -46,6 +46,7 @@ function startManage(Admin) {
   $("jinRows").onclick = e => {
     const b = e.target.closest("[data-do]"), q = b && list.find(x => x.id === b.dataset.id); if (!q) return;
     if (b.dataset.do === "fix") return fix(q);
+    if (b.dataset.do === "week") return run("처음 화면에 적용하고 있어요.", "week", { id: q.week ? "" : q.id }, q.week ? "처음 화면에서 내렸어요." : "이주의 친구 문제로 골랐어요. 학생의 처음 화면에는 10분 안에 나와요.");
     if (confirm(`${q.by}의 문제를 지울까요?${q.tried ? "\n이 문제로 얻은 점수도 함께 빠져요." : ""}\n되돌릴 수 없어요.`)) run("지우고 있어요.", "remove", { id: q.id }, "문제를 지웠어요.").then(ok => { if (ok && fixing === q.id) fix(null); });
   };
   box.ontoggle = () => { if (box.open && !loaded) $("jinLoad").onclick(); };

@@ -60,6 +60,11 @@
     $("pick").querySelectorAll("label").forEach(l => l.remove());
     $("pick").insertAdjacentHTML("beforeend", J.STOPS.map(s => `<label><input type="checkbox" value="${s.id}"${order.includes(s.id) ? " checked" : ""}>${s.name}<output data-n="${s.id}"></output></label>`).join(""));
   };
+  // 글자를 QR코드(svg)로. lines : 그림으로 저장할 때 쓰는 칸의 목록
+  async function code(text) {
+    await load("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js", { integrity: "sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz", crossOrigin: "anonymous" });
+    const c = qrcode(0, "M"); c.addData(text); c.make(); return c;
+  }
   async function make() {
     const q = new URLSearchParams({ plan: order.join(",") }), t = $("title").value.trim(), m = $("msg").value.trim();
     if (t) q.set("t", t); if (m) q.set("m", m);
@@ -77,6 +82,45 @@
   $("copy").onclick = async () => J.toast(await J.copy(url) ? "수업 링크를 복사했어요." : "복사하지 못했어요.");
   $("qrBig").onclick = () => big($("title").value.trim() || "QR코드로 들어와요", `<div class="qr">${$("qr").innerHTML}</div>`);
 
+  // ---------- 첫 3분 : 미션 QR코드, 3분 타이머, 반 두부 ----------
+  let firstUrl = "", day = "";
+  const mission = () => Fun.missionOf(day, kit.first || "");
+  async function first() {
+    if (!day) return;
+    const all = Fun.missions(), now = Fun.missionOf(day), pick = all.some(m => m.id === kit.first) ? kit.first : "", m = mission();
+    $("firstPick").innerHTML = `<option value="">오늘의 미션 : ${now ? now.name : "없음"}</option>` + all.map(x => `<option value="${x.id}">${x.name}</option>`).join(""); $("firstPick").value = pick;
+    $("firstText").innerHTML = m ? `<b>${m.name}</b> · ${m.text}` : "보이는 활동이 없어요. 전체 활동에서 활동을 켜 주세요."; $("firstGo").disabled = !m;
+    $("firstNote").textContent = pick ? "이 QR코드는 고른 미션으로 바로 가요." : "이 QR코드는 날마다 그날의 미션으로 바뀌어요. 한 번 인쇄해 교실에 붙여 두면 계속 쓸 수 있어요.";
+    const mine = firstUrl = J.BASE + "mission/index.html" + (pick ? "?m=" + pick : "");
+    try { const c = await code(mine); if (mine === firstUrl) $("firstQr").innerHTML = c.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch { $("firstQr").textContent = "QR코드를 만들지 못했어요. 링크를 복사해 주세요."; }
+  }
+  async function tofu() {
+    const r = await Fun.dubu(), v = r && r.rooms && kit.room ? r.rooms[kit.room] || { n: 0, today: 0 } : null;
+    $("classTofu").hidden = !r; $("classTofu").innerHTML = v ? Fun.tofuHtml(v, kit.room.replace("-", "학년 ") + "반") : "<p>위에서 반을 고르면 그 반의 두부가 나와요.</p>";
+  }
+  $("firstPick").onchange = e => { keep({ first: e.target.value }); first(); };
+  $("firstCopy").onclick = async () => J.toast(await J.copy(firstUrl) ? "미션 링크를 복사했어요." : "복사하지 못했어요.");
+  $("firstGo").onclick = () => {
+    const m = mission(); if (!m) return;
+    halt(); base = left = 180; until = Date.now() + 180000; count();
+    const d = big("첫 3분 미션 : " + m.name, `<div class="first"><div class="qr">${$("firstQr").innerHTML}</div><div class="big"></div><p>${m.text}</p></div>`); wide = d.querySelector(".big"); d.addEventListener("close", () => { wide = null; }); show();
+  };
+  $("firstSave").onclick = async () => {
+    try {
+      const c = await code(firstUrl), face = new Image(); face.src = J.BASE + "assets/img/cheer.webp"; await face.decode().catch(() => {});
+      const cv = document.createElement("canvas"), x = cv.getContext("2d"), W = cv.width = 1240, H = cv.height = 1754, n = c.getModuleCount(), q = Math.floor(660 / n), at = Math.round((W - q * n) / 2), m = mission();
+      const text = (t, y, size, color) => { x.textAlign = "center"; do { x.font = `800 ${size}px "Pretendard Variable", Pretendard, "Malgun Gothic", sans-serif`; size -= 2; } while (x.measureText(t).width > 1060 && size > 20); x.fillStyle = color; x.fillText(t, W / 2, y); };
+      await document.fonts.load('800 60px "Pretendard Variable"', "수업첫3분미션오늘의찍고들어와출석도장을받아요두부쌤진로플랫폼" + (m ? m.name : "")).catch(() => {});
+      x.fillStyle = "#ffdbe6"; x.fillRect(0, 0, W, H); x.fillStyle = "#fff"; x.beginPath(); x.roundRect(50, 50, W - 100, H - 100, 60); x.fill();
+      x.fillStyle = "#ffe07a"; x.beginPath(); x.arc(W / 2, 270, 150, 0, 7); x.fill(); if (face.width) { const h = 290, w = face.width * h / face.height; x.save(); x.beginPath(); x.arc(W / 2, 270, 150, 0, 7); x.clip(); x.drawImage(face, W / 2 - w / 2, 145, w, h); x.restore(); }
+      text(kit.first && m ? "수업 첫 3분 미션" : "오늘의 3분 미션", 540, 104, "#c2386f"); text(kit.first && m ? m.name : "날마다 새로운 미션이 기다려요", 640, 54, "#23262f");
+      x.fillStyle = "#000"; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (c.isDark(r, k)) x.fillRect(at + k * q, 740 + r * q, q, q);
+      text("QR코드를 찍고 출석도장을 받아요", 740 + q * n + 120, 58, "#23262f"); text("두부쌤 진로 플랫폼", H - 110, 38, "#5a606e");
+      const u = URL.createObjectURL(await new Promise(ok => cv.toBlob(ok, "image/png"))), a = Object.assign(document.createElement("a"), { href: u, download: "3분미션_QR.png" }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000);
+    } catch { J.toast("포스터를 만들지 못했어요. 인터넷 연결을 확인해 주세요."); }
+  };
+  Student.todayOf().then(t => { day = t; first(); tofu(); });
+
   // ---------- 활동 열기와 수업도구 ----------
   const TOGETHER = [["우리 모둠 고교 여행사", "모둠 활동 화면", "class/agency/index.html"], ["두근두근 투표소", "후보와 투표 진행 화면", "class/vote/index.html"], ["나의 꿈이야기 전시관", "작품 함께 보기", "class/library/index.html"]];
   const OUT = 'target="_blank" rel="noopener"';
@@ -89,8 +133,8 @@
       + `<li><a href="${esc(J.LINKS.zep)}" ${OUT}><b>${esc(J.META.name)}</b><span>가상 공간에 함께 들어가기</span></a></li>`
       + TOGETHER.filter(t => !J.EVERY.some(s => s.href === t[2] && s.hide)).map(t => `<li><a href="${J.BASE + t[2]}"><b>${t[0]}</b><span>${t[1]}</span></a></li>`).join("");
   }
-  $("cls").onchange = e => { keep({ room: e.target.value }); paint(); };
-  addEventListener("journey:site", () => { paint(); picks(); make(); });
+  $("cls").onchange = e => { keep({ room: e.target.value }); paint(); tofu(); };
+  addEventListener("journey:site", () => { paint(); picks(); make(); first(); });
 
   // ---------- 타이머 ----------
   let base = kit.base || 300, left = kit.left ?? base, until = kit.until || 0, tick = 0, wide = null;
@@ -130,5 +174,5 @@
     $("groups").innerHTML = Array.from({ length: k }, (_, i) => `<p><b>${i + 1}모둠</b> ${a.filter((_, x) => x % k === i).sort((x, y) => x - y).join(", ")}</p>`).join(""); $("groupBig").hidden = false;
   };
   $("groupBig").onclick = () => big("우리 모둠", `<div class="groups">${$("groups").innerHTML}</div>`);
-  picks(); make(); paint(); drawn(); show(); tab(["today", "open", "tools", "kit"].includes(kit.tab) ? kit.tab : "today");
+  picks(); make(); paint(); drawn(); show(); tab(["today", "first", "open", "tools", "kit"].includes(kit.tab) ? kit.tab : "today");
 })();

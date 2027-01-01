@@ -249,7 +249,7 @@ h2,h3,.brand,.booth b,.route b,.station b,.sign{font-weight:700;letter-spacing:-
 /* ---------- 화면 관리 : 관리자가 숨긴 것과 새로 넣은 것 ---------- */
 [data-off]{display:none!important}
 /* 두부쌤 수업 모드에서는 학생 개인의 여권과 소식을 빼고 보여 줌 */
-.lesson body:not([data-zone=admin]) :is([data-tab=town],[data-tab=pass],[data-pg=home] [data-part=pass],[data-part=fresh]){display:none!important}
+.lesson body:not([data-zone=admin]) :is([data-tab=town],[data-tab=pass],[data-tab=stamp],[data-pg=home] [data-part=pass],[data-part=fresh]){display:none!important}
 .extra-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
 .extra-card{background:#fff;border:var(--edge);border-radius:var(--r);padding:18px 20px;display:grid;gap:6px;align-content:start}
 [data-added] p,[data-added] span{white-space:pre-line}[data-added] .btns{margin-top:6px}
@@ -292,3 +292,34 @@ main>.how{width:calc(100% - 32px);margin:0 auto 18px}
 .how.from-teacher{background:#fff;border:2px solid #f7a3bd}.how.from-teacher a{font-weight:700;color:#98275a;white-space:nowrap}
 .recall{margin:0 0 16px;display:grid;gap:10px}.recall dt{font-weight:700;color:var(--navy);font-size:.95rem}.recall dd{margin:-8px 0 0;white-space:pre-wrap}
 .diary .goals{list-style:none;margin:10px 0 16px;padding:0;display:grid;gap:4px}.diary .goals label{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer;font-weight:600}.diary .goals input{flex:none;width:26px;height:26px;accent-color:#1c7a49}.diary .goals :checked+span{text-decoration:line-through;color:var(--sub)}.diary .goals li{display:block;padding:0}
+
+/* ---------- 2027-01-01 나의여권과 도장팡팡 : 옅은 파스텔색 단추 ---------- */
+.site-top nav .hue.hue-pass,.tabbar .hue.hue-pass{background:#ebe5ff;color:#4b3a86}
+.site-top nav .hue.hue-stamp,.tabbar .hue.hue-stamp{background:#fff0b8;color:#7a5000}
+.site-top nav .hue:hover{filter:saturate(1.5) brightness(.98)}
+.site-top nav .hue+.hue{margin-left:4px}
+.site-top nav .hue[aria-current],.tabbar .hue[aria-current]{box-shadow:inset 0 0 0 2px currentColor}
+.tabbar .hue+.hue{margin-left:3px}
+/* 메뉴가 여덟 개가 되어 태블릿 폭에서는 글자와 사이를 조금 더 좁힘 */
+@media(min-width:640px) and (max-width:859px){.site-top .wrap nav a{padding:0 4px;font-size:.82rem}.site-top .brand img{display:none}.site-top nav .hue{padding:0 6px}.site-top nav .hue+.hue{margin-left:2px}}
+@media(min-width:768px) and (max-width:859px){.site-top .wrap nav a{padding:0 6px;font-size:.86rem}}
+@media(min-width:860px) and (max-width:959px){.site-top .wrap nav a{padding:0 7px;font-size:.92rem}}
+@media(min-width:960px) and (max-width:1079px){.site-top .wrap nav a{padding:0 9px;font-size:.96rem}}
+/* 즐길 거리 : 3분 미션, 포춘쿠키, 반 두부, 친구 문제 (fun.js) */
+.fun-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:clamp(14px,2vw,22px)}
+.fun-row>*{display:grid;align-content:start;justify-items:center;gap:8px;padding:22px 20px;border:3px solid #fff;border-radius:28px;background:var(--bg,#fff);box-shadow:var(--lift);text-align:center;word-break:keep-all}
+.fun-row>[hidden],.fun-row [hidden]{display:none}
+.fun-row h3{font-size:1.22rem;font-weight:800}
+.fun-row .round{width:112px;--bg:#fff}.fun-row b.name{font-size:1.26rem;font-weight:800;line-height:1.35}
+.cookie{display:block;width:150px;height:112px;margin:2px auto;padding:0;border:0;background:none}.cookie svg{display:block;width:100%;height:100%;overflow:visible}
+.cookie.ready{cursor:pointer;animation:wiggle 1.6s ease-in-out infinite}.cookie .l,.cookie .r{transition:transform .5s cubic-bezier(.3,1.5,.6,1);transform-origin:60px 80px}
+.cookie.crack .l,.cookie.open .l{transform:translateX(-10px) rotate(-14deg)}.cookie.crack .r,.cookie.open .r{transform:translateX(10px) rotate(14deg)}
+@keyframes wiggle{0%,70%,100%{transform:none}78%{transform:rotate(-6deg)}86%{transform:rotate(6deg)}94%{transform:rotate(-3deg)}}
+.slip{width:100%;padding:12px 16px;border:2px dashed #e6b422;border-radius:14px;background:#fffdf5;font-weight:700;line-height:1.55}.slip small{display:block;color:#8a5a00;font-size:.88rem}
+.tofu{width:170px}.tofu svg{display:block;width:100%;height:auto}
+.bar2{width:100%;height:13px;border-radius:99px;background:#ffffffc0;overflow:hidden}.bar2 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fd6a9,#ffd451)}
+.week{padding:clamp(18px,3vw,28px);border:3px solid #cfc1fa;border-radius:28px;background:#fff;display:grid;gap:12px}.week .by{color:var(--sub);font-size:.95rem}.week .q{font-weight:800;font-size:1.18rem}
+.three{display:grid;gap:10px}.three button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:12px 18px;border:2px solid #d9ccff;border-radius:18px;background:#fbf9ff;font-weight:700;text-align:left;line-height:1.5;color:var(--ink);opacity:1}
+.three button:hover:not(:disabled){background:var(--lilac)}.three .mine{border-color:#7a5be0;background:var(--lilac)}.three .lie{border-color:#c2386f;background:#ffe3ec}.three i{flex:none;font-style:normal;padding:2px 12px;border-radius:99px;background:#c2386f;color:#fff;font-size:.9rem}
+.week .tell{padding:12px 16px;border-radius:16px;background:var(--gold)}.week .tell.ok{background:var(--mint)}
+@media(prefers-reduced-motion:reduce){.cookie.ready{animation:none}.cookie .l,.cookie .r{transition:none}}

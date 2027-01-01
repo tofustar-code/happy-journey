@@ -2,7 +2,7 @@
 // 비밀번호는 구글 서버가 확인하고, 맞을 때만 내용을 화면에 만듭니다.
 (() => {
   "use strict";
-  const V = "17", $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; }; // V : 관리자 스크립트를 고치면 이 값과 admin/index.html의 ?v= 값을 함께 올림. 관리자 화면을 새로 만들면 TABS에 한 줄 더함
+  const V = "19", $ = id => document.getElementById(id), say = text => { $("gateTell").textContent = text; }; // V : 관리자 스크립트를 고치면 이 값과 admin/index.html의 ?v= 값을 함께 올림. 관리자 화면을 새로 만들면 TABS에 한 줄 더함
   const TABS = { home: "startHome", map: "startMap", students: "startMembers", town: "startTown", manage: "startManage", site: "startSite", setup: "startSetup" }, FILE = { students: "members" };
   const got = {}, made = {};
   // 스크립트는 한 번만 받음. 실패하면 다음에 다시 받을 수 있게 잊음
@@ -18,7 +18,8 @@
     ["상담 시간 열기", "상담 시간 예약 일정", "../counsel/booking/teacher.html"], ["상담 신청 확인하기", "상담 신청 예약 확정", "../counsel/booking/teacher.html"], ["상담 주제와 시간표 고치기", "상담 주제 교시 시간표", "#site/care"], ["다음 상담 시간 알리기", "상담 안내 언제", "#site/care"],
     ["새 학년 준비하기", "진급 학년 새 반 명단 배정 2월 3월 올리기", "#students/stu"], ["학생 등록하기", "회원 가입 명단 학생 전학 신입생 추가", "#students/stu"], ["핀번호 초기화하기", "비밀번호 핀 잊음 안내장", "#students/stu"], ["보호자 안내장 만들기", "학부모 보호자 가정통신문", "#students/par"], ["담임 등록하기", "담임 교사 등록 번호 교직원", "#students/stf"], ["수업용 번호 바꾸기", "수업 모드 번호", "#students/stf"],
     ["학생 글 확인하고 공개하기", "글 승인 소식 공개", "#town/wait"], ["편지에 답장하기", "편지 답장", "#town/letter"], ["이달의 질문 올리기", "질문 이달", "#town/write-month"], ["진로 정보와 일정 올리기", "소식 정보 일정 공지", "#town/write-info"],
-    ["화면 글과 구역 고치기", "문구 제목 구역 화면", "#site/home"], ["이웃 여행지 넣기", "다른 사이트 링크", "#site/game"], ["보호자 화면 고치기", "학부모 보호자 고입", "#site/parent"], ["고입 일정표 바꾸기", "고입 일정 전형", "#site/parent/plan"], ["계절 디자인 바꾸기", "봄 여름 가을 겨울 꾸미기 배경", "#setup/season"], ["지난 자료 정리하기", "삭제 학년말 정리", "#setup/clean"], ["화면 설정 백업하고 되돌리기", "백업 복원 되돌리기 실수", "#map/safe"]
+    ["화면 글과 구역 고치기", "문구 제목 구역 화면", "#site/home"], ["이웃 여행지 넣기", "다른 사이트 링크", "#site/game"], ["보호자 화면 고치기", "학부모 보호자 고입", "#site/parent"], ["고입 일정표 바꾸기", "고입 일정 전형", "#site/parent/plan"], ["계절 디자인 바꾸기", "봄 여름 가을 겨울 꾸미기 배경", "#setup/season"], ["지난 자료 정리하기", "삭제 학년말 정리", "#setup/clean"], ["화면 설정 백업하고 되돌리기", "백업 복원 되돌리기 실수", "#map/safe"],
+    ["이주의 친구 문제 고르기", "이주의 친구 문제 처음 화면 퀴즈 소개", "#manage/jin"], ["첫 3분 미션 QR 띄우기", "수업 첫 3분 미션 큐알 QR 포스터 두부", "../lesson/index.html"]
   ];
   function finder() {
     const box = $("find"), out = $("findList"), key = t => t.replace(/\s/g, "").toLowerCase();

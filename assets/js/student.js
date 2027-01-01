@@ -105,7 +105,7 @@
     document.head.append(Object.assign(document.createElement("script"), { src: BASE + "counsel/booking/js/config.js" + VER, onload: ok, onerror: () => { config = null; no(); } }));
   });
   // 여러 번 보내도 결과가 같은 요청은 연결이 끊기면 다시 보냄 (한 반이 한꺼번에 접속하면 구글 서버가 일부를 거절할 수 있음)
-  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "town/write", "season", "vote/join", "vote/cast", "agency", "jin", "jin/solve", "jin/add", "guest", "works", "works/add", "works/like"]);
+  const SAFE = new Set(["student/join", "student/login", "student/me", "student/save", "town", "vote", "vote/photos", "town/write", "season", "vote/join", "vote/cast", "agency", "jin", "jin/week", "dubu", "jin/solve", "jin/add", "guest", "works", "works/add", "works/like"]);
   async function call(action, body, again = 3) {
     let data;
     const began = Date.now();
@@ -123,6 +123,72 @@
     return data;
   }
 
+  // ---------- 도장팡팡 : 활동한 날 하루에 하나씩 찍는 출석도장 (stamp/index.html) ----------
+  // 여권 기록의 attend = { r: 몇 번째 판, days: [찍은 날], last: 마지막으로 찍은 날, prev: { r, d: 제출일, days } 바로 앞에 완성한 판 }
+  // 찍는 때 : ① 활동 기록이나 여권 도장이 남을 때(journey.js) ② 게임 점수, 투표, 작품, 소식마을 글을 보냈을 때 ③ 설문지를 열 때 ④ 활동 화면에서 1분 넘게 직접 활동했을 때
+  const FULL = 30;
+  const board = () => { const v = get(dataKey())?.attend; return { r: 1, last: "", ...v, days: [...(v?.days || [])] }; };
+  // 두 기기의 판 합치기 : 새 판을 시작한 쪽이 먼저. 같은 판이면 찍은 날을 모두 모음
+  function joinBoards(a, b) {
+    if ((a.r || 1) !== (b.r || 1)) return (a.r || 1) > (b.r || 1) ? a : b;
+    return { ...b, ...a, days: [...new Set([...(a.days || []), ...(b.days || [])])].sort().slice(0, FULL), last: [a.last || "", b.last || ""].sort()[1] };
+  }
+  // 오늘 날짜(한국) : 기기의 날짜를 바꿔 미리 찍지 못하게 사이트가 알려 준 시각으로 셈. 연결이 안 되면 기기의 날짜를 씀
+  let gap;
+  const clock = () => gap ||= fetch(BASE + "manifest.webmanifest?t=" + Date.now(), { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(6000) })
+    .then(r => { const t = Date.parse(r.headers.get("date")); return t ? t - Date.now() : 0; }).catch(() => { gap = null; return 0; });
+  const todayOf = async () => { const off = await clock(); return new Date(Date.now() + off + 9 * 3600000).toISOString().slice(0, 10); };
+  const putBoard = v => { const ok = put(dataKey(), { ...get(dataKey()), attend: v }); if (ok) { touch(); tellPage(); } return ok; };
+  // 즐길 거리(fun.js)가 쓰는 작은 기록 : fun = { m: 미션을 마지막으로 마친 날, mn: 마친 미션 수, c: 포춘쿠키를 마지막으로 연 날, g: 열어 본 선물 수, s: [모은 계절 도장] }
+  const fun = () => get(dataKey())?.fun || {};
+  const putFun = patch => { if (!me) return false; const ok = put(dataKey(), { ...get(dataKey()), fun: { ...fun(), ...patch } }); if (ok) { touch(); tellPage(); } return ok; };
+  function joinFun(a, b) {
+    const late = k => [a[k] || "", b[k] || ""].sort()[1], most = k => Math.max(a[k] || 0, b[k] || 0);
+    return { ...b, ...a, m: late("m"), mn: most("mn"), c: late("c"), g: most("g"), s: [...new Set([...(b.s || []), ...(a.s || [])])].sort() };
+  }
+  // 오늘의 3분 미션 : 처음 화면이나 미션 화면에서 본 미션을 이 창에 적어 두고, 그 활동을 하면 마친 것으로 봄
+  const GOAL = "happy_journey_mission", hereIs = () => decodeURI(location.href.split(/[?#]/)[0]).slice(BASE.length);
+  const goal = v => { try { if (v) sessionStorage.setItem(GOAL, JSON.stringify(v)); return JSON.parse(sessionStorage.getItem(GOAL)); } catch { return null; } };
+  function missionDone(t) { const g = goal(); return Boolean(g && g.d === t && g.p === hereIs() && fun().m !== t && putFun({ m: t, mn: (fun().mn || 0) + 1 })); }
+  let taps = 0, stamping = null;
+  function attend() {
+    if (!me || !taps) return Promise.resolve(false); // 화면이 열리며 저절로 남는 기록은 세지 않음
+    return stamping ||= (async () => {
+      const t = await todayOf(), b = me && board();
+      if (!b) return false;
+      const did = missionDone(t);
+      if (b.days.length >= FULL || b.last === t || b.days.includes(t)) { if (did) cheer("오늘의 3분 미션 성공! 참 잘했어요."); return false; }
+      if (!putBoard({ ...b, days: [...b.days, t].sort(), last: t })) return false;
+      const n = b.days.length + 1;
+      cheer(n >= FULL ? "도장 30개를 모두 모았어요! 도장팡팡에서 완성판을 받아요." : `${did ? "미션 성공! " : ""}${+t.slice(5, 7)}월 ${+t.slice(8)}일 출석도장 쾅! ${n}/${FULL} · ${n === 10 || n === 20 ? "도장팡팡에 깜짝 선물이 왔어요!" : "포춘쿠키가 도착했어요"}`, n % 10 === 0);
+      return true;
+    })().catch(() => false).finally(() => { stamping = null; });
+  }
+  // 완성한 판을 그림으로 받은 뒤 새 판 시작. 그림을 잃어버렸을 때 다시 받도록 바로 앞 판만 남겨 둠
+  function newBoard(d) { const b = board(); return b.days.length >= FULL && putBoard({ r: b.r + 1, days: [], last: b.last, prev: { r: b.r, d, days: b.days } }); }
+  // 도장을 찍었다고 잠깐 알려 줌. 게임을 막지 않도록 눌리지 않게 둠
+  function cheer(text, long) {
+    const box = document.createElement("div"), img = new Image(), say = document.createElement("span");
+    box.setAttribute("role", "status"); img.src = BASE + "assets/img/cheer.webp"; img.alt = "";
+    box.style.cssText = "position:fixed;z-index:1000;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:10px;box-sizing:border-box;width:max-content;max-width:92vw;padding:8px 20px 8px 10px;border:3px solid #ff9dba;border-radius:99px;background:#fff5f8;color:#8b2350;box-shadow:0 12px 26px -12px #98275a99;font:700 16px/1.4 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif;word-break:keep-all;pointer-events:none";
+    img.style.cssText = "flex:none;width:46px;height:46px;border-radius:50%;background:#ffe07a;object-fit:contain";
+    say.textContent = text;
+    box.append(img, say); document.body.append(box); setTimeout(() => box.remove(), long ? 6500 : 4200);
+  }
+  // 도장을 따로 주지 않는 활동(미니 게임 등)은 화면에서 직접 활동한 시간으로 셈. 목록 화면과 순위 화면, 상담 예약 화면은 뺌
+  const DOING = /^(class\/.+|game\/.+|activity\/.+|survey\/.+)$/, LOOKING = /^[a-z]+\/(index\.html)?$|(hall|board|mbti-school|teacher)\.html$/;
+  function watchDoing() {
+    const here = hereIs(), doing = DOING.test(here) && !LOOKING.test(here);
+    let at = 0, sec = 0;
+    const tap = e => { if (!e.isTrusted) return; taps++; at = Date.now(); if (taps === 1 && board().days.length < FULL) clock(); };
+    ["pointerdown", "keydown"].forEach(k => addEventListener(k, tap, { capture: true, passive: true }));
+    addEventListener("click", e => { if (e.target.closest?.('a[href^="https://docs.google.com/forms/"]')) attend(); });
+    if (doing) { const timer = setInterval(() => { if (!document.hidden && Date.now() - at < 30000) sec += 5; if (sec >= 60 && taps >= 5) { clearInterval(timer); attend(); } }, 5000); }
+  }
+  // 서버에 보낸 것 가운데 활동으로 치는 것
+  const DID = new Set(["mini/add", "dojang/add", "jin/add", "jin/solve", "vote/join", "vote/cast", "works/add", "town/write"]);
+  const did = (action, r) => { if (DID.has(action)) attend(); return r; };
+
   // ---------- 여권 기록 맞추기 ----------
   // 이 기기에서 쓴 기록과 서버 기록을 잃지 않게 합칩니다. (a: 이 기기, b: 서버)
   function merge(a, b) {
@@ -137,9 +203,11 @@
     for (const m of a.memos || []) if (!memos.has(m.k) || (m.u || 0) >= (memos.get(m.k).u || 0)) memos.set(m.k, m);
     const award = [a.award, b.award].filter(Boolean).sort()[0];
     const newer = k => { const l = [a[k], b[k]].filter(Boolean).sort((x, y) => (y.u || 0) - (x.u || 0)); return l[0] ? { [k]: l[0] } : {}; }; // 로드맵과 비교 저울은 나중에 고친 것을 남김
+    const attend = a.attend && b.attend ? joinBoards(a.attend, b.attend) : a.attend || b.attend;
+    const play = a.fun || b.fun ? { fun: joinFun(a.fun || {}, b.fun || {}) } : {};
     const capsules = new Map([...(b.capsules || []), ...(a.capsules || [])].map(c => [c.y, c]));
     return {
-      ...b, ...a, stamps, results, ready: { ...a.ready, ...b.ready }, ...(award ? { award } : {}), ...newer("roadmap"), ...newer("compare"),
+      ...b, ...a, stamps, results, ready: { ...a.ready, ...b.ready }, ...(award ? { award } : {}), ...newer("roadmap"), ...newer("compare"), ...(attend ? { attend } : {}), ...play,
       talks: [...talks.values()].sort(byDate), memos: [...memos.values()].sort(byDate).slice(-5),
       cards: [...new Set([...(b.cards || []), ...(a.cards || [])])],
       capsules: [...capsules.values()].sort((x, y) => x.y - y.y),
@@ -219,7 +287,7 @@
     // 함께 쓰는 태블릿에서 다음 학생에게 모둠 로그인이 넘어가지 않게 함께 지움
     [SYNC, ME].forEach(drop); sweep();
     tab.drop();
-    try { sessionStorage.removeItem("happy_journey_bag"); } catch { /* 저장이 막힌 기기 */ } // 상담 가방
+    try { ["happy_journey_bag", GOAL, "happy_journey_fun"].forEach(k => sessionStorage.removeItem(k)); } catch { /* 저장이 막힌 기기 */ } // 상담 가방
     me = null;
     return true;
   }
@@ -244,8 +312,12 @@
     },
     login: (v, keep) => call("student/login", v).then(r => enter(r, keep)),
     // 투표소와 모둠 활동에서 씀 (live.js). 학생 로그인 없이 선생님으로 들어왔으면 선생님으로 보냄
-    ask: (action, body = {}) => call(action, { ...body, token: me?.token }).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
-    town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }),
+    ask: (action, body = {}) => call(action, { ...body, token: me?.token }).then(r => did(action, r)).catch(e => { if (me && e.code === "AUTH_REQUIRED") expire(); throw e; }),
+    town: (what = "", body = {}) => call("town" + (what && "/" + what), { ...body, token: me?.token }).then(r => did("town/" + what, r)),
+    // 도장팡팡
+    FULL, attend, newBoard, todayOf, get board() { return board(); },
+    // 즐길 거리 (fun.js)
+    get fun() { return fun(); }, putFun, goal,
     setPin: (token, pin, old, keep) => call("student/pin", { token, pin, old }).then(r => enter(r, keep))
   };
 
@@ -260,6 +332,7 @@
   }
 
   if (me && !JOIN) {
+    watchDoing();
     // 한 반이 동시에 접속해도 서버에 몰리지 않도록 조금씩 나누어 맞춤
     if (state().dirty) later(500 + Math.random() * 2000);
     else if (Date.now() - state().t > 10 * 60000) setTimeout(() => { pull().catch(() => {}); }, 1000 + Math.random() * 4000);
